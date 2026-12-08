@@ -8,7 +8,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID }
 import { existsSync } from 'node:fs';
 import { chmod, lstat, mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { basename, join, posix, resolve, win32 } from 'node:path';
 import {
   createOsKeychainAdapter,
   encodeWindowsCredential,
@@ -538,19 +538,20 @@ export function resolveAgyCli({
     const explicit = env.ANTIGRAVITY_CLI_EXE.trim();
     if (existsSyncImpl(explicit)) return explicit;
   }
+  const pathJoin = platform === 'win32' ? win32.join : posix.join;
   const names = platform === 'win32' ? ['agy.exe', 'agy.cmd'] : ['agy'];
   const pathDelim = platform === 'win32' ? ';' : ':';
   const pathDirs = String(env?.PATH || env?.Path || '').split(pathDelim).filter(Boolean);
   const extraDirs = platform === 'win32'
     ? [
-        join(env?.LOCALAPPDATA || join(home, 'AppData', 'Local'), 'Programs', 'antigravity', 'resources', 'bin'),
-        join(home, '.local', 'bin'),
+        pathJoin(env?.LOCALAPPDATA || pathJoin(home, 'AppData', 'Local'), 'Programs', 'antigravity', 'resources', 'bin'),
+        pathJoin(home, '.local', 'bin'),
       ]
     : [
-        join(home, '.local', 'bin'),
+        pathJoin(home, '.local', 'bin'),
         '/opt/homebrew/bin',
         '/usr/local/bin',
-        join(home, '.antigravity', 'bin'),
+        pathJoin(home, '.antigravity', 'bin'),
         ...(platform === 'darwin' ? ['/Applications/Antigravity.app/Contents/Resources/bin'] : []),
       ];
   const allDirs = [];
@@ -563,7 +564,7 @@ export function resolveAgyCli({
   // Prefer native agy.exe across all candidate dirs before falling back to .cmd wrappers on Windows.
   for (const name of names) {
     for (const dir of allDirs) {
-      const candidate = join(dir, name);
+      const candidate = pathJoin(dir, name);
       try {
         if (existsSyncImpl(candidate)) return candidate;
       } catch {}

@@ -541,6 +541,7 @@ test('delegated agy acp --login flow supports paste enrollment, cancel rollback,
   const fakeCliPath = '/usr/local/bin/agy';
   const mgr = new AccountManager({
     dataDir: join(dir, 'd2'),
+    platform: 'darwin',
     keychain,
     env: { PATH: '/usr/local/bin', SSH_CONNECTION: '1.2.3.4 22', ANTIGRAVITY_FOO: '1' },
     existsSyncImpl: p => p === fakeCliPath,
@@ -555,7 +556,7 @@ test('delegated agy acp --login flow supports paste enrollment, cancel rollback,
   });
   t.after(() => mgr.dispose());
 
-  assert.equal(resolveAgyCli({ env: { PATH: '/usr/local/bin' }, existsSyncImpl: p => p === fakeCliPath }), fakeCliPath);
+  assert.equal(resolveAgyCli({ platform: 'darwin', env: { PATH: '/usr/local/bin' }, existsSyncImpl: p => p === fakeCliPath }), fakeCliPath);
 
   const started = await mgr.startAcpLogin();
   assert.equal(started.ok, true);
@@ -1120,8 +1121,8 @@ test('auth hardening: state-checked paste validation, browser shim isolation, ac
       return p.endsWith('OldStub\\agy.cmd') || p.endsWith('OldStub/agy.cmd') || (p.includes('resources') && p.endsWith('agy.exe'));
     },
   });
-  assert.ok(winChosen && winChosen.endsWith('agy.exe'), `expected agy.exe priority, got ${winChosen}`);
-  assert.equal(winStubCalls.some(p => p.startsWith('C:\\OldStub')), true, 'Windows PATH must split on semicolon even on Unix hosts');
+  assert.equal(winChosen, 'C:\\Users\\dev\\AppData\\Local\\Programs\\antigravity\\resources\\bin\\agy.exe');
+  assert.equal(winStubCalls.some(p => p.startsWith('C:\\OldStub\\')), true, 'Windows PATH must split on semicolon and use win32 separators on any host');
 
   // 3. Invalid paste keeps stdin open & awaiting_paste; env strips file-token/API-key/gateway vars and injects no-browser shim
   const credStaleLegacy = JSON.stringify({
@@ -1244,6 +1245,7 @@ test('auth hardening: state-checked paste validation, browser shim isolation, ac
   const mgrOldCli = new AccountManager({
     dataDir: join(dir, 'd-old-cli'),
     home,
+    platform: 'darwin',
     keychain,
     existsSyncImpl: p => p === fakeCli,
     spawnImpl: () => {
