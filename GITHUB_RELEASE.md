@@ -1,27 +1,29 @@
-# Antigravity Dashboard v1.0.22
+# Antigravity Dashboard v1.0.23
 
-## v1.0.22 更新内容
+## v1.0.23 更新内容
 
-- **实时运行会话「本会话」高亮、底栏细线图标与侧边「会话列表」升级（[#226](https://github.com/wycocoyu/agy-context-dashboard/issues/226)）**：为实时运行会话浮窗中的当前会话新增淡主题色背景选中态、柔边框与左侧 3px 指示条，并将中文标签由 `本窗` 优化为 `本会话`（繁中 `本工作階段`）；收敛非当前项悬停标题色，修复悬停后点击底栏实时会话按钮反而关闭弹窗的问题；将底栏突兀的实心蓝点替换为与右侧芯片同笔触的 `13px` 细线双环活动图标并优化 pill 模式间距；在侧边面板「会话列表」Tab 顶部新增实时运行分组区，同时给历史会话列表中的当前会话加上一致的选中高亮。
-- **内置按需 `agy-dashboard-help` 帮助技能与运行态 `dashboard-cli`（[#209](https://github.com/wycocoyu/agy-context-dashboard/issues/209)、[#225](https://github.com/wycocoyu/agy-context-dashboard/pull/225)）**：随插件打包轻量 `agy-dashboard-help` Skill，并提供独立的运行态 `compat/dashboard-cli.mjs`，支持直接读取/热更新偏好设置与离线诊断。
-- **自动隐藏无权限额度池与移交模型过滤（[#199](https://github.com/wycocoyu/agy-context-dashboard/issues/199)、[#224](https://github.com/wycocoyu/agy-context-dashboard/pull/224)）**：当官方接口已返回有效额度池时自动隐藏账号无权限的空池，并在「移交新会话」模型选择器中同步过滤无权限禁用模型。
-- **精简冗余设置**：移除「自定义思考动效」与「活动热力图小游戏」相关入口与渲染代码（净减 700+ 行），旧版 `preferences.json` 残留字段静默忽略不报错。
+- **上下文构成居中分段圆环饼图并默认展示饼图（[#231](https://github.com/wycocoyu/agy-context-dashboard/pull/231)、[#234](https://github.com/wycocoyu/agy-context-dashboard/pull/234)、[#236](https://github.com/wycocoyu/agy-context-dashboard/pull/236)）**：在侧边面板与底栏上下文浮卡中新增交互式居中分段圆环图，带柔和底轨与居中双行读数（常态显示已用百分比与剩余 Token，悬停或聚焦切换当前切片详情），自动折叠 `<2%` 的静态配置长尾项；并将上下文构成默认视图切换为**饼图**（选项顺序为 `饼图 / 条形 / 清单`，侧边面板另保留 `网格`）。
+- **面板专属配色预设、轻量背景壁纸与「主题」文字入口（[#235](https://github.com/wycocoyu/agy-context-dashboard/pull/235)、[#237](https://github.com/wycocoyu/agy-context-dashboard/pull/237)）**：新增 6 套仅作用于侧边面板的配色预设（`跟随宿主`、`Tokyo Night`、`Catppuccin`、`Nord Frost`、`Warm Paper`、`Matcha Mist`）并自动推导高对比度文本色；内置 4 款零资源轻量背景（`极光柔雾`、`晨曦微光`、`星夜流云`、`细腻纸纹`）与隔离存储的本地自定义壁纸上传（支持 PNG/JPEG/WebP/GIF 文件头校验，上限 4 MB），提供蒙版浓度、模糊度与卡片不透明度微调；面板顶栏入口优化为本地化文字按钮「主题」（英文 `Theme` / 繁中 `主題`），底栏输入区保持干净无干扰。
+- **本地手动多账号切换 · 实验功能版（默认关闭，[#229](https://github.com/wycocoyu/agy-context-dashboard/issues/229)）**：新增默认关闭的本地手动账号管理开关（关闭期间绝不读取系统钥匙串），内置 Google 服务条款与 Antigravity 附加条款说明，支持系统钥匙串 + AES-256-GCM 本地加密保险库、手动预览导入本机凭据、网格对齐额度条、旧授权/失效角标、未收录账号自动备份与登录回调校验。
+- **「移交新会话 (Beta)」与内置 `agy-handoff` Skill 均改为默认关闭（[#238](https://github.com/wycocoyu/agy-context-dashboard/pull/238)）**：将「移交新会话 (Beta)」与「内置 `agy-handoff` Skill」统一设为按需开启（默认 `false`），默认隐藏底栏/面板移交按钮及 80% 上下文气泡提示，可在设置中随时独立开启；同步对齐两处「恢复默认」行为。
+- **单轮耗时跨异步唤醒修正与设置页滚动位置保持（[#232](https://github.com/wycocoyu/agy-context-dashboard/issues/232)、[#233](https://github.com/wycocoyu/agy-context-dashboard/pull/233)、[#230](https://github.com/wycocoyu/agy-context-dashboard/pull/230)）**：修复单轮回复跨异步唤醒时耗时少算的问题，并修复在设置页及弹窗中切换选项或挂载位置时页面意外跳回顶部的问题。
 
 ## 安装与升级
 
-- **桌面端扩展包**：将 `antigrative-dashboard-1.0.22.zip` 解压到 `~/.gemini/config/plugins/` 之外的独立目录，运行 `python3 manage.py install`（Windows 用 `python manage.py install` 或 `./install.ps1`；已安装用户也可直接在面板点击「检查更新」，详情见 [README.md](README.md)）。
-- **IDE 扩展包**：下载 `antigrative-dashboard-ide-1.0.22.vsix`，在 IDE 扩展视图选择「从 VSIX 安装」。
+- **桌面端扩展包**：将 `antigrative-dashboard-1.0.23.zip` 解压到 `~/.gemini/config/plugins/` 之外的独立目录，运行 `python3 manage.py install`（Windows 用 `python manage.py install` 或 `./install.ps1`；已安装用户也可直接在面板点击「检查更新」，详情见 [README.md](README.md)）。
+- **IDE 扩展包**：下载 `antigrative-dashboard-ide-1.0.23.vsix`，在 IDE 扩展视图选择「从 VSIX 安装」。
 
 ---
 
-## What changed in v1.0.22
+## What changed in v1.0.23
 
-- **Live Running Sessions current-session highlight, refined live chip icon & Sessions tab live section ([#226](https://github.com/wycocoyu/agy-context-dashboard/issues/226))**: Highlighted the current session row with an accent-tinted background, soft border, and 3px left indicator bar while calming non-current hover titles; refined the Chinese badge from `本窗` to `本会话` (`本工作階段` in Traditional Chinese); fixed the hover-then-click close race on the live chip; replaced the heavy solid blue dot with a 13px fine-stroke dual-ring icon and balanced pill bar spacing; embedded a Live Running Sessions section and current-session highlight inside the sidebar **Sessions** tab.
-- **Bundled on-demand `agy-dashboard-help` skill & runtime `dashboard-cli` ([#209](https://github.com/wycocoyu/agy-context-dashboard/issues/209), [#225](https://github.com/wycocoyu/agy-context-dashboard/pull/225))**: Bundled the lightweight `agy-dashboard-help` skill alongside standalone `compat/dashboard-cli.mjs` for live preferences management and offline diagnostics.
-- **Unentitled quota pool & Handoff model filtering ([#199](https://github.com/wycocoyu/agy-context-dashboard/issues/199), [#224](https://github.com/wycocoyu/agy-context-dashboard/pull/224))**: Automatically hide unentitled quota pools when active pools exist, and hide disabled unentitled models in the Handoff model picker.
-- **UI & preferences cleanup**: Removed custom thinking animations and the activity heatmap mini-game (-700 lines) while safely ignoring legacy keys in existing `preferences.json` files.
+- **Centered segmented donut chart & default Pie view for Context Composition ([#231](https://github.com/wycocoyu/agy-context-dashboard/pull/231), [#234](https://github.com/wycocoyu/agy-context-dashboard/pull/234), [#236](https://github.com/wycocoyu/agy-context-dashboard/pull/236))**: Added an interactive centered segmented donut view across both the sidebar panel and inline context popover with a soft track ring, 2-line center readout (idle used `%` and remaining tokens, live slice breakdown on hover/focus), and automatic `<2%` tail grouping for static config categories; switched the default Context Composition view to **Pie** (`Pie / Bar / List`, plus `Map` in the sidebar panel).
+- **Panel-only theme presets, lightweight wallpaper backdrop & localized Theme button ([#235](https://github.com/wycocoyu/agy-context-dashboard/pull/235), [#237](https://github.com/wycocoyu/agy-context-dashboard/pull/237))**: Added 6 panel-only color palettes (`Follow host`, `Tokyo Night`, `Catppuccin`, `Nord Frost`, `Warm Paper`, `Matcha Mist`) with automatic high-contrast color derivation, 4 zero-weight built-in backgrounds (`Aurora`, `Dawn`, `Nebula`, `Paper grain`), isolated local custom wallpaper uploads (PNG/JPEG/WebP/GIF magic-byte verified, 4 MiB cap) with backdrop veil, blur, and card opacity controls, and a localized **Theme** header text button while leaving the composer bar untouched.
+- **Experimental local manual multi-account switcher — opt-in Off by default ([#229](https://github.com/wycocoyu/agy-context-dashboard/issues/229))**: Added an opt-in local manual account switcher defaulting to **Off** (zero OS keychain reads while disabled), with Google Terms of Service & Antigravity Additional Terms links, OS keychain + AES-256-GCM local vault encryption, manual local credential preview/import, aligned quota progress bars, stale/expired token badges, multi-stash backup, and auth callback validation.
+- **Default-off opt-in for Handoff to New Session (Beta) & bundled `agy-handoff` skill ([#238](https://github.com/wycocoyu/agy-context-dashboard/pull/238))**: Set both **Handoff to New Session (Beta)** and the bundled **`agy-handoff` skill** to default **Off** (`false`), hiding the inline/panel Handoff triggers and 80% context waterline tip until explicitly enabled in Settings, and aligned both Settings reset paths.
+- **Per-turn duration wakeup fix & settings scroll preservation ([#232](https://github.com/wycocoyu/agy-context-dashboard/issues/232), [#233](https://github.com/wycocoyu/agy-context-dashboard/pull/233), [#230](https://github.com/wycocoyu/agy-context-dashboard/pull/230))**: Fixed per-turn execution duration undercounting across asynchronous wakeups, and preserved `scrollTop` when toggling options or remounting the Settings panel and modal.
 
 ## Install or update
 
-- **Desktop App bundle**: Extract `antigrative-dashboard-1.0.22.zip` to a standalone folder outside `~/.gemini/config/plugins/` and run `python3 manage.py install` (`python manage.py install` or `./install.ps1` on Windows, or use **Check for updates** in the panel; see [README.en.md](README.en.md)).
-- **IDE extension**: Download `antigrative-dashboard-ide-1.0.22.vsix` and choose **Install from VSIX…** in the IDE Extensions view.
+- **Desktop App bundle**: Extract `antigrative-dashboard-1.0.23.zip` to a standalone folder outside `~/.gemini/config/plugins/` and run `python3 manage.py install` (`python manage.py install` or `./install.ps1` on Windows, or use **Check for updates** in the panel; see [README.en.md](README.en.md)).
+- **IDE extension**: Download `antigrative-dashboard-ide-1.0.23.vsix` and choose **Install from VSIX…** in the IDE Extensions view.
