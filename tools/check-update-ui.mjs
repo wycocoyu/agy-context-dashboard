@@ -165,9 +165,11 @@ try{
  assert.ok(Math.abs(recentered.center-recentered.vw/2)<=2,`Update dialog must re-center when split pane closes: ${JSON.stringify(recentered)}`);
  await page.locator('#update-close').click();
 
- // Bar GitHub shortcut toggle in Settings modal
- await page.locator('[data-card=context]').click();
- await page.locator('#pulse-settings-toggle').click();
+ // Bar GitHub shortcut hover popover -> highlight jump to Settings modal
+ await page.locator('#bar-github-link').hover();
+ await page.locator('#bar-github-settings-btn').waitFor({state:'visible'});
+ await page.locator('#bar-github-settings-btn').click();
+ assert.equal(await page.locator('[data-setting-key="barGithub"]').getAttribute('data-highlighted'),'true');
  await page.locator('[data-bar-github-choice="false"]').click();
  assert.equal(await page.locator('#bar-github-link').isVisible(),false);
  await page.locator('[data-bar-github-choice="true"]').click();

@@ -1601,6 +1601,9 @@ module.exports = function installAgPulseInlineWidget() {
       .bar-github-link:hover{background:var(--pulse-hover);color:var(--pulse-foreground);opacity:1}.bar-github-link:active{transform:scale(.95)}.bar-github-link:focus-visible{outline:2px solid var(--pulse-accent);outline-offset:2px}
       .bar-github-link svg{width:13px;height:13px;fill:currentColor;stroke:none;display:block}.bar-github-link[hidden]{display:none!important}
       :host(.minimal) .bar-github-link,:host(.narrow) .bar-github-link,:host(.icons-only) .bar-github-link{display:none!important}
+      .bar-github-popover{position:fixed;inset:auto;margin:0;z-index:2147483000;padding:8px 10px;border-radius:10px;background:var(--pulse-card);box-shadow:0 8px 24px var(--pulse-shadow);border:1px solid var(--pulse-border);color:var(--pulse-foreground);font-size:11px;line-height:1.4;display:flex;flex-direction:column;gap:6px;white-space:nowrap;box-sizing:border-box}.bar-github-popover[hidden]{display:none!important}
+      .bar-github-pop-head{display:flex;align-items:center;gap:6px;color:var(--pulse-label);font-weight:500}.bar-github-pop-head a{color:inherit;text-decoration:none}.bar-github-pop-head a:hover{color:var(--pulse-accent);text-decoration:underline}
+      .bar-github-pop-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:100%;height:24px;padding:0 9px;border:1px solid var(--pulse-border);border-radius:6px;background:var(--pulse-background);color:var(--pulse-label);font:inherit;font-size:10.5px;font-weight:500;cursor:pointer;transition:background-color 120ms ease,color 120ms ease,border-color 120ms ease}.bar-github-pop-btn:hover{background:var(--pulse-hover);color:var(--pulse-foreground);border-color:var(--pulse-accent)}
       :host(.minimal.icons-only) .strip-toggle{display:inline-grid}:host(.minimal.icons-only) [data-card=cache]>.cache-hit{display:none!important}:host(.minimal.icons-only) [data-card=cache]{flex:0 0 24px!important;width:24px!important;padding:0!important;gap:0!important}
       :host(.minimal.minimal-icon) .strip-toggle,:host(.minimal.minimal-icon) [data-card="speed"],:host(.minimal.minimal-icon) [data-card="cache"],:host(.minimal.minimal-icon) [data-card="quota"],:host(.minimal.minimal-icon) #context-percent,:host(.minimal.minimal-icon) .context-label,:host(.minimal.minimal-icon) .context-rounds{display:none!important}:host(.minimal.minimal-icon) [data-card="context"]{display:flex!important;flex:0 0 24px;width:24px;min-width:24px;height:24px;padding:0;gap:0;justify-content:center}
       .strip-mode-options{display:inline-flex;gap:1px;padding:2px;border-radius:6px;background:var(--pulse-control);flex:none}
@@ -1957,6 +1960,29 @@ module.exports = function installAgPulseInlineWidget() {
     root.append(turnPopover);
     turnPopover.addEventListener('pointerenter',()=>{clearTimeout(turnPopCloseTimer);turnPopCloseTimer=null;});
     turnPopover.addEventListener('pointerleave',()=>scheduleCloseTurnPopover());
+    const barGithubPop=document.createElement('section');barGithubPop.className='bar-github-popover';barGithubPop.id='bar-github-popover';barGithubPop.hidden=true;barGithubPop.setAttribute('role','dialog');barGithubPop.setAttribute('aria-modal','false');
+    setMarkup(barGithubPop,'<div class="bar-github-pop-head"><a href="https://github.com/wycocoyu/agy-context-dashboard" target="_blank" rel="noopener noreferrer">wycocoyu/agy-context-dashboard</a></div><button type="button" class="bar-github-pop-btn" id="bar-github-settings-btn"><span aria-hidden="true">⚙</span><span data-i18n="barGithubHideInSettings"></span></button>');
+    root.append(barGithubPop);
+    let barGithubCloseTimer=null;
+    const hideBarGithubPop=()=>{clearTimeout(barGithubCloseTimer);barGithubCloseTimer=null;if(barGithubPop.hidden)return;if(typeof barGithubPop.hidePopover==='function')try{barGithubPop.hidePopover();}catch{}barGithubPop.hidden=true;};
+    const scheduleHideBarGithubPop=()=>{clearTimeout(barGithubCloseTimer);barGithubCloseTimer=setTimeout(hideBarGithubPop,180);};
+    const showBarGithubPop=()=>{
+      const anchor=$('bar-github-link');
+      if(disposed||instDisposed||!anchor||anchor.hidden)return;
+      clearTimeout(barGithubCloseTimer);barGithubCloseTimer=null;
+      barGithubPop.hidden=false;
+      if(typeof barGithubPop.showPopover==='function')try{barGithubPop.showPopover();}catch{}
+      const r=anchor.getBoundingClientRect(),pr=barGithubPop.getBoundingClientRect(),vw=window.innerWidth||1200,vh=window.innerHeight||800;
+      const left=Math.max(8,Math.min(vw-pr.width-8,r.left+r.width/2-pr.width/2));
+      const top=r.top-pr.height-8>=8?r.top-pr.height-8:Math.min(vh-pr.height-8,r.bottom+8);
+      barGithubPop.style.left=`${Math.round(left)}px`;barGithubPop.style.top=`${Math.round(top)}px`;
+    };
+    $('bar-github-link')?.addEventListener('pointerenter',showBarGithubPop);
+    $('bar-github-link')?.addEventListener('pointerleave',scheduleHideBarGithubPop);
+    $('bar-github-link')?.addEventListener('click',hideBarGithubPop);
+    barGithubPop.addEventListener('pointerenter',()=>{clearTimeout(barGithubCloseTimer);barGithubCloseTimer=null;});
+    barGithubPop.addEventListener('pointerleave',scheduleHideBarGithubPop);
+    $('bar-github-settings-btn')?.addEventListener('click',e=>{e.stopPropagation();hideBarGithubPop();openSettingsModal($('bar-github-link'),{focusSetting:'barGithub'});});
     $('guide-close').addEventListener('click',()=>void dismissGuide());
     $('guide-open').addEventListener('click',()=>{guideOpened=true;show('context');const btn=$(language.language==='zh-TW'?'card-language-zh-tw':'card-language-zh');scrollWithin($(cardIdFor('context')),btn,false);btn.focus({preventScroll:true});});
     // Escape ancestor stacking/paint contexts; ordinary z-index cannot do this.
@@ -1964,6 +1990,7 @@ module.exports = function installAgPulseInlineWidget() {
     if(typeof settingsDialog.showPopover==='function')settingsDialog.setAttribute('popover','manual');
     if(typeof guide.showPopover==='function')guide.setAttribute('popover','manual');
     if(typeof turnPopover.showPopover==='function')turnPopover.setAttribute('popover','manual');
+    if(typeof barGithubPop.showPopover==='function')barGithubPop.setAttribute('popover','manual');
     const compDrillPop=$('composition-drilldown-popover');
     if(typeof compDrillPop?.showPopover==='function')compDrillPop.setAttribute('popover','manual');
     if(typeof wlTip.showPopover==='function')wlTip.setAttribute('popover','manual');
