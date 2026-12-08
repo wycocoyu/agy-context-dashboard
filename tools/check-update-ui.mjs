@@ -163,23 +163,17 @@ try{
  assert.ok(Math.abs(recentered.center-recentered.vw/2)<=2,`Update dialog must re-center when split pane closes: ${JSON.stringify(recentered)}`);
  await page.locator('#update-close').click();
 
- // Card GitHub footer -> highlight jump to Settings modal & toggle visibility
- await page.locator('[data-card=cache]').click();
- const cacheFooter=page.locator('#cache-card .card-github-footer');
- assert.equal(await cacheFooter.isVisible(),true);
- assert.equal(await cacheFooter.locator('.card-github-link').getAttribute('href'),'https://github.com/wycocoyu/agy-context-dashboard');
- await cacheFooter.locator('.card-github-settings-btn').click();
- assert.equal(await page.locator('[data-setting-key="barGithub"]').getAttribute('data-highlighted'),'true');
- await page.locator('[data-bar-github-choice="false"]').click();
- await page.locator('#pulse-settings-close').click();
- await page.locator('[data-card=cache]').click();
- assert.equal(await cacheFooter.isVisible(),false);
+ // Card inline GitHub icons -> toggle visibility via Settings modal
+ const quotaGh=page.locator('#quota-github-link');
+ assert.equal(await quotaGh.getAttribute('href'),'https://github.com/wycocoyu/agy-context-dashboard');
+ assert.equal(await quotaGh.getAttribute('hidden'),null);
  await page.locator('[data-card=context]').click();
  await page.locator('#pulse-settings-toggle').click();
+ await page.locator('[data-bar-github-choice="false"]').click();
+ assert.notEqual(await quotaGh.getAttribute('hidden'),null);
  await page.locator('[data-bar-github-choice="true"]').click();
+ assert.equal(await quotaGh.getAttribute('hidden'),null);
  await page.locator('#pulse-settings-close').click();
- await page.locator('[data-card=cache]').click();
- assert.equal(await cacheFooter.isVisible(),true);
 
  assert.deepEqual(errors,[]);console.log(JSON.stringify({manualOnly:true,currentVersion:true,bilingual:true,plainTextNotes:true,installationPolling:true,reload:true,retry:true,localizedLocationErrors:true,stalePlanRecheck:true,passiveRecoveryBadge:true,splitBrowserBounded:true,pageErrors:errors}));
 }finally{await browser.close();await new Promise(r=>server.close(r));}
