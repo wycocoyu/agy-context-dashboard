@@ -163,12 +163,15 @@ try{
  assert.ok(Math.abs(recentered.center-recentered.vw/2)<=2,`Update dialog must re-center when split pane closes: ${JSON.stringify(recentered)}`);
  await page.locator('#update-close').click();
 
- // Card inline GitHub icons -> toggle visibility via Settings modal
+ // Card inline GitHub icons -> hover jump popover & toggle visibility via Settings modal
+ await page.waitForTimeout(50);
  const quotaGh=page.locator('#quota-github-link');
  assert.equal(await quotaGh.getAttribute('href'),'https://github.com/wycocoyu/agy-context-dashboard');
  assert.equal(await quotaGh.getAttribute('hidden'),null);
- await page.locator('[data-card=context]').click();
- await page.locator('#pulse-settings-toggle').click();
+ await page.locator('#quota-github-link').dispatchEvent('pointerenter');
+ await page.locator('#card-github-settings-btn').waitFor({state:'visible'});
+ await page.locator('#card-github-settings-btn').click();
+ assert.equal(await page.locator('[data-setting-key="barGithub"]').getAttribute('data-highlighted'),'true');
  await page.locator('[data-bar-github-choice="false"]').click();
  assert.notEqual(await quotaGh.getAttribute('hidden'),null);
  await page.locator('[data-bar-github-choice="true"]').click();

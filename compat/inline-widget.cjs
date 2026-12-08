@@ -462,7 +462,7 @@ module.exports = function installAgPulseInlineWidget() {
   let chosen=null,group=null,autoGroupId=null,lastModelSig=null,quotaSigCache=null,quotaObservedAt=0;
   let refreshRequest=null,manualRequest=null,hoverQuotaRequest=null,lastQuotaHoverAt=0,requestEpoch=0,scopeRequestEpoch=0;
   let composer=null,usageDashboard=null,updateMenu=null;
-  let remoteSessionNote=null,languageRow=null,settingsDialog=null,settingsOpen=false,settingsTrigger=null,settingsHighlightTimer=0,saveNote=null,pillStyleTip=null,lastBarLayoutSig='',lastFooterHost='context',lastSettingsSig='',draggingChipId=null;
+  let remoteSessionNote=null,languageRow=null,settingsDialog=null,settingsOpen=false,settingsTrigger=null,settingsHighlightTimer=0,hideCardGithubPop=null,saveNote=null,pillStyleTip=null,lastBarLayoutSig='',lastFooterHost='context',lastSettingsSig='',draggingChipId=null;
   let stickyRemoteHost=null;
   const detectRemoteHost=()=>{
     if(surface&&typeof surface.remoteHost==='function'){
@@ -1192,7 +1192,7 @@ module.exports = function installAgPulseInlineWidget() {
   const isRemoteFallback=()=>data?.remoteSession?.mode==='fallback';
   const effectiveHiddenSet=()=>{if(isRemoteFallback())return new Set(['speed','cache','context']);const s=new Set(barPrefs.hidden);if(!quotaFetch.enabled&&s.size<3)s.add('quota');return s;};
   const footerHostCard=()=>{const hiddenSet=effectiveHiddenSet();if(!hiddenSet.has('context'))return 'context';const vis=barPrefs.order.filter(id=>!hiddenSet.has(id));return vis[vis.length-1]||'quota';};
-  const cardEngaged=()=>Boolean(root?.activeElement?.matches(':focus-visible')||(guideOpened&&!guideDismissed&&cardName===footerHostCard()&&root?.activeElement?.matches('[data-language-choice]'))||node?.matches(':hover')||root?.querySelector('.card:not([hidden]):hover')||root?.querySelector('#composition-drilldown-popover:not([hidden]):hover'));
+  const cardEngaged=()=>Boolean(root?.activeElement?.matches(':focus-visible')||(guideOpened&&!guideDismissed&&cardName===footerHostCard()&&root?.activeElement?.matches('[data-language-choice]'))||node?.matches(':hover')||root?.querySelector('.card:not([hidden]):hover')||root?.querySelector('#composition-drilldown-popover:not([hidden]):hover')||root?.querySelector('#card-github-popover:not([hidden]):hover'));
   function cardVisibility(element,visible){
     if(visible){hidden(element,false);if(element.hasAttribute('popover')&&!element.matches(':popover-open'))element.showPopover();}
     else {if(element.hasAttribute('popover')&&element.matches(':popover-open'))element.hidePopover();hidden(element,true);}
@@ -1262,6 +1262,7 @@ module.exports = function installAgPulseInlineWidget() {
     if(force)hideTurnPopover();
     if(force)closeHandoffPopover();
     hideCompDrilldownPopover();
+    hideCardGithubPop?.();
     clearTimeout(openTimer);openTimer=null;
     clearTimeout(hoverTimer);hoverTimer=null;
     if(!keepWarm)warmUntil=0;
@@ -1277,6 +1278,7 @@ module.exports = function installAgPulseInlineWidget() {
     closeHandoffPopover();
     hideTurnPopover();
     hideCompDrilldownPopover();
+    hideCardGithubPop?.();
     const wlTip=$('context-waterline-tip');if(wlTip)cardVisibility(wlTip,false);
     clearTimeout(hoverTimer);hoverTimer=null;
     clearTimeout(openTimer);openTimer=null;
@@ -1598,6 +1600,9 @@ module.exports = function installAgPulseInlineWidget() {
       :host(.dense-text) .quota-tag,:host(.dense-text) .quota-secondary{display:none!important}
       :host(.minimal) .bar{gap:2px}:host(.minimal) .bar>.dot{display:none}
       .footer-repo-link[hidden]{display:none!important}
+      .card-github-popover{position:fixed;inset:auto;margin:0;z-index:2147483001;padding:7px 9px;border-radius:9px;background:var(--pulse-card);box-shadow:0 8px 24px var(--pulse-shadow);border:1px solid var(--pulse-border);color:var(--pulse-foreground);font-size:11px;line-height:1.4;display:flex;flex-direction:column;gap:5px;white-space:nowrap;box-sizing:border-box}.card-github-popover[hidden]{display:none!important}
+      .card-github-pop-link{color:var(--pulse-label);font-weight:500;text-decoration:none}.card-github-pop-link:hover{color:var(--pulse-accent);text-decoration:underline}
+      .card-github-pop-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:100%;height:23px;padding:0 8px;border:1px solid var(--pulse-border);border-radius:6px;background:var(--pulse-background);color:var(--pulse-label);font:inherit;font-size:10.5px;font-weight:500;cursor:pointer;transition:background-color 120ms ease,color 120ms ease,border-color 120ms ease}.card-github-pop-btn:hover{background:var(--pulse-hover);color:var(--pulse-foreground);border-color:var(--pulse-accent)}
       :host(.minimal.icons-only) .strip-toggle{display:inline-grid}:host(.minimal.icons-only) [data-card=cache]>.cache-hit{display:none!important}:host(.minimal.icons-only) [data-card=cache]{flex:0 0 24px!important;width:24px!important;padding:0!important;gap:0!important}
       :host(.minimal.minimal-icon) .strip-toggle,:host(.minimal.minimal-icon) [data-card="speed"],:host(.minimal.minimal-icon) [data-card="cache"],:host(.minimal.minimal-icon) [data-card="quota"],:host(.minimal.minimal-icon) #context-percent,:host(.minimal.minimal-icon) .context-label,:host(.minimal.minimal-icon) .context-rounds{display:none!important}:host(.minimal.minimal-icon) [data-card="context"]{display:flex!important;flex:0 0 24px;width:24px;min-width:24px;height:24px;padding:0;gap:0;justify-content:center}
       .strip-mode-options{display:inline-flex;gap:1px;padding:2px;border-radius:6px;background:var(--pulse-control);flex:none}
@@ -1925,8 +1930,29 @@ module.exports = function installAgPulseInlineWidget() {
     setMarkup(pillStyleTip,'<button type="button" class="pill-style-tip-btn" id="pill-style-tip-btn" data-i18n="barStyleTip"></button><button type="button" class="pill-style-tip-close" id="pill-style-tip-close" data-i18n-aria="barStyleTipDismiss" title="">×</button>');
     saveNote.after(pillStyleTip);
     syncPillStyleTip();
+    const cardGithubPop=document.createElement('section');cardGithubPop.className='card-github-popover';cardGithubPop.id='card-github-popover';cardGithubPop.hidden=true;cardGithubPop.setAttribute('role','dialog');cardGithubPop.setAttribute('aria-modal','false');
+    const cardGithubPopLink=document.createElement('a');cardGithubPopLink.className='card-github-pop-link';cardGithubPopLink.href='https://github.com/wycocoyu/agy-context-dashboard';cardGithubPopLink.target='_blank';cardGithubPopLink.rel='noopener noreferrer';cardGithubPopLink.textContent='wycocoyu/agy-context-dashboard';
+    const cardGithubPopBtn=document.createElement('button');cardGithubPopBtn.type='button';cardGithubPopBtn.className='card-github-pop-btn';cardGithubPopBtn.id='card-github-settings-btn';
+    setMarkup(cardGithubPopBtn,'<span aria-hidden="true">⚙</span><span data-i18n="barGithubHideInSettings"></span>');
+    cardGithubPop.append(cardGithubPopLink,cardGithubPopBtn);
+    let cardGithubCloseTimer=null,cardGithubAnchor=null;
+    hideCardGithubPop=()=>{clearTimeout(cardGithubCloseTimer);cardGithubCloseTimer=null;cardGithubAnchor=null;if(cardGithubPop.hidden)return;if(typeof cardGithubPop.hidePopover==='function')try{cardGithubPop.hidePopover();}catch{}cardGithubPop.hidden=true;};
+    const scheduleHideCardGithubPop=()=>{clearTimeout(cardGithubCloseTimer);cardGithubCloseTimer=setTimeout(hideCardGithubPop,180);};
+    const showCardGithubPop=anchor=>{
+      if(disposed||instDisposed||!anchor||anchor.hidden)return;
+      clearTimeout(cardGithubCloseTimer);cardGithubCloseTimer=null;clearTimeout(hoverTimer);hoverTimer=null;
+      cardGithubAnchor=anchor;cardGithubPop.hidden=false;
+      if(typeof cardGithubPop.showPopover==='function')try{cardGithubPop.showPopover();}catch{}
+      const r=anchor.getBoundingClientRect(),pr=cardGithubPop.getBoundingClientRect(),vw=window.innerWidth||1200,vh=window.innerHeight||800;
+      const left=Math.max(8,Math.min(vw-pr.width-8,r.left+r.width/2-pr.width/2));
+      const top=r.top-pr.height-6>=8?r.top-pr.height-6:Math.min(vh-pr.height-8,r.bottom+6);
+      cardGithubPop.style.left=`${Math.round(left)}px`;cardGithubPop.style.top=`${Math.round(top)}px`;
+    };
+    cardGithubPop.addEventListener('pointerenter',()=>{clearTimeout(cardGithubCloseTimer);cardGithubCloseTimer=null;clearTimeout(hoverTimer);hoverTimer=null;});
+    cardGithubPop.addEventListener('pointerleave',()=>{scheduleHideCardGithubPop();scheduleHide();});
+    cardGithubPopBtn.addEventListener('click',e=>{e.stopPropagation();const anchor=cardGithubAnchor;hideCardGithubPop();openSettingsModal(anchor,{focusSetting:'barGithub'});});
     const GH_SVG='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>';
-    const mkGhIconLink=(id,ariaKey,cardKey)=>{const a=document.createElement('a');a.className='footer-repo-link';a.id=id;a.href='https://github.com/wycocoyu/agy-context-dashboard';a.target='_blank';a.rel='noopener noreferrer';a.dataset.i18nAria=ariaKey;a.title='';if(cardKey)a.dataset.cardGithubIcon=cardKey;setMarkup(a,GH_SVG);return a;};
+    const mkGhIconLink=(id,ariaKey,cardKey)=>{const a=document.createElement('a');a.className='footer-repo-link';a.id=id;a.href='https://github.com/wycocoyu/agy-context-dashboard';a.target='_blank';a.rel='noopener noreferrer';a.dataset.i18nAria=ariaKey;a.title='';if(cardKey){a.dataset.cardGithubIcon=cardKey;a.addEventListener('pointerenter',()=>showCardGithubPop(a));a.addEventListener('pointerleave',scheduleHideCardGithubPop);a.addEventListener('click',hideCardGithubPop);}setMarkup(a,GH_SVG);return a;};
     $('quota-card')?.querySelector('.quota-actions')?.prepend(mkGhIconLink('quota-github-link','barGithubTitle','quota'));
     settingsDialog=document.createElement('section');settingsDialog.className='settings-dialog';settingsDialog.id='pulse-settings-dialog';settingsDialog.hidden=true;settingsDialog.setAttribute('role','dialog');settingsDialog.setAttribute('aria-modal','false');settingsDialog.setAttribute('aria-labelledby','settings-dialog-title');
     setMarkup(settingsDialog,'<div class="settings-shell"><header class="settings-head"><div class="settings-head-left"><button type="button" class="settings-back" id="pulse-settings-back"><span>←</span><span data-i18n="settingsBack"></span></button><div class="settings-title-wrap"><h2 class="settings-title" id="settings-dialog-title" data-i18n="pulseSettingsTitle"></h2><div class="settings-sub" data-i18n="pulseSettingsSubtitle"></div></div></div><div class="settings-head-actions"><button type="button" class="bar-customize-reset" id="bar-customize-reset" data-i18n="barReset"></button><button type="button" class="settings-close" id="pulse-settings-close" data-i18n-aria="settingsClose">×</button></div></header><div class="settings-body" id="pulse-settings-body"></div></div>');
@@ -1955,6 +1981,7 @@ module.exports = function installAgPulseInlineWidget() {
     root.append(guide);
     const turnPopover=document.createElement('section');turnPopover.className='turn-popover';turnPopover.id='turn-popover';turnPopover.hidden=true;turnPopover.setAttribute('role','dialog');turnPopover.setAttribute('aria-modal','false');
     root.append(turnPopover);
+    root.append(cardGithubPop);
     turnPopover.addEventListener('pointerenter',()=>{clearTimeout(turnPopCloseTimer);turnPopCloseTimer=null;});
     turnPopover.addEventListener('pointerleave',()=>scheduleCloseTurnPopover());
     $('guide-close').addEventListener('click',()=>void dismissGuide());
@@ -1964,6 +1991,7 @@ module.exports = function installAgPulseInlineWidget() {
     if(typeof settingsDialog.showPopover==='function')settingsDialog.setAttribute('popover','manual');
     if(typeof guide.showPopover==='function')guide.setAttribute('popover','manual');
     if(typeof turnPopover.showPopover==='function')turnPopover.setAttribute('popover','manual');
+    if(typeof cardGithubPop.showPopover==='function')cardGithubPop.setAttribute('popover','manual');
     const compDrillPop=$('composition-drilldown-popover');
     if(typeof compDrillPop?.showPopover==='function')compDrillPop.setAttribute('popover','manual');
     if(typeof wlTip.showPopover==='function')wlTip.setAttribute('popover','manual');
