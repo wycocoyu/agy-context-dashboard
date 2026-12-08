@@ -28,18 +28,24 @@ module.exports = function installAgPulseInlineWidget() {
   const isPulseBar=e=>Boolean(e?.hasAttribute?.('data-ag-pulse-bar')||String(e?.id||'').startsWith(ID)||e?.closest?.('[data-ag-pulse-bar],[id^="'+ID+'"]'));
   const isOwnNode=target=>Boolean(target instanceof Node&&(instances.some(inst=>inst.node&&(target===inst.node||inst.node.contains(target)))||(target instanceof Element?target.closest?.('[data-ag-pulse-turn-footer]'):target.parentElement?.closest?.('[data-ag-pulse-turn-footer]'))));
   let guideReady=false,guideDismissed=false,guideOpened=false,guideSaving=false,guideError=false,usageGuideDismissed=false;
-  let hostSettings=null;
+  let hostSettings=null,latestHostPrefs=null;
+  const writeHostPreferences=async input=>{
+    if(latestHostPrefs&&input&&typeof input==='object')latestHostPrefs={...latestHostPrefs,...input,revision:Math.max(Date.now(),(latestHostPrefs.revision||0)+1)};
+    const saved=await window.agPulseHost.setPreferences(input);
+    if(!disposed&&saved&&typeof saved==='object'&&!saved.error){latestHostPrefs=saved;hostSettings?.sync();}
+    return saved;
+  };
   const speedStyle=language.connectSpeedStyle({
     initial:localGet('ag-pulse-speed-style'),cache:value=>localSet('ag-pulse-speed-style',value),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onSpeedStyleChanged();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onSpeedStyleChanged();hostSettings?.sync();},
   });
   const usageScope=language.connectUsageScope({
     initial:localGet('ag-pulse-usage-scope'),cache:value=>localSet('ag-pulse-usage-scope',value),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onUsageScopeChanged();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onUsageScopeChanged();},
   });
   const quotaDisplay=language.connectQuotaDisplay({
     initial:localGet('ag-pulse-quota-display'),cache:value=>localSet('ag-pulse-quota-display',value),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onQuotaDisplayChanged();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onQuotaDisplayChanged();hostSettings?.sync();},
   });
   const COMPOSITION_VIEWS=['pie','bar','list'];
   const storedCompositionView=localGet('ag-pulse-composition-view');
@@ -80,132 +86,132 @@ module.exports = function installAgPulseInlineWidget() {
   let hostI18nOverridesLoaded=false,hostI18nEpoch=0;
   const hostUiLocalization=language.connectHostUiLocalization({
     initial:localGet('ag-pulse-host-ui-localization')==='true',cache:value=>localSet('ag-pulse-host-ui-localization',value?'true':'false'),
-    write:input=>window.agPulseHost.setPreferences(input),
+    write:writeHostPreferences,
     changed:()=>{void syncHostUiLocalizationState();for(const inst of instances)inst.onHostUiLocalizationChanged();hostSettings?.sync();},
   });
   const storedInlineCacheHit=localGet('ag-pulse-inline-cache-hit');
   const inlineCacheHit=language.connectInlineCacheHit({
     initial:storedInlineCacheHit==='false'?false:storedInlineCacheHit==='true'?true:null,
     cache:value=>localSet('ag-pulse-inline-cache-hit',value?'true':'false'),
-    write:input=>window.agPulseHost.setPreferences(input),
+    write:writeHostPreferences,
     changed:()=>{for(const inst of instances)inst.onInlineCacheHitChanged();hostSettings?.sync();},
   });
   const storedCacheChipMode=localGet('ag-pulse-cache-chip-mode');
   const cacheChipMode=language.connectCacheChipMode({
     initial:storedCacheChipMode||(storedInlineCacheHit==='false'?'tokens':null),
     cache:value=>{localSet('ag-pulse-cache-chip-mode',value);localSet('ag-pulse-inline-cache-hit',value==='tokens'?'false':'true');},
-    write:input=>window.agPulseHost.setPreferences(input),
+    write:writeHostPreferences,
     changed:()=>{for(const inst of instances)inst.onCacheChipModeChanged();hostSettings?.sync();},
   });
   const readBarColorsCache=()=>{try{const raw=localGet('ag-pulse-bar-colors');return raw?JSON.parse(raw):null;}catch{return null;}};
   const barColorsPref=language.connectBarColors({
     initial:readBarColorsCache(),
     cache:value=>localSet('ag-pulse-bar-colors',JSON.stringify(value)),
-    write:input=>window.agPulseHost.setPreferences(input),
+    write:writeHostPreferences,
     changed:()=>{for(const inst of instances)inst.onBarColorsChanged();hostSettings?.sync();},
   });
   const themeModePref=language.connectThemeMode({
     initial:localGet('ag-pulse-theme-mode'),
     cache:value=>localSet('ag-pulse-theme-mode',value),
-    write:input=>window.agPulseHost.setPreferences(input),
+    write:writeHostPreferences,
     changed:()=>{for(const inst of instances)inst.onThemeModeChanged();hostSettings?.sync();},
   });
   const panelThemePref=language.connectPanelTheme({
     initial:localGet('ag-pulse-panel-theme'),
     cache:value=>localSet('ag-pulse-panel-theme',value),
-    write:input=>window.agPulseHost.setPreferences(input),
+    write:writeHostPreferences,
     changed:()=>{hostSettings?.sync();},
   });
   const readPanelWallpaperCache=()=>{try{const raw=localGet('ag-pulse-panel-wallpaper');return raw?JSON.parse(raw):null;}catch{return null;}};
   const panelWallpaperPref=language.connectPanelWallpaper({
     initial:readPanelWallpaperCache(),
     cache:value=>localSet('ag-pulse-panel-wallpaper',JSON.stringify(value)),
-    write:input=>window.agPulseHost.setPreferences(input),
+    write:writeHostPreferences,
     changed:()=>{hostSettings?.sync();},
   });
   const cacheHitTone=language.connectCacheHitTone({
     initial:localGet('ag-pulse-cache-hit-tone'),
     cache:value=>localSet('ag-pulse-cache-hit-tone',value),
-    write:input=>window.agPulseHost.setPreferences(input),
+    write:writeHostPreferences,
     changed:()=>{for(const inst of instances)inst.onCacheHitToneChanged();hostSettings?.sync();},
   });
   const storedCacheHitTiers=localGet('ag-pulse-cache-hit-tiers');
   const cacheHitTiers=language.connectCacheHitTiers({
     initial:storedCacheHitTiers==='true'?true:storedCacheHitTiers==='false'?false:null,
     cache:value=>localSet('ag-pulse-cache-hit-tiers',value?'true':'false'),
-    write:input=>window.agPulseHost.setPreferences(input),
+    write:writeHostPreferences,
     changed:()=>{for(const inst of instances)inst.onCacheHitTiersChanged();hostSettings?.sync();},
   });
   const readBarPrefsCache=()=>{try{const raw=localGet('ag-pulse-bar-prefs');return raw?JSON.parse(raw):null;}catch{return null;}};
   const barPrefs=language.connectBarPreferences({
     initial:readBarPrefsCache(),cache:value=>localSet('ag-pulse-bar-prefs',JSON.stringify(value)),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onBarPrefsChanged();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onBarPrefsChanged();hostSettings?.sync();},
   });
   const stripMode=language.connectStripMode({
     initial:localGet('ag-pulse-strip-mode'),cache:value=>localSet('ag-pulse-strip-mode',value),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onStripModeChanged();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onStripModeChanged();hostSettings?.sync();},
   });
   const barPlacement=language.connectBarPlacement({
     initial:localGet('ag-pulse-bar-placement'),cache:value=>localSet('ag-pulse-bar-placement',value),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onBarPlacementChanged();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onBarPlacementChanged();hostSettings?.sync();},
   });
   const barVisualStyle=language.connectBarVisualStyle({
     initial:localGet('ag-pulse-bar-visual-style'),cache:value=>localSet('ag-pulse-bar-visual-style',value),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onBarVisualStyleChanged();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onBarVisualStyleChanged();hostSettings?.sync();},
   });
   const storedBarGithub=localGet('ag-pulse-bar-github');
   const barGithub=language.connectBarGithub({
     initial:storedBarGithub==='false'?false:storedBarGithub==='true'?true:null,
     cache:value=>localSet('ag-pulse-bar-github',value?'true':'false'),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onBarPrefsChanged();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onBarPrefsChanged();hostSettings?.sync();},
   });
   const storedTurnFooter=localGet('ag-pulse-turn-footer');
   const turnFooter=language.connectTurnFooter({
     initial:storedTurnFooter==='false'?false:storedTurnFooter==='true'?true:null,
     cache:value=>localSet('ag-pulse-turn-footer',value?'true':'false'),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onTurnFooterChanged?.();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onTurnFooterChanged?.();hostSettings?.sync();},
   });
   const storedSidebarDashboard=localGet('ag-pulse-sidebar-dashboard');
   const sidebarDashboard=language.connectSidebarDashboard({
     initial:storedSidebarDashboard==='false'?false:storedSidebarDashboard==='true'?true:null,
     cache:value=>localSet('ag-pulse-sidebar-dashboard',value?'true':'false'),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{hostSettings?.sync();},
   });
   const storedQuotaFetch=localGet('ag-pulse-quota-fetch');
   const quotaFetch=language.connectQuotaFetch({
     initial:storedQuotaFetch==='false'?false:storedQuotaFetch==='true'?true:null,
     cache:value=>localSet('ag-pulse-quota-fetch',value?'true':'false'),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onQuotaFetchChanged?.();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onQuotaFetchChanged?.();hostSettings?.sync();},
   });
   const storedLiveSessions=localGet('ag-pulse-live-sessions');
   const liveSessions=language.connectLiveSessions({
     initial:storedLiveSessions==='false'?false:storedLiveSessions==='true'?true:null,
     cache:value=>localSet('ag-pulse-live-sessions',value?'true':'false'),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onLiveSessionsChanged?.();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onLiveSessionsChanged?.();hostSettings?.sync();},
   });
   const storedQuotaForecast=localGet('ag-pulse-quota-forecast');
   const quotaForecast=language.connectQuotaForecast({
     initial:storedQuotaForecast==='true'?true:storedQuotaForecast==='false'?false:null,
     cache:value=>localSet('ag-pulse-quota-forecast',value?'true':'false'),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onQuotaForecastChanged?.();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onQuotaForecastChanged?.();hostSettings?.sync();},
   });
   const storedHandoff=localGet('ag-pulse-handoff');
   const handoff=language.connectHandoff({
     initial:storedHandoff==='false'?false:storedHandoff==='true'?true:null,
     cache:value=>localSet('ag-pulse-handoff',value?'true':'false'),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onHandoffChanged?.();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onHandoffChanged?.();hostSettings?.sync();},
   });
   const storedHandoffSkill=localGet('ag-pulse-handoff-skill');
   const handoffSkill=language.connectHandoffSkill({
     initial:storedHandoffSkill==='false'?false:storedHandoffSkill==='true'?true:null,
     cache:value=>localSet('ag-pulse-handoff-skill',value?'true':'false'),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onHandoffChanged?.();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onHandoffChanged?.();hostSettings?.sync();},
   });
   const storedAccountSwitcher=localGet('ag-pulse-account-switcher');
   const accountSwitcher=language.connectAccountSwitcher({
     initial:storedAccountSwitcher==='true'?true:storedAccountSwitcher==='false'?false:null,
     cache:value=>localSet('ag-pulse-account-switcher',value?'true':'false'),
-    write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onAccountSwitcherChanged?.();hostSettings?.sync();},
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onAccountSwitcherChanged?.();hostSettings?.sync();},
   });
   async function syncHostUiLocalizationState(){
     if(disposed||!hostI18n)return;
@@ -222,17 +228,27 @@ module.exports = function installAgPulseInlineWidget() {
     if(!disposed&&epoch===hostI18nEpoch&&hostUiLocalization.enabled)hostI18n.setEnabled(true);
   }
   if(hostUiLocalization.enabled)void syncHostUiLocalizationState();
-  function syncGuide(value){speedStyle.sync(value);usageScope.sync(value);quotaDisplay.sync(value);hostUiLocalization.sync(value);inlineCacheHit.sync(value);cacheChipMode.sync(value);barColorsPref.sync(value);themeModePref.sync(value);panelThemePref.sync(value);panelWallpaperPref.sync(value);cacheHitTone.sync(value);cacheHitTiers.sync(value);barPrefs.sync(value);stripMode.sync(value);barPlacement.sync(value);barVisualStyle.sync(value);barGithub.sync(value);turnFooter.sync(value);sidebarDashboard.sync(value);quotaFetch.sync(value);liveSessions.sync(value);quotaForecast.sync(value);handoff.sync(value);handoffSkill.sync(value);accountSwitcher.sync(value);if(value?.languageGuideDismissed===true)guideDismissed=true;if(value?.usageGuideDismissed===true){usageGuideDismissed=true;for(const inst of instances)inst.syncUsageGuide();}hostSettings?.sync();}
+  function syncGuide(value){if(value&&typeof value==='object'&&!value.error){latestHostPrefs=Number.isInteger(value.revision)?value:(latestHostPrefs?{...latestHostPrefs,...value}:value);}speedStyle.sync(value);usageScope.sync(value);quotaDisplay.sync(value);hostUiLocalization.sync(value);inlineCacheHit.sync(value);cacheChipMode.sync(value);barColorsPref.sync(value);themeModePref.sync(value);panelThemePref.sync(value);panelWallpaperPref.sync(value);cacheHitTone.sync(value);cacheHitTiers.sync(value);barPrefs.sync(value);stripMode.sync(value);barPlacement.sync(value);barVisualStyle.sync(value);barGithub.sync(value);turnFooter.sync(value);sidebarDashboard.sync(value);quotaFetch.sync(value);liveSessions.sync(value);quotaForecast.sync(value);handoff.sync(value);handoffSkill.sync(value);accountSwitcher.sync(value);if(value?.languageGuideDismissed===true)guideDismissed=true;if(value?.usageGuideDismissed===true){usageGuideDismissed=true;for(const inst of instances)inst.syncUsageGuide();}hostSettings?.sync();}
   window.__agPulseOnPreferences=value=>{if(!disposed&&value&&!value.error){syncGuide(value);preferences.sync(value);hostSettings?.sync();}};
   const preferences=language.connectPreferences({
     read:async()=>{const value=await window.agPulseHost.getPreferences();syncGuide(value);return value;},
-    write:async input=>{const value=await window.agPulseHost.setPreferences(input);syncGuide(value);return value;},
+    write:async input=>{const value=await writeHostPreferences(input);syncGuide(value);return value;},
     cache:value=>localSet('ag-pulse-language',value),changed:()=>{for(const inst of instances)inst.onLocaleChanged();hostSettings?.sync();},
   });
   hostSettings=typeof window.__agPulseHostSettingsFactory==='function'?window.__agPulseHostSettingsFactory({
     language,theme,preferences,barPrefs,barColorsPref,themeModePref,panelThemePref,panelWallpaperPref,cacheHitTone,cacheHitTiers,inlineCacheHit,cacheChipMode,quotaDisplay,speedStyle,hostUiLocalization,stripMode,barPlacement,barVisualStyle,barGithub,turnFooter,sidebarDashboard,quotaFetch,liveSessions,quotaForecast,handoff,handoffSkill,accountSwitcher,
     accounts:typeof window.agPulseHost?.accounts==='function'?input=>window.agPulseHost.accounts(input):null,
     onNavigateConversation:cid=>navigateConversationById(cid),
+    getHostPreferences:()=>latestHostPrefs,
+    onPanelPreferences:patch=>{
+      if(disposed||!patch||typeof patch!=='object'||!Object.keys(patch).length)return;
+      const optimistic={...(latestHostPrefs||{}),...patch,revision:Math.max(Date.now(),(latestHostPrefs?.revision||0)+1)};
+      syncGuide(optimistic);
+      if(['en','zh-CN','zh-TW'].includes(patch.language))preferences.sync(optimistic);
+      void writeHostPreferences(patch).then(saved=>{
+        if(!disposed&&saved&&!saved.error){syncGuide(saved);preferences.sync(saved);}
+      }).catch(()=>{});
+    },
     panelUrl:typeof window.__agPulsePanelUrl==='string'?window.__agPulsePanelUrl:'',
     version:typeof window.__agPulseVersion==='string'?window.__agPulseVersion:'',
     allowNested:window.__agPulseAllowNested===true,

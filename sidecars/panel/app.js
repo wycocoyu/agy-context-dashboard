@@ -59,6 +59,47 @@ if (!host) document.body.classList.add('standalone');
 const transportFetch=(url,init)=>(host?.fetch?host.fetch.bind(host):fetch)(url,init);
 let usageDashboard=null;
 let handoffPref=null,handoffSkillPref=null;
+let serverPreferencesState=null,pendingHostPreferences=null,hostBridgeWriteInFlight=0;
+const BRIDGE_PANEL_THEMES=['host','tokyo-night','catppuccin','nord','warm-paper','matcha'];
+const BRIDGE_WALLPAPER_PRESETS=['aurora','dawn','nebula','paper-grain'];
+const BRIDGE_BAR_COLOR_KEYS=['speed','token','quota','context','cacheHit','cacheHitHigh','cacheHitMid','cacheHitLow','cacheHitCold'];
+const extractBridgeablePreferences=(raw)=>{
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
+  const out={};
+  if(['en','zh-CN','zh-TW'].includes(raw.language))out.language=raw.language;
+  if(['minimal','bolt'].includes(raw.speedStyle))out.speedStyle=raw.speedStyle;
+  if(['both','auto','compact','weekly'].includes(raw.quotaDisplay))out.quotaDisplay=raw.quotaDisplay;
+  if(typeof raw.hostUiLocalization==='boolean')out.hostUiLocalization=raw.hostUiLocalization;
+  if(['auto','light','dark'].includes(raw.themeMode))out.themeMode=raw.themeMode;
+  if(BRIDGE_PANEL_THEMES.includes(raw.panelTheme))out.panelTheme=raw.panelTheme;
+  if(raw.panelWallpaper&&typeof raw.panelWallpaper==='object'&&!Array.isArray(raw.panelWallpaper)){
+    const wp=raw.panelWallpaper;
+    if(wp.type==='none'||(wp.type==='preset'&&BRIDGE_WALLPAPER_PRESETS.includes(wp.id))){
+      out.panelWallpaper={
+        type:wp.type,
+        ...(wp.type==='preset'?{id:wp.id}:{}),
+        ...(typeof wp.scrim==='number'&&Number.isFinite(wp.scrim)?{scrim:wp.scrim}:{}),
+        ...(typeof wp.blur==='number'&&Number.isFinite(wp.blur)?{blur:wp.blur}:{}),
+        ...(typeof wp.cardOpacity==='number'&&Number.isFinite(wp.cardOpacity)?{cardOpacity:wp.cardOpacity}:{}),
+        rev:Number.isSafeInteger(wp.rev)&&wp.rev>=0?wp.rev:0,
+      };
+    }
+  }
+  if(raw.barColors&&typeof raw.barColors==='object'&&!Array.isArray(raw.barColors)){
+    const colors={};
+    for(const k of BRIDGE_BAR_COLOR_KEYS){
+      const val=raw.barColors[k];
+      if(typeof val==='string'&&/^#[0-9a-fA-F]{6}$/.test(val.trim()))colors[k]=val.trim().toLowerCase();
+    }
+    out.barColors=colors;
+  }
+  if(['local','account'].includes(raw.usageScope))out.usageScope=raw.usageScope;
+  if(typeof raw.handoff==='boolean')out.handoff=raw.handoff;
+  if(typeof raw.handoffSkill==='boolean')out.handoffSkill=raw.handoffSkill;
+  if(raw.languageGuideDismissed===true)out.languageGuideDismissed=true;
+  if(raw.usageGuideDismissed===true)out.usageGuideDismissed=true;
+  return out;
+};
 const syncUsageGuide=value=>{
   if(value?.usageGuideDismissed===true){
     usageGuideDismissed=true;
@@ -69,11 +110,20 @@ const syncUsageGuide=value=>{
     handoffSkillPref?.sync(value);
   }
 };
-const preferenceRequest=async(input)=>{
+let flushPendingHostPreferences=()=>{};
+const preferenceRequest=async(input,options={})=>{
+  const fromHostBridge=options?.fromHostBridge===true;
   const response=await transportFetch('/api/preferences',input?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}:{cache:'no-store'});
   if(!response.ok)throw new Error('Preferences unavailable');
   const saved=await response.json();
+  if(saved&&typeof saved==='object'&&!saved.error){
+    serverPreferencesState=saved;
+  }
   syncUsageGuide(saved);
+  if(input&&!fromHostBridge&&window.parent&&window.parent!==window){
+    try{window.parent.postMessage({type:'ag-pulse-preferences-updated',patch:input,preferences:saved},'*');}catch{}
+  }
+  if(!input)flushPendingHostPreferences();
   return saved;
 };
 const connectPreferences=()=>language.connectPreferences({read:()=>preferenceRequest(),write:preferenceRequest,
@@ -105,6 +155,48 @@ handoffPref=language.connectHandoff({initial:storedHandoffPref==='false'?false:s
 const storedHandoffSkillPref=localGet('ag-pulse-handoff-skill');
 handoffSkillPref=language.connectHandoffSkill({initial:storedHandoffSkillPref==='false'?false:storedHandoffSkillPref==='true'?true:null,cache:value=>localSet('ag-pulse-handoff-skill',value?'true':'false'),write:preferenceRequest,
   changed:()=>{syncHandoffVisibility();}});
+const applyFullPreferencesSnapshot=snap=>{
+  if(!snap||typeof snap!=='object'||snap.error)return;
+  serverPreferencesState=snap;
+  didSyncUsageScope=true;
+  syncUsageGuide(snap);
+  preferences.sync(snap);
+  speedStyle.sync(snap);
+  hostUiLocalization.sync(snap);
+  barColorsPref.sync(snap);
+  themeModePref.sync(snap);
+  panelThemePref.sync(snap);
+  panelWallpaperPref.sync(snap);
+  usageScope.sync(snap);
+};
+const syncHostPreferencesIntoPanel=rawPrefs=>{
+  const incoming=extractBridgeablePreferences(rawPrefs);
+  if(!Object.keys(incoming).length)return;
+  if(!serverPreferencesState){
+    pendingHostPreferences=incoming;
+    return;
+  }
+  const diff={};
+  for(const [key,val]of Object.entries(incoming)){
+    const cur=key==='hostUiLocalization'?Boolean(serverPreferencesState.hostUiLocalization):(serverPreferencesState[key]??null);
+    if(JSON.stringify(cur)!==JSON.stringify(val))diff[key]=val;
+  }
+  if(!Object.keys(diff).length)return;
+  const optimistic={...serverPreferencesState,...diff,revision:Math.max(Date.now(),(serverPreferencesState.revision||0)+1)};
+  applyFullPreferencesSnapshot(optimistic);
+  hostBridgeWriteInFlight++;
+  void preferenceRequest(diff,{fromHostBridge:true}).then(saved=>{
+    applyFullPreferencesSnapshot(saved);
+  }).catch(()=>{}).finally(()=>{
+    hostBridgeWriteInFlight=Math.max(0,hostBridgeWriteInFlight-1);
+  });
+};
+flushPendingHostPreferences=()=>{
+  if(!pendingHostPreferences||!serverPreferencesState)return;
+  const queued=pendingHostPreferences;
+  pendingHostPreferences=null;
+  syncHostPreferencesIntoPanel(queued);
+};
 const usageFactory=typeof createUsageDashboard==='function'?createUsageDashboard:window.__agPulseUsageFactory;
 const usagePanelRoot=$('usage-panel-view');
 if(usageFactory&&usagePanelRoot){
@@ -3565,7 +3657,7 @@ function refresh(force = false, {usageSync=false}={}) {
     const preservedUsage = reqScopeEpoch !== scopeRequestEpoch && snapshot?.usage ? snapshot.usage : value.usage;
     snapshot = preservedUsage === value.usage ? value : {...value, usage: preservedUsage};
     if(Object.hasOwn(value,'theme'))themeController.setHostTheme(value.theme);
-    if(value.preferences){didSyncUsageScope=true;syncUsageGuide(value.preferences);preferences.sync(value.preferences);speedStyle.sync(value.preferences);hostUiLocalization.sync(value.preferences);barColorsPref.sync(value.preferences);themeModePref.sync(value.preferences);panelThemePref.sync(value.preferences);panelWallpaperPref.sync(value.preferences);usageScope.sync(value.preferences);}
+    if(value.preferences&&!hostBridgeWriteInFlight&&!pendingHostPreferences){applyFullPreferencesSnapshot(value.preferences);}
     serverOffset = Date.parse(value.serverTime) - Date.now();
     if (!Number.isFinite(serverOffset)) serverOffset = 0;
     render();
@@ -3793,6 +3885,12 @@ window.addEventListener('message', event => {
     setAppearancePopoverOpen(true);
     return;
   }
+  if (payload.type === 'ag-pulse-host-preferences') {
+    if (window.parent && window.parent !== window && event?.source === window.parent) {
+      syncHostPreferencesIntoPanel(payload.preferences);
+    }
+    return;
+  }
   if (payload.type !== 'ag-pulse-inspect-conversation') return;
   const hostCid = _parseGuid(payload.hostConversationId);
   if (hostCid) hostConversationId = hostCid;
@@ -3863,6 +3961,9 @@ localize();
 showCard(_initialInspectParam ? 'cache' : 'speed');
 renderSessionContextBar();
 try{if(new URLSearchParams(location.search).get('openAppearance')==='1')setAppearancePopoverOpen(true);}catch{}
+if(window.parent&&window.parent!==window){
+  try{window.parent.postMessage({type:'ag-pulse-panel-ready'},'*');}catch{}
+}
 refresh();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initPanel,{once:true});

@@ -1247,3 +1247,148 @@ test('host-settings refreshes dashboard iframe src when Remote SSH sidecar ifram
     `plugin://antigravity-pulse--panel-46649/?token=remote_tok&conversationId=${hostCid}&hostNav=1`
   );
 });
+
+test('host-settings bridges shared preferences bidirectionally with trusted Remote SSH panel iframes without echo loops', async t => {
+  const { doc, win, MO, El } = createMinimalDom();
+  const winListeners = new Map();
+  win.top = win;
+  win.location = { pathname: '/c/11111111-2222-3333-4444-555555555555', origin: 'https://127.0.0.1:34871' };
+  win.addEventListener = (type, fn) => {
+    if (!winListeners.has(type)) winListeners.set(type, new Set());
+    winListeners.get(type).add(fn);
+  };
+  win.removeEventListener = (type, fn) => {
+    winListeners.get(type)?.delete(fn);
+  };
+  win.dispatchEvent = ev => {
+    for (const fn of [...(winListeners.get(ev.type) || [])]) fn(ev);
+  };
+
+  const ctrls = makeControllers();
+  t.after(() => ctrls.dispose());
+
+  const split = new El('div');
+  split.setAttribute('data-testid', 'sidebar-split');
+  const sidebar = new El('nav');
+  sidebar.setAttribute('role', 'navigation');
+  const navItems = new El('div');
+  navItems.setAttribute('data-testid', 'sidebar-navigation-items');
+  const navCustomizations = new El('a');
+  navCustomizations.setAttribute('href', '/customizations');
+  navItems.appendChild(navCustomizations);
+  sidebar.appendChild(navItems);
+  const contentPane = new El('div');
+  contentPane.appendChild(new El('div'));
+  split.appendChild(sidebar);
+  split.appendChild(contentPane);
+  doc.body.appendChild(split);
+
+  const otherMessages = [];
+  const otherFrameWin = { postMessage: msg => otherMessages.push(msg) };
+  const otherSidecar = new El('iframe');
+  otherSidecar.setAttribute('data-testid', 'sidecar-iframe');
+  otherSidecar.setAttribute('src', 'plugin://other-plugin--panel-12345/?token=other_tok');
+  otherSidecar.contentWindow = otherFrameWin;
+  doc.body.appendChild(otherSidecar);
+
+  const remoteSidecarMessages = [];
+  const remoteSidecarWin = { postMessage: msg => remoteSidecarMessages.push(msg) };
+  const remoteSidecar = new El('iframe');
+  remoteSidecar.setAttribute('data-testid', 'sidecar-iframe');
+  remoteSidecar.setAttribute('src', 'plugin://antigravity-pulse--panel-46649/?token=remote_tok');
+  remoteSidecar.contentWindow = remoteSidecarWin;
+  doc.body.appendChild(remoteSidecar);
+
+  let hostPrefs = null;
+  const receivedPatches = [];
+  let hs = null;
+  hs = createHostSettings({
+    ...ctrls,
+    panelUrl: 'plugin://antigravity-pulse--panel-29925/?token=local_tok',
+    version: '1.0.24',
+    getHostPreferences: () => hostPrefs,
+    onPanelPreferences: patch => {
+      receivedPatches.push(patch);
+      hostPrefs = { ...(hostPrefs || {}), ...patch, revision: (hostPrefs?.revision || 0) + 1 };
+      hs.sync();
+    },
+    document: doc,
+    window: win,
+    MutationObserver: MO,
+  });
+  t.after(() => hs.dispose());
+
+  // Before local host preferences finish hydrating, zero uninitialized defaults are pushed
+  assert.equal(remoteSidecarMessages.length, 0);
+
+  // Hydrate local preferences (including custom wallpaper that must NOT cross bridge)
+  hostPrefs = {
+    language: 'zh-CN',
+    speedStyle: 'minimal',
+    panelTheme: 'tokyo-night',
+    panelWallpaper: { type: 'custom', scrim: 68, blur: 4, cardOpacity: 82, rev: 3 },
+    revision: 10,
+  };
+  hs.sync();
+  assert.equal(remoteSidecarMessages.length, 1);
+  assert.deepEqual(remoteSidecarMessages[0], {
+    type: 'ag-pulse-host-preferences',
+    preferences: {
+      language: 'zh-CN',
+      speedStyle: 'minimal',
+      hostUiLocalization: false,
+      panelTheme: 'tokyo-night',
+    },
+  });
+  assert.equal(otherMessages.length, 0, 'unrelated plugin iframes must never receive host preferences');
+
+  // Repeated sync() without state change sends zero duplicate postMessages
+  hs.sync();
+  assert.equal(remoteSidecarMessages.length, 1);
+
+  // Open left-nav dashboard iframe so two trusted panel iframes exist simultaneously
+  navItems.querySelector('[data-testid="sidebar-nav-item-antigravity-pulse"]').click();
+  const dashFrame = contentPane.querySelector('[data-ag-pulse-dashboard-frame="true"]');
+  const dashMessages = [];
+  const dashFrameWin = { postMessage: msg => dashMessages.push(msg) };
+  dashFrame.contentWindow = dashFrameWin;
+  dashFrame.dispatchEvent('load');
+  assert.equal(dashMessages.length, 1);
+  assert.equal(dashMessages[0].type, 'ag-pulse-host-preferences');
+
+  // Spoofed or unrelated iframe preference updates must be rejected
+  win.dispatchEvent({
+    type: 'message',
+    source: {},
+    data: { type: 'ag-pulse-preferences-updated', patch: { hostUiLocalization: true } },
+  });
+  win.dispatchEvent({
+    type: 'message',
+    source: otherFrameWin,
+    data: { type: 'ag-pulse-preferences-updated', patch: { hostUiLocalization: true } },
+  });
+  assert.deepEqual(receivedPatches, []);
+
+  // Clicking 汉 inside dashFrame updates host preferences, syncs sibling sidecar-iframe, and does NOT echo back to dashFrame
+  win.dispatchEvent({
+    type: 'message',
+    source: dashFrameWin,
+    data: {
+      type: 'ag-pulse-preferences-updated',
+      patch: {
+        hostUiLocalization: true,
+        panelWallpaper: { type: 'custom', rev: 9 },
+        evilKey: 'ignored',
+      },
+    },
+  });
+  assert.deepEqual(receivedPatches, [{ hostUiLocalization: true }]);
+  assert.equal(dashMessages.length, 1, 'sender iframe must not receive echo message');
+  assert.equal(remoteSidecarMessages.length, 2, 'sibling sidecar-iframe must receive updated hostUiLocalization');
+  assert.equal(remoteSidecarMessages[1].preferences.hostUiLocalization, true);
+
+  // ag-pulse-panel-ready handshake re-pushes current host preferences
+  win.dispatchEvent({ type: 'message', source: dashFrameWin, data: { type: 'ag-pulse-panel-ready' } });
+  assert.equal(dashMessages.length, 2);
+  assert.equal(dashMessages[1].preferences.hostUiLocalization, true);
+});

@@ -30,6 +30,8 @@ module.exports = function createHostSettings({
   accountSwitcher = null,
   accounts = null,
   onNavigateConversation = null,
+  getHostPreferences = null,
+  onPanelPreferences = null,
   panelUrl = '',
   version = '',
   allowNested = false,
@@ -46,6 +48,9 @@ module.exports = function createHostSettings({
   const PANEL_PLUGIN_URL_PREFIX = 'plugin://antigravity-pulse--panel-';
   const PRESET_SWATCHES = ['#315fc4', '#0284c7', '#7c3aed', '#16a34a', '#d97706', '#d97757'];
   const CHIP_NAMES = { speed: 'barChipSpeed', cache: 'barChipCache', quota: 'barChipQuota', context: 'barChipContext' };
+  const VALID_PANEL_THEMES = ['host', 'tokyo-night', 'catppuccin', 'nord', 'warm-paper', 'matcha'];
+  const VALID_WALLPAPER_PRESETS = ['aurora', 'dawn', 'nebula', 'paper-grain'];
+  const BAR_COLOR_KEYS = ['speed', 'token', 'quota', 'context', 'cacheHit', 'cacheHitHigh', 'cacheHitMid', 'cacheHitLow', 'cacheHitCold'];
   const t = (key, vars) => (typeof language?.t === 'function' ? language.t(key, vars) : key);
 
   let disposed = false;
@@ -75,7 +80,8 @@ module.exports = function createHostSettings({
   let sidebarClickHandler = null;
   let windowPopstateHandler = null;
   let windowKeydownHandler = null;
-  let windowMessageHandler = null;
+  let activePreferenceSender = null;
+  const pushedPrefsByWindow = typeof WeakMap === 'function' ? new WeakMap() : null;
   let observer = null;
   let scanFrame = null;
   let lastSig = '';
@@ -581,6 +587,89 @@ module.exports = function createHostSettings({
     return frame.getAttribute?.('data-ag-pulse-dashboard-frame') === 'true';
   }
 
+  function extractBridgeablePreferences(raw, { includeDefaultHostI18n = false } = {}) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out = {};
+    if (['en', 'zh-CN', 'zh-TW'].includes(raw.language)) out.language = raw.language;
+    if (['minimal', 'bolt'].includes(raw.speedStyle)) out.speedStyle = raw.speedStyle;
+    if (['both', 'auto', 'compact', 'weekly'].includes(raw.quotaDisplay)) out.quotaDisplay = raw.quotaDisplay;
+    if (typeof raw.hostUiLocalization === 'boolean') out.hostUiLocalization = raw.hostUiLocalization;
+    else if (includeDefaultHostI18n) out.hostUiLocalization = false;
+    if (['auto', 'light', 'dark'].includes(raw.themeMode)) out.themeMode = raw.themeMode;
+    if (VALID_PANEL_THEMES.includes(raw.panelTheme)) out.panelTheme = raw.panelTheme;
+    if (raw.panelWallpaper && typeof raw.panelWallpaper === 'object' && !Array.isArray(raw.panelWallpaper)) {
+      const wp = raw.panelWallpaper;
+      if (wp.type === 'none' || (wp.type === 'preset' && VALID_WALLPAPER_PRESETS.includes(wp.id))) {
+        out.panelWallpaper = {
+          type: wp.type,
+          ...(wp.type === 'preset' ? { id: wp.id } : {}),
+          ...(typeof wp.scrim === 'number' && Number.isFinite(wp.scrim) ? { scrim: wp.scrim } : {}),
+          ...(typeof wp.blur === 'number' && Number.isFinite(wp.blur) ? { blur: wp.blur } : {}),
+          ...(typeof wp.cardOpacity === 'number' && Number.isFinite(wp.cardOpacity) ? { cardOpacity: wp.cardOpacity } : {}),
+          rev: Number.isSafeInteger(wp.rev) && wp.rev >= 0 ? wp.rev : 0,
+        };
+      }
+    }
+    if (raw.barColors && typeof raw.barColors === 'object' && !Array.isArray(raw.barColors)) {
+      const colors = {};
+      for (const k of BAR_COLOR_KEYS) {
+        const val = raw.barColors[k];
+        if (typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val.trim())) {
+          colors[k] = val.trim().toLowerCase();
+        }
+      }
+      out.barColors = colors;
+    }
+    if (['local', 'account'].includes(raw.usageScope)) out.usageScope = raw.usageScope;
+    if (typeof raw.handoff === 'boolean') out.handoff = raw.handoff;
+    if (typeof raw.handoffSkill === 'boolean') out.handoffSkill = raw.handoffSkill;
+    if (raw.languageGuideDismissed === true) out.languageGuideDismissed = true;
+    if (raw.usageGuideDismissed === true) out.usageGuideDismissed = true;
+    return out;
+  }
+
+  function listPanelFrameWindows() {
+    const out = [];
+    if (dashFrameEl?.contentWindow) out.push(dashFrameEl.contentWindow);
+    const frames = doc?.querySelectorAll?.('iframe[src]')
+      || doc?.documentElement?.querySelectorAll?.('iframe[src]')
+      || [];
+    for (const frame of frames) {
+      if (isOwnDashboardFrame(frame) || frame.isConnected === false) continue;
+      const src = frame.getAttribute?.('src') || '';
+      if (!src.startsWith(PANEL_PLUGIN_URL_PREFIX)) continue;
+      if (frame.contentWindow && !out.includes(frame.contentWindow)) out.push(frame.contentWindow);
+    }
+    return out;
+  }
+
+  function isTrustedPanelWindow(sourceWin) {
+    return Boolean(sourceWin) && listPanelFrameWindows().includes(sourceWin);
+  }
+
+  function pushHostPreferencesToPanels({ targetWin = null, excludeWin = null, force = false } = {}) {
+    if (disposed || typeof getHostPreferences !== 'function') return;
+    const raw = getHostPreferences();
+    if (!raw || typeof raw !== 'object' || raw.error) return;
+    const prefs = extractBridgeablePreferences(raw, { includeDefaultHostI18n: true });
+    if (!Object.keys(prefs).length) return;
+    const serialized = JSON.stringify(prefs);
+    const skipped = excludeWin || activePreferenceSender;
+    const targets = targetWin ? (isTrustedPanelWindow(targetWin) ? [targetWin] : []) : listPanelFrameWindows();
+    for (const frameWin of targets) {
+      if (!frameWin) continue;
+      if (frameWin === skipped) {
+        pushedPrefsByWindow?.set(frameWin, serialized);
+        continue;
+      }
+      if (!force && pushedPrefsByWindow?.get(frameWin) === serialized) continue;
+      try {
+        frameWin.postMessage?.({ type: 'ag-pulse-host-preferences', preferences: prefs }, '*');
+        pushedPrefsByWindow?.set(frameWin, serialized);
+      } catch {}
+    }
+  }
+
   // Remote SSH windows only register their remote sidecar's plugin:// port, not the local CDP-injected panelUrl.
   function resolvePanelBaseUrl() {
     const frames = doc?.querySelectorAll?.('iframe[src]')
@@ -696,6 +785,7 @@ module.exports = function createHostSettings({
     dashFrameEl.addEventListener('load', () => {
       dashFrameLoaded = true;
       flushPendingInspectMessage();
+      pushHostPreferencesToPanels({ targetWin: dashFrameEl?.contentWindow, force: true });
     });
     dashWrapEl.appendChild(dashFrameEl);
     dashFrameSrc = '';
@@ -2587,12 +2677,10 @@ module.exports = function createHostSettings({
     if (typeof win?.removeEventListener === 'function') {
       if (windowPopstateHandler) win.removeEventListener('popstate', windowPopstateHandler);
       if (windowKeydownHandler) win.removeEventListener('keydown', windowKeydownHandler);
-      if (windowMessageHandler) win.removeEventListener('message', windowMessageHandler);
     }
     sidebarClickHandler = null;
     windowPopstateHandler = null;
     windowKeydownHandler = null;
-    windowMessageHandler = null;
     deactivate();
     if (panelThemeController) {
       panelThemeController.dispose?.();
@@ -2698,6 +2786,7 @@ module.exports = function createHostSettings({
       mountedCustomizations = nextCustomizations;
       insertNavBtn(mountedNavContainer, nextCustomizations);
       syncActiveContentPane(mountedSidebar);
+      pushHostPreferencesToPanels();
       return;
     }
     const { customizations, anchor, navContainer } = findNavContainer();
@@ -2714,6 +2803,7 @@ module.exports = function createHostSettings({
       mountedCustomizations = customizations || null;
       insertNavBtn(navContainer, anchor || customizations);
       syncActiveContentPane(sidebar);
+      pushHostPreferencesToPanels();
       return;
     }
     if (mountedSidebar && (mountedSidebar !== sidebar || mountedNavContainer !== navContainer)) {
@@ -2789,20 +2879,46 @@ module.exports = function createHostSettings({
         if (accountState.data?.activeLogin) return;
         deactivate();
       };
-      windowMessageHandler = event => {
-        if (disposed || !dashFrameEl || event?.source !== dashFrameEl.contentWindow) return;
-        const payload = event?.data;
-        if (!payload || typeof payload !== 'object' || payload.type !== 'ag-pulse-navigate-conversation') return;
-        const rawCid = typeof payload.conversationId === 'string' ? payload.conversationId.trim().toLowerCase() : '';
-        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawCid)) return;
-        if (typeof onNavigateConversation === 'function') {
-          onNavigateConversation(rawCid);
-        }
-      };
       win.addEventListener('popstate', windowPopstateHandler);
       win.addEventListener('keydown', windowKeydownHandler);
-      win.addEventListener('message', windowMessageHandler);
     }
+    pushHostPreferencesToPanels();
+  }
+
+  const panelBridgeMessageHandler = event => {
+    if (disposed || !isTrustedPanelWindow(event?.source)) return;
+    const payload = event?.data;
+    if (!payload || typeof payload !== 'object') return;
+    if (payload.type === 'ag-pulse-navigate-conversation') {
+      if (!dashFrameEl || event.source !== dashFrameEl.contentWindow) return;
+      const rawCid = typeof payload.conversationId === 'string' ? payload.conversationId.trim().toLowerCase() : '';
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawCid)) return;
+      if (typeof onNavigateConversation === 'function') {
+        onNavigateConversation(rawCid);
+      }
+      return;
+    }
+    if (payload.type === 'ag-pulse-panel-ready') {
+      pushHostPreferencesToPanels({ targetWin: event.source, force: true });
+      return;
+    }
+    if (payload.type === 'ag-pulse-preferences-updated') {
+      const patch = extractBridgeablePreferences(payload.patch);
+      if (!Object.keys(patch).length) return;
+      activePreferenceSender = event.source;
+      try {
+        if (typeof onPanelPreferences === 'function') {
+          onPanelPreferences(patch);
+        }
+      } finally {
+        activePreferenceSender = null;
+      }
+      pushHostPreferencesToPanels({ excludeWin: event.source });
+    }
+  };
+
+  if (typeof win?.addEventListener === 'function') {
+    win.addEventListener('message', panelBridgeMessageHandler);
   }
 
   const scheduleScan = () => {
@@ -2857,10 +2973,14 @@ module.exports = function createHostSettings({
       panelThemeController?.setThemeMode?.(themeModePref?.value || 'auto');
       panelThemeController?.setBarColors?.(barColorsPref?.colors || {});
       if (active) renderPanel();
+      pushHostPreferencesToPanels();
     },
     dispose() {
       if (disposed) return;
       disposed = true;
+      if (typeof win?.removeEventListener === 'function') {
+        win.removeEventListener('message', panelBridgeMessageHandler);
+      }
       clearAccountPoll();
       if (scanFrame !== null) {
         win?.cancelAnimationFrame?.(scanFrame);
