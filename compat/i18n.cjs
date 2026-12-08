@@ -25,7 +25,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       compositionSystemPrompt:'System prompt',compositionMcpTools:'MCP tools',compositionSubagents:'Subagents',compositionSubagentNotifications:'Subagent notifications',compositionSkills:'Skills',compositionPlugins:'Plugins',compositionRules:'Rules',compositionSystemTools:'System tools',compositionTools:'Tools',compositionChatMessages:'Chat messages',compositionCompactionSummary:'Compaction summary',
       compositionDrilldownCount:'{n} items',compositionDrilldownHint:'Hover to inspect items',
       handoffButton:'Handoff',handoffTitle:'Launch a new same-directory session with goal & model selection',handoffGoalTitle:'Handoff to new session',handoffGoalPlaceholder:'Enter goal (leave blank for Continue)',handoffDefaultGoal:'Continue',handoffModelLabel:'Model',handoffModelCurrent:'Current model',handoffThinkingEffort:'Thinking effort',handoffModelVariant:'Variant',handoffSendBtn:'Send to new session',handoffSending:'Creating session…',handoffCreated:'Sent to new same-directory session',handoffOpenNew:'Open session',handoffCopyLink:'Copy link',handoffCopiedLink:'Link copied',handoffCopyFallback:'Copy prompt',handoffFailed:'Could not launch new session',handoffGoalNote:'Directly creates and messages a new session in the same directory without touching the current chat.',handoffCloseLabel:'Close',handoffSkillSent:'Sent to new session',handoffSkillCopied:'Handoff prompt copied · Paste & send',waterlineTip:'Context {pct}% · Consider',waterlineDismiss:'Dismiss for this session',waterlineSettingsBtn:'Settings',waterlineSettingsTip:'Open Settings to disable Handoff & 80% context tips',
-      compositionViewList:'List',compositionViewBar:'Bar',compositionViewMap:'Map',compositionViewToggle:'Composition view',compositionValueToggle:'Switch composition values: percent / tokens / both',compositionValuePct:'Percent',compositionValueTokens:'Tokens',compositionValueBoth:'Both',compositionTopItems:'Top items',compositionCopyReport:'Copy /context',compositionCopied:'Copied',compositionCopyFailed:'Copy failed',compositionGroupRules:'Rules',compositionGroupSkills:'Skills',compositionGroupSubagents:'Subagents',compositionGroupMcpTools:'MCP tools',compositionExactTag:'exact',compositionEstimateTag:'estimate',compositionWindowShare:'{pct}% of window',avgCacheHitRate:'Avg cache hit rate',
+      compositionViewList:'List',compositionViewBar:'Bar',compositionViewPie:'Pie',compositionViewMap:'Map',compositionViewToggle:'Composition view',compositionValueToggle:'Switch composition values: percent / tokens / both',compositionValuePct:'Percent',compositionValueTokens:'Tokens',compositionValueBoth:'Both',compositionTopItems:'Top items',compositionCopyReport:'Copy /context',compositionCopied:'Copied',compositionCopyFailed:'Copy failed',compositionGroupRules:'Rules',compositionGroupSkills:'Skills',compositionGroupSubagents:'Subagents',compositionGroupMcpTools:'MCP tools',compositionExactTag:'exact',compositionEstimateTag:'estimate',compositionWindowShare:'{pct}% of window',avgCacheHitRate:'Avg cache hit rate',
       tokenBaseDrilldown:'Rules & skills config',tokenBaseCustomBudget:'Total config budget',tokenBaseSkillsToolsBudget:'Skills & MCP budget',tokenBaseRulesBudget:'Rules budget',tokenBaseTruncatedShort:'{n} truncated',tokenBaseTruncatedTitle:'{n} config entries exceeded budget and were truncated/demoted by AGY',tokenBaseEmpty:'No loaded config entries reported.',drilldownShowMore:'Show {n} more',drilldownShowLess:'Show less',
       trendTitle:'Context trend',trendBasis:'Per-request input tokens (uncached + cache read + cache write); dashed lines mark compaction/checkpoint events.',trendSample:'{n} requests',trendCompaction:'Compaction',trendCheckpoint:'Checkpoint',trendModeToggle:'Trend mode',trendModeTotal:'Total',trendModeDelta:'Delta',trendReclaimed:'-{tokens} reclaimed',trendRef200k:'200K ref',trendRef200kTitle:'200K long-context reference guide (informational only; not an official compaction threshold)',
       panelViewSwitch:'Panel view',panelViewSession:'Session',panelViewSessions:'Sessions',panelViewRequests:'Requests',panelViewActivity:'Daily/Weekly',panelViewModels:'By model',panelViewInsights:'Insights',panelResetSession:'Return to active session',
@@ -107,7 +107,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       compositionSystemPrompt:'系统提示词',compositionMcpTools:'MCP 工具',compositionSubagents:'子代理',compositionSubagentNotifications:'子代理通知',compositionSkills:'技能',compositionPlugins:'插件',compositionRules:'规则',compositionSystemTools:'系统工具',compositionTools:'内置工具',compositionChatMessages:'对话消息',compositionCompactionSummary:'压缩摘要',
       compositionDrilldownCount:'{n} 项',compositionDrilldownHint:'悬停查看明细',
       handoffButton:'移交新会话',handoffTitle:'输入目的与模型，直接发送到同目录新会话',handoffGoalTitle:'移交新会话',handoffGoalPlaceholder:'输入交接目的、留空默认为 继续',handoffDefaultGoal:'继续',handoffModelLabel:'目标模型',handoffModelCurrent:'跟随当前模型',handoffThinkingEffort:'思考深度',handoffModelVariant:'模式',handoffSendBtn:'发送到新会话',handoffSending:'正在创建新会话…',handoffCreated:'已发送到同目录新会话',handoffOpenNew:'打开新会话',handoffCopyLink:'复制链接',handoffCopiedLink:'已复制链接',handoffCopyFallback:'复制交接指令',handoffFailed:'创建新会话失败',handoffGoalNote:'直接创建同目录新会话并发送交接提示，不打扰当前会话。',handoffCloseLabel:'关闭',handoffSkillSent:'已发往新会话',handoffSkillCopied:'已复制移交指令 · 粘贴发送',waterlineTip:'上下文已达 {pct}% · 建议',waterlineDismiss:'本会话不再提示',waterlineSettingsBtn:'设置',waterlineSettingsTip:'前往设置关闭移交入口与 80% 上下文提示',
-      compositionViewList:'清单',compositionViewBar:'条形',compositionViewMap:'网格',compositionViewToggle:'构成视图',compositionValueToggle:'切换构成数值：百分比 / Token / 两者',compositionValuePct:'百分比',compositionValueTokens:'Token',compositionValueBoth:'两者',compositionTopItems:'Top 占用项',compositionCopyReport:'复制 /context',compositionCopied:'已复制',compositionCopyFailed:'复制失败',compositionGroupRules:'规则',compositionGroupSkills:'技能',compositionGroupSubagents:'子代理',compositionGroupMcpTools:'MCP 工具',compositionExactTag:'精确',compositionEstimateTag:'估算',compositionWindowShare:'占窗口 {pct}%',avgCacheHitRate:'平均缓存命中率',
+      compositionViewList:'清单',compositionViewBar:'条形',compositionViewPie:'饼图',compositionViewMap:'网格',compositionViewToggle:'构成视图',compositionValueToggle:'切换构成数值：百分比 / Token / 两者',compositionValuePct:'百分比',compositionValueTokens:'Token',compositionValueBoth:'两者',compositionTopItems:'Top 占用项',compositionCopyReport:'复制 /context',compositionCopied:'已复制',compositionCopyFailed:'复制失败',compositionGroupRules:'规则',compositionGroupSkills:'技能',compositionGroupSubagents:'子代理',compositionGroupMcpTools:'MCP 工具',compositionExactTag:'精确',compositionEstimateTag:'估算',compositionWindowShare:'占窗口 {pct}%',avgCacheHitRate:'平均缓存命中率',
       tokenBaseDrilldown:'规则与技能配置',tokenBaseCustomBudget:'配置总预算',tokenBaseSkillsToolsBudget:'技能与工具预算',tokenBaseRulesBudget:'规则预算',tokenBaseTruncatedShort:'截断 {n} 项',tokenBaseTruncatedTitle:'已有 {n} 项规则或技能超预算被 AGY 静默降级/截断',tokenBaseEmpty:'暂无规则与技能配置明细。',drilldownShowMore:'展开其余 {n} 项',drilldownShowLess:'收起',
       trendTitle:'上下文趋势',trendBasis:'逐请求输入 Token（未缓存 + 缓存读 + 写）；虚线标记压缩/检查点事件。',trendSample:'{n} 次请求',trendCompaction:'压缩',trendCheckpoint:'检查点',trendModeToggle:'趋势口径',trendModeTotal:'总计',trendModeDelta:'增量',trendReclaimed:'回收 {tokens}',trendRef200k:'200K 参考',trendRef200kTitle:'200K 长上下文参考线（仅作量级参考，非官方压缩触发阈值）',
       panelViewSwitch:'面板视图',panelViewSession:'当前会话',panelViewSessions:'会话列表',panelViewRequests:'请求日志',panelViewActivity:'每日/每周活动',panelViewModels:'模型用量',panelViewInsights:'全局洞察',panelResetSession:'返回当前激活会话',
@@ -186,7 +186,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       compositionSystemPrompt:'系統提示詞',compositionMcpTools:'MCP 工具',compositionSubagents:'子代理',compositionSubagentNotifications:'子代理通知',compositionSkills:'技能',compositionPlugins:'外掛',compositionRules:'規則',compositionSystemTools:'系統工具',compositionTools:'內建工具',compositionChatMessages:'對話訊息',compositionCompactionSummary:'壓縮摘要',
       compositionDrilldownCount:'{n} 項',compositionDrilldownHint:'懸停檢視明細',
       handoffButton:'移交新工作階段',handoffTitle:'輸入目的與模型，直接送到同目錄新工作階段',handoffGoalTitle:'移交新工作階段',handoffGoalPlaceholder:'輸入交接目的、留空預設為 繼續',handoffDefaultGoal:'繼續',handoffModelLabel:'目標模型',handoffModelCurrent:'跟隨目前模型',handoffThinkingEffort:'思考深度',handoffModelVariant:'模式',handoffSendBtn:'送到新工作階段',handoffSending:'正在建立新工作階段…',handoffCreated:'已送到同目錄新工作階段',handoffOpenNew:'開啟新工作階段',handoffCopyLink:'複製連結',handoffCopiedLink:'已複製連結',handoffCopyFallback:'複製交接指令',handoffFailed:'建立新工作階段失敗',handoffGoalNote:'直接建立同目錄新工作階段並送出交接提示，不打擾目前對話。',handoffCloseLabel:'關閉',handoffSkillSent:'已送往新工作階段',handoffSkillCopied:'已複製移交指令 · 貼上送出',waterlineTip:'上下文已達 {pct}% · 建議',waterlineDismiss:'本工作階段不再提示',waterlineSettingsBtn:'設定',waterlineSettingsTip:'前往設定關閉移交入口與 80% 上下文提示',
-      compositionViewList:'清單',compositionViewBar:'條形',compositionViewMap:'網格',compositionViewToggle:'構成檢視',compositionValueToggle:'切換構成數值：百分比 / Token / 兩者',compositionValuePct:'百分比',compositionValueTokens:'Token',compositionValueBoth:'兩者',compositionTopItems:'Top 佔用項',compositionCopyReport:'複製 /context',compositionCopied:'已複製',compositionCopyFailed:'複製失敗',compositionGroupRules:'規則',compositionGroupSkills:'技能',compositionGroupSubagents:'子代理',compositionGroupMcpTools:'MCP 工具',compositionExactTag:'精確',compositionEstimateTag:'估算',compositionWindowShare:'佔視窗 {pct}%',avgCacheHitRate:'平均快取命中率',
+      compositionViewList:'清單',compositionViewBar:'條形',compositionViewPie:'圓餅圖',compositionViewMap:'網格',compositionViewToggle:'構成檢視',compositionValueToggle:'切換構成數值：百分比 / Token / 兩者',compositionValuePct:'百分比',compositionValueTokens:'Token',compositionValueBoth:'兩者',compositionTopItems:'Top 佔用項',compositionCopyReport:'複製 /context',compositionCopied:'已複製',compositionCopyFailed:'複製失敗',compositionGroupRules:'規則',compositionGroupSkills:'技能',compositionGroupSubagents:'子代理',compositionGroupMcpTools:'MCP 工具',compositionExactTag:'精確',compositionEstimateTag:'估算',compositionWindowShare:'佔視窗 {pct}%',avgCacheHitRate:'平均快取命中率',
       tokenBaseDrilldown:'規則與技能設定',tokenBaseCustomBudget:'設定總預算',tokenBaseSkillsToolsBudget:'技能與工具預算',tokenBaseRulesBudget:'規則預算',tokenBaseTruncatedShort:'截斷 {n} 項',tokenBaseTruncatedTitle:'已有 {n} 項規則或技能超預算被 AGY 靜默降級/截斷',tokenBaseEmpty:'暫無規則與技能設定明細。',drilldownShowMore:'展開其餘 {n} 項',drilldownShowLess:'收合',
       trendTitle:'上下文趨勢',trendBasis:'逐請求輸入 Token（未快取 + 快取讀 + 寫）；虛線標記壓縮/檢查點事件。',trendSample:'{n} 次請求',trendCompaction:'壓縮',trendCheckpoint:'檢查點',trendModeToggle:'趨勢口徑',trendModeTotal:'總計',trendModeDelta:'增量',trendReclaimed:'回收 {tokens}',trendRef200k:'200K 參考',trendRef200kTitle:'200K 長上下文參考線（僅作量級參考，非官方壓縮觸發門檻）',
       panelViewSwitch:'面板檢視',panelViewSession:'目前工作階段',panelViewSessions:'工作階段列表',panelViewRequests:'請求日誌',panelViewActivity:'每日/每週活動',panelViewModels:'依模型用量',panelViewInsights:'全域洞察',panelResetSession:'返回目前啟用對話',
@@ -643,6 +643,57 @@ module.exports = function createDashboardI18n(initialLanguage) {
     const line='M'+points.map(p=>p.join(' ')).join('L');
     return {line,area:`${line}V${height}H${points[0][0]}Z`,end:points[points.length-1]};
   }
+  function compositionPieSlices(segments,{cx=70,cy=70,radius=58,minAngle=4}={}){
+    if(!Array.isArray(segments)||!(radius>0))return [];
+    const visible=segments.filter(s=>s&&Number.isFinite(s.fraction)&&s.fraction>0&&Number.isFinite(s.tokens)&&s.tokens>0);
+    if(!visible.length)return [];
+    const sum=visible.reduce((acc,s)=>acc+s.fraction,0);
+    if(!(sum>0))return [];
+    const angles=visible.map(s=>(s.fraction/sum)*360);
+    const isRem=s=>s.id==='remaining'||s.cls==='remaining'||s.remaining===true;
+    if(visible.length>1){
+      const floor=Math.max(0,Math.min(minAngle,360/visible.length));
+      let deficit=0;
+      for(let i=0;i<visible.length;i++){
+        if(!isRem(visible[i])&&angles[i]>0&&angles[i]<floor){deficit+=floor-angles[i];angles[i]=floor;}
+      }
+      if(deficit>0){
+        const remIdx=visible.findIndex(isRem);
+        if(remIdx>=0&&angles[remIdx]>0){
+          const minRem=angles[remIdx]>2?2:0;
+          const take=Math.min(deficit,Math.max(0,angles[remIdx]-minRem));
+          angles[remIdx]-=take;deficit-=take;
+        }
+        if(deficit>0){
+          const donors=angles.map((a,i)=>({i,spare:Math.max(0,a-floor)})).filter(d=>d.spare>0&&!isRem(visible[d.i]));
+          const totalSpare=donors.reduce((acc,d)=>acc+d.spare,0);
+          if(totalSpare>0){
+            const ratio=Math.min(1,deficit/totalSpare);
+            for(const d of donors)angles[d.i]-=d.spare*ratio;
+          }
+        }
+      }
+      const total=angles.reduce((acc,a)=>acc+a,0);
+      if(total>0){const scale=360/total;for(let i=0;i<angles.length;i++)angles[i]*=scale;}
+    }else{
+      angles[0]=360;
+    }
+    const polar=deg=>{const rad=(deg*Math.PI)/180;return [cx+radius*Math.cos(rad),cy+radius*Math.sin(rad)];};
+    let cursor=-90;
+    return visible.map((item,i)=>{
+      const span=angles[i],startAngle=cursor,endAngle=cursor+span;
+      cursor=endAngle;
+      const isFullCircle=span>=359.99;
+      let path='';
+      if(isFullCircle){
+        path=`M ${cx} ${(cy-radius).toFixed(2)} A ${radius} ${radius} 0 1 1 ${cx} ${(cy+radius).toFixed(2)} A ${radius} ${radius} 0 1 1 ${cx} ${(cy-radius).toFixed(2)} Z`;
+      }else if(span>0.05){
+        const [x1,y1]=polar(startAngle),[x2,y2]=polar(endAngle),largeArc=span>180?1:0;
+        path=`M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+      }
+      return {item,id:item.cls||item.id,tokens:item.tokens,fraction:item.fraction,startAngle,endAngle,span,midAngle:startAngle+span/2,isFullCircle,path};
+    });
+  }
   // The factory is serialized into both the sandboxed panel and IDE webviews.
   // Build the selector without HTML sinks, imports or host-specific APIs.
   function mountLanguagePicker({button,parent=button.parentNode,choose,label=button}) {
@@ -867,5 +918,5 @@ module.exports = function createDashboardI18n(initialLanguage) {
     if(mode==='compact'&&show){const other=show==='5h'?wv:fv;if(other!==null&&other<=0.25)dot=other<=0.10?'danger':'warn';}
     return {five,week,min,show,arcValue,level,dot};
   }
-  return {entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeDailyWorkHours,normalizeHostUiLocalization,connectHostUiLocalization,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeBarVisualStyle,connectBarVisualStyle,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeQuotaForecast,connectQuotaForecast,normalizeHandoff,connectHandoff,normalizeHandoffSkill,connectHandoffSkill,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,shortEta,quotaForecast,groupQuotaPace,countdown,elapsed,resetDate,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=value==='zh-CN'||value==='zh-TW'?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
+  return {entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeDailyWorkHours,normalizeHostUiLocalization,connectHostUiLocalization,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeBarVisualStyle,connectBarVisualStyle,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeQuotaForecast,connectQuotaForecast,normalizeHandoff,connectHandoff,normalizeHandoffSkill,connectHandoffSkill,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,shortEta,quotaForecast,groupQuotaPace,countdown,elapsed,resetDate,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=value==='zh-CN'||value==='zh-TW'?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
 };

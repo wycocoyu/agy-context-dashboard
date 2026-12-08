@@ -41,7 +41,9 @@ module.exports = function installAgPulseInlineWidget() {
     initial:localGet('ag-pulse-quota-display'),cache:value=>localSet('ag-pulse-quota-display',value),
     write:input=>window.agPulseHost.setPreferences(input),changed:()=>{for(const inst of instances)inst.onQuotaDisplayChanged();hostSettings?.sync();},
   });
-  let compositionView=localGet('ag-pulse-composition-view')==='list'?'list':'bar';
+  const COMPOSITION_VIEWS=['bar','pie','list'];
+  const storedCompositionView=localGet('ag-pulse-composition-view');
+  let compositionView=COMPOSITION_VIEWS.includes(storedCompositionView)?storedCompositionView:'bar';
   let quotaBarMode=localGet('ag-pulse-quota-bar-mode')==='used'?'used':'remaining';
   let pillStyleTipDismissed=localGet('ag-pulse-pill-style-tip-dismissed')==='1';
   function dismissPillStyleTip(){
@@ -58,7 +60,7 @@ module.exports = function installAgPulseInlineWidget() {
   };
   let stepsDrawerOpen=false,pendingCompact=null,compactPollTimer=0,compactDispatching=false;
   const setCompositionView=next=>{
-    const normalized=next==='list'?'list':'bar';
+    const normalized=COMPOSITION_VIEWS.includes(next)?next:'bar';
     if(compositionView===normalized)return;
     compositionView=normalized;localSet('ag-pulse-composition-view',normalized);
     for(const inst of instances)inst.onCompositionViewChanged();
@@ -1632,8 +1634,21 @@ module.exports = function installAgPulseInlineWidget() {
       .context-composition{margin-top:8px}.context-composition[hidden]{display:none}.composition-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;font-weight:500;color:var(--pulse-label)}.composition-title-wrap{display:inline-flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap}.composition-title-wrap .tag{font-weight:400;font-size:10px;color:var(--pulse-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
       .composition-head-actions{display:inline-flex;align-items:center;gap:6px;flex:none}.composition-value-row{display:flex;align-items:center;justify-content:flex-end;margin-top:5px}
       .composition-toggle{display:inline-flex;gap:2px;padding:2px;border-radius:6px;background:var(--pulse-control);flex:none}.composition-toggle-btn{border:0;background:none;font:inherit;font-size:10px;padding:2px 6px;margin:0;border-radius:4px;color:var(--pulse-muted);line-height:14px;cursor:pointer;transition:background-color 140ms ease,color 140ms ease}.composition-toggle-btn:hover{color:var(--pulse-hover-text);background:var(--pulse-hover)}.composition-toggle-btn[aria-pressed=true]{color:var(--pulse-foreground);background:var(--pulse-hover);box-shadow:0 1px 2px var(--pulse-shadow)}
-      .composition-meter{display:flex;gap:2.5px;height:7px;border-radius:999px;overflow:hidden;margin-top:10px;background:var(--pulse-track)}.composition-meter i{display:block;height:100%;min-width:3px;border-radius:3px}.composition-meter i.composition-seg-remaining{min-width:0;flex:1 1 auto;background:transparent}
-      .composition-seg-user,.composition-seg-chatMessages{background:var(--pulse-seg-chat)}.composition-seg-tool,.composition-seg-tools,.composition-seg-systemTools{background:var(--pulse-seg-tool)}.composition-seg-system,.composition-seg-systemPrompt,.composition-seg-compactionSummary{background:var(--pulse-seg-system)}.composition-seg-customization,.composition-seg-group-rules,.composition-seg-rules{background:var(--pulse-seg-rules)}.composition-seg-group-skills,.composition-seg-skills{background:var(--pulse-seg-skills)}.composition-seg-group-subagents,.composition-seg-subagents,.composition-seg-subagentNotifications{background:var(--pulse-seg-subagents)}.composition-seg-plugins{background:var(--pulse-seg-plugins)}.composition-seg-group-mcp,.composition-seg-mcpTools{background:var(--pulse-seg-mcp)}.composition-seg-thinking{background:var(--pulse-seg-thinking)}.composition-seg-reply{background:var(--pulse-seg-reply)}.composition-seg-assistant{background:var(--pulse-seg-assistant)}.composition-seg-other{background:var(--pulse-seg-other)}.composition-seg-remaining{background:var(--pulse-track)}
+      .composition-meter{display:flex;gap:2.5px;height:7px;border-radius:999px;overflow:hidden;margin-top:10px;background:var(--pulse-track)}.composition-meter[hidden]{display:none}.composition-meter i{display:block;height:100%;min-width:3px;border-radius:3px;transition:opacity 120ms ease}.composition-meter i.composition-seg-remaining{min-width:0;flex:1 1 auto;background:transparent}
+      .composition-pie-stage{display:flex;align-items:center;gap:14px;margin-top:9px;padding:4px 2px 2px}.composition-pie-stage[hidden]{display:none}
+      .composition-pie-svg{width:112px;height:112px;flex:none;display:block;overflow:visible;fill:none;stroke:none}
+      .composition-pie-slice{cursor:pointer;stroke:var(--pulse-card);stroke-width:1.1;stroke-linejoin:round;transform-origin:70px 70px;transition:transform 140ms ease,opacity 120ms ease,filter 120ms ease}
+      .composition-pie-slice.is-full{stroke:none}
+      .composition-pie-slice:focus-visible{outline:none;filter:brightness(1.12)}
+      @media(prefers-reduced-motion:reduce){.composition-pie-slice{transition:none}}
+      .composition-pie-readout{display:grid;gap:3px;min-width:0;flex:1 1 auto;font-variant-numeric:tabular-nums}
+      .pie-readout-title{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:550;color:var(--pulse-label);min-width:0}.pie-readout-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .pie-readout-pct{font-size:19px;line-height:1.15;font-weight:650;letter-spacing:-.02em;color:var(--pulse-foreground)}
+      .pie-readout-meta{font-size:11px;color:var(--pulse-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .pie-readout-sub{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--pulse-label);min-width:0}
+      .context-composition.has-hover .composition-meter i:not(.is-seg-active),.context-composition.has-hover .composition-pie-slice:not(.is-seg-active),.context-composition.has-hover .composition-legend-item:not(.is-seg-active){opacity:.26}
+      .context-composition.has-hover .composition-pie-slice.is-seg-active{transform:scale(1.045);filter:brightness(1.08)}
+      .composition-seg-user,.composition-seg-chatMessages{background:var(--pulse-seg-chat);fill:var(--pulse-seg-chat)}.composition-seg-tool,.composition-seg-tools,.composition-seg-systemTools{background:var(--pulse-seg-tool);fill:var(--pulse-seg-tool)}.composition-seg-system,.composition-seg-systemPrompt,.composition-seg-compactionSummary{background:var(--pulse-seg-system);fill:var(--pulse-seg-system)}.composition-seg-customization,.composition-seg-group-rules,.composition-seg-rules{background:var(--pulse-seg-rules);fill:var(--pulse-seg-rules)}.composition-seg-group-skills,.composition-seg-skills{background:var(--pulse-seg-skills);fill:var(--pulse-seg-skills)}.composition-seg-group-subagents,.composition-seg-subagents,.composition-seg-subagentNotifications{background:var(--pulse-seg-subagents);fill:var(--pulse-seg-subagents)}.composition-seg-plugins{background:var(--pulse-seg-plugins);fill:var(--pulse-seg-plugins)}.composition-seg-group-mcp,.composition-seg-mcpTools{background:var(--pulse-seg-mcp);fill:var(--pulse-seg-mcp)}.composition-seg-thinking{background:var(--pulse-seg-thinking);fill:var(--pulse-seg-thinking)}.composition-seg-reply{background:var(--pulse-seg-reply);fill:var(--pulse-seg-reply)}.composition-seg-assistant{background:var(--pulse-seg-assistant);fill:var(--pulse-seg-assistant)}.composition-seg-other{background:var(--pulse-seg-other);fill:var(--pulse-seg-other)}.composition-seg-remaining{background:var(--pulse-track);fill:var(--pulse-track)}
       .composition-list{display:flex;flex-direction:column;gap:4px;margin-top:8px}.composition-list[hidden]{display:none}.composition-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;line-height:1.35}.composition-row-label{display:inline-flex;align-items:center;gap:7px;color:var(--pulse-label);min-width:0}.composition-row-dot{width:7px;height:7px;border-radius:50%;flex:none}.composition-row-pct{font-variant-numeric:tabular-nums;color:var(--pulse-foreground);font-weight:500;white-space:nowrap}
       .composition-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin-top:9px;font-size:12px;line-height:1.35;color:var(--pulse-label);font-variant-numeric:tabular-nums}.composition-legend[hidden]{display:none}.composition-legend-item{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.composition-legend-left{display:inline-flex;align-items:center;gap:7px;min-width:0;overflow:hidden}.composition-legend-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.has-drilldown{border-bottom:1px dotted color-mix(in srgb,currentColor 55%,transparent);cursor:help}.composition-legend-item[data-drilldown-id]:focus-visible,.composition-row[data-drilldown-id]:focus-visible{outline:1.5px solid var(--pulse-accent);outline-offset:2px;border-radius:4px}.composition-legend-val{font-size:12.5px;color:var(--pulse-foreground);font-weight:600;white-space:nowrap;flex:none}.composition-legend-dot{width:8px;height:8px;border-radius:2.5px;flex:none}
       .comp-drilldown-popover{position:fixed;inset:auto;margin:0;z-index:2147483050;width:min(288px,calc(100vw - 16px));max-height:260px;display:flex;flex-direction:column;gap:5px;padding:8px 9px;border-radius:10px;background:var(--pulse-card);border:1px solid var(--pulse-border);box-shadow:0 8px 24px var(--pulse-shadow);color:var(--pulse-foreground);font-size:11px;line-height:1.35;font-variant-numeric:tabular-nums}.comp-drilldown-popover::backdrop{background:transparent;pointer-events:none}.comp-drilldown-popover[hidden]{display:none}
@@ -1789,7 +1804,7 @@ module.exports = function installAgPulseInlineWidget() {
       <div class="context-submeta-row" id="context-submeta-row" hidden><button type="button" class="tag context-rounds-pill" id="context-rounds-pill" aria-expanded="false" aria-controls="context-steps-drawer" hidden><span id="context-rounds-pill-text"></span><svg class="rounds-pill-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg></button><button type="button" class="tag context-compact-btn" id="context-compact-btn" hidden><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2.75 6 5.25 8.5 2.75M3.5 9.25 6 6.75 8.5 9.25"/></svg><span id="context-compact-btn-text"></span></button><button type="button" class="tag context-handoff-btn" id="context-handoff-btn" hidden><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5V7a2.5 2.5 0 0 1 2.5-2.5h4.5M7.25 2.25 9.5 4.5 7.25 6.75"/></svg><span id="context-handoff-btn-text"></span><span class="beta-badge">Beta</span></button><span class="tag context-compaction-pill" id="context-compaction-pill" hidden></span><span class="tag context-bloat-pill" id="context-bloat-pill" hidden></span></div>
       <div class="steps-drawer" id="context-steps-drawer" hidden></div>
       <div class="track" role="progressbar" data-i18n-aria="context" id="context-track"><i id="context-fill"></i></div>
-      <section class="context-composition" id="context-composition" hidden><div class="composition-head"><span class="composition-title-wrap"><span data-i18n="compositionTitle">Context composition</span><span class="tag" id="composition-source"></span></span><span class="composition-head-actions"><div class="composition-toggle" role="group" data-i18n-aria="compositionViewToggle"><button type="button" class="composition-toggle-btn" data-composition-view="bar" data-i18n="compositionViewBar">Bar</button><button type="button" class="composition-toggle-btn" data-composition-view="list" data-i18n="compositionViewList">List</button></div></span></div><div class="composition-value-row"><div class="composition-toggle" id="composition-value-toggle" role="group" data-i18n-aria="compositionValueToggle" title=""><button type="button" class="composition-toggle-btn" data-composition-value-mode="pct" data-i18n="compositionValuePct">Percent</button><button type="button" class="composition-toggle-btn" data-composition-value-mode="tokens" data-i18n="compositionValueTokens">Tokens</button><button type="button" class="composition-toggle-btn" data-composition-value-mode="both" data-i18n="compositionValueBoth">Both</button></div></div><div class="composition-meter" id="composition-meter" aria-hidden="true"></div><div class="composition-list" id="composition-list" hidden></div><div class="composition-legend" id="composition-legend"></div></section>
+      <section class="context-composition" id="context-composition" hidden><div class="composition-head"><span class="composition-title-wrap"><span data-i18n="compositionTitle">Context composition</span><span class="tag" id="composition-source"></span></span><span class="composition-head-actions"><div class="composition-toggle" role="group" data-i18n-aria="compositionViewToggle"><button type="button" class="composition-toggle-btn" data-composition-view="bar" data-i18n="compositionViewBar">Bar</button><button type="button" class="composition-toggle-btn" data-composition-view="pie" data-i18n="compositionViewPie">Pie</button><button type="button" class="composition-toggle-btn" data-composition-view="list" data-i18n="compositionViewList">List</button></div></span></div><div class="composition-value-row"><div class="composition-toggle" id="composition-value-toggle" role="group" data-i18n-aria="compositionValueToggle" title=""><button type="button" class="composition-toggle-btn" data-composition-value-mode="pct" data-i18n="compositionValuePct">Percent</button><button type="button" class="composition-toggle-btn" data-composition-value-mode="tokens" data-i18n="compositionValueTokens">Tokens</button><button type="button" class="composition-toggle-btn" data-composition-value-mode="both" data-i18n="compositionValueBoth">Both</button></div></div><div class="composition-meter" id="composition-meter" aria-hidden="true"></div><div class="composition-pie-stage" id="composition-pie" hidden><svg class="composition-pie-svg" id="composition-pie-svg" viewBox="0 0 140 140" role="img" data-i18n-aria="compositionTitle"></svg><div class="composition-pie-readout" id="composition-pie-readout"></div></div><div class="composition-list" id="composition-list" hidden></div><div class="composition-legend" id="composition-legend"></div></section>
       <div class="context-cache-row" id="context-cache-row" hidden><span data-i18n="avgCacheHitRate">Avg cache hit rate</span><strong id="context-cache-rate">—</strong></div>
       <section class="context-trend-section" id="context-trend-section" hidden><div class="composition-head"><span data-i18n="trendTitle">Context trend</span><span class="tag" id="trend-sample"></span></div><svg id="context-trend-svg" viewBox="0 0 280 36" preserveAspectRatio="none" aria-hidden="true"></svg></section>
       <details class="breakdown-details" id="context-breakdown" hidden><summary><span id="ctx-breakdown-label"></span><strong class="breakdown-meta" id="ctx-breakdown-meta"></strong></summary><div class="breakdown-body" id="ctx-breakdown-body"></div></details>
@@ -3552,6 +3567,43 @@ module.exports = function installAgPulseInlineWidget() {
     pop.style.left=`${Math.round(left)}px`;
     pop.style.top=`${Math.round(top)}px`;
   }
+  let inlinePieReadoutState={summary:null,byId:new Map()};
+  function renderInlinePieReadout(segId=null){
+    const box=$('composition-pie-readout');if(!box)return;
+    const entry=segId?inlinePieReadoutState.byId.get(segId):null;
+    if(entry){
+      const title=document.createElement('div');title.className='pie-readout-title';
+      const dot=document.createElement('i');dot.className=`composition-legend-dot composition-seg-${entry.cls}`;dot.setAttribute('aria-hidden','true');
+      const name=document.createElement('span');name.className='pie-readout-name';name.textContent=entry.label;
+      title.append(dot,name);
+      const pctEl=document.createElement('div');pctEl.className='pie-readout-pct';pctEl.textContent=entry.pctText;
+      const meta=document.createElement('div');meta.className='pie-readout-meta';
+      meta.textContent=entry.tag?`${compact(entry.tokens)} ${tokUnit(entry.tokens)} · ${entry.tag}`:`${compact(entry.tokens)} ${tokUnit(entry.tokens)}`;
+      box.replaceChildren(title,pctEl,meta);
+      return;
+    }
+    const s=inlinePieReadoutState.summary;
+    if(!s){box.replaceChildren();return;}
+    const nodes=[
+      Object.assign(document.createElement('div'),{className:'pie-readout-pct',textContent:s.usedPctText}),
+      Object.assign(document.createElement('div'),{className:'pie-readout-meta',textContent:s.ratioText}),
+    ];
+    if(s.remainingText)nodes.push(Object.assign(document.createElement('div'),{className:'pie-readout-meta',textContent:s.remainingText}));
+    if(s.top){
+      const sub=document.createElement('div');sub.className='pie-readout-sub';
+      const dot=document.createElement('i');dot.className=`composition-legend-dot composition-seg-${s.top.cls}`;dot.setAttribute('aria-hidden','true');
+      const label=document.createElement('span');label.className='pie-readout-name';label.textContent=`${s.top.label} · ${s.top.pctText}`;
+      sub.append(dot,label);nodes.push(sub);
+    }
+    box.replaceChildren(...nodes);
+  }
+  function setInlineCompositionHover(segId){
+    const section=$('context-composition');if(!section)return;
+    const active=typeof segId==='string'&&segId.length>0;
+    section.classList.toggle('has-hover',active);
+    for(const el of section.querySelectorAll('[data-seg-id]'))el.classList.toggle('is-seg-active',active&&el.dataset.segId===segId);
+    if(compositionView==='pie')renderInlinePieReadout(active?segId:null);
+  }
   // The panel side computes every number (issue #34); the widget only maps
   // segment ids to labels, colors and titles. The composition bar matches the
   // host usage percent because dynamic estimates are scaled panel-side.
@@ -3574,12 +3626,15 @@ module.exports = function installAgPulseInlineWidget() {
       for(const button of root.querySelectorAll('[data-composition-view]'))attribute(button,'aria-pressed',button.dataset.compositionView===compositionView);
       for(const button of root.querySelectorAll('[data-composition-value-mode]'))attribute(button,'aria-pressed',button.dataset.compositionValueMode===compositionValueMode);
       const valueToggle=$('composition-value-toggle');if(valueToggle)attribute(valueToggle,'data-value-mode',compositionValueMode);
-      const meter=$('composition-meter'),listEl=$('composition-list'),legend=$('composition-legend');
+      const meter=$('composition-meter'),pieStage=$('composition-pie'),pieSvg=$('composition-pie-svg'),listEl=$('composition-list'),legend=$('composition-legend');
+      if(meter)hidden(meter,compositionView==='pie');
+      if(pieStage)hidden(pieStage,compositionView!=='pie');
       if(listEl)hidden(listEl,compositionView!=='list');
-      if(legend)hidden(legend,compositionView!=='bar');
-      const sig=JSON.stringify([composition.segments,composition.source,composition.customization?.budget??null,composition.customization?.groups??null,composition.customization?.drilldown??null,composition.chatBreakdown??null,compositionView,compositionValueMode,language.language]);
+      if(legend)hidden(legend,compositionView==='list');
+      const sig=JSON.stringify([composition.segments,composition.usedTokens,composition.maxTokens,composition.source,composition.customization?.budget??null,composition.customization?.groups??null,composition.customization?.drilldown??null,composition.chatBreakdown??null,compositionView,compositionValueMode,language.language]);
       if(meter&&meter.dataset.signature!==sig){
         meter.dataset.signature=sig;
+        setInlineCompositionHover(null);
         hideCompDrilldownPopover();
         const visible=composition.segments.filter(segment=>segment.fraction>0&&segment.tokens>0);
         const groups=Array.isArray(composition.customization?.groups)?composition.customization.groups:[];
@@ -3598,11 +3653,21 @@ module.exports = function installAgPulseInlineWidget() {
           expanded.push({cls:segment.id,label:t(COMPOSITION_LABELS[segment.id]||'compositionTitle'),tokens:segment.tokens,fraction:segment.fraction,exact:segment.id==='customization'||HOST_SEGMENTS.has(segment.id),budget:segment.id==='customization'?composition.customization?.budget:null});
         }
         const totalFilled=expanded.reduce((n,item)=>n+item.fraction,0);
+        const formatSlicePct=fraction=>{
+          const raw=fraction*100;
+          if(raw>0&&raw<1)return '<1%';
+          return `${Number(raw.toFixed(1))}%`;
+        };
         const tipFor=item=>{
           const budget=item.budget?` / ${compact(item.budget)}`:'';
           const winPct=Number((item.fraction*100).toFixed(1));
           const kind=t(item.exact?'compositionExactTag':'compositionEstimateTag');
           return `${item.label}: ${count(item.tokens)}${budget} ${tokUnit(item.tokens)} · ${t('compositionWindowShare',{pct:winPct})} · ${kind}`;
+        };
+        const bindInlineHover=(el,id)=>{
+          el.dataset.segId=id;
+          el.addEventListener('pointerenter',()=>setInlineCompositionHover(id));
+          el.addEventListener('pointerleave',()=>setInlineCompositionHover(null));
         };
         const sorted=[...expanded].sort((a,b)=>b.fraction-a.fraction);
         const remainingSeg=visible.find(segment=>segment.id==='remaining');
@@ -3610,8 +3675,48 @@ module.exports = function installAgPulseInlineWidget() {
         meter.replaceChildren(...meterParts.map(item=>{
           const bar=document.createElement('i');bar.className=`composition-seg-${item.cls}`;bar.style.width=`${Math.min(100,item.fraction*100)}%`;
           attribute(bar,'title',item.remaining?`${item.label}: ${count(item.tokens)} ${tokUnit(item.tokens)}`:tipFor(item));
+          bindInlineHover(bar,item.cls);
           return bar;
         }));
+        if(pieSvg){
+          if(compositionView==='pie'){
+            const slices=language.compositionPieSlices(meterParts);
+            const byId=new Map();
+            for(const item of meterParts){
+              const tag=item.remaining?'':t(item.exact?'compositionExactTag':'compositionEstimateTag');
+              byId.set(item.cls,{cls:item.cls,label:item.label,tokens:item.tokens,pctText:formatSlicePct(item.fraction),tag});
+            }
+            const usedPctRaw=(composition.usedTokens/composition.maxTokens)*100;
+            const remainingTokens=Math.max(0,composition.maxTokens-composition.usedTokens);
+            const topItem=sorted[0]||null;
+            inlinePieReadoutState={
+              byId,
+              summary:{
+                usedPctText:`${Number(usedPctRaw.toFixed(1))}%`,
+                ratioText:`${compact(composition.usedTokens)} / ${compact(composition.maxTokens)}`,
+                remainingText:remainingTokens>0?t('contextRemainingShort',{remaining:compact(remainingTokens)}):'',
+                top:topItem?{cls:topItem.cls,label:topItem.label,pctText:formatSlicePct(topItem.fraction)}:null,
+              },
+            };
+            pieSvg.replaceChildren(...slices.map(slice=>{
+              const tip=slice.item.remaining?`${slice.item.label}: ${count(slice.tokens)} ${tokUnit(slice.tokens)} (${formatSlicePct(slice.fraction)})`:tipFor(slice.item);
+              const path=svgEl('path',{
+                class:`composition-pie-slice composition-seg-${slice.id}${slice.isFullCircle?' is-full':''}`,
+                d:slice.path,
+                tabindex:'0',
+                'aria-label':tip,
+              },[svgEl('title',{},[document.createTextNode(tip)])]);
+              bindInlineHover(path,slice.id);
+              path.addEventListener('focus',()=>setInlineCompositionHover(slice.id));
+              path.addEventListener('blur',()=>setInlineCompositionHover(null));
+              return path;
+            }));
+            renderInlinePieReadout(null);
+          }else{
+            inlinePieReadoutState={summary:null,byId:new Map()};
+            pieSvg.replaceChildren();
+          }
+        }
         if(listEl){
           listEl.replaceChildren(...sorted.map(item=>{
             const row=document.createElement('div');row.className='composition-row';
@@ -3647,6 +3752,7 @@ module.exports = function installAgPulseInlineWidget() {
             const pctVal=Math.round(item.fraction*100),pctText=pctVal===0?'<1%':`${pctVal}%`;
             const val=document.createElement('span');val.className='composition-legend-val';val.textContent=compositionValueText(compact(item.tokens),pctText);
             attribute(chip,'title',tipFor(item));
+            bindInlineHover(chip,item.cls);
             chip.append(left,' ',val);
             if(drilldownData){
               chip.dataset.drilldownId=drilldownData.id;

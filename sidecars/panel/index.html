@@ -176,6 +176,7 @@
               <span class="tag" id="panel-composition-source"></span>
               <span class="mini-seg" role="group" data-i18n-aria="compositionViewToggle">
                 <button class="mini-seg-btn" id="comp-view-bar" type="button" aria-pressed="true" data-i18n="compositionViewBar">Bar</button>
+                <button class="mini-seg-btn" id="comp-view-pie" type="button" aria-pressed="false" data-i18n="compositionViewPie">Pie</button>
                 <button class="mini-seg-btn" id="comp-view-list" type="button" aria-pressed="false" data-i18n="compositionViewList">List</button>
                 <button class="mini-seg-btn" id="comp-view-map" type="button" aria-pressed="false" data-i18n="compositionViewMap">Map</button>
               </span>
@@ -184,6 +185,10 @@
             </span>
           </div>
           <div class="composition-meter" id="panel-composition-meter" aria-hidden="true"></div>
+          <div class="composition-pie-stage" id="panel-composition-pie" hidden>
+            <svg class="composition-pie-svg" id="panel-composition-pie-svg" viewBox="0 0 140 140" role="img" data-i18n-aria="compositionTitle"></svg>
+            <div class="composition-pie-readout" id="panel-composition-pie-readout"></div>
+          </div>
           <div class="composition-matrix" id="panel-composition-matrix" hidden></div>
           <div class="composition-legend" id="panel-composition-legend"></div>
           <details class="composition-top-items" id="panel-composition-top" hidden>

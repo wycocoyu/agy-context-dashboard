@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import {
   heatmapLevel,
   apportionContextCells,
@@ -7,6 +8,7 @@ import {
   extractTopContextItems,
   buildContextReport,
 } from '../format.mjs';
+const createI18n = createRequire(import.meta.url)('../../../compat/i18n.cjs');
 
 test('heatmapLevel applies sqrt bucketing so moderate activity stays distinguishable from peak spikes', () => {
   assert.equal(heatmapLevel(0, 100), 0);
@@ -120,4 +122,38 @@ test('extractTopContextItems and buildContextReport return sanitized Top-5 items
   assert.match(report, /- Rules: 6,642/);
   assert.match(report, /- \[Rules\] team\.md: 3,875/);
   assert.doesNotMatch(report, /alice|bob/i, 'Report must not leak local OS usernames');
+});
+
+test('compositionPieSlices builds 360-degree SVG sectors, preserves tiny slices, and handles single 100% circle', () => {
+  const en = createI18n('en'), zh = createI18n('zh-CN'), tw = createI18n('zh-TW');
+  assert.equal(en.t('compositionViewPie'), 'Pie');
+  assert.equal(zh.t('compositionViewPie'), '饼图');
+  assert.equal(tw.t('compositionViewPie'), '圓餅圖');
+  assert.deepEqual(en.compositionPieSlices([]), []);
+  assert.deepEqual(en.compositionPieSlices([{ id: 'chatMessages', tokens: 0, fraction: 0 }]), []);
+
+  const multi = en.compositionPieSlices([
+    { id: 'chatMessages', tokens: 89511, fraction: 89511 / 512000 },
+    { id: 'skills', tokens: 9347, fraction: 9347 / 512000 },
+    { id: 'mcpTools', tokens: 160, fraction: 160 / 512000 },
+    { id: 'remaining', tokens: 412982, fraction: 412982 / 512000 },
+  ]);
+  assert.equal(multi.length, 4);
+  const totalSpan = multi.reduce((sum, s) => sum + s.span, 0);
+  assert.ok(Math.abs(totalSpan - 360) < 0.01, `expected 360deg total, got ${totalSpan}`);
+  assert.ok(multi.find(s => s.id === 'mcpTools').span >= 3.9, 'tiny non-remaining slice keeps visible minimum angle');
+  assert.equal(multi[0].startAngle, -90);
+  assert.ok(multi.every(s => s.path.startsWith('M ') && s.path.endsWith(' Z') && !s.isFullCircle));
+
+  const single = en.compositionPieSlices([{ id: 'chatMessages', tokens: 512000, fraction: 1 }]);
+  assert.equal(single.length, 1);
+  assert.equal(single[0].isFullCircle, true);
+  assert.equal(single[0].span, 360);
+  assert.match(single[0].path, /^M 70 12\.00 A 58 58 0 1 1 70 128\.00 A 58 58 0 1 1 70 12\.00 Z$/);
+
+  const overflow = en.compositionPieSlices([
+    { id: 'chatMessages', tokens: 400000, fraction: 0.78 },
+    { id: 'tools', tokens: 200000, fraction: 0.39 },
+  ]);
+  assert.ok(Math.abs(overflow.reduce((sum, s) => sum + s.span, 0) - 360) < 0.01);
 });

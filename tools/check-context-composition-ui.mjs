@@ -190,7 +190,7 @@ try {
   });
   assert.equal(degraded.source, 'Config — · steps + logged text');
   assert.equal(degraded.trackHidden, true, 'Plain track is hidden when composition meter is active');
-  assert.deepEqual(degraded.viewOrder, ['bar', 'list'], 'Bar button must appear before List button');
+  assert.deepEqual(degraded.viewOrder, ['bar', 'pie', 'list'], 'Bar and Pie buttons must appear before List button');
   assert.equal(degraded.listHidden, true, 'List mode is hidden when Bar mode is active by default');
   assert.equal(degraded.legendHidden, false, 'Bar 2-col legend is active by default');
   assert.equal(degraded.descending, true, 'List rows must be sorted descending by share');
@@ -221,7 +221,54 @@ try {
   assert.match(enrichedList.skillsTitle, /^Skills: 9,300 toks .* · exact$/);
   assert.ok(enrichedList.meterClasses.includes('composition-seg-group-skills'));
 
-  // 4. Toggle Bar -> List -> Bar and verify persistence in localStorage
+  // 4. Toggle Bar -> Pie -> List -> Bar and verify persistence in localStorage
+  await page.locator('#ag-pulse-status-bar').locator('[data-composition-view="pie"]').click();
+  await page.waitForTimeout(150);
+  const pieState = await page.evaluate(() => {
+    const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
+    const svg = sr.getElementById('composition-pie-svg');
+    const svgRect = svg?.getBoundingClientRect();
+    const slices = [...sr.querySelectorAll('#composition-pie-svg .composition-pie-slice')];
+    const fills = slices.map(el => getComputedStyle(el).fill);
+    return {
+      stored: localStorage.getItem('ag-pulse-composition-view'),
+      pieHidden: sr.getElementById('composition-pie').hidden,
+      meterHidden: sr.getElementById('composition-meter').hidden,
+      listHidden: sr.getElementById('composition-list').hidden,
+      legendHidden: sr.getElementById('composition-legend').hidden,
+      svgWidth: Math.round(svgRect?.width || 0),
+      svgHeight: Math.round(svgRect?.height || 0),
+      sliceCount: slices.length,
+      allPathsValid: slices.every(el => /^M .+ Z$/.test(el.getAttribute('d') || '')),
+      distinctFills: new Set(fills).size,
+      idleReadout: sr.getElementById('composition-pie-readout').textContent,
+    };
+  });
+  assert.equal(pieState.stored, 'pie');
+  assert.equal(pieState.pieHidden, false);
+  assert.equal(pieState.meterHidden, true);
+  assert.equal(pieState.listHidden, true);
+  assert.equal(pieState.legendHidden, false);
+  assert.ok(pieState.svgWidth >= 100 && pieState.svgHeight >= 100, `pie SVG must override base 13px icon rule, got ${pieState.svgWidth}x${pieState.svgHeight}`);
+  assert.ok(pieState.sliceCount >= 7, `expected >=7 pie slices (categories + remaining), got ${pieState.sliceCount}`);
+  assert.equal(pieState.allPathsValid, true);
+  assert.ok(pieState.distinctFills >= 5, `pie slices must render distinct categorical fills, got ${pieState.distinctFills}`);
+  assert.match(pieState.idleReadout, /23\.4%/);
+  assert.match(pieState.idleReadout, /120K \/ 512K/);
+  await page.locator('#ag-pulse-status-bar').locator('#composition-pie-svg .composition-pie-slice').first().hover();
+  const pieHoverState = await page.evaluate(() => {
+    const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
+    return {
+      hasHover: sr.getElementById('context-composition').classList.contains('has-hover'),
+      activeSliceId: sr.querySelector('#composition-pie-svg .composition-pie-slice.is-seg-active')?.dataset.segId || null,
+      activeLegendId: sr.querySelector('#composition-legend .composition-legend-item.is-seg-active')?.dataset.segId || null,
+      readout: sr.getElementById('composition-pie-readout').textContent,
+    };
+  });
+  assert.equal(pieHoverState.hasHover, true);
+  assert.ok(pieHoverState.activeSliceId && pieHoverState.activeSliceId === pieHoverState.activeLegendId, 'hovering pie slice must highlight matching legend item');
+  assert.notEqual(pieHoverState.readout, pieState.idleReadout, 'hovering pie slice must update readout to active slice details');
+
   await page.locator('#ag-pulse-status-bar').locator('[data-composition-view="list"]').click();
   await page.waitForTimeout(150);
   assert.equal(await page.evaluate(() => localStorage.getItem('ag-pulse-composition-view')), 'list');
@@ -336,6 +383,7 @@ try {
       labels,
       viewBtnList: sr.querySelector('[data-composition-view="list"]').textContent,
       viewBtnBar: sr.querySelector('[data-composition-view="bar"]').textContent,
+      viewBtnPie: sr.querySelector('[data-composition-view="pie"]').textContent,
       valueBtn: sr.querySelector('[data-composition-value-mode="pct"]').textContent,
       cacheLabel: sr.querySelector('#context-cache-row span').textContent,
       markerTitle: sr.querySelector('#context-trend-svg .trend-marker-group title')?.textContent,
@@ -345,6 +393,7 @@ try {
   assert.ok(zhCheck.labels.includes('规则') && zhCheck.labels.includes('技能') && zhCheck.labels.includes('MCP 工具'));
   assert.equal(zhCheck.viewBtnList, '清单');
   assert.equal(zhCheck.viewBtnBar, '条形');
+  assert.equal(zhCheck.viewBtnPie, '饼图');
   assert.equal(zhCheck.valueBtn, '百分比');
   assert.equal(zhCheck.cacheLabel, '平均缓存命中率');
   assert.equal(zhCheck.markerTitle, '检查点: 80,000 → 60,000');

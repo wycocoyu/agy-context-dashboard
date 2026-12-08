@@ -1195,6 +1195,40 @@ try {
   assert.equal(await widePage.locator('#panel-trend-svg .trend-ref-200k').count(), 1, 'Trend chart shows 200K reference guide when max > 200K');
   assert.equal(await widePage.locator('#panel-trend-ref-200k').isVisible(), true);
 
+  await widePage.locator('#comp-view-pie').click();
+  await widePage.locator('#panel-composition-pie').waitFor({ state: 'visible' });
+  const panelPie = await widePage.evaluate(() => {
+    const svg = document.getElementById('panel-composition-pie-svg');
+    const r = svg.getBoundingClientRect();
+    const slices = [...svg.querySelectorAll('.composition-pie-slice')];
+    return {
+      stored: localStorage.getItem('ag-pulse-panel-composition-view'),
+      meterHidden: document.getElementById('panel-composition-meter').hidden,
+      matrixHidden: document.getElementById('panel-composition-matrix').hidden,
+      sliceCount: slices.length,
+      distinctFills: new Set(slices.map(s => getComputedStyle(s).fill)).size,
+      width: Math.round(r.width),
+      height: Math.round(r.height),
+      idleReadout: document.getElementById('panel-composition-pie-readout').textContent,
+    };
+  });
+  assert.equal(panelPie.stored, 'pie');
+  assert.equal(panelPie.meterHidden, true);
+  assert.equal(panelPie.matrixHidden, true);
+  assert.equal(panelPie.sliceCount, 9, 'Pie view renders 8 host categories plus remaining slice');
+  assert.ok(panelPie.distinctFills >= 8, `Expected distinct fills across host categories, got ${panelPie.distinctFills}`);
+  assert.ok(panelPie.width >= 100 && panelPie.height >= 100);
+  await widePage.locator('#panel-composition-pie-svg .composition-pie-slice').first().hover();
+  const panelPieHover = await widePage.evaluate(() => ({
+    hasHover: document.getElementById('panel-context-composition').classList.contains('has-hover'),
+    activeSliceId: document.querySelector('#panel-composition-pie-svg .composition-pie-slice.is-seg-active')?.dataset.segId || null,
+    activeLegendId: document.querySelector('#panel-composition-legend .composition-legend-item.is-seg-active')?.dataset.segId || null,
+    readout: document.getElementById('panel-composition-pie-readout').textContent,
+  }));
+  assert.equal(panelPieHover.hasHover, true);
+  assert.ok(panelPieHover.activeSliceId && panelPieHover.activeSliceId === panelPieHover.activeLegendId);
+  assert.notEqual(panelPieHover.readout, panelPie.idleReadout);
+
   await widePage.locator('#comp-view-map').click();
   await widePage.locator('#panel-composition-matrix').waitFor({ state: 'visible' });
   assert.equal(await widePage.locator('#panel-composition-matrix .composition-matrix-cell').count(), 100, 'DotMatrix map renders exactly 100 cells');
