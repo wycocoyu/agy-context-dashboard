@@ -157,13 +157,17 @@ try {
   await page.click('#comp-view-pie');
   await page.waitForSelector('#panel-composition-pie-svg .composition-pie-slice');
 
-  // 1. Default baseline: flat, wallpaper off, zero backdrop-filter
+  // 1. Default baseline: flat, wallpaper off, zero backdrop-filter, plain text Theme button
   const baseline = await page.evaluate(() => ({
     wp: document.documentElement.dataset.pulseWallpaper,
     cardBlur: getComputedStyle(document.querySelector('#context-card')).backdropFilter,
+    btnText: document.querySelector('#panel-appearance-toggle')?.textContent?.trim(),
+    btnHasSvg: Boolean(document.querySelector('#panel-appearance-toggle svg')),
   }));
   assert.equal(baseline.wp, 'off');
   assert.equal(baseline.cardBlur, 'none');
+  assert.equal(baseline.btnText, 'Theme');
+  assert.equal(baseline.btnHasSvg, false);
 
   // 2. Open popover, verify all 6 presets fit cleanly without text truncation
   await page.click('#panel-appearance-toggle');

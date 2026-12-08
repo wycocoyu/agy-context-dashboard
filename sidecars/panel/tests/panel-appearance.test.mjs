@@ -162,7 +162,7 @@ test('theme exposes panelTheme presets without polluting inline bar skins and i1
   }
 
   const keys = [
-    'panelAppearance', 'panelThemeLabel', 'panelThemeHost', 'panelThemeTokyoNight',
+    'panelAppearance', 'panelThemeButton', 'panelThemeLabel', 'panelThemeHost', 'panelThemeTokyoNight',
     'panelThemeCatppuccin', 'panelThemeNord', 'panelThemeWarmPaper', 'panelThemeMatcha',
     'panelWallpaperLabel', 'panelWallpaperHint', 'wallpaperNone', 'wallpaperAurora',
     'wallpaperDawn', 'wallpaperNebula', 'wallpaperPaperGrain', 'wallpaperCustom',
