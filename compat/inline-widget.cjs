@@ -1597,13 +1597,9 @@ module.exports = function installAgPulseInlineWidget() {
       :host(.trim-hit:not([data-cache-chip-mode=hit])) .cache-hit{display:none!important}
       :host(.dense-text) .quota-tag,:host(.dense-text) .quota-secondary{display:none!important}
       :host(.minimal) .bar{gap:2px}:host(.minimal) .bar>.dot{display:none}
-      .bar-github-link{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:0;border-radius:5px;color:var(--pulse-muted);text-decoration:none;cursor:pointer;flex:none;opacity:.75;transition:background-color 120ms ease,color 120ms ease,opacity 120ms ease,transform 120ms ease}
-      .bar-github-link:hover{background:var(--pulse-hover);color:var(--pulse-foreground);opacity:1}.bar-github-link:active{transform:scale(.95)}.bar-github-link:focus-visible{outline:2px solid var(--pulse-accent);outline-offset:2px}
-      .bar-github-link svg{width:13px;height:13px;fill:currentColor;stroke:none;display:block}.bar-github-link[hidden]{display:none!important}
-      :host(.minimal) .bar-github-link,:host(.narrow) .bar-github-link,:host(.icons-only) .bar-github-link{display:none!important}
-      .bar-github-popover{position:fixed;inset:auto;margin:0;z-index:2147483000;padding:8px 10px;border-radius:10px;background:var(--pulse-card);box-shadow:0 8px 24px var(--pulse-shadow);border:1px solid var(--pulse-border);color:var(--pulse-foreground);font-size:11px;line-height:1.4;display:flex;flex-direction:column;gap:6px;white-space:nowrap;box-sizing:border-box}.bar-github-popover[hidden]{display:none!important}
-      .bar-github-pop-head{display:flex;align-items:center;gap:6px;color:var(--pulse-label);font-weight:500}.bar-github-pop-head a{color:inherit;text-decoration:none}.bar-github-pop-head a:hover{color:var(--pulse-accent);text-decoration:underline}
-      .bar-github-pop-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:100%;height:24px;padding:0 9px;border:1px solid var(--pulse-border);border-radius:6px;background:var(--pulse-background);color:var(--pulse-label);font:inherit;font-size:10.5px;font-weight:500;cursor:pointer;transition:background-color 120ms ease,color 120ms ease,border-color 120ms ease}.bar-github-pop-btn:hover{background:var(--pulse-hover);color:var(--pulse-foreground);border-color:var(--pulse-accent)}
+      .card-github-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:6px;border-top:1px solid var(--pulse-separator);font-size:10.5px;line-height:15px;color:var(--pulse-muted)}.card-github-footer[hidden]{display:none!important}
+      .card-github-link{display:inline-flex;align-items:center;gap:5px;min-width:0;color:var(--pulse-muted);text-decoration:none;transition:color 120ms ease}.card-github-link:hover{color:var(--pulse-foreground)}.card-github-link svg{width:12px;height:12px;fill:currentColor;flex:none}.card-github-link span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .card-github-settings-btn{display:inline-flex;align-items:center;gap:3px;height:19px;padding:0 6px;border:0;border-radius:4px;background:transparent;color:var(--pulse-muted);font:inherit;font-size:10px;cursor:pointer;flex:none;opacity:.62;transition:background-color 120ms ease,color 120ms ease,opacity 120ms ease}.card-github-footer:hover .card-github-settings-btn,.card-github-settings-btn:focus-visible{opacity:1}.card-github-settings-btn:hover{background:var(--pulse-hover);color:var(--pulse-foreground)}
       :host(.minimal.icons-only) .strip-toggle{display:inline-grid}:host(.minimal.icons-only) [data-card=cache]>.cache-hit{display:none!important}:host(.minimal.icons-only) [data-card=cache]{flex:0 0 24px!important;width:24px!important;padding:0!important;gap:0!important}
       :host(.minimal.minimal-icon) .strip-toggle,:host(.minimal.minimal-icon) [data-card="speed"],:host(.minimal.minimal-icon) [data-card="cache"],:host(.minimal.minimal-icon) [data-card="quota"],:host(.minimal.minimal-icon) #context-percent,:host(.minimal.minimal-icon) .context-label,:host(.minimal.minimal-icon) .context-rounds{display:none!important}:host(.minimal.minimal-icon) [data-card="context"]{display:flex!important;flex:0 0 24px;width:24px;min-width:24px;height:24px;padding:0;gap:0;justify-content:center}
       .strip-mode-options{display:inline-flex;gap:1px;padding:2px;border-radius:6px;background:var(--pulse-control);flex:none}
@@ -1823,7 +1819,6 @@ module.exports = function installAgPulseInlineWidget() {
       <button class="chip" data-card="cache" data-i18n-aria="panelCache" aria-controls="cache-card" aria-expanded="false">${svg('cache')}<svg class="collection-warning" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 15 14H1ZM8 6v4m0 2v.1"/></svg><svg class="collection-processing" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 8 2.5M8 1v3m3-2v3"/></svg><span class="collection-label"></span><span class="cache-total" id="cache-total"><span id="cache-total-num">—</span><span class="cache-unit"> tok</span></span><span class="cache-hit" id="cache-hit" hidden></span></button>
       <button class="chip" data-card="quota" data-i18n-aria="quotaRingTitle" aria-controls="quota-card" aria-expanded="false"><svg class="quota-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="8"/><circle class="ring-arc" id="quota-ring-arc" cx="10" cy="10" r="8" transform="rotate(-90 10 10)"/></svg><span class="quota-text" id="quota-text">—</span></button>
       <button class="chip" data-card="context" data-i18n-aria="context" aria-controls="context-card" aria-expanded="false"><span class="context-ring" id="context-ring" aria-hidden="true"></span><span class="context-label" data-i18n="contextShort">Ctx</span><strong id="context-percent">—</strong><span class="context-rounds dim" id="context-rounds" hidden></span></button>
-      <a class="bar-github-link" id="bar-github-link" href="https://github.com/wycocoyu/agy-context-dashboard" target="_blank" rel="noopener noreferrer" data-i18n-aria="barGithubTitle" title=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
     </div><section class="card" id="speed-card" role="region" data-i18n-aria="session" aria-label="Session statistics" hidden>
       <div class="heading speed-hero" id="speed-hero"><div class="speed-hero-main"><div class="speed-hero-label"><svg class="cat-badge" id="card-cat-badge" viewBox="0 0 16 10" aria-hidden="true"></svg><span data-i18n="latestSpeed">${t('latestSpeed')}</span></div><div class="speed-hero-rate-wrap"><div class="speed-hero-rate"><strong id="latest-rate">—</strong><span class="speed-unit" id="latest-unit">tok/s</span></div><div class="speed-hero-sub" id="latest-sub" hidden></div></div></div><svg class="dashboard-speed-trail" id="speed-trail" viewBox="0 0 140 54" aria-hidden="true"></svg><div class="style-toggle" role="group" data-i18n-aria="speedStyle"><button type="button" class="style-toggle-button" id="speed-style-minimal" data-speed-style-choice="minimal"><svg viewBox="0 0 16 10" aria-hidden="true"><path class="speed-pulse-icon" d="M1 5h3l2-4 3 8 2-4h4"/></svg></button><button type="button" class="style-toggle-button" id="speed-style-bolt" data-speed-style-choice="bolt"><svg viewBox="0 0 16 10" aria-hidden="true"><path class="speed-bolt-icon" d="M9.5 0.3 4.2 5.4h3.5L6.5 9.7 11.8 4.6H8.3Z"/></svg></button></div></div>
       <dl class="stats-grid speed-stats"><div id="session-speed-cell"><dt data-i18n="sessionAvg">${t('sessionAvg')}</dt><dd><strong id="session-rate">—</strong><span class="speed-unit" id="session-unit"> tok/s</span></dd></div><div id="e2e-speed-cell"><dt data-i18n="e2eSpeed">${t('e2eSpeed')}</dt><dd><strong id="e2e-rate">—</strong><span class="speed-unit" id="e2e-unit"> tok/s</span></dd></div><div id="ttft-cell"><dt data-i18n="ttftShort">${t('ttftShort')}</dt><dd><strong id="ttft">—</strong><span class="speed-unit" id="ttft-unit"></span><span class="ttft-latest" id="ttft-latest"></span></dd></div><div id="peak-speed-cell"><dt data-i18n="peakSpeed">${t('peakSpeed')}</dt><dd><strong id="peak-rate">—</strong><span class="speed-unit" id="peak-unit"> tok/s</span></dd></div></dl>
@@ -1960,29 +1955,6 @@ module.exports = function installAgPulseInlineWidget() {
     root.append(turnPopover);
     turnPopover.addEventListener('pointerenter',()=>{clearTimeout(turnPopCloseTimer);turnPopCloseTimer=null;});
     turnPopover.addEventListener('pointerleave',()=>scheduleCloseTurnPopover());
-    const barGithubPop=document.createElement('section');barGithubPop.className='bar-github-popover';barGithubPop.id='bar-github-popover';barGithubPop.hidden=true;barGithubPop.setAttribute('role','dialog');barGithubPop.setAttribute('aria-modal','false');
-    setMarkup(barGithubPop,'<div class="bar-github-pop-head"><a href="https://github.com/wycocoyu/agy-context-dashboard" target="_blank" rel="noopener noreferrer">wycocoyu/agy-context-dashboard</a></div><button type="button" class="bar-github-pop-btn" id="bar-github-settings-btn"><span aria-hidden="true">⚙</span><span data-i18n="barGithubHideInSettings"></span></button>');
-    root.append(barGithubPop);
-    let barGithubCloseTimer=null;
-    const hideBarGithubPop=()=>{clearTimeout(barGithubCloseTimer);barGithubCloseTimer=null;if(barGithubPop.hidden)return;if(typeof barGithubPop.hidePopover==='function')try{barGithubPop.hidePopover();}catch{}barGithubPop.hidden=true;};
-    const scheduleHideBarGithubPop=()=>{clearTimeout(barGithubCloseTimer);barGithubCloseTimer=setTimeout(hideBarGithubPop,180);};
-    const showBarGithubPop=()=>{
-      const anchor=$('bar-github-link');
-      if(disposed||instDisposed||!anchor||anchor.hidden)return;
-      clearTimeout(barGithubCloseTimer);barGithubCloseTimer=null;
-      barGithubPop.hidden=false;
-      if(typeof barGithubPop.showPopover==='function')try{barGithubPop.showPopover();}catch{}
-      const r=anchor.getBoundingClientRect(),pr=barGithubPop.getBoundingClientRect(),vw=window.innerWidth||1200,vh=window.innerHeight||800;
-      const left=Math.max(8,Math.min(vw-pr.width-8,r.left+r.width/2-pr.width/2));
-      const top=r.top-pr.height-8>=8?r.top-pr.height-8:Math.min(vh-pr.height-8,r.bottom+8);
-      barGithubPop.style.left=`${Math.round(left)}px`;barGithubPop.style.top=`${Math.round(top)}px`;
-    };
-    $('bar-github-link')?.addEventListener('pointerenter',showBarGithubPop);
-    $('bar-github-link')?.addEventListener('pointerleave',scheduleHideBarGithubPop);
-    $('bar-github-link')?.addEventListener('click',hideBarGithubPop);
-    barGithubPop.addEventListener('pointerenter',()=>{clearTimeout(barGithubCloseTimer);barGithubCloseTimer=null;});
-    barGithubPop.addEventListener('pointerleave',scheduleHideBarGithubPop);
-    $('bar-github-settings-btn')?.addEventListener('click',e=>{e.stopPropagation();hideBarGithubPop();openSettingsModal($('bar-github-link'),{focusSetting:'barGithub'});});
     $('guide-close').addEventListener('click',()=>void dismissGuide());
     $('guide-open').addEventListener('click',()=>{guideOpened=true;show('context');const btn=$(language.language==='zh-TW'?'card-language-zh-tw':'card-language-zh');scrollWithin($(cardIdFor('context')),btn,false);btn.focus({preventScroll:true});});
     // Escape ancestor stacking/paint contexts; ordinary z-index cannot do this.
@@ -1990,7 +1962,6 @@ module.exports = function installAgPulseInlineWidget() {
     if(typeof settingsDialog.showPopover==='function')settingsDialog.setAttribute('popover','manual');
     if(typeof guide.showPopover==='function')guide.setAttribute('popover','manual');
     if(typeof turnPopover.showPopover==='function')turnPopover.setAttribute('popover','manual');
-    if(typeof barGithubPop.showPopover==='function')barGithubPop.setAttribute('popover','manual');
     const compDrillPop=$('composition-drilldown-popover');
     if(typeof compDrillPop?.showPopover==='function')compDrillPop.setAttribute('popover','manual');
     if(typeof wlTip.showPopover==='function')wlTip.setAttribute('popover','manual');
@@ -2103,6 +2074,14 @@ module.exports = function installAgPulseInlineWidget() {
       root.getElementById('usage-dashboard')?.addEventListener('close',scheduleLayout);
       $('open-usage').addEventListener('click',()=>{const trigger=root.querySelector('[data-card=cache]'),conversation=conversationId(),model=currentComposerModel(),remoteHost=detectRemoteHost();for(const other of instances)other.hide();usageDashboard.open(data?.usage,trigger);void window.agPulseHost.getMetrics({conversationId:conversation,force:true,usageSync:true,...(model?{composerModel:model}:{}),...(remoteHost?{remoteHost}:{})}).then(result=>{if(!disposed&&!instDisposed&&result?.usage&&(!result.usage.scope||result.usage.scope===usageScope.scope)){if(data)data={...data,usage:result.usage};usageDashboard.update(result.usage);}}).catch(()=>{});});
     }
+    for(const key of ['speed','cache','quota','live']){
+      const hostCard=$(cardIdFor(key));
+      if(!hostCard)continue;
+      const foot=document.createElement('div');foot.className='card-github-footer';foot.dataset.githubFooterFor=key;
+      setMarkup(foot,'<a class="card-github-link" href="https://github.com/wycocoyu/agy-context-dashboard" target="_blank" rel="noopener noreferrer" data-i18n-aria="settingsGithubTitle" title=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>wycocoyu/agy-context-dashboard</span></a><button type="button" class="card-github-settings-btn" data-i18n-aria="barGithubHideInSettings" title=""><span aria-hidden="true">⚙</span><span data-i18n="cardGithubHide"></span></button>');
+      foot.querySelector('.card-github-settings-btn')?.addEventListener('click',e=>{e.stopPropagation();openSettingsModal(e.currentTarget,{focusSetting:'barGithub'});});
+      hostCard.append(foot);
+    }
     lastConversation=conversationId();
     if(!lastConversation){hydrated=true;seenEmptySession=true;}
     applyBarLayout();
@@ -2151,8 +2130,6 @@ module.exports = function installAgPulseInlineWidget() {
         const chip=bar.querySelector(`[data-card="${id}"]`);
         if(chip&&id!=='quota')hidden(chip,hiddenSet.has(id));
       }
-      const gh=bar.querySelector('#bar-github-link');
-      if(gh){bar.append(gh);hidden(gh,!barGithub.enabled);}
     }
     const host=footerHostCard();
     if(host!==lastFooterHost){
@@ -2161,6 +2138,9 @@ module.exports = function installAgPulseInlineWidget() {
       if(target&&languageRow&&saveNote){
         target.append(languageRow,saveNote,...(pillStyleTip?[pillStyleTip]:[]));
       }
+    }
+    for(const foot of root.querySelectorAll('.card-github-footer')){
+      hidden(foot,!barGithub.enabled||foot.dataset.githubFooterFor===host);
     }
     if(cardName&&hiddenSet.has(cardName))show(host);
     densityProbe=null;
