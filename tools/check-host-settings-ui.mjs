@@ -385,23 +385,25 @@ try {
   await accountsSec.locator('[data-accounts-disabled-note="true"]').waitFor({ state: 'visible' });
   assert.equal(prefs.accountSwitcher, false);
 
-  // Toggle Handoff & bundled Handoff Skill independently from sidebar settings (#214)
-  // and verify scrolling down before toggling does not jump back to the top
+  // Handoff & bundled Handoff Skill both default off (opt-in) and toggle independently from sidebar settings (#214)
+  // while verifying scrolling down before toggling does not jump back to the top
+  assert.equal(await panel.locator('[data-handoff-choice="false"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await panel.locator('[data-handoff-skill-choice="false"]').getAttribute('aria-pressed'), 'true');
   const beforeScrollTop = await panel.locator('.hs-settings-scroll').evaluate(el => {
     el.scrollTop = 260;
     return el.scrollTop;
   });
   assert.ok(beforeScrollTop > 100, `expected settings scroll container to scroll (${beforeScrollTop})`);
-  await panel.locator('[data-handoff-choice="false"]').click();
-  assert.equal(prefs.handoff, false);
-  const afterScrollTop = await panel.locator('.hs-settings-scroll').evaluate(el => el.scrollTop);
-  assert.ok(afterScrollTop > 100, `expected settings scrollTop to stay near ${beforeScrollTop}, got ${afterScrollTop}`);
-  await panel.locator('[data-handoff-skill-choice="false"]').click();
-  assert.equal(prefs.handoffSkill, false);
   await panel.locator('[data-handoff-choice="true"]').click();
   assert.equal(prefs.handoff, true);
+  const afterScrollTop = await panel.locator('.hs-settings-scroll').evaluate(el => el.scrollTop);
+  assert.ok(afterScrollTop > 100, `expected settings scrollTop to stay near ${beforeScrollTop}, got ${afterScrollTop}`);
   await panel.locator('[data-handoff-skill-choice="true"]').click();
   assert.equal(prefs.handoffSkill, true);
+  await panel.locator('[data-handoff-choice="false"]').click();
+  assert.equal(prefs.handoff, false);
+  await panel.locator('[data-handoff-skill-choice="false"]').click();
+  assert.equal(prefs.handoffSkill, false);
 
   // Switch back to Customizations link -> native workspace restores cleanly, our panel hides
   await page.locator('a[href="/customizations"]').click();

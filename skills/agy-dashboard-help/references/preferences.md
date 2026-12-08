@@ -50,8 +50,8 @@ The standalone IDE extension stores its own copy in its own data directory; ask 
 | `liveSessions` | `true`, `false` | Live Running Sessions chip |
 | `turnFooter` | `true`, `false` | Per-turn reply telemetry footer |
 | `sidebarDashboard` | `true`, `false` | Sidebar dashboard entry |
-| `handoff` | `true`, `false` | Handoff to New Session (Beta) button |
-| `handoffSkill` | `true`, `false` | Bundled `agy-handoff` skill |
+| `handoff` | `true`, `false` | Handoff to New Session (Beta) button & 80% waterline tip (opt-in, default `false`) |
+| `handoffSkill` | `true`, `false` | Bundled `agy-handoff` skill (opt-in, default `false`) |
 | `accountSwitcher` | `true`, `false` | Opt-in local manual account switcher (Experimental, default `false`) |
 
 ## Bar layout and custom colors

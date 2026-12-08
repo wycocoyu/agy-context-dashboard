@@ -486,9 +486,16 @@ try {
   await page.keyboard.press('Escape');
   await inlinePopover.waitFor({ state: 'hidden' });
 
-  // 7c. Inline Handoff opens goal + model popover and spawns a new same-directory session without touching current chat (#214)
+  // 7c. Handoff and bundled agy-handoff skill both default off (opt-in); enabling Handoff shows button & opens goal + model popover (#214)
   await page.locator('#ag-pulse-status-bar').locator('[data-card="context"]').click();
   const handoffBtn = page.locator('#ag-pulse-status-bar').locator('#context-handoff-btn');
+  assert.equal(await handoffBtn.isVisible(), false, 'inline handoff button must default hidden (opt-in)');
+  await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-toggle').click();
+  assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-handoff-choice="false"]').getAttribute('aria-pressed'), 'true', 'handoff must default to off (opt-in)');
+  assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-handoff-skill-choice="false"]').getAttribute('aria-pressed'), 'true', 'bundled agy-handoff skill must default to disabled (0-skill install)');
+  await page.locator('#ag-pulse-status-bar').locator('[data-handoff-choice="true"]').click();
+  await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-close').click();
+  await page.locator('#ag-pulse-status-bar').locator('[data-card="context"]').click();
   await handoffBtn.waitFor({ state: 'visible' });
   await handoffBtn.click();
   const handoffPop = page.locator('#ag-pulse-status-bar').locator('#handoff-popover');

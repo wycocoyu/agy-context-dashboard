@@ -15,7 +15,7 @@ Do not claim a capability that is not listed below or verified in the repository
 - **Context breakdown**: 8-category context composition (`Bar`, `List`, or `Map` view), compression count, and dual `20K` static config budget tracking.
 - **Token usage & Insights**: local ledger with daily/weekly activity heatmaps, per-model cost/token charts, per-request log table, session audit, and cross-session Insights.
 - **Live Running Sessions**: floating indicator for active conversations, subagents/Swarm workers, and waiting blockers.
-- **Handoff to New Session (Beta)**: starts a fresh same-directory/same-worktree conversation via native host RPCs; the companion `agy-handoff` skill is optional and off by default.
+- **Handoff to New Session (Beta)**: opt-in (off by default); starts a fresh same-directory/same-worktree conversation via native host RPCs, and the companion `agy-handoff` skill is also optional and off by default.
 - **Languages**: English, Simplified Chinese, and Traditional Chinese, plus optional non-invasive Simplified Chinese host UI localization (never patches `app.asar`).
 - **Surfaces**: Antigravity desktop App, `agy` CLI status line, and standalone Antigravity IDE (`ide/README.md`). Plain VS Code is not supported.
 - **Privacy**: communicates only with local loopback endpoints and stores numeric summaries locally without uploading prompts or credentials.

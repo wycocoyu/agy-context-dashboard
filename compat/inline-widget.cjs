@@ -1930,7 +1930,7 @@ module.exports = function installAgPulseInlineWidget() {
       void speedStyle.choose('minimal');
       void barPlacement.choose('inline');
       void barVisualStyle.choose('pill');
-      void handoff.choose(true);
+      void handoff.choose(false);
       void handoffSkill.choose(false);
       void accountSwitcher.choose(false);
     });

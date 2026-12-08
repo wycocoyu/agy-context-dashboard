@@ -496,7 +496,7 @@ module.exports = function createHostSettings({
     void quotaFetch?.choose?.(true);
     void liveSessions?.choose?.(true);
     void quotaForecast?.choose?.(false);
-    void handoff?.choose?.(true);
+    void handoff?.choose?.(false);
     void handoffSkill?.choose?.(false);
     if (accountSwitcher?.choose) {
       clearAccountPoll();
@@ -2292,15 +2292,15 @@ module.exports = function createHostSettings({
         {
           label: t('handoffOff'),
           attrs: { 'data-handoff-choice': 'false' },
-          active: handoff?.enabled === false,
-          failed: Boolean(handoff?.error && handoff?.enabled === false),
+          active: handoff?.enabled !== true,
+          failed: Boolean(handoff?.error && handoff?.enabled !== true),
           onClick: () => void handoff?.choose?.(false),
         },
         {
           label: t('handoffOn'),
           attrs: { 'data-handoff-choice': 'true' },
-          active: handoff?.enabled !== false,
-          failed: Boolean(handoff?.error && handoff?.enabled !== false),
+          active: handoff?.enabled === true,
+          failed: Boolean(handoff?.error && handoff?.enabled === true),
           onClick: () => void handoff?.choose?.(true),
         },
       ]),

@@ -3492,7 +3492,7 @@ function currentHandoffSkillPrompt(){
   return buildHandoffSkillPrompt({conversationId:cid||'',goal:t('handoffDefaultGoal'),model,locale:language.language});
 }
 function syncHandoffVisibility(){
-  const enabled=handoffPref?handoffPref.enabled:true;
+  const enabled=handoffPref?.enabled===true;
   hidden('comp-handoff-btn',!enabled);
   const btn=$('comp-handoff-btn');
   if(btn)setAttr(btn,'title',t('handoffTitle'));
