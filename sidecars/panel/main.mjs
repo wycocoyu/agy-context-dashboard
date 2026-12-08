@@ -22,6 +22,7 @@ import { readHostOrchestrator } from '../../compat/host-orchestrator.mjs';
 import { panelAppSource,panelPageSource } from './panel-source.mjs';
 import { AppUpdater, releaseRuntimeDirectory } from './updater.mjs';
 import { AccountManager } from './account-manager.mjs';
+import { WallpaperStore, MAX_WALLPAPER_BYTES } from './wallpaper-store.mjs';
 import { extractAccountPlanTag } from './quota-snapshots.mjs';
 import { scheduleHostRelaunch } from '../../compat/debug-relaunch.mjs';
 import {
@@ -59,6 +60,62 @@ store.onTrajectory=async(scope,id,raw,options={})=>{
 };
 store.onBackgroundResult=(scope,id,file,options)=>usage.ingestDisk(scope,id,file,options);
 const preferences=new PreferencesStore();
+const wallpaperStore = new WallpaperStore({ dir: dirname(preferences.file || paths.settings) });
+const MAX_WALLPAPER_BODY_BYTES = Math.ceil(MAX_WALLPAPER_BYTES * 4 / 3) + 65536;
+const handleWallpaperGet = async (query = {}) => {
+  const item = await wallpaperStore.read();
+  if (!item) return { status: 404, contentType: 'application/json', body: JSON.stringify({ error: 'No custom wallpaper stored' }) };
+  return {
+    status: 200,
+    contentType: item.mime,
+    headers: {
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': query?.v ? 'private, max-age=31536000, immutable' : 'no-store',
+    },
+    body: item.buffer,
+  };
+};
+const handleWallpaperPost = async (data = {}) => {
+  if (ownership && !await ownership.isOwner()) {
+    return { status: 403, body: { ok: false, error: 'Sidecar ownership changed' } };
+  }
+  const action = typeof data?.action === 'string' ? data.action : '';
+  if (action === 'upload') {
+    try {
+      const stored = await wallpaperStore.saveFromBase64(data?.dataBase64);
+      const current = (await preferences.get().catch(() => ({}))).panelWallpaper || {};
+      const saved = await preferences.set({
+        panelWallpaper: {
+          type: 'custom',
+          scrim: current.scrim ?? 68,
+          blur: current.blur ?? 4,
+          cardOpacity: current.cardOpacity ?? 82,
+          rev: stored.rev,
+        },
+      });
+      void integration.pushPreferences?.(saved);
+      return { status: 200, body: { ok: true, mime: stored.mime, bytes: stored.bytes, rev: stored.rev, preferences: saved } };
+    } catch (err) {
+      return { status: 400, body: { ok: false, error: err?.message || 'Invalid wallpaper upload' } };
+    }
+  }
+  if (action === 'delete') {
+    await wallpaperStore.remove();
+    const current = (await preferences.get().catch(() => ({}))).panelWallpaper || {};
+    const saved = await preferences.set({
+      panelWallpaper: {
+        type: 'none',
+        scrim: current.scrim ?? 68,
+        blur: current.blur ?? 4,
+        cardOpacity: current.cardOpacity ?? 82,
+        rev: 0,
+      },
+    });
+    void integration.pushPreferences?.(saved);
+    return { status: 200, body: { ok: true, preferences: saved } };
+  }
+  return { status: 400, body: { ok: false, error: 'Invalid wallpaper action' } };
+};
 const updater=new AppUpdater({pluginDir:join(HERE,'..','..'),dataDir:paths.data});
 const accountManager = new AccountManager({
   dataDir: paths.data,
@@ -506,6 +563,14 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
   },'POST');
   app.api('/api/accounts', () => handleAccountRequest({ action: 'status' }), 'GET');
   app.api('/api/accounts', data => handleAccountRequest(data), 'POST');
+  app.api('/api/wallpaper', async data => {
+    const out = await handleWallpaperGet(data);
+    return new Response(out.body, { status: out.status, contentType: out.contentType, headers: out.headers });
+  }, 'GET');
+  app.api('/api/wallpaper', async data => {
+    const out = await handleWallpaperPost(data);
+    return new Response(JSON.stringify(out.body), { status: out.status, contentType: 'application/json' });
+  }, 'POST');
   app.run();
   sidecarStartedAt = Date.now();
   integration.start();
@@ -608,6 +673,33 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
           }
           res.end(JSON.stringify(await handleAccountRequest(JSON.parse(body || '{}'))));
         } catch { res.writeHead(400); res.end(JSON.stringify({ ok: false, error: 'Invalid account request' })); }
+        return;
+      }
+      res.writeHead(405); res.end(); return;
+    }
+    if (url.pathname === '/api/wallpaper') {
+      const sameOrigin = req.headers.origin === `http://${host}`;
+      if (req.headers.origin && !sameOrigin) { res.writeHead(403); res.end(); return; }
+      if (req.method === 'GET') {
+        const out = await handleWallpaperGet({ v: url.searchParams.get('v') });
+        res.writeHead(out.status, { 'Content-Type': out.contentType, ...(out.headers || {}) });
+        res.end(out.body);
+        return;
+      }
+      if (req.method === 'POST' && sameOrigin && String(req.headers['content-type']).startsWith('application/json')) {
+        let body = '';
+        try {
+          for await (const chunk of req) {
+            body += chunk;
+            if (Buffer.byteLength(body, 'utf8') > MAX_WALLPAPER_BODY_BYTES) throw new Error('Payload too large');
+          }
+          const out = await handleWallpaperPost(JSON.parse(body || '{}'));
+          res.writeHead(out.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+          res.end(JSON.stringify(out.body));
+        } catch {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify({ ok: false, error: 'Invalid wallpaper request' }));
+        }
         return;
       }
       res.writeHead(405); res.end(); return;

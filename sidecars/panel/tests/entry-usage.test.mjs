@@ -44,6 +44,7 @@ async function entryFixture(host,url,selection=false){
     'panel-source.mjs':{panelAppSource:()=>'',panelPageSource:()=>''},
     'updater.mjs':{AppUpdater:class{},releaseRuntimeDirectory(){}},
     'account-manager.mjs':{AccountManager:class{constructor(options){if(options?.owns)state.predicates.push(options.owns);}async request(){return {ok:true,supported:false,accounts:[]};}dispose(){}}},
+    'wallpaper-store.mjs':{WallpaperStore:class{async read(){return null;}async saveFromBase64(){return {ok:true,mime:'image/png',bytes:12,rev:1};}async remove(){return {ok:true};}},MAX_WALLPAPER_BYTES:4*1024*1024},
     'quota-snapshots.mjs':{extractAccountPlanTag:()=>null},
     'history.mjs':{SessionHistory:class{}},'transcript.mjs':{TranscriptReader:class{},transcriptBrainRoot:()=>''},
     'client.mjs':{IdeClient:class{}},'runtime.mjs':{ideTargets:async()=>({targets:[],port:0})},

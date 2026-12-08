@@ -7,6 +7,8 @@ module.exports = function createHostSettings({
   barPrefs,
   barColorsPref,
   themeModePref,
+  panelThemePref,
+  panelWallpaperPref,
   cacheHitTone,
   cacheHitTiers,
   inlineCacheHit,
@@ -348,6 +350,16 @@ module.exports = function createHostSettings({
       '.hs-switch[aria-checked="true"]::after{transform:translateX(15px);}',
       '.hs-switch:disabled{opacity:.5;cursor:not-allowed;}',
       '.hs-subblock{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:8px;background:var(--pulse-background,#1c1d1f);border:1px solid var(--pulse-separator,rgba(255,255,255,.08));}',
+      '.hs-pill-wrap{display:flex;flex-wrap:wrap;gap:6px;}',
+      '.hs-pill-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:7px;border:1px solid var(--pulse-border,#41454d);background:var(--pulse-control,#383b3f);color:var(--pulse-control-text,#c2c7d1);font-size:11.5px;line-height:1.25;}',
+      '.hs-pill-btn:hover{color:var(--pulse-foreground,#e1e3e7);}',
+      '.hs-pill-btn[aria-pressed="true"]{border-color:var(--pulse-accent,#85a8ff);background:var(--pulse-selected,#444950);color:var(--pulse-foreground,#e1e3e7);font-weight:600;}',
+      '.hs-pill-dot{width:8px;height:8px;border-radius:50%;border:1px solid rgba(128,128,128,.35);flex:none;}',
+      '.hs-slider-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding-top:4px;}',
+      '.hs-slider-item{display:flex;flex-direction:column;gap:4px;}',
+      '.hs-slider-head{display:flex;justify-content:space-between;font-size:11px;color:var(--pulse-muted,#adb2ba);font-variant-numeric:tabular-nums;}',
+      '.hs-slider-head strong{color:var(--pulse-foreground,#e1e3e7);}',
+      '.hs-slider-item input[type="range"]{width:100%;margin:0;accent-color:var(--pulse-accent,#85a8ff);cursor:pointer;}',
       '.hs-acc-actions{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}',
       '.hs-btn{padding:4px 10px;border-radius:7px;border:1px solid var(--pulse-border,#41454d);background:var(--pulse-control,#383b3f);color:var(--pulse-foreground,#e1e3e7);font-size:12px;line-height:1.25;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:4px;}',
       '.hs-btn:hover:not(:disabled){background:var(--pulse-selected,#444950);}',
@@ -409,6 +421,8 @@ module.exports = function createHostSettings({
     if (preferences?.error) return t('languageSaveFailed');
     if (hostUiLocalization?.error) return t('hostUiLocalizationSaveFailed');
     if (themeModePref?.error) return t('themeModeSaveFailed');
+    if (panelThemePref?.error) return t('panelThemeSaveFailed');
+    if (panelWallpaperPref?.error) return t('panelWallpaperSaveFailed');
     if (barColorsPref?.error) return t('barColorsSaveFailed');
     if (cacheHitTone?.error) return t('cacheHitToneSaveFailed');
     if (cacheHitTiers?.error) return t('cacheHitTiersSaveFailed');
@@ -466,6 +480,8 @@ module.exports = function createHostSettings({
   function resetAll() {
     void barPrefs?.reset?.();
     void themeModePref?.choose?.('auto');
+    void panelThemePref?.choose?.('host');
+    void panelWallpaperPref?.reset?.();
     void barColorsPref?.reset?.();
     void cacheHitTone?.choose?.('accent');
     void cacheHitTiers?.choose?.(false);
@@ -1621,6 +1637,10 @@ module.exports = function createHostSettings({
       hiddenArr,
       ctxMode,
       themeModePref?.value,
+      panelThemePref?.value,
+      panelThemePref?.error,
+      panelWallpaperPref?.value,
+      panelWallpaperPref?.error,
       activeScheme,
       colors,
       cacheHitTiers?.enabled,
@@ -1802,6 +1822,107 @@ module.exports = function createHostSettings({
       ])
     );
     secTheme.appendChild(themeHead);
+
+    if (panelThemePref || panelWallpaperPref) {
+      const wpBlock = el('div', 'hs-subblock');
+      wpBlock.dataset.panelAppearanceSection = 'true';
+      const wpHead = el('div', 'hs-row-label');
+      wpHead.appendChild(el('span', 'hs-row-title', t('panelAppearance')));
+      wpHead.appendChild(el('span', 'hs-row-hint', t('panelWallpaperHint')));
+      wpBlock.appendChild(wpHead);
+
+      if (panelThemePref) {
+        const presetWrap = el('div', 'hs-pill-wrap');
+        const presets = [
+          ['host', 'panelThemeHost', '#2a2c2f', '#85a8ff'],
+          ['tokyo-night', 'panelThemeTokyoNight', '#161822', '#7aa2f7'],
+          ['catppuccin', 'panelThemeCatppuccin', '#1b1b2b', '#cba6f7'],
+          ['nord', 'panelThemeNord', '#222731', '#88c0d0'],
+          ['warm-paper', 'panelThemeWarmPaper', '#f5f0e6', '#b45309'],
+          ['matcha', 'panelThemeMatcha', '#edf4ee', '#2b7a4b'],
+        ];
+        const curPanelTheme = panelThemePref.value || 'host';
+        for (const [id, key, bg, ac] of presets) {
+          const btn = el('button', 'hs-pill-btn');
+          btn.type = 'button';
+          btn.dataset.panelThemeChoice = id;
+          btn.setAttribute('aria-pressed', String(curPanelTheme === id));
+          const dot = el('i', 'hs-pill-dot');
+          dot.style.background = `linear-gradient(135deg, ${bg} 50%, ${ac} 50%)`;
+          btn.appendChild(dot);
+          btn.appendChild(el('span', '', t(key)));
+          btn.addEventListener('click', () => void panelThemePref.choose?.(id));
+          presetWrap.appendChild(btn);
+        }
+        wpBlock.appendChild(presetWrap);
+      }
+
+      if (panelWallpaperPref) {
+        const wp = panelWallpaperPref.value || { type: 'none', scrim: 68, blur: 4, cardOpacity: 82, rev: 0 };
+        const wpWrap = el('div', 'hs-pill-wrap');
+        const wpItems = [
+          ['none', 'wallpaperNone', wp.type === 'none', () => void panelWallpaperPref.set?.({ type: 'none', rev: 0 })],
+          ['aurora', 'wallpaperAurora', wp.type === 'preset' && wp.id === 'aurora', () => void panelWallpaperPref.set?.({ type: 'preset', id: 'aurora', rev: 0 })],
+          ['dawn', 'wallpaperDawn', wp.type === 'preset' && wp.id === 'dawn', () => void panelWallpaperPref.set?.({ type: 'preset', id: 'dawn', rev: 0 })],
+          ['nebula', 'wallpaperNebula', wp.type === 'preset' && wp.id === 'nebula', () => void panelWallpaperPref.set?.({ type: 'preset', id: 'nebula', rev: 0 })],
+          ['paper-grain', 'wallpaperPaperGrain', wp.type === 'preset' && wp.id === 'paper-grain', () => void panelWallpaperPref.set?.({ type: 'preset', id: 'paper-grain', rev: 0 })],
+        ];
+        for (const [id, key, isAct, onClick] of wpItems) {
+          const btn = el('button', 'hs-pill-btn', t(key));
+          btn.type = 'button';
+          btn.dataset.panelWallpaperChoice = id;
+          btn.setAttribute('aria-pressed', String(isAct));
+          btn.addEventListener('click', onClick);
+          wpWrap.appendChild(btn);
+        }
+        if (wp.type === 'custom') {
+          const curBtn = el('button', 'hs-pill-btn', t('wallpaperCustom'));
+          curBtn.type = 'button';
+          curBtn.dataset.panelWallpaperChoice = 'custom';
+          curBtn.setAttribute('aria-pressed', 'true');
+          wpWrap.appendChild(curBtn);
+        }
+        if (canShowDashboard()) {
+          const openBtn = el('button', 'hs-btn', t('wallpaperUploadInPanel'));
+          openBtn.type = 'button';
+          openBtn.dataset.openPanelAppearance = 'true';
+          openBtn.addEventListener('click', () => {
+            activeTab = 'dashboard';
+            renderPanel(true);
+            try { dashFrameEl?.contentWindow?.postMessage?.({ type: 'ag-pulse-open-appearance' }, '*'); } catch {}
+          });
+          wpWrap.appendChild(openBtn);
+        }
+        wpBlock.appendChild(wpWrap);
+
+        if (wp.type !== 'none') {
+          const sliderGrid = el('div', 'hs-slider-grid');
+          const addSlider = (field, labelKey, min, max, unit) => {
+            const box = el('label', 'hs-slider-item');
+            const sh = el('span', 'hs-slider-head');
+            sh.appendChild(el('span', '', t(labelKey)));
+            const valEl = el('strong', '', `${wp[field]}${unit}`);
+            sh.appendChild(valEl);
+            const inp = doc.createElement('input');
+            inp.type = 'range';
+            inp.min = String(min);
+            inp.max = String(max);
+            inp.value = String(wp[field]);
+            inp.dataset.hostPanelWpSlider = field;
+            inp.addEventListener('input', () => { valEl.textContent = `${inp.value}${unit}`; });
+            inp.addEventListener('change', () => void panelWallpaperPref.set?.({ [field]: Number(inp.value) }));
+            box.appendChild(sh);
+            box.appendChild(inp);
+            sliderGrid.appendChild(box);
+          };
+          addSlider('scrim', 'wallpaperScrim', 20, 92, '%');
+          addSlider('blur', 'wallpaperBlur', 0, 18, 'px');
+          addSlider('cardOpacity', 'wallpaperCardOpacity', 60, 95, '%');
+          wpBlock.appendChild(sliderGrid);
+        }
+      }
+      secTheme.appendChild(wpBlock);
+    }
 
     const buildColorList = slots => {
       const list = el('div', 'hs-colors');

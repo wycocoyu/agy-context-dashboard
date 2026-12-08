@@ -86,7 +86,13 @@ const barColorsPref=language.connectBarColors({initial:readBarColorsCache(),cach
   changed:()=>{themeController?.setBarColors?.(barColorsPref.colors);}});
 const themeModePref=language.connectThemeMode({initial:localGet('ag-pulse-theme-mode'),cache:value=>localSet('ag-pulse-theme-mode',value),write:preferenceRequest,
   changed:()=>{themeController?.setThemeMode?.(themeModePref.value);}});
+const panelThemePref=language.connectPanelTheme({initial:localGet('ag-pulse-panel-theme'),cache:value=>localSet('ag-pulse-panel-theme',value),write:preferenceRequest,
+  changed:()=>{themeController?.setPanelTheme?.(panelThemePref.value);renderAppearancePopover();}});
+const readPanelWallpaperCache=()=>{try{const raw=localGet('ag-pulse-panel-wallpaper');return raw?JSON.parse(raw):null;}catch{return null;}};
+const panelWallpaperPref=language.connectPanelWallpaper({initial:readPanelWallpaperCache(),cache:value=>localSet('ag-pulse-panel-wallpaper',JSON.stringify(value)),write:preferenceRequest,
+  changed:()=>{applyPanelWallpaper();renderAppearancePopover();}});
 themeController?.setThemeMode?.(themeModePref.value);
+themeController?.setPanelTheme?.(panelThemePref.value);
 themeController?.setBarColors?.(barColorsPref.colors);
 const usageScope=language.connectUsageScope({initial:localGet('ag-pulse-usage-scope'),cache:value=>localSet('ag-pulse-usage-scope',value),write:preferenceRequest,
   changed:()=>{usageDashboard?.renderIfVisible?.();}});
@@ -276,6 +282,257 @@ function localize(){
   }
   usageDashboard?.renderIfVisible?.();
   syncHandoffVisibility();
+  renderAppearancePopover();
+}
+
+const PANEL_PRESET_META=[
+  {id:'host',key:'panelThemeHost',bg:'#2a2c2f',accent:'#85a8ff'},
+  {id:'tokyo-night',key:'panelThemeTokyoNight',bg:'#161822',accent:'#7aa2f7'},
+  {id:'catppuccin',key:'panelThemeCatppuccin',bg:'#1b1b2b',accent:'#cba6f7'},
+  {id:'nord',key:'panelThemeNord',bg:'#222731',accent:'#88c0d0'},
+  {id:'warm-paper',key:'panelThemeWarmPaper',bg:'#f5f0e6',accent:'#b45309'},
+  {id:'matcha',key:'panelThemeMatcha',bg:'#edf4ee',accent:'#2b7a4b'},
+];
+const PAPER_GRAIN_SVG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><g fill="#8892a4" fill-opacity="0.16"><circle cx="12" cy="14" r="1"/><circle cx="44" cy="26" r="1"/><circle cx="76" cy="18" r="1"/><circle cx="28" cy="54" r="1"/><circle cx="62" cy="64" r="1"/><circle cx="84" cy="82" r="1"/><circle cx="16" cy="84" r="1"/><circle cx="48" cy="90" r="1"/></g><path d="M0 48h96M48 0v96" stroke="#8892a4" stroke-opacity="0.06" stroke-width="1"/></svg>');
+const WALLPAPER_PRESET_CSS={
+  aurora:'radial-gradient(circle at 18% 14%, rgba(56,189,248,.58), transparent 48%), radial-gradient(circle at 86% 24%, rgba(167,139,250,.55), transparent 52%), radial-gradient(circle at 46% 86%, rgba(45,212,191,.45), transparent 55%), linear-gradient(160deg, #0f172a 0%, #1e1b4b 52%, #0f2933 100%)',
+  dawn:'radial-gradient(circle at 20% 18%, rgba(251,191,36,.52), transparent 52%), radial-gradient(circle at 84% 30%, rgba(244,114,182,.44), transparent 52%), radial-gradient(circle at 48% 90%, rgba(96,165,250,.42), transparent 54%), linear-gradient(155deg, #2b1d28 0%, #3d2438 48%, #1e293b 100%)',
+  nebula:'radial-gradient(circle at 78% 16%, rgba(129,140,248,.55), transparent 46%), radial-gradient(circle at 15% 74%, rgba(59,130,246,.48), transparent 52%), linear-gradient(170deg, #090d1a 0%, #131b35 55%, #0c1224 100%)',
+  'paper-grain':`url("${PAPER_GRAIN_SVG}")`,
+};
+const WALLPAPER_MOODS={vivid:{scrim:48,blur:2,cardOpacity:74},balanced:{scrim:68,blur:4,cardOpacity:82},readable:{scrim:82,blur:8,cardOpacity:90}};
+let appearancePopoverOpen=false,wallpaperUploading=false,wallpaperUploadError='';
+
+function applyPanelWallpaperVars(wp){
+  const root=document.documentElement;
+  const active=Boolean(wp&&wp.type!=='none');
+  root.dataset.pulseWallpaper=active?'on':'off';
+  const img=$('panel-wp-image');
+  const toggle=$('panel-appearance-toggle');
+  if(toggle)toggle.dataset.active=String(active||panelThemePref.value!=='host');
+  if(!active){
+    if(img){img.style.backgroundImage='';delete img.dataset.wpTile;}
+    return;
+  }
+  root.style.setProperty('--pulse-wp-scrim',`${wp.scrim}%`);
+  root.style.setProperty('--pulse-wp-blur',`${wp.blur}px`);
+  root.style.setProperty('--pulse-wp-scale',wp.blur>0?'1.06':'1');
+  root.style.setProperty('--pulse-wp-card-alpha',`${wp.cardOpacity}%`);
+  root.style.setProperty('--pulse-wp-head-alpha',`${Math.min(96,wp.cardOpacity+6)}%`);
+  if(!img)return;
+  if(wp.type==='preset'&&WALLPAPER_PRESET_CSS[wp.id]){
+    img.style.backgroundImage=WALLPAPER_PRESET_CSS[wp.id];
+    if(wp.id==='paper-grain')img.dataset.wpTile='true';
+    else delete img.dataset.wpTile;
+  }else if(wp.type==='custom'){
+    delete img.dataset.wpTile;
+    const rev=wp.rev||0;
+    img.style.backgroundImage=`url("/api/wallpaper?v=${encodeURIComponent(String(rev))}")`;
+  }else{
+    root.dataset.pulseWallpaper='off';
+    img.style.backgroundImage='';
+    delete img.dataset.wpTile;
+  }
+}
+function applyPanelWallpaper(){applyPanelWallpaperVars(panelWallpaperPref.value);}
+
+function fileToDataUrl(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result||''));
+    reader.onerror=()=>reject(new Error('read failed'));
+    reader.readAsDataURL(file);
+  });
+}
+async function prepareWallpaperUploadData(file){
+  if(!file)throw new Error('No file');
+  const allowed=['image/png','image/jpeg','image/webp','image/gif'];
+  if(!allowed.includes(file.type))throw new Error('Unsupported type');
+  if(file.type==='image/gif'){
+    if(file.size>4*1024*1024)throw new Error('GIF too large');
+    return await fileToDataUrl(file);
+  }
+  if(typeof createImageBitmap==='function'){
+    try{
+      const bitmap=await createImageBitmap(file);
+      const maxSide=1600;
+      const scale=Math.min(1,maxSide/Math.max(bitmap.width||1,bitmap.height||1));
+      const w=Math.max(1,Math.round(bitmap.width*scale));
+      const h=Math.max(1,Math.round(bitmap.height*scale));
+      const canvas=document.createElement('canvas');
+      canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(bitmap,0,0,w,h);
+      bitmap.close?.();
+      const webp=canvas.toDataURL('image/webp',0.86);
+      if(webp.startsWith('data:image/webp;base64,'))return webp;
+      return canvas.toDataURL('image/png');
+    }catch{}
+  }
+  if(file.size>4*1024*1024)throw new Error('File too large');
+  return await fileToDataUrl(file);
+}
+async function uploadCustomWallpaper(file){
+  if(!file||wallpaperUploading)return;
+  wallpaperUploading=true;wallpaperUploadError='';
+  renderAppearancePopover();
+  try{
+    const dataBase64=await prepareWallpaperUploadData(file);
+    const res=await transportFetch('/api/wallpaper',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'upload',dataBase64})});
+    const data=await res.json().catch(()=>null);
+    if(!res.ok||!data?.ok)throw new Error(data?.error||'Upload failed');
+    if(data.preferences)panelWallpaperPref.sync(data.preferences);
+    applyPanelWallpaper();
+  }catch{
+    wallpaperUploadError=t('wallpaperUploadFailed');
+  }finally{
+    wallpaperUploading=false;
+    renderAppearancePopover();
+  }
+}
+async function deleteCustomWallpaper(){
+  if(wallpaperUploading)return;
+  wallpaperUploading=true;wallpaperUploadError='';
+  renderAppearancePopover();
+  try{
+    const res=await transportFetch('/api/wallpaper',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete'})});
+    const data=await res.json().catch(()=>null);
+    if(res.ok&&data?.preferences)panelWallpaperPref.sync(data.preferences);
+    else await panelWallpaperPref.set({type:'none',rev:0});
+    applyPanelWallpaper();
+  }catch{
+    await panelWallpaperPref.set({type:'none',rev:0});
+  }finally{
+    wallpaperUploading=false;
+    renderAppearancePopover();
+  }
+}
+
+function setAppearancePopoverOpen(next){
+  appearancePopoverOpen=Boolean(next);
+  const pop=$('panel-appearance-popover');
+  const btn=$('panel-appearance-toggle');
+  if(pop)pop.hidden=!appearancePopoverOpen;
+  if(btn)setAttr(btn,'aria-expanded',String(appearancePopoverOpen));
+  if(appearancePopoverOpen)renderAppearancePopover();
+}
+
+function renderAppearancePopover(){
+  const pop=$('panel-appearance-popover');
+  const btn=$('panel-appearance-toggle');
+  if(btn)btn.dataset.active=String(panelWallpaperPref.value.type!=='none'||panelThemePref.value!=='host');
+  if(!pop||!appearancePopoverOpen)return;
+  const wp=panelWallpaperPref.value;
+  const activeWp=wp.type!=='none';
+  const curTheme=panelThemePref.value;
+  const nodes=[];
+
+  const head=document.createElement('div');head.className='ap-head';
+  const title=document.createElement('span');title.textContent=t('panelAppearance');
+  const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.className='ap-btn';closeBtn.id='panel-appearance-close';closeBtn.textContent=t('settingsClose');
+  closeBtn.addEventListener('click',()=>setAppearancePopoverOpen(false));
+  head.append(title,closeBtn);
+  nodes.push(head);
+
+  const secTheme=document.createElement('div');secTheme.className='ap-sec';
+  const lblTheme=document.createElement('span');lblTheme.className='ap-label';lblTheme.textContent=t('panelThemeLabel');
+  const presetGrid=document.createElement('div');presetGrid.className='ap-presets';
+  for(const item of PANEL_PRESET_META){
+    const b=document.createElement('button');b.type='button';b.className='ap-chip';
+    b.dataset.panelThemeChoice=item.id;
+    setAttr(b,'aria-pressed',String(curTheme===item.id));
+    const dot=document.createElement('i');dot.className='ap-dot';
+    dot.style.background=`linear-gradient(135deg, ${item.bg} 50%, ${item.accent} 50%)`;
+    const sp=document.createElement('span');sp.textContent=t(item.key);
+    b.append(dot,sp);
+    b.addEventListener('click',()=>void panelThemePref.choose(item.id));
+    presetGrid.appendChild(b);
+  }
+  secTheme.append(lblTheme,presetGrid);
+  nodes.push(secTheme);
+
+  const secWp=document.createElement('div');secWp.className='ap-sec';
+  const lblWp=document.createElement('span');lblWp.className='ap-label';lblWp.textContent=t('panelWallpaperLabel');
+  const wpRow=document.createElement('div');wpRow.className='ap-row';
+  const wpOptions=[
+    {key:'wallpaperNone',active:wp.type==='none',id:'none',onClick:()=>void panelWallpaperPref.set({type:'none',rev:0})},
+    {key:'wallpaperAurora',active:wp.type==='preset'&&wp.id==='aurora',id:'aurora',onClick:()=>void panelWallpaperPref.set({type:'preset',id:'aurora',rev:0})},
+    {key:'wallpaperDawn',active:wp.type==='preset'&&wp.id==='dawn',id:'dawn',onClick:()=>void panelWallpaperPref.set({type:'preset',id:'dawn',rev:0})},
+    {key:'wallpaperNebula',active:wp.type==='preset'&&wp.id==='nebula',id:'nebula',onClick:()=>void panelWallpaperPref.set({type:'preset',id:'nebula',rev:0})},
+    {key:'wallpaperPaperGrain',active:wp.type==='preset'&&wp.id==='paper-grain',id:'paper-grain',onClick:()=>void panelWallpaperPref.set({type:'preset',id:'paper-grain',rev:0})},
+  ];
+  for(const opt of wpOptions){
+    const b=document.createElement('button');b.type='button';b.className='ap-btn';
+    b.dataset.panelWallpaperChoice=opt.id;
+    setAttr(b,'aria-pressed',String(opt.active));
+    b.textContent=t(opt.key);
+    b.addEventListener('click',opt.onClick);
+    wpRow.appendChild(b);
+  }
+  if(wp.type==='custom'){
+    const b=document.createElement('button');b.type='button';b.className='ap-btn';b.dataset.panelWallpaperChoice='custom';setAttr(b,'aria-pressed','true');b.textContent=t('wallpaperCustom');
+    wpRow.appendChild(b);
+  }
+  const actRow=document.createElement('div');actRow.className='ap-row';
+  const upBtn=document.createElement('button');upBtn.type='button';upBtn.className='ap-btn';upBtn.id='panel-wp-upload-btn';upBtn.disabled=wallpaperUploading;upBtn.textContent=t('wallpaperUpload');
+  upBtn.addEventListener('click',()=>$('panel-wp-file')?.click());
+  actRow.appendChild(upBtn);
+  if(wp.type==='custom'){
+    const rmBtn=document.createElement('button');rmBtn.type='button';rmBtn.className='ap-btn is-danger';rmBtn.id='panel-wp-remove-btn';rmBtn.disabled=wallpaperUploading;rmBtn.textContent=t('wallpaperRemove');
+    rmBtn.addEventListener('click',()=>void deleteCustomWallpaper());
+    actRow.appendChild(rmBtn);
+  }
+  const resetBtn=document.createElement('button');resetBtn.type='button';resetBtn.className='ap-btn';resetBtn.id='panel-wp-reset-btn';resetBtn.textContent=t('wallpaperReset');
+  resetBtn.addEventListener('click',()=>{wallpaperUploadError='';void panelThemePref.choose('host');void panelWallpaperPref.reset();});
+  actRow.appendChild(resetBtn);
+  secWp.append(lblWp,wpRow,actRow);
+  nodes.push(secWp);
+
+  if(activeWp){
+    const sliders=document.createElement('div');sliders.className='ap-sliders';
+    const moodRow=document.createElement('div');moodRow.className='ap-row';
+    for(const [moodId,key] of [['vivid','wallpaperMoodVivid'],['balanced','wallpaperMoodBalanced'],['readable','wallpaperMoodReadable']]){
+      const m=WALLPAPER_MOODS[moodId];
+      const mb=document.createElement('button');mb.type='button';mb.className='ap-btn';mb.dataset.panelWallpaperMood=moodId;
+      setAttr(mb,'aria-pressed',String(wp.scrim===m.scrim&&wp.blur===m.blur&&wp.cardOpacity===m.cardOpacity));
+      mb.textContent=t(key);
+      mb.addEventListener('click',()=>void panelWallpaperPref.set(m));
+      moodRow.appendChild(mb);
+    }
+    sliders.appendChild(moodRow);
+    const makeSlider=(field,labelKey,min,max,unit)=>{
+      const wrap=document.createElement('label');wrap.className='ap-slider';
+      const sh=document.createElement('span');sh.className='ap-slider-head';
+      const lt=document.createElement('span');lt.textContent=t(labelKey);
+      const valEl=document.createElement('strong');valEl.textContent=`${wp[field]}${unit}`;
+      sh.append(lt,valEl);
+      const inp=document.createElement('input');inp.type='range';inp.min=String(min);inp.max=String(max);inp.value=String(wp[field]);
+      inp.dataset.panelWpSlider=field;
+      inp.addEventListener('input',()=>{
+        const n=Number(inp.value);
+        valEl.textContent=`${n}${unit}`;
+        applyPanelWallpaperVars({...panelWallpaperPref.value,[field]:n});
+      });
+      inp.addEventListener('change',()=>{
+        void panelWallpaperPref.set({[field]:Number(inp.value)});
+      });
+      wrap.append(sh,inp);
+      return wrap;
+    };
+    sliders.append(
+      makeSlider('scrim','wallpaperScrim',20,92,'%'),
+      makeSlider('blur','wallpaperBlur',0,18,'px'),
+      makeSlider('cardOpacity','wallpaperCardOpacity',60,95,'%'),
+    );
+    nodes.push(sliders);
+  }
+
+  const errText=wallpaperUploadError||(panelThemePref.error?t('panelThemeSaveFailed'):panelWallpaperPref.error?t('panelWallpaperSaveFailed'):'');
+  if(errText){
+    const p=document.createElement('p');p.className='ap-err';p.textContent=errText;
+    nodes.push(p);
+  }
+  pop.replaceChildren(...nodes);
 }
 
 function chooseGroup(groups, speed, composerModel) {
@@ -3172,7 +3429,7 @@ function refresh(force = false, {usageSync=false}={}) {
     const preservedUsage = reqScopeEpoch !== scopeRequestEpoch && snapshot?.usage ? snapshot.usage : value.usage;
     snapshot = preservedUsage === value.usage ? value : {...value, usage: preservedUsage};
     if(Object.hasOwn(value,'theme'))themeController.setHostTheme(value.theme);
-    if(value.preferences){didSyncUsageScope=true;syncUsageGuide(value.preferences);preferences.sync(value.preferences);speedStyle.sync(value.preferences);hostUiLocalization.sync(value.preferences);barColorsPref.sync(value.preferences);themeModePref.sync(value.preferences);usageScope.sync(value.preferences);}
+    if(value.preferences){didSyncUsageScope=true;syncUsageGuide(value.preferences);preferences.sync(value.preferences);speedStyle.sync(value.preferences);hostUiLocalization.sync(value.preferences);barColorsPref.sync(value.preferences);themeModePref.sync(value.preferences);panelThemePref.sync(value.preferences);panelWallpaperPref.sync(value.preferences);usageScope.sync(value.preferences);}
     serverOffset = Date.parse(value.serverTime) - Date.now();
     if (!Number.isFinite(serverOffset)) serverOffset = 0;
     render();
@@ -3373,12 +3630,38 @@ $('open-panel-models')?.addEventListener('click',()=>showPanelView('models'));
 languagePicker=language.mountLanguagePicker({button:$('language-toggle'),parent:document.body,choose:value=>preferences.choose(value)});
 window.addEventListener('message', event => {
   const payload = event?.data;
-  if (!payload || payload.type !== 'ag-pulse-inspect-conversation') return;
+  if (!payload || typeof payload !== 'object') return;
+  if (payload.type === 'ag-pulse-open-appearance') {
+    setAppearancePopoverOpen(true);
+    return;
+  }
+  if (payload.type !== 'ag-pulse-inspect-conversation') return;
   const cid = typeof payload.conversationId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.conversationId) ? payload.conversationId.toLowerCase() : null;
   if (!cid) return;
   setInspectedConversation(cid);
   showCard('context');
   showPanelView('session');
+});
+$('panel-appearance-toggle')?.addEventListener('click',event=>{
+  event.stopPropagation();
+  setAppearancePopoverOpen(!appearancePopoverOpen);
+});
+$('panel-wp-file')?.addEventListener('change',event=>{
+  const file=event.target?.files?.[0];
+  if(event.target)event.target.value='';
+  if(file)void uploadCustomWallpaper(file);
+});
+document.addEventListener('pointerdown',event=>{
+  if(!appearancePopoverOpen)return;
+  const pop=$('panel-appearance-popover'),btn=$('panel-appearance-toggle');
+  if(pop?.contains(event.target)||btn?.contains(event.target))return;
+  setAppearancePopoverOpen(false);
+});
+document.addEventListener('keydown',event=>{
+  if(appearancePopoverOpen&&event.key==='Escape'){
+    setAppearancePopoverOpen(false);
+    $('panel-appearance-toggle')?.focus();
+  }
 });
 for(const button of document.querySelectorAll('[data-speed-style-choice]'))button.addEventListener('click',()=>void speedStyle.choose(button.dataset.speedStyleChoice));
 for(const button of document.querySelectorAll('[data-quota-bar-mode]')){
@@ -3399,7 +3682,7 @@ window.addEventListener('pagehide',()=>{
   window.removeEventListener('resize',syncStickyHeadHeight);
   document.removeEventListener('visibilitychange',onVisibilityChange);
   stickyObserver?.disconnect();stickyObserver=null;
-  preferences.dispose();speedStyle.dispose();hostUiLocalization.dispose();usageScope.dispose();handoffPref?.dispose?.();handoffSkillPref?.dispose?.();usageDashboard?.dispose();languagePicker.close(false);
+  preferences.dispose();speedStyle.dispose();hostUiLocalization.dispose();usageScope.dispose();panelThemePref.dispose();panelWallpaperPref.dispose();handoffPref?.dispose?.();handoffSkillPref?.dispose?.();usageDashboard?.dispose();languagePicker.close(false);
 });
 window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
@@ -3408,9 +3691,11 @@ window.addEventListener('pageshow',event=>{
   void refresh();
 });
 startPanelLoops();
+applyPanelWallpaper();
 applySpeedStyle();
 localize();
 showCard('speed');
+try{if(new URLSearchParams(location.search).get('openAppearance')==='1')setAppearancePopoverOpen(true);}catch{}
 refresh();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initPanel,{once:true});
