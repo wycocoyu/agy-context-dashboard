@@ -82,7 +82,7 @@ test('TrajectoryJson projects phase tool names, plan review, /compact, checkpoin
    cascadeId:id,
    steps:[
     {type:'CORTEX_STEP_TYPE_USER_INPUT',userInput:{text:'PRIVATE prompt text'}},
-    {type:'CORTEX_STEP_TYPE_PLANNER_RESPONSE',plannerResponse:{response:'plan',toolCalls:[{name:'read_file',arguments:'PRIVATE arg'},{name:'exit_plan_mode',arguments:'PRIVATE plan'}]}},
+    {type:'CORTEX_STEP_TYPE_PLANNER_RESPONSE',metadata:{createdAt:'2026-12-08T01:00:00Z',finishedGeneratingAt:'2026-12-08T01:00:12Z'},plannerResponse:{response:'plan',toolCalls:[{name:'read_file',arguments:'PRIVATE arg'},{name:'exit_plan_mode',arguments:'PRIVATE plan'}]}},
     {type:'CORTEX_STEP_TYPE_PLANNER_RESPONSE',plannerResponse:{response:'exec',toolCalls:[{name:'enter_plan_mode',arguments:{name:'exit_plan_mode',secret:'PRIVATE'}}]}},
     {type:'CORTEX_STEP_TYPE_SYSTEM_MESSAGE',systemMessage:{message:'[plan review] PRIVATE feedback'}},
     {type:'CORTEX_STEP_TYPE_CHECKPOINT',checkpoint:{sessionSummary:'PRIVATE summary'}},
@@ -100,6 +100,7 @@ test('TrajectoryJson projects phase tool names, plan review, /compact, checkpoin
  const projected=project(JSON.stringify(raw),1);
  assert.equal(JSON.stringify(projected).includes('PRIVATE'),false,'No private prompt/summary/tool argument text may survive projection');
  assert.deepEqual(projected.trajectory.steps[1].plannerResponse.toolCalls,[{name:'exit_plan_mode'}]);
+ assert.equal(projected.trajectory.steps[1].metadata.finishedGeneratingAt,'2026-12-08T01:00:12Z');
  assert.deepEqual(projected.trajectory.steps[2].plannerResponse.toolCalls,[{name:'enter_plan_mode'}]);
  assert.equal(projected.trajectory.steps[3].systemMessage.message,'[plan review]');
  assert.equal(projected.trajectory.steps[4].checkpoint,true);

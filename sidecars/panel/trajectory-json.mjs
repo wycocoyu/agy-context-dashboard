@@ -28,7 +28,7 @@ const userInputItem={text:stepMarker},userInputItems={'*':userInputItem};
 const userInput={text:stepMarker,userResponse:stepMarker,items:userInputItems};
 const systemMessage={message:stepMarker,text:stepMarker};
 const toolCall={name:scalar,argumentsJson:tokenSize};
-const steps={'*':{type:scalar,status:scalar,metadata:{createdAt:scalar,startedAt:scalar,completedAt:scalar,toolCall,toolSource:scalar,
+const steps={'*':{type:scalar,status:scalar,metadata:{createdAt:scalar,startedAt:scalar,completedAt:scalar,finishedGeneratingAt:scalar,toolCall,toolSource:scalar,
  // Per-step usage buckets feed the context composition (issue #34). Scalars
  // only: no step text or identifiers beyond the existing allowlist.
  modelUsage:{inputTokens:scalar,outputTokens:scalar,responseOutputTokens:scalar,thinkingOutputTokens:scalar,cacheReadTokens:scalar,cacheWriteTokens:scalar}},

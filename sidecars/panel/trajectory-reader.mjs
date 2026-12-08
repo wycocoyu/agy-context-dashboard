@@ -124,11 +124,18 @@ export class TrajectoryReader {
      const associated=(gs.at(-1)?.stepIndices||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<old.trajectory.steps.length&&!/USER_INPUT/.test(String(old.trajectory.steps[i]?.type||'')));
      stepOffset=associated.length?Math.min(...associated):old.trajectory.steps.length;
     }
-    // Background tools can finish after newer model requests have started.
-    // Refresh from the earliest unresolved timed tool as well as the last model.
-    const pendingTool=old.trajectory.steps.findIndex(s=>s?.metadata&&(s.metadata.startedAt||s.metadata.createdAt)&&!s.metadata.completedAt&&
-     (/SEARCH_WEB|BROWSE|RUN_COMMAND|COMMAND|READ|WRITE|EDIT|CODE_ACTION|TOOL|MCP|LIST|GREP|VIEW|FIND|TERMINAL|INVOKE_SUBAGENT/i.test(String(s.type||''))||s.metadata.toolCall));
-    if(pendingTool>=0)stepOffset=Math.min(stepOffset,pendingTool);
+    // Background tools, queued user inputs prior to dequeue, and streaming
+    // planner steps can settle timestamps after initial caching.
+    if(lastInput>=0){
+     const inputStep=old.trajectory.steps[lastInput],inputMeta=inputStep?.metadata;
+     const hasPostInputGen=gs.some(g=>Array.isArray(g.stepIndices)&&g.stepIndices.some(si=>Number.isInteger(si)&&si>lastInput));
+     if(inputMeta?.createdAt&&!inputMeta.startedAt&&!inputMeta.completedAt&&(!hasPostInputGen||/PENDING|RUNNING|QUEUED/i.test(String(inputStep?.status||'')))){
+      stepOffset=Math.min(stepOffset,lastInput);
+     }
+    }
+    const pendingStep=old.trajectory.steps.findIndex(s=>s?.metadata&&(s.metadata.startedAt||s.metadata.createdAt)&&!s.metadata.completedAt&&!s.metadata.finishedGeneratingAt&&
+     (/PLANNER_RESPONSE|SEARCH_WEB|BROWSE|RUN_COMMAND|COMMAND|READ|WRITE|EDIT|CODE_ACTION|TOOL|MCP|LIST|GREP|VIEW|FIND|TERMINAL|INVOKE_SUBAGENT/i.test(String(s.type||''))||s.metadata.toolCall));
+    if(pendingStep>=0)stepOffset=Math.min(stepOffset,pendingStep);
     if(gs.some(g=>!Array.isArray(g.stepIndices)||!g.stepIndices.length))metadataOffset=0;
    }
    const steps=incremental?old.trajectory.steps.slice(0,stepOffset):[];

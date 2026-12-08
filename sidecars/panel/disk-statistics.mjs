@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS deviations(v REAL); CREATE INDEX IF NOT EXISTS deviat
   const links=new Set(),steps=this.stepProxy();
   for(const step of this.sequence('steps')){
    for(const id of delegatedIds(this.id,{trajectory:{steps:[step]}})){if(links.size<128)links.add(id);}
-   if(/SEARCH_WEB|BROWSE|RUN_COMMAND|COMMAND|READ|WRITE|EDIT|CODE_ACTION|TOOL|MCP|LIST|GREP|VIEW|FIND|TERMINAL/i.test(String(step.type||''))||step.metadata?.toolCall){const a=Date.parse(step.metadata?.startedAt||step.metadata?.createdAt),b=Date.parse(step.metadata?.completedAt);if(Number.isFinite(a)&&Number.isFinite(b)&&b>=a)this.statement('INSERT INTO intervals VALUES(?,?)').run(a,b);}
+   if(/SEARCH_WEB|BROWSE|RUN_COMMAND|COMMAND|READ|WRITE|EDIT|CODE_ACTION|TOOL|MCP|LIST|GREP|VIEW|FIND|TERMINAL|INVOKE_SUBAGENT/i.test(String(step.type||''))||step.metadata?.toolCall){const a=Date.parse(step.metadata?.startedAt||step.metadata?.createdAt),b=Date.parse(step.metadata?.completedAt);if(Number.isFinite(a)&&Number.isFinite(b)&&b>=a)this.statement('INSERT INTO intervals VALUES(?,?)').run(a,b);}
   }
   for(const row of this.statement('SELECT i,j FROM generators ORDER BY i').iterate()){
    this.tick();const g=JSON.parse(row.j);if((g.stepIndices||[]).some(i=>Number.isInteger(i)&&i>=counts.steps))throw Error('Incomplete step associations');

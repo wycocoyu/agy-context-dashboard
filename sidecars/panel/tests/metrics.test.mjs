@@ -162,17 +162,17 @@ test('smallCount leaves 4-digit integers ungrouped while grouping 10,000+', () =
   assert.equal(smallCount(null), '—');
 });
 
-test('trajectoryMetrics aggregates completed assistant turns including non-user-input wakeups', () => {
+test('trajectoryMetrics keeps intra-turn SYSTEM_MESSAGE wakeups inside one user turn and supports headless subagent turns', () => {
   const data = trajectoryMetrics({
     status: 'CASCADE_RUN_STATUS_IDLE',
     trajectory: {
       cascadeId: '11111111-1111-1111-1111-111111111111',
       steps: [
-        { type: 'CORTEX_STEP_TYPE_USER_INPUT' },
-        { type: 'CORTEX_STEP_TYPE_RUN_COMMAND' },
-        { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', plannerResponse: { response: 'First reply' } },
-        { type: 'CORTEX_STEP_TYPE_SYSTEM_MESSAGE' },
-        { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', plannerResponse: { response: 'Second reply' } },
+        { type: 'CORTEX_STEP_TYPE_USER_INPUT', metadata: { createdAt: '2026-12-08T02:14:04.000Z' } },
+        { type: 'CORTEX_STEP_TYPE_RUN_COMMAND', metadata: { startedAt: '2026-12-08T02:14:20.000Z', completedAt: '2026-12-08T02:16:43.000Z' } },
+        { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', metadata: { createdAt: '2026-12-08T02:16:54.000Z', completedAt: '2026-12-08T02:16:56.000Z' }, plannerResponse: { response: 'Interim status while CI runs' } },
+        { type: 'CORTEX_STEP_TYPE_SYSTEM_MESSAGE', metadata: { createdAt: '2026-12-08T02:20:05.000Z' } },
+        { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', metadata: { createdAt: '2026-12-08T02:20:58.000Z', completedAt: '2026-12-08T02:21:21.000Z' }, plannerResponse: { response: 'Final merged summary' } },
       ],
       generatorMetadata: [
         { stepIndices: [1], chatModel: { modelDisplayName: 'Gemini 4 Neon (High)', streamingDuration: '1s', usage: { messageId: 'm1', apiProvider: 'API_PROVIDER_GOOGLE_GEMINI', inputTokens: '1000', cacheReadTokens: '9000', outputTokens: '200' } } },
@@ -181,19 +181,35 @@ test('trajectoryMetrics aggregates completed assistant turns including non-user-
       ],
     },
   });
-  assert.equal(data.totalCompletedTurns, 2);
-  assert.equal(data.turns.length, 2);
+  assert.equal(data.totalCompletedTurns, 1);
+  assert.equal(data.turns.length, 1);
   assert.equal(data.turns[0].model, 'Gemini 4 Hydrogen (Medium)');
   assert.equal(data.turns[0].multiModel, true);
-  assert.equal(data.turns[0].inputTokens, 20000);
-  assert.equal(data.turns[0].cachedTokens, 18500);
-  assert.equal(data.turns[0].outputTokens, 500);
-  assert.equal(data.turns[0].tps, 250);
-  assert.equal(data.turns[1].model, 'Gemini 4 Hydrogen (Medium)');
-  assert.equal(data.turns[1].multiModel, false);
-  assert.equal(data.turns[1].inputTokens, 20000);
-  assert.equal(data.turns[1].outputTokens, 400);
-  assert.equal(data.turns[1].tps, 200);
+  assert.equal(data.turns[0].requests, 3);
+  assert.equal(data.turns[0].inputTokens, 40000);
+  assert.equal(data.turns[0].cachedTokens, 37500);
+  assert.equal(data.turns[0].outputTokens, 900);
+  assert.equal(data.turns[0].tps, 225);
+  assert.equal(data.turns[0].durationSeconds, 437);
+
+  const headless = trajectoryMetrics({
+    status: 'CASCADE_RUN_STATUS_IDLE',
+    trajectory: {
+      cascadeId: '22222222-2222-2222-2222-222222222222',
+      steps: [
+        { type: 'CORTEX_STEP_TYPE_SYSTEM_MESSAGE', metadata: { createdAt: '2026-12-08T03:00:00.000Z' } },
+        { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', metadata: { createdAt: '2026-12-08T03:00:05.000Z', completedAt: '2026-12-08T03:00:15.000Z' }, plannerResponse: { response: 'Waiting on bg task' } },
+        { type: 'CORTEX_STEP_TYPE_SYSTEM_MESSAGE', metadata: { createdAt: '2026-12-08T03:01:00.000Z' } },
+        { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', metadata: { createdAt: '2026-12-08T03:01:02.000Z', completedAt: '2026-12-08T03:01:20.000Z' }, plannerResponse: { response: 'Subagent done' } },
+      ],
+      generatorMetadata: [
+        { stepIndices: [1], chatModel: { modelDisplayName: 'Gemini 4 Hydrogen (Medium)', streamingDuration: '1s', usage: { messageId: 'h1', apiProvider: 'API_PROVIDER_GOOGLE_GEMINI', inputTokens: '500', cacheReadTokens: '4500', outputTokens: '100' } } },
+        { stepIndices: [3], chatModel: { modelDisplayName: 'Gemini 4 Hydrogen (Medium)', streamingDuration: '1s', usage: { messageId: 'h2', apiProvider: 'API_PROVIDER_GOOGLE_GEMINI', inputTokens: '500', cacheReadTokens: '5000', outputTokens: '150' } } },
+      ],
+    },
+  });
+  assert.equal(headless.totalCompletedTurns, 1);
+  assert.equal(headless.turns[0].durationSeconds, 80);
 });
 
 test('trajectoryMetrics excludes short-window (<1s) bursts from turn.tps while keeping token totals', () => {
@@ -302,4 +318,47 @@ test('trajectoryMetrics keeps mid-turn narration with toolCalls inside one turn 
   assert.ok(data.turns[0].otherSeconds >= 40 && data.turns[0].otherSeconds <= 42, `expected ~41.2s other gap, got ${data.turns[0].otherSeconds}`);
   assert.equal(data.turns[1].durationSeconds, null);
   assert.equal(data.turns[1].otherSeconds, null);
+});
+
+test('trajectoryMetrics handles trailing SessionStart hooks, finishedGeneratingAt/generator timing fallbacks, INVOKE_SUBAGENT, mid-turn cancel, and running continuations (#232)', () => {
+  const data = trajectoryMetrics({
+    status: 'CASCADE_RUN_STATUS_RUNNING',
+    trajectory: {
+      cascadeId: '11111111-1111-1111-1111-111111111111',
+      steps: [
+        // Turn 1: finishedGeneratingAt fallback + INVOKE_SUBAGENT tool interval + trailing SessionStart SYSTEM_MESSAGE 12h later before Turn 2
+        { type: 'CORTEX_STEP_TYPE_USER_INPUT', metadata: { createdAt: '2026-12-08T01:00:00.000Z' } },
+        { type: 'CORTEX_STEP_TYPE_INVOKE_SUBAGENT', metadata: { startedAt: '2026-12-08T01:00:05.000Z', completedAt: '2026-12-08T01:00:35.000Z' }, invokeSubagent: {} },
+        { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', metadata: { createdAt: '2026-12-08T01:00:35.000Z', finishedGeneratingAt: '2026-12-08T01:01:00.000Z' }, plannerResponse: { response: 'Turn 1 done' } },
+        { type: 'CORTEX_STEP_TYPE_SYSTEM_MESSAGE', metadata: { createdAt: '2026-12-08T13:00:00.000Z' } },
+        // Turn 2: generator timing fallback when completedAt & finishedGeneratingAt are both absent
+        { type: 'CORTEX_STEP_TYPE_USER_INPUT', metadata: { createdAt: '2026-12-08T13:00:00.000Z' } },
+        { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', metadata: { createdAt: '2026-12-08T13:00:01.000Z' }, plannerResponse: { response: 'Turn 2 done' } },
+        // Turn 3: mid-turn visible narration with toolCalls -> 40s tool -> cancelled thinking-only planner response
+        { type: 'CORTEX_STEP_TYPE_USER_INPUT', metadata: { createdAt: '2026-12-08T13:05:00.000Z' } },
+        { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', metadata: { createdAt: '2026-12-08T13:05:01.000Z', completedAt: '2026-12-08T13:05:10.000Z' }, plannerResponse: { response: 'Running checks...', toolCalls: [{ name: 'run_command' }] } },
+        { type: 'CORTEX_STEP_TYPE_RUN_COMMAND', metadata: { startedAt: '2026-12-08T13:05:10.000Z', completedAt: '2026-12-08T13:05:50.000Z', toolCall: { name: 'run_command' } } },
+        { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_CANCELLED', metadata: { createdAt: '2026-12-08T13:05:50.000Z', completedAt: '2026-12-08T13:05:58.000Z' }, plannerResponse: { response: '' } },
+        // Turn 4 (still RUNNING after an interim reply + wakeup): must NOT appear in completed turns yet
+        { type: 'CORTEX_STEP_TYPE_USER_INPUT', metadata: { createdAt: '2026-12-08T13:10:00.000Z' } },
+        { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', metadata: { createdAt: '2026-12-08T13:10:01.000Z', completedAt: '2026-12-08T13:10:10.000Z' }, plannerResponse: { response: 'Waiting for bg task...' } },
+        { type: 'CORTEX_STEP_TYPE_SYSTEM_MESSAGE', metadata: { createdAt: '2026-12-08T13:11:00.000Z' } },
+        { type: 'CORTEX_STEP_TYPE_RUN_COMMAND', status: 'CORTEX_STEP_STATUS_RUNNING', metadata: { startedAt: '2026-12-08T13:11:02.000Z', toolCall: { name: 'run_command' } } },
+      ],
+      generatorMetadata: [
+        { stepIndices: [2], chatModel: { modelDisplayName: 'Gemini 4 Carbon (High)', timeToFirstToken: '10s', streamingDuration: '15s', usage: { messageId: 'g1', apiProvider: 'API_PROVIDER_GOOGLE_GEMINI', inputTokens: '1000', cacheReadTokens: '9000', outputTokens: '300' } } },
+        { stepIndices: [5], chatModel: { modelDisplayName: 'Gemini 4 Carbon (High)', timeToFirstToken: '8s', streamingDuration: '11s', chatStartMetadata: { createdAt: '2026-12-08T13:00:01.000Z' }, usage: { messageId: 'g2', apiProvider: 'API_PROVIDER_GOOGLE_GEMINI', inputTokens: '1000', cacheReadTokens: '9000', outputTokens: '220' } } },
+        { stepIndices: [7], chatModel: { modelDisplayName: 'Gemini 4 Carbon (High)', timeToFirstToken: '4s', streamingDuration: '5s', usage: { messageId: 'g3', apiProvider: 'API_PROVIDER_GOOGLE_GEMINI', inputTokens: '1000', cacheReadTokens: '9000', outputTokens: '150' } } },
+        { stepIndices: [9], chatModel: { modelDisplayName: 'Gemini 4 Carbon (High)', timeToFirstToken: '8s', streamingDuration: '0s', usage: { messageId: 'g4', apiProvider: 'API_PROVIDER_GOOGLE_GEMINI', inputTokens: '1000', cacheReadTokens: '9000', outputTokens: '50' } } },
+      ],
+    },
+  });
+  assert.equal(data.totalCompletedTurns, 3);
+  assert.equal(data.turns.length, 3);
+  assert.equal(data.turns[0].durationSeconds, 60, 'trailing 12h SessionStart hook must not inflate Turn 1');
+  assert.equal(data.turns[0].toolCalls, 1);
+  assert.equal(data.turns[0].toolSeconds, 30);
+  assert.equal(data.turns[1].durationSeconds, 20, 'falls back to chatStartMetadata.createdAt + ttft + streamingDuration');
+  assert.equal(data.turns[2].durationSeconds, 58, 'advances endMs past mid-turn narration when cancelled later');
+  assert.equal(data.turns[2].status, 'CANCELLED');
 });

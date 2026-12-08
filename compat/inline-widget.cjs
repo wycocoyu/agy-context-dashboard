@@ -3441,10 +3441,12 @@ module.exports = function installAgPulseInlineWidget() {
     const toolbars=Array.from(document.querySelectorAll('[data-testid="cascade-system-message-toolbar"]'));
     if(!toolbars.length){hideTurnPopover();return;}
     const total=Number.isSafeInteger(data.speed.totalCompletedTurns)?data.speed.totalCompletedTurns:turns.length;
-    if(toolbars.length===total&&turns.length===total){
+    if(toolbars.length===total&&turns.length<=total){
+      const offset=total-turns.length;
       for(let i=0;i<toolbars.length;i++){
-        const labelText=formatTurnFooter(turns[i]);
-        if(labelText)upsertTurnFooter(toolbars[i],labelText,turns[i]);
+        const turn=i>=offset?turns[i-offset]:null;
+        const labelText=turn?formatTurnFooter(turn):'';
+        if(labelText)upsertTurnFooter(toolbars[i],labelText,turn);
         else toolbars[i].querySelector(':scope > [data-ag-pulse-turn-footer]')?.remove();
       }
       if(turnPopAnchor&&!turnPopAnchor.isConnected)hideTurnPopover();

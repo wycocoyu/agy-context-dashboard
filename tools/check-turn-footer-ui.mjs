@@ -73,7 +73,8 @@ const [i18nSrc, themeSrc, widgetSrc, surfaceSrc] = await Promise.all(
 
 const id = '11111111-1111-1111-1111-111111111111';
 let runStatus = 'CASCADE_RUN_STATUS_IDLE';
-const speed = () => ({
+let speedOverride = null;
+const speed = () => speedOverride || ({
   ...trajectoryMetrics({
     status: runStatus,
     trajectory: {
@@ -84,13 +85,15 @@ const speed = () => ({
         { type: 'CORTEX_STEP_TYPE_RUN_COMMAND', metadata: { startedAt: '2026-12-06T04:06:50.000Z', completedAt: '2026-12-06T04:07:01.000Z', toolCall: { name: 'run_command' } } },
         { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', metadata: { createdAt: '2026-12-06T04:07:01.000Z', completedAt: '2026-12-06T04:07:18.000Z' }, plannerResponse: { response: 'Reply 1' } },
         { type: 'CORTEX_STEP_TYPE_USER_INPUT', metadata: { createdAt: '2026-12-06T04:08:00.000Z' } },
-        { type: 'CORTEX_STEP_TYPE_CHECKPOINT', metadata: { startedAt: '2026-12-06T04:08:10.000Z', completedAt: '2026-12-06T04:09:30.000Z' } },
+        { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', metadata: { createdAt: '2026-12-06T04:08:01.000Z', completedAt: '2026-12-06T04:08:22.000Z' }, plannerResponse: { response: 'Interim status while background task runs' } },
+        { type: 'CORTEX_STEP_TYPE_SYSTEM_MESSAGE', metadata: { createdAt: '2026-12-06T04:09:30.000Z' } },
         { type: 'CORTEX_STEP_TYPE_PLANNER_RESPONSE', status: 'CORTEX_STEP_STATUS_DONE', metadata: { createdAt: '2026-12-06T04:09:30.000Z', completedAt: '2026-12-06T04:11:11.000Z' }, plannerResponse: { response: 'Reply 2' } },
       ],
       generatorMetadata: [
         { stepIndices: [1, 2], chatModel: { modelDisplayName: 'Gemini 4 Hydrogen (Medium)', timeToFirstToken: '20s', streamingDuration: '1s', chatStartMetadata: { contextWindowMetadata: { estimatedTokensUsed: 100000, maxContextTokens: 500000 } }, usage: { messageId: 'm1a', apiProvider: 'API_PROVIDER_GOOGLE_GEMINI', inputTokens: '2500', cacheReadTokens: '22500', outputTokens: '200', responseOutputTokens: '120', thinkingOutputTokens: '80' } } },
         { stepIndices: [3], chatModel: { modelDisplayName: 'Gemini 4 Hydrogen (Medium)', timeToFirstToken: '16s', streamingDuration: '1s', chatStartMetadata: { contextWindowMetadata: { estimatedTokensUsed: 100000, maxContextTokens: 500000 } }, usage: { messageId: 'm1b', apiProvider: 'API_PROVIDER_GOOGLE_GEMINI', inputTokens: '2500', cacheReadTokens: '22500', outputTokens: '200', responseOutputTokens: '130', thinkingOutputTokens: '70' } } },
-        { stepIndices: [6], chatModel: { modelDisplayName: 'Gemini 4 Neon (Extra High)', timeToFirstToken: '20s', streamingDuration: '1s', chatStartMetadata: { contextWindowMetadata: { estimatedTokensUsed: 200000, maxContextTokens: 500000 } }, usage: { messageId: 'm2', apiProvider: 'API_PROVIDER_GOOGLE_GEMINI', inputTokens: '1000', cacheReadTokens: '99000', outputTokens: '250', responseOutputTokens: '150', thinkingOutputTokens: '100' } } },
+        { stepIndices: [5], chatModel: { modelDisplayName: 'Gemini 4 Neon (Extra High)', timeToFirstToken: '20s', streamingDuration: '1s', chatStartMetadata: { contextWindowMetadata: { estimatedTokensUsed: 180000, maxContextTokens: 500000 } }, usage: { messageId: 'm2a', apiProvider: 'API_PROVIDER_GOOGLE_GEMINI', inputTokens: '1000', cacheReadTokens: '99000', outputTokens: '250', responseOutputTokens: '150', thinkingOutputTokens: '100' } } },
+        { stepIndices: [7], chatModel: { modelDisplayName: 'Gemini 4 Neon (Extra High)', timeToFirstToken: '20s', streamingDuration: '1s', chatStartMetadata: { contextWindowMetadata: { estimatedTokensUsed: 200000, maxContextTokens: 500000 } }, usage: { messageId: 'm2b', apiProvider: 'API_PROVIDER_GOOGLE_GEMINI', inputTokens: '1000', cacheReadTokens: '99000', outputTokens: '250', responseOutputTokens: '150', thinkingOutputTokens: '100' } } },
       ],
     },
   }),
@@ -210,6 +213,7 @@ try {
   await waitUntil(() => (document.getElementById('ag-pulse-status-bar')?.shadowRoot?.getElementById('turn-popover')?.textContent || '').includes('第 2 轮'), 'switches popover to turn 2');
   const pop2Text = await evalJs(() => document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('turn-popover').textContent);
   assert.match(pop2Text, /3m 11s/);
+  assert.match(pop2Text, /模型调用2 次/);
   assert.match(pop2Text, /其他/);
 
   // Escape closes turn popover
@@ -277,7 +281,42 @@ try {
   await evalJs(() => document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('pulse-settings-close').click());
   await waitUntil(() => document.getElementById('ag-pulse-status-bar')?.shadowRoot?.getElementById('pulse-settings-dialog')?.hidden === true, 'closes Settings dialog');
 
-  console.log('PASS: check-turn-footer-ui (Issue #79 per-turn footer + fail-closed)');
+  // 6. >64 completed turns window alignment: 66 DOM toolbars + 64 retained turns renders trailing 64 footers cleanly (#232)
+  speedOverride = {
+    conversationId: id,
+    status: 'CASCADE_RUN_STATUS_IDLE',
+    tps: 180, latestTps: 180, model: 'Gemini 4 Carbon (High)', rounds: 66, steps: 200, measuredRequests: 66,
+    totalCompletedTurns: 66,
+    turns: Array.from({ length: 64 }, (_, idx) => ({
+      turnIndex: idx + 3,
+      model: 'Gemini 4 Carbon (High)',
+      inputTokens: 10000, outputTokens: 200, hitRate: 0.95, tps: 180,
+      durationSeconds: 10 + idx,
+    })),
+  };
+  await evalJs(() => {
+    const log = document.getElementById('log');
+    log.innerHTML = Array.from({ length: 66 }, (_, idx) =>
+      `<div class="reply"${idx === 65 ? ' data-turn-content="latest"' : ''}><div class="flex flex-col px-2" data-testid="cascade-system-message-toolbar"><div class="actions-row"><button>Copy</button></div></div></div>`
+    ).join('');
+    document.getElementById('ag-pulse-status-bar')?.shadowRoot?.querySelector('.refresh')?.click();
+  });
+  await waitUntil(() => document.querySelectorAll('[data-ag-pulse-turn-footer]').length === 64, 'aligns trailing 64 turn footers when totalCompletedTurns > 64');
+  const windowCheck = await evalJs(() => {
+    const tbs = Array.from(document.querySelectorAll('[data-testid="cascade-system-message-toolbar"]'));
+    return {
+      firstHas: Boolean(tbs[0].querySelector('[data-ag-pulse-turn-footer]')),
+      secondHas: Boolean(tbs[1].querySelector('[data-ag-pulse-turn-footer]')),
+      thirdText: tbs[2].querySelector('[data-ag-pulse-turn-footer]')?.textContent || '',
+      lastText: tbs[65].querySelector('[data-ag-pulse-turn-footer]')?.textContent || '',
+    };
+  });
+  assert.equal(windowCheck.firstHas, false);
+  assert.equal(windowCheck.secondHas, false);
+  assert.match(windowCheck.thirdText, /耗时 10s/);
+  assert.match(windowCheck.lastText, /耗时 1m 13s/);
+
+  console.log('PASS: check-turn-footer-ui (Issue #79 / #232 per-turn footer + fail-closed)');
 } finally {
   if (browser) {
     try { browser.cdp.close(); } catch {}

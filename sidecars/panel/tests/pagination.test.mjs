@@ -91,6 +91,28 @@ test('a planner created before its first metadata entry is revalidated when the 
  state.steps[1]={type:'PLANNER_RESPONSE',plannerResponse:{toolCalls:[{}]}};state.generators=[{stepIndices:[1]}];state.calls=[];
  const r=await client.trajectory(id);assert.equal(r.trajectory.steps[1].plannerResponse.toolCalls.length,1);assert.equal(state.calls.find(([m])=>m==='GetCascadeTrajectorySteps')[1].stepOffset,1);
 });
+test('queued USER_INPUT dequeue timestamps and unsettled PLANNER_RESPONSE completedAt are refreshed on incremental reads (#232)',async()=>{
+ const {client,state,tick}=fixture();
+ state.steps=[
+  {type:'USER_INPUT',metadata:{createdAt:'2026-12-08T04:00:00Z'}},
+  {type:'PLANNER_RESPONSE',metadata:{createdAt:'2026-12-08T04:00:01Z'},plannerResponse:{response:'1'}},
+  {type:'USER_INPUT',status:'CORTEX_STEP_STATUS_PENDING',metadata:{createdAt:'2026-12-08T04:00:10Z'}},
+ ];
+ state.generators=[];
+ state.summary=summary(3,'CASCADE_RUN_STATUS_RUNNING','v1');
+ await client.trajectory(id);
+ // Turn 1 finishes at 04:00:49, queued USER_INPUT dequeues at 04:01:00, and Turn 2 finishes at 04:01:15
+ state.steps[1]={type:'PLANNER_RESPONSE',status:'CORTEX_STEP_STATUS_DONE',metadata:{createdAt:'2026-12-08T04:00:01Z',completedAt:'2026-12-08T04:00:49Z'},plannerResponse:{response:'1'}};
+ state.steps[2]={type:'USER_INPUT',status:'CORTEX_STEP_STATUS_DONE',metadata:{createdAt:'2026-12-08T04:00:10Z',startedAt:'2026-12-08T04:01:00Z',completedAt:'2026-12-08T04:01:00.002Z'}};
+ state.steps.push({type:'PLANNER_RESPONSE',status:'CORTEX_STEP_STATUS_DONE',metadata:{createdAt:'2026-12-08T04:01:01Z',completedAt:'2026-12-08T04:01:15Z'},plannerResponse:{response:'1'}});
+ state.generators=[{stepIndices:[1]},{stepIndices:[3]}];
+ state.summary=summary(4,'CASCADE_RUN_STATUS_IDLE','v2');
+ tick();
+ state.calls=[];
+ const refreshed=await client.trajectory(id);
+ assert.equal(refreshed.trajectory.steps[1].metadata.completedAt,'2026-12-08T04:00:49Z');
+ assert.equal(refreshed.trajectory.steps[2].metadata.startedAt,'2026-12-08T04:01:00Z');
+});
 test('retained-statistics budget fails closed independently of discarded corpus size',async()=>{
  const {client}=fixture();client.reader.budgetBytes=20;await assert.rejects(client.trajectory(id),/内存预算/);assert.equal(client.reader.entries.size,0);assert.equal(client.reader.cachedBytes,0);
 });

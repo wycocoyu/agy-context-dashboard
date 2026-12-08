@@ -2,7 +2,7 @@
 import { contextMetrics, formatModelName, quotaPoolForModel } from './context.mjs';
 import { estimateTextTokens } from './trajectory-json.mjs';
 import { classifyRates, median, RATE_VERSION, RATE_REASONS } from './rate-quality.mjs';
-const TOOL_STEP_RE=/SEARCH_WEB|BROWSE|RUN_COMMAND|COMMAND|READ|WRITE|EDIT|CODE_ACTION|TOOL|MCP|LIST|GREP|VIEW|FIND|TERMINAL/i;
+const TOOL_STEP_RE=/SEARCH_WEB|BROWSE|RUN_COMMAND|COMMAND|READ|WRITE|EDIT|CODE_ACTION|TOOL|MCP|LIST|GREP|VIEW|FIND|TERMINAL|INVOKE_SUBAGENT/i;
 const cleanToolName=value=>typeof value==='string'?value.replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,80):'';
 const isBuiltInPlannerModel=(rawModel,formattedModel)=>{
   const raw=String(rawModel||'').toLowerCase().replace(/^word\//,'');
@@ -231,16 +231,16 @@ export function trajectoryMetrics(response, storage = null, options = null) {
   const tokens = { inputTokens:0, cachedTokens:0, cacheWriteTokens:0, uncachedTokens:0, outputTokens:0,
     measuredRequests:0, inputRequests:0, outputRequests:0, missingInputRequests:0, missingOutputRequests:0,
     uncachedRequests:0, cachedRequests:0, cacheWriteRequests:0 };
+  const responseRunning = /RUNNING/.test(String(response.status || ''));
   const turnSegments = [];
-  let turnSeg = { start: 0, end: -1, hasVisible: false, completed: false, hasTerminalReply: false };
+  let turnSeg = { start: 0, end: -1, hasVisible: false, completed: false, hasStepsAfterReply: false };
   for (let i = 0; i < steps.length; i++) {
     const s = steps[i];
     const typeText = String(s?.type || '');
     const isUser = /USER_INPUT/.test(typeText);
-    const isSystem = /SYSTEM_MESSAGE/.test(typeText);
-    if (isUser || (isSystem && turnSeg.hasTerminalReply && turnSeg.completed)) {
+    if (isUser) {
       if (turnSeg.hasVisible && turnSeg.completed) turnSegments.push({ start: turnSeg.start, end: i - 1 });
-      turnSeg = { start: i, end: i, hasVisible: false, completed: false, hasTerminalReply: false };
+      turnSeg = { start: i, end: i, hasVisible: false, completed: false, hasStepsAfterReply: false };
     }
     turnSeg.end = i;
     if (/PLANNER_RESPONSE/.test(typeText) && String(s?.plannerResponse?.response || '').trim()) {
@@ -248,12 +248,17 @@ export function trajectoryMetrics(response, storage = null, options = null) {
       const hasTools = Array.isArray(s?.plannerResponse?.toolCalls) && s.plannerResponse.toolCalls.length > 0;
       turnSeg.hasVisible = true;
       turnSeg.completed = done;
-      turnSeg.hasTerminalReply = done && !hasTools;
-    } else if (TOOL_STEP_RE.test(typeText) || Boolean(s?.metadata?.toolCall)) {
-      turnSeg.hasTerminalReply = false;
+      turnSeg.hasStepsAfterReply = hasTools;
+    } else if (!isUser && turnSeg.hasVisible && !/SYSTEM_MESSAGE/.test(typeText)) {
+      turnSeg.hasStepsAfterReply = true;
+      if (/RUNNING|PENDING|GENERATING/.test(String(s?.status || '')) && responseRunning) {
+        turnSeg.completed = false;
+      }
     }
   }
-  if (turnSeg.hasVisible && turnSeg.completed) turnSegments.push({ start: turnSeg.start, end: turnSeg.end });
+  if (turnSeg.hasVisible && turnSeg.completed && !(responseRunning && turnSeg.hasStepsAfterReply)) {
+    turnSegments.push({ start: turnSeg.start, end: turnSeg.end });
+  }
   const turnWindowStart = Math.max(0, turnSegments.length - 64);
   const turnAcc = turnSegments.map((_, idx) => ({
     turnIndex: idx + 1,
@@ -262,11 +267,13 @@ export function trajectoryMetrics(response, storage = null, options = null) {
     outputTokens: 0, responseTokens: 0, thinkingTokens: 0,
     streamTokens: 0, streamSeconds: 0,
     modelSeconds: 0, timedRequests: 0,
-    startMs: NaN, firstStepMs: NaN, endMs: NaN, lastStepMs: NaN,
+    startMs: NaN, firstStepMs: NaN, endMs: NaN, postReplyEndMs: NaN, lastStepMs: NaN,
+    endFromTerminalReply: false,
     status: null,
     toolIntervals: idx >= turnWindowStart ? [] : null,
     plannerIntervals: idx >= turnWindowStart ? [] : null,
   }));
+  const stepGenEndMs = new Float64Array(steps.length).fill(NaN);
   let lastSettledContext = null, lastChatStepIdx = -1;
   for (const [index, generator] of generators.entries()) {
     const chat = generator.chatModel;
@@ -394,6 +401,20 @@ export function trajectoryMetrics(response, storage = null, options = null) {
     const builtInExecutor = allowBuiltInExecutor && isBuiltInExecutorModel(rawModel, formattedModel);
     if (builtInExecutor) hasBuiltInExecutor = true;
     const gStepIndices = Array.isArray(generator.stepIndices) ? generator.stepIndices : [];
+    const chatStartMs = parseIsoMs(chat.chatStartMetadata?.createdAt);
+    const genElapsedMs = (ttft !== null || duration !== null) ? ((ttft ?? 0) + (duration ?? 0)) * 1000 : NaN;
+    if (Number.isFinite(genElapsedMs) && genElapsedMs > 0) {
+      for (const si of gStepIndices) {
+        if (Number.isInteger(si) && si >= 0 && si < steps.length && /PLANNER_RESPONSE/.test(String(steps[si]?.type || ''))) {
+          const sMeta = steps[si]?.metadata;
+          const baseMs = Number.isFinite(chatStartMs) ? chatStartMs : parseIsoMs(sMeta?.createdAt ?? sMeta?.startedAt);
+          if (Number.isFinite(baseMs)) {
+            const estEnd = baseMs + genElapsedMs;
+            if (!Number.isFinite(stepGenEndMs[si]) || estEnd > stepGenEndMs[si]) stepGenEndMs[si] = estEnd;
+          }
+        }
+      }
+    }
     let inExecutorPhase = false, inPlannerPhase = false, inOrchTurn = false;
     for (const si of gStepIndices) {
       if (Number.isInteger(si) && si >= 0 && si < stepPhases.length) {
@@ -527,23 +548,28 @@ export function trajectoryMetrics(response, storage = null, options = null) {
     while (segCursor < turnSegments.length && i > turnSegments[segCursor].end) segCursor++;
     const activeTurn = segCursor < turnSegments.length && i >= turnSegments[segCursor].start ? turnAcc[segCursor] : null;
     if (activeTurn) {
+      const isSystem = /SYSTEM_MESSAGE/.test(typeText);
       const meta = s?.metadata;
       const stepCreate = parseIsoMs(meta?.createdAt);
       const stepStart = parseIsoMs(meta?.startedAt);
-      const stepEnd = parseIsoMs(meta?.completedAt);
+      const rawEnd = parseIsoMs(meta?.completedAt);
+      const finEnd = parseIsoMs(meta?.finishedGeneratingAt);
+      const stepEnd = Number.isFinite(rawEnd) ? rawEnd : (Number.isFinite(finEnd) ? finEnd : (isPlanner ? stepGenEndMs[i] : NaN));
       if (i === turnSegments[segCursor].start) {
         // Queued USER_INPUT records execution dequeue in startedAt/completedAt while idle USER_INPUT only sets createdAt.
         activeTurn.startMs = Number.isFinite(stepStart) ? stepStart : (isUser && Number.isFinite(stepEnd) ? stepEnd : stepCreate);
       }
-      const earliest = Number.isFinite(stepCreate) && Number.isFinite(stepStart)
-        ? Math.min(stepCreate, stepStart)
-        : (Number.isFinite(stepCreate) ? stepCreate : stepStart);
-      if (Number.isFinite(earliest) && (!Number.isFinite(activeTurn.firstStepMs) || earliest < activeTurn.firstStepMs)) {
-        activeTurn.firstStepMs = earliest;
-      }
-      const latestTs = Number.isFinite(stepEnd) ? stepEnd : stepCreate;
-      if (Number.isFinite(latestTs) && (!Number.isFinite(activeTurn.lastStepMs) || latestTs > activeTurn.lastStepMs)) {
-        activeTurn.lastStepMs = latestTs;
+      if (!isSystem || i === turnSegments[segCursor].start) {
+        const earliest = Number.isFinite(stepCreate) && Number.isFinite(stepStart)
+          ? Math.min(stepCreate, stepStart)
+          : (Number.isFinite(stepCreate) ? stepCreate : stepStart);
+        if (Number.isFinite(earliest) && (!Number.isFinite(activeTurn.firstStepMs) || earliest < activeTurn.firstStepMs)) {
+          activeTurn.firstStepMs = earliest;
+        }
+        const latestTs = Number.isFinite(stepEnd) ? stepEnd : stepCreate;
+        if (Number.isFinite(latestTs) && (!Number.isFinite(activeTurn.lastStepMs) || latestTs > activeTurn.lastStepMs)) {
+          activeTurn.lastStepMs = latestTs;
+        }
       }
       if (isPlanner) {
         if (activeTurn.plannerIntervals) {
@@ -552,20 +578,30 @@ export function trajectoryMetrics(response, storage = null, options = null) {
             activeTurn.plannerIntervals.push([pStart, stepEnd]);
           }
         }
-        if (String(s?.plannerResponse?.response || '').trim()) {
-          const replyEnd = Number.isFinite(stepEnd) ? stepEnd : stepCreate;
-          if (Number.isFinite(replyEnd)) activeTurn.endMs = replyEnd;
-          const normStatus = String(s?.status || '').replace(/^CORTEX_STEP_STATUS_/, '').trim();
+        const hasVisibleReply = Boolean(String(s?.plannerResponse?.response || '').trim());
+        const hasTools = Array.isArray(s?.plannerResponse?.toolCalls) && s.plannerResponse.toolCalls.length > 0;
+        const plannerEnd = Number.isFinite(stepEnd) ? stepEnd : stepCreate;
+        const normStatus = String(s?.status || '').replace(/^CORTEX_STEP_STATUS_/, '').trim();
+        if (hasVisibleReply) {
+          if (Number.isFinite(plannerEnd)) activeTurn.endMs = plannerEnd;
+          activeTurn.endFromTerminalReply = !hasTools;
+          activeTurn.postReplyEndMs = NaN;
+          if (normStatus) activeTurn.status = normStatus;
+        } else {
+          activeTurn.endFromTerminalReply = false;
+          if (Number.isFinite(plannerEnd)) activeTurn.postReplyEndMs = plannerEnd;
           if (normStatus) activeTurn.status = normStatus;
         }
       }
       if (isTool) {
         activeTurn.toolCalls++;
-        if (activeTurn.toolIntervals) {
-          const tStart = Number.isFinite(stepStart) ? stepStart : stepCreate;
-          if (Number.isFinite(tStart) && Number.isFinite(stepEnd) && stepEnd >= tStart) {
-            activeTurn.toolIntervals.push([tStart, stepEnd]);
-          }
+        const tStart = Number.isFinite(stepStart) ? stepStart : stepCreate;
+        if (activeTurn.toolIntervals && Number.isFinite(tStart) && Number.isFinite(stepEnd) && stepEnd >= tStart) {
+          activeTurn.toolIntervals.push([tStart, stepEnd]);
+        }
+        const toolEnd = Number.isFinite(stepEnd) ? stepEnd : tStart;
+        if (!activeTurn.endFromTerminalReply && Number.isFinite(toolEnd) && (!Number.isFinite(activeTurn.postReplyEndMs) || toolEnd > activeTurn.postReplyEndMs)) {
+          activeTurn.postReplyEndMs = toolEnd;
         }
       }
     }
@@ -641,7 +677,6 @@ export function trajectoryMetrics(response, storage = null, options = null) {
     planner: finalPlanner,
     executor: finalExecutor,
   } : null;
-  const responseRunning = /RUNNING/.test(String(response.status || ''));
   const compactionState = compactingInProgress || (responseRunning && lastCompactCmdIdx >= 0 && lastCompactCmdIdx >= lastCompactionIdx && lastCompactCmdIdx > lastChatStepIdx)
     ? 'compacting'
     : (lastCompactionIdx >= 0 && lastCompactionIdx > lastChatStepIdx ? 'compacted' : 'idle');
@@ -690,7 +725,10 @@ export function trajectoryMetrics(response, storage = null, options = null) {
     context: contextValue,
     turns: turnAcc.slice(-64).map(item => {
       const startMs = Number.isFinite(item.startMs) ? item.startMs : item.firstStepMs;
-      const endMs = Number.isFinite(item.endMs) ? item.endMs : item.lastStepMs;
+      const settledEndMs = !item.endFromTerminalReply && Number.isFinite(item.postReplyEndMs)
+        ? (Number.isFinite(item.endMs) ? Math.max(item.endMs, item.postReplyEndMs) : item.postReplyEndMs)
+        : item.endMs;
+      const endMs = Number.isFinite(settledEndMs) ? settledEndMs : item.lastStepMs;
       const durationSeconds = Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs
         ? (endMs - startMs) / 1000 : null;
       const clampedTools = clampIntervals(item.toolIntervals, startMs, endMs);
