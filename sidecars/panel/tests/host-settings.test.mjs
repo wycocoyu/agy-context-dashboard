@@ -1114,3 +1114,136 @@ test('panel app health-note distinguishes background failure reason from foregro
     /collectionLimited\s*\?\s*t\(\s*snapshot\.collection\?\.reason\s*\?\s*'collectionBackgroundFailed'\s*:\s*'collectionReason'\s*\)/
   );
 });
+
+test('host-settings prioritizes mounted Remote SSH sidecar iframe over CDP-injected local panelUrl (#253)', async t => {
+  const { doc, win, MO, El } = createMinimalDom();
+  const hostCid = '11111111-2222-3333-4444-555555555555';
+  const staleCid = '99999999-9999-4999-8999-999999999999';
+  win.top = win;
+  win.location = { pathname: `/c/${hostCid}`, origin: 'https://127.0.0.1:50872' };
+  const ctrls = makeControllers();
+  t.after(() => ctrls.dispose());
+
+  const split = new El('div');
+  split.setAttribute('data-testid', 'sidebar-split');
+  const sidebar = new El('nav');
+  sidebar.setAttribute('role', 'navigation');
+  const navItems = new El('div');
+  navItems.setAttribute('data-testid', 'sidebar-navigation-items');
+  const navCustomizations = new El('a');
+  navCustomizations.setAttribute('href', '/customizations');
+  navItems.appendChild(navCustomizations);
+  sidebar.appendChild(navItems);
+  const contentPane = new El('div');
+  contentPane.appendChild(new El('div'));
+  split.appendChild(sidebar);
+  split.appendChild(contentPane);
+  doc.body.appendChild(split);
+
+  // Unrelated plugin sidecar iframe must be ignored
+  const otherSidecar = new El('iframe');
+  otherSidecar.setAttribute('data-testid', 'sidecar-iframe');
+  otherSidecar.setAttribute('src', 'plugin://other-plugin--panel-12345/?token=other_tok');
+  doc.body.appendChild(otherSidecar);
+
+  // Host-mounted Remote SSH sidecar iframe with stale query parameters
+  const remoteSidecar = new El('iframe');
+  remoteSidecar.setAttribute('data-testid', 'sidecar-iframe');
+  remoteSidecar.setAttribute(
+    'src',
+    `plugin://antigravity-pulse--panel-46649/?token=remote_tok&conversationId=${staleCid}&inspect=${staleCid}`
+  );
+  doc.body.appendChild(remoteSidecar);
+
+  const hs = createHostSettings({
+    ...ctrls,
+    panelUrl: 'plugin://antigravity-pulse--panel-29925/?token=local_tok',
+    version: '1.0.24',
+    onNavigateConversation: () => {},
+    document: doc,
+    window: win,
+    MutationObserver: MO,
+  });
+  t.after(() => hs.dispose());
+
+  navItems.querySelector('[data-testid="sidebar-nav-item-antigravity-pulse"]').click();
+  const frame = contentPane.querySelector('[data-ag-pulse-dashboard-frame="true"]');
+  assert.ok(frame);
+  assert.equal(
+    frame.getAttribute('src'),
+    `plugin://antigravity-pulse--panel-46649/?token=remote_tok&conversationId=${hostCid}&hostNav=1`
+  );
+
+  // Host rotating conversationId on the right sidecar must not reload dashFrameEl
+  let srcMutations = 0;
+  const origSetAttribute = frame.setAttribute.bind(frame);
+  frame.setAttribute = (name, val) => {
+    if (name === 'src') srcMutations++;
+    return origSetAttribute(name, val);
+  };
+  remoteSidecar.setAttribute(
+    'src',
+    'plugin://antigravity-pulse--panel-46649/?token=remote_tok&conversationId=22222222-2222-4222-8222-222222222222'
+  );
+  hs.sync();
+  assert.equal(srcMutations, 0, 'conversationId rotation on host sidecar iframe must not reload dashboard frame');
+});
+
+test('host-settings refreshes dashboard iframe src when Remote SSH sidecar iframe mounts after cold-start activation (#253)', async t => {
+  const { doc, win, MO, El } = createMinimalDom();
+  const hostCid = '11111111-2222-3333-4444-555555555555';
+  win.top = win;
+  win.location = { pathname: `/c/${hostCid}`, origin: 'https://127.0.0.1:50872' };
+  const ctrls = makeControllers();
+  t.after(() => ctrls.dispose());
+
+  const split = new El('div');
+  split.setAttribute('data-testid', 'sidebar-split');
+  const sidebar = new El('nav');
+  sidebar.setAttribute('role', 'navigation');
+  const navItems = new El('div');
+  navItems.setAttribute('data-testid', 'sidebar-navigation-items');
+  const navCustomizations = new El('a');
+  navCustomizations.setAttribute('href', '/customizations');
+  navItems.appendChild(navCustomizations);
+  sidebar.appendChild(navItems);
+  const contentPane = new El('div');
+  contentPane.appendChild(new El('div'));
+  split.appendChild(sidebar);
+  split.appendChild(contentPane);
+  doc.body.appendChild(split);
+
+  const hs = createHostSettings({
+    ...ctrls,
+    panelUrl: 'plugin://antigravity-pulse--panel-29925/?token=local_tok',
+    version: '1.0.24',
+    onNavigateConversation: () => {},
+    document: doc,
+    window: win,
+    MutationObserver: MO,
+  });
+  t.after(() => hs.dispose());
+
+  // Open left-nav dashboard before right sidecar has mounted: falls back to local panelUrl
+  navItems.querySelector('[data-testid="sidebar-nav-item-antigravity-pulse"]').click();
+  const frame = contentPane.querySelector('[data-ag-pulse-dashboard-frame="true"]');
+  assert.ok(frame);
+  assert.equal(
+    frame.getAttribute('src'),
+    `plugin://antigravity-pulse--panel-29925/?token=local_tok&conversationId=${hostCid}&hostNav=1`
+  );
+
+  // Right sidecar mounts later: MutationObserver triggers scan -> syncActiveContentPane -> auto-refreshes src
+  const remoteSidecar = new El('iframe');
+  remoteSidecar.setAttribute('data-testid', 'sidecar-iframe');
+  remoteSidecar.setAttribute(
+    'src',
+    'plugin://antigravity-pulse--panel-46649/?token=remote_tok&conversationId=99999999-9999-4999-8999-999999999999'
+  );
+  doc.body.appendChild(remoteSidecar);
+
+  assert.equal(
+    frame.getAttribute('src'),
+    `plugin://antigravity-pulse--panel-46649/?token=remote_tok&conversationId=${hostCid}&hostNav=1`
+  );
+});

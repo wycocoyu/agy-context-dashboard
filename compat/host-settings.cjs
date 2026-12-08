@@ -43,6 +43,7 @@ module.exports = function createHostSettings({
 
   const STYLE_ID = 'ag-pulse-host-settings-style';
   const NAV_TEST_ID = 'sidebar-nav-item-antigravity-pulse';
+  const PANEL_PLUGIN_URL_PREFIX = 'plugin://antigravity-pulse--panel-';
   const PRESET_SWATCHES = ['#315fc4', '#0284c7', '#7c3aed', '#16a34a', '#d97706', '#d97757'];
   const CHIP_NAMES = { speed: 'barChipSpeed', cache: 'barChipCache', quota: 'barChipQuota', context: 'barChipContext' };
   const t = (key, vars) => (typeof language?.t === 'function' ? language.t(key, vars) : key);
@@ -78,6 +79,7 @@ module.exports = function createHostSettings({
   let observer = null;
   let scanFrame = null;
   let lastSig = '';
+  let lastPanelBaseKey = '';
   let draggingChipId = null;
   let accountPollTimer = null;
   let accountEpoch = 0;
@@ -560,10 +562,43 @@ module.exports = function createHostSettings({
     accountState.relaunchState = '';
   }
 
+  function normalizePanelBaseUrl(rawUrl) {
+    if (typeof rawUrl !== 'string' || !rawUrl.trim()) return '';
+    const trimmed = rawUrl.trim();
+    try {
+      const parsed = new URL(trimmed, win?.location?.origin || 'https://127.0.0.1');
+      parsed.searchParams.delete('conversationId');
+      parsed.searchParams.delete('inspect');
+      parsed.searchParams.delete('hostNav');
+      return parsed.toString();
+    } catch {
+      return trimmed;
+    }
+  }
+
+  function isOwnDashboardFrame(frame) {
+    if (!frame || frame === dashFrameEl) return true;
+    return frame.getAttribute?.('data-ag-pulse-dashboard-frame') === 'true';
+  }
+
+  // Remote SSH windows only register their remote sidecar's plugin:// port, not the local CDP-injected panelUrl.
   function resolvePanelBaseUrl() {
-    if (typeof panelUrl === 'string' && panelUrl) return panelUrl;
-    const auxFrame = doc?.querySelector?.('iframe[src^="plugin://antigravity-pulse--panel-"]');
-    return auxFrame?.getAttribute?.('src') || '';
+    const frames = doc?.querySelectorAll?.('iframe[src]')
+      || doc?.documentElement?.querySelectorAll?.('iframe[src]')
+      || [];
+    let fallbackMountedSrc = '';
+    for (const frame of frames) {
+      if (isOwnDashboardFrame(frame) || frame.isConnected === false) continue;
+      const src = frame.getAttribute?.('src') || '';
+      if (!src.startsWith(PANEL_PLUGIN_URL_PREFIX)) continue;
+      if (frame.getAttribute?.('data-testid') === 'sidecar-iframe') {
+        return normalizePanelBaseUrl(src);
+      }
+      if (!fallbackMountedSrc) fallbackMountedSrc = src;
+    }
+    if (fallbackMountedSrc) return normalizePanelBaseUrl(fallbackMountedSrc);
+    if (typeof panelUrl === 'string' && panelUrl) return normalizePanelBaseUrl(panelUrl);
+    return '';
   }
 
   function panelBaseKey(urlStr) {
@@ -702,6 +737,7 @@ module.exports = function createHostSettings({
       }
     }
     lastSig = '';
+    lastPanelBaseKey = '';
     return true;
   }
 
@@ -1685,7 +1721,9 @@ module.exports = function createHostSettings({
 
   function renderPanel(force = false) {
     if (disposed || !panelRootEl) return;
-    const showTabs = canShowDashboard();
+    const panelBaseUrl = resolvePanelBaseUrl();
+    const currentPanelBaseKey = panelBaseKey(panelBaseUrl);
+    const showTabs = sidebarDashboard?.enabled !== false && Boolean(panelBaseUrl);
     const effectiveTab = showTabs ? (activeTab === 'settings' ? 'settings' : 'dashboard') : 'settings';
     if (effectiveTab === 'settings' && isAccountSwitcherEnabled() && typeof accounts === 'function' && !accountState.loaded && !accountState.loading) {
       void loadAccounts({ skipInitialRender: true });
@@ -1718,6 +1756,7 @@ module.exports = function createHostSettings({
     const sig = JSON.stringify([
       language?.language,
       version,
+      currentPanelBaseKey,
       showTabs,
       effectiveTab,
       order,
@@ -1754,6 +1793,7 @@ module.exports = function createHostSettings({
     ]);
     if (!force && sig === lastSig) return;
     lastSig = sig;
+    lastPanelBaseKey = currentPanelBaseKey;
     const wasSettingsVisible = Boolean(settingsScrollEl && !settingsScrollEl.hidden);
     const preserveScroll = wasSettingsVisible && effectiveTab === 'settings';
     const prevScrollTop = preserveScroll ? Number(settingsScrollEl.scrollTop) || 0 : 0;
@@ -2580,6 +2620,7 @@ module.exports = function createHostSettings({
     mountedCustomizations = null;
     mountedContentPane = null;
     lastSig = '';
+    lastPanelBaseKey = '';
   }
 
   function isExternalNavEntry(node) {
@@ -2625,6 +2666,10 @@ module.exports = function createHostSettings({
       if (preserveScroll && settingsScrollEl && !settingsScrollEl.hidden && prevScrollTop > 0) {
         settingsScrollEl.scrollTop = prevScrollTop;
       }
+      return;
+    }
+    if (panelBaseKey(resolvePanelBaseUrl()) !== lastPanelBaseKey) {
+      renderPanel();
     }
   }
 
@@ -2776,7 +2821,7 @@ module.exports = function createHostSettings({
   const rootTarget = doc?.documentElement || doc?.body;
   if (typeof MO === 'function' && rootTarget) {
     observer = new MO(() => scheduleScan());
-    observer.observe(rootTarget, { childList: true, subtree: true });
+    observer.observe(rootTarget, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
   }
   scan();
 
