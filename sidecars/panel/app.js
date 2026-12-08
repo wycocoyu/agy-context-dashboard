@@ -41,7 +41,7 @@ let auditEpoch=0,scopeRequestEpoch=0,didInitialUsageSync=false,didSyncUsageScope
 const PANEL_COMPOSITION_VIEWS=['bar','pie','list','map'];
 const storedPanelCompositionView=localGet('ag-pulse-panel-composition-view');
 let compositionView=PANEL_COMPOSITION_VIEWS.includes(storedPanelCompositionView)?storedPanelCompositionView:'bar',trendMode='total',tokenBaseExpanded=false,stepsDrawerOpen=false,swarmRosterFilter='active',quotaBarMode=localGet('ag-pulse-quota-bar-mode')==='used'?'used':'remaining';
-let panelPieReadoutState={summary:null,byId:new Map()};
+let panelPieReadoutState={summary:null,byId:new Map(),memberToBucket:new Map(),bucketMembers:new Map()};
 const expandedDrilldownGroups=new Set(['Rules']);
 const expandedDrilldownMore=new Set();
 const expandedMcpServers=new Set();
@@ -916,38 +916,31 @@ function renderPanelPieReadout(segId = null) {
   if (!box) return;
   const entry = segId ? panelPieReadoutState.byId.get(segId) : null;
   if (entry) {
+    const pctEl = Object.assign(document.createElement('div'), { className: 'pie-readout-pct', textContent: entry.pctText });
     const title = document.createElement('div');
     title.className = 'pie-readout-title';
     const dot = document.createElement('i');
-    dot.className = `composition-legend-dot composition-seg-${entry.id}`;
+    dot.className = `pie-readout-dot composition-seg-${entry.id}`;
     dot.setAttribute('aria-hidden', 'true');
     const name = Object.assign(document.createElement('span'), { className: 'pie-readout-name', textContent: entry.label });
     title.append(dot, name);
-    const pctEl = Object.assign(document.createElement('div'), { className: 'pie-readout-pct', textContent: entry.pctText });
     const meta = Object.assign(document.createElement('div'), {
       className: 'pie-readout-meta',
-      textContent: entry.tag ? `${compact(entry.tokens)} ${tokUnit(entry.tokens)} · ${entry.tag}` : `${compact(entry.tokens)} ${tokUnit(entry.tokens)}`,
+      textContent: `${compact(entry.tokens)} ${tokUnit(entry.tokens)}`,
     });
-    box.replaceChildren(title, pctEl, meta);
+    box.replaceChildren(pctEl, title, meta);
     return;
   }
   const s = panelPieReadoutState.summary;
   if (!s) { box.replaceChildren(); return; }
   const nodes = [
     Object.assign(document.createElement('div'), { className: 'pie-readout-pct', textContent: s.usedPctText }),
-    Object.assign(document.createElement('div'), { className: 'pie-readout-meta', textContent: s.ratioText }),
   ];
-  if (s.remainingText) {
-    nodes.push(Object.assign(document.createElement('div'), { className: 'pie-readout-meta', textContent: s.remainingText }));
-  }
-  if (s.top) {
+  const subText = s.remainingText || s.ratioText;
+  if (subText) {
     const sub = document.createElement('div');
-    sub.className = 'pie-readout-sub';
-    const dot = document.createElement('i');
-    dot.className = `composition-legend-dot composition-seg-${s.top.id}`;
-    dot.setAttribute('aria-hidden', 'true');
-    const label = Object.assign(document.createElement('span'), { className: 'pie-readout-name', textContent: `${s.top.label} · ${s.top.pctText}` });
-    sub.append(dot, label);
+    sub.className = 'pie-readout-title';
+    sub.append(Object.assign(document.createElement('span'), { className: 'pie-readout-name', textContent: subText }));
     nodes.push(sub);
   }
   box.replaceChildren(...nodes);
@@ -957,8 +950,13 @@ function setCompositionHover(segId) {
   if (!section) return;
   const active = typeof segId === 'string' && segId.length > 0;
   section.classList.toggle('has-hover', active);
+  const bucketId = active ? (panelPieReadoutState.memberToBucket.get(segId) || segId) : null;
+  const groupMembers = active && panelPieReadoutState.bucketMembers.has(segId) ? new Set(panelPieReadoutState.bucketMembers.get(segId)) : null;
   for (const el of section.querySelectorAll('[data-seg-id]')) {
-    el.classList.toggle('is-seg-active', active && el.dataset.segId === segId);
+    const elId = el.dataset.segId;
+    const isPieSlice = el.classList.contains('composition-pie-slice');
+    const match = active && (isPieSlice ? elId === bucketId : (elId === segId || Boolean(groupMembers && groupMembers.has(elId))));
+    el.classList.toggle('is-seg-active', match);
   }
   if (compositionView === 'pie') renderPanelPieReadout(active ? segId : null);
 }
@@ -1025,30 +1023,48 @@ function renderContextComposition(composition) {
           const NS = 'http://www.w3.org/2000/svg';
           const slices = language.compositionPieSlices(visible);
           const byId = new Map();
+          const memberToBucket = new Map();
+          const bucketMembers = new Map();
           for (const seg of visible) {
             const label = t(COMP_LABELS[seg.id] || 'compositionTitle');
-            const tag = seg.id === 'remaining' ? '' : (exactSet.has(seg.id) ? t('compositionExactTag') : t('compositionEstimateTag'));
-            byId.set(seg.id, { id: seg.id, label, tokens: seg.tokens, pctText: formatSlicePct(seg.fraction), tag });
+            byId.set(seg.id, { id: seg.id, label, tokens: seg.tokens, pctText: formatSlicePct(seg.fraction) });
+          }
+          for (const slice of slices) {
+            if (slice.grouped) {
+              const grpLabel = t('compositionConfigGroup', { n: slice.count });
+              byId.set(slice.id, { id: slice.id, label: grpLabel, tokens: slice.tokens, pctText: formatSlicePct(slice.fraction) });
+              bucketMembers.set(slice.id, slice.memberIds);
+            }
+            for (const memberId of slice.memberIds) memberToBucket.set(memberId, slice.id);
           }
           const usedPctRaw = (composition.usedTokens / composition.maxTokens) * 100;
           const usedPctText = `${Number(usedPctRaw.toFixed(1))}%`;
           const remainingTokens = Math.max(0, composition.maxTokens - composition.usedTokens);
-          const topSeg = nonRemSorted[0] || null;
           panelPieReadoutState = {
             byId,
+            memberToBucket,
+            bucketMembers,
             summary: {
               usedPctText,
               ratioText: `${compact(composition.usedTokens)} / ${compact(composition.maxTokens)}`,
               remainingText: remainingTokens > 0 ? t('contextRemainingShort', { remaining: compact(remainingTokens) }) : '',
-              top: topSeg ? { id: topSeg.id, label: t(COMP_LABELS[topSeg.id] || 'compositionTitle'), pctText: formatSlicePct(topSeg.fraction) } : null,
             },
           };
-          pieSvg.replaceChildren(...slices.map(slice => {
+          const trackCircle = document.createElementNS(NS, 'circle');
+          trackCircle.setAttribute('class', 'composition-pie-track');
+          trackCircle.setAttribute('cx', '70');
+          trackCircle.setAttribute('cy', '70');
+          trackCircle.setAttribute('r', '51');
+          trackCircle.setAttribute('stroke-width', '18');
+          const sliceNodes = slices.map(slice => {
             const path = document.createElementNS(NS, 'path');
             path.setAttribute('class', `composition-pie-slice composition-seg-${slice.id}${slice.isFullCircle ? ' is-full' : ''}`);
             path.setAttribute('d', slice.path);
+            if (slice.isFullCircle) path.setAttribute('fill-rule', 'evenodd');
             path.setAttribute('tabindex', '0');
-            const tip = tipFor(slice.item);
+            const tip = slice.grouped
+              ? `${t('compositionConfigGroup', { n: slice.count })}: ${count(slice.tokens)} ${tokUnit(slice.tokens)} (${formatSlicePct(slice.fraction)})`
+              : tipFor(slice.item);
             path.setAttribute('aria-label', tip);
             const titleNode = document.createElementNS(NS, 'title');
             titleNode.textContent = tip;
@@ -1057,10 +1073,11 @@ function renderContextComposition(composition) {
             path.addEventListener('focus', () => setCompositionHover(slice.id));
             path.addEventListener('blur', () => setCompositionHover(null));
             return path;
-          }));
+          });
+          pieSvg.replaceChildren(trackCircle, ...sliceNodes);
           renderPanelPieReadout(null);
         } else {
-          panelPieReadoutState = { summary: null, byId: new Map() };
+          panelPieReadoutState = { summary: null, byId: new Map(), memberToBucket: new Map(), bucketMembers: new Map() };
           pieSvg.replaceChildren();
         }
       }

@@ -1205,7 +1205,10 @@ try {
       stored: localStorage.getItem('ag-pulse-panel-composition-view'),
       meterHidden: document.getElementById('panel-composition-meter').hidden,
       matrixHidden: document.getElementById('panel-composition-matrix').hidden,
+      hasTrackCircle: Boolean(svg.querySelector('circle.composition-pie-track')),
       sliceCount: slices.length,
+      sliceIds: slices.map(s => s.dataset.segId),
+      legendCount: document.querySelectorAll('#panel-composition-legend .composition-legend-item').length,
       distinctFills: new Set(slices.map(s => getComputedStyle(s).fill)).size,
       width: Math.round(r.width),
       height: Math.round(r.height),
@@ -1215,9 +1218,12 @@ try {
   assert.equal(panelPie.stored, 'pie');
   assert.equal(panelPie.meterHidden, true);
   assert.equal(panelPie.matrixHidden, true);
-  assert.equal(panelPie.sliceCount, 9, 'Pie view renders 8 host categories plus remaining slice');
-  assert.ok(panelPie.distinctFills >= 8, `Expected distinct fills across host categories, got ${panelPie.distinctFills}`);
-  assert.ok(panelPie.width >= 100 && panelPie.height >= 100);
+  assert.equal(panelPie.hasTrackCircle, true, 'Donut renders soft background track circle');
+  assert.ok(panelPie.sliceCount >= 2 && panelPie.sliceCount <= 5, `Donut aggregates sub-2% host categories into a clean ring, got ${panelPie.sliceCount} (${JSON.stringify(panelPie.sliceIds)})`);
+  assert.ok(panelPie.sliceIds.includes('configGroup'));
+  assert.equal(panelPie.legendCount, 8, 'Legend still preserves all 8 exact host categories');
+  assert.equal(panelPie.distinctFills, panelPie.sliceCount);
+  assert.ok(panelPie.width >= 120 && panelPie.height >= 120);
   await widePage.locator('#panel-composition-pie-svg .composition-pie-slice').first().hover();
   const panelPieHover = await widePage.evaluate(() => ({
     hasHover: document.getElementById('panel-context-composition').classList.contains('has-hover'),
@@ -1228,6 +1234,13 @@ try {
   assert.equal(panelPieHover.hasHover, true);
   assert.ok(panelPieHover.activeSliceId && panelPieHover.activeSliceId === panelPieHover.activeLegendId);
   assert.notEqual(panelPieHover.readout, panelPie.idleReadout);
+  await widePage.locator('#panel-composition-legend .composition-legend-item[data-seg-id="rules"]').hover();
+  const panelTailHover = await widePage.evaluate(() => ({
+    activeSliceId: document.querySelector('#panel-composition-pie-svg .composition-pie-slice.is-seg-active')?.dataset.segId || null,
+    readout: document.getElementById('panel-composition-pie-readout').textContent,
+  }));
+  assert.equal(panelTailHover.activeSliceId, 'configGroup');
+  assert.match(panelTailHover.readout, /Rules/);
 
   await widePage.locator('#comp-view-map').click();
   await widePage.locator('#panel-composition-matrix').waitFor({ state: 'visible' });

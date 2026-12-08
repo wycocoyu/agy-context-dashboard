@@ -124,32 +124,54 @@ test('extractTopContextItems and buildContextReport return sanitized Top-5 items
   assert.doesNotMatch(report, /alice|bob/i, 'Report must not leak local OS usernames');
 });
 
-test('compositionPieSlices builds 360-degree SVG sectors, preserves tiny slices, and handles single 100% circle', () => {
+test('compositionPieSlices builds segmented donut arcs, groups sub-2% tail categories, and handles 100% single ring', () => {
   const en = createI18n('en'), zh = createI18n('zh-CN'), tw = createI18n('zh-TW');
   assert.equal(en.t('compositionViewPie'), 'Pie');
   assert.equal(zh.t('compositionViewPie'), '饼图');
   assert.equal(tw.t('compositionViewPie'), '圓餅圖');
+  assert.equal(en.t('compositionConfigGroup', { n: 6 }), 'Other & config (6)');
+  assert.equal(zh.t('compositionConfigGroup', { n: 6 }), '配置与系统 (6项)');
+  assert.equal(tw.t('compositionConfigGroup', { n: 6 }), '設定與系統 (6項)');
   assert.deepEqual(en.compositionPieSlices([]), []);
   assert.deepEqual(en.compositionPieSlices([{ id: 'chatMessages', tokens: 0, fraction: 0 }]), []);
+  assert.deepEqual(en.compositionPieSlices([{ id: 'remaining', tokens: 512000, fraction: 1 }]), []);
 
   const multi = en.compositionPieSlices([
-    { id: 'chatMessages', tokens: 89511, fraction: 89511 / 512000 },
-    { id: 'skills', tokens: 9347, fraction: 9347 / 512000 },
-    { id: 'mcpTools', tokens: 160, fraction: 160 / 512000 },
-    { id: 'remaining', tokens: 412982, fraction: 412982 / 512000 },
+    { id: 'chatMessages', tokens: 336900, fraction: 336900 / 512000 },
+    { id: 'tools', tokens: 17400, fraction: 17400 / 512000 },
+    { id: 'skills', tokens: 6600, fraction: 6600 / 512000 },
+    { id: 'rules', tokens: 5200, fraction: 5200 / 512000 },
+    { id: 'systemPrompt', tokens: 4100, fraction: 4100 / 512000 },
+    { id: 'mcpTools', tokens: 1200, fraction: 1200 / 512000 },
+    { id: 'remaining', tokens: 140600, fraction: 140600 / 512000 },
   ]);
-  assert.equal(multi.length, 4);
-  const totalSpan = multi.reduce((sum, s) => sum + s.span, 0);
-  assert.ok(Math.abs(totalSpan - 360) < 0.01, `expected 360deg total, got ${totalSpan}`);
-  assert.ok(multi.find(s => s.id === 'mcpTools').span >= 3.9, 'tiny non-remaining slice keeps visible minimum angle');
+  assert.equal(multi.length, 3, 'sub-2% tail items collapse into one configGroup donut arc');
+  assert.equal(multi[0].id, 'chatMessages');
+  assert.equal(multi[1].id, 'tools');
+  assert.equal(multi[2].id, 'configGroup');
+  assert.equal(multi[2].grouped, true);
+  assert.equal(multi[2].count, 4);
+  assert.deepEqual(multi[2].memberIds, ['skills', 'rules', 'systemPrompt', 'mcpTools']);
   assert.equal(multi[0].startAngle, -90);
-  assert.ok(multi.every(s => s.path.startsWith('M ') && s.path.endsWith(' Z') && !s.isFullCircle));
+  const usedSpan = multi.reduce((sum, s) => sum + s.span, 0);
+  assert.ok(usedSpan > 255 && usedSpan < 270, `occupied donut span should match ~72.5% usage, got ${usedSpan}`);
+  assert.ok(multi.every(s => s.path.startsWith('M ') && s.path.includes(' L ') && s.path.endsWith(' Z') && !s.isFullCircle));
+
+  const singleTail = en.compositionPieSlices([
+    { id: 'chatMessages', tokens: 200000, fraction: 200000 / 512000 },
+    { id: 'tools', tokens: 50000, fraction: 50000 / 512000 },
+    { id: 'mcpTools', tokens: 1000, fraction: 1000 / 512000 },
+  ]);
+  assert.equal(singleTail.length, 3);
+  assert.equal(singleTail[2].id, 'mcpTools', 'single sub-2% item stays ungrouped');
+  assert.equal(singleTail[2].grouped, false);
+  assert.ok(singleTail[2].span >= 5, 'single tiny slice keeps minimum visible donut arc');
 
   const single = en.compositionPieSlices([{ id: 'chatMessages', tokens: 512000, fraction: 1 }]);
   assert.equal(single.length, 1);
   assert.equal(single[0].isFullCircle, true);
   assert.equal(single[0].span, 360);
-  assert.match(single[0].path, /^M 70 12\.00 A 58 58 0 1 1 70 128\.00 A 58 58 0 1 1 70 12\.00 Z$/);
+  assert.match(single[0].path, /^M 70 10\.00 A 60 60 0 1 1 70 130\.00 A 60 60 0 1 1 70 10\.00 Z M 70 28\.00 A 42 42 0 1 0 70 112\.00 A 42 42 0 1 0 70 28\.00 Z$/);
 
   const overflow = en.compositionPieSlices([
     { id: 'chatMessages', tokens: 400000, fraction: 0.78 },

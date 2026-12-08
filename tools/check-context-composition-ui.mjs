@@ -238,7 +238,9 @@ try {
       legendHidden: sr.getElementById('composition-legend').hidden,
       svgWidth: Math.round(svgRect?.width || 0),
       svgHeight: Math.round(svgRect?.height || 0),
+      hasTrackCircle: Boolean(sr.querySelector('#composition-pie-svg circle.composition-pie-track')),
       sliceCount: slices.length,
+      sliceIds: slices.map(el => el.dataset.segId),
       allPathsValid: slices.every(el => /^M .+ Z$/.test(el.getAttribute('d') || '')),
       distinctFills: new Set(fills).size,
       idleReadout: sr.getElementById('composition-pie-readout').textContent,
@@ -249,12 +251,14 @@ try {
   assert.equal(pieState.meterHidden, true);
   assert.equal(pieState.listHidden, true);
   assert.equal(pieState.legendHidden, false);
-  assert.ok(pieState.svgWidth >= 100 && pieState.svgHeight >= 100, `pie SVG must override base 13px icon rule, got ${pieState.svgWidth}x${pieState.svgHeight}`);
-  assert.ok(pieState.sliceCount >= 7, `expected >=7 pie slices (categories + remaining), got ${pieState.sliceCount}`);
+  assert.equal(pieState.hasTrackCircle, true, 'donut SVG must render subtle background track ring');
+  assert.ok(pieState.svgWidth >= 115 && pieState.svgHeight >= 115, `pie SVG must override base 13px icon rule, got ${pieState.svgWidth}x${pieState.svgHeight}`);
+  assert.ok(pieState.sliceCount >= 2 && pieState.sliceCount <= 5, `donut must stay uncluttered by grouping sub-2% tail categories, got ${pieState.sliceCount} (${JSON.stringify(pieState.sliceIds)})`);
+  assert.ok(pieState.sliceIds.includes('configGroup'), `expected sub-2% categories to group into configGroup arc, got ${JSON.stringify(pieState.sliceIds)}`);
   assert.equal(pieState.allPathsValid, true);
-  assert.ok(pieState.distinctFills >= 5, `pie slices must render distinct categorical fills, got ${pieState.distinctFills}`);
+  assert.equal(pieState.distinctFills, pieState.sliceCount, 'each donut arc must render a distinct fill color');
   assert.match(pieState.idleReadout, /23\.4%/);
-  assert.match(pieState.idleReadout, /120K \/ 512K/);
+  assert.match(pieState.idleReadout, /392K left/);
   await page.locator('#ag-pulse-status-bar').locator('#composition-pie-svg .composition-pie-slice').first().hover();
   const pieHoverState = await page.evaluate(() => {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
@@ -266,8 +270,19 @@ try {
     };
   });
   assert.equal(pieHoverState.hasHover, true);
-  assert.ok(pieHoverState.activeSliceId && pieHoverState.activeSliceId === pieHoverState.activeLegendId, 'hovering pie slice must highlight matching legend item');
-  assert.notEqual(pieHoverState.readout, pieState.idleReadout, 'hovering pie slice must update readout to active slice details');
+  assert.ok(pieHoverState.activeSliceId && pieHoverState.activeSliceId === pieHoverState.activeLegendId, 'hovering donut arc must highlight matching legend item');
+  assert.notEqual(pieHoverState.readout, pieState.idleReadout, 'hovering donut arc must update center readout to active slice details');
+  // Hovering a grouped tail legend item highlights the configGroup donut arc while showing that item's exact details in the center
+  await page.locator('#ag-pulse-status-bar').locator('#composition-legend [data-seg-id="group-rules"]').hover();
+  const tailHoverState = await page.evaluate(() => {
+    const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
+    return {
+      activeSliceId: sr.querySelector('#composition-pie-svg .composition-pie-slice.is-seg-active')?.dataset.segId || null,
+      readout: sr.getElementById('composition-pie-readout').textContent,
+    };
+  });
+  assert.equal(tailHoverState.activeSliceId, 'configGroup', 'hovering a sub-2% legend item must highlight the grouped donut arc');
+  assert.match(tailHoverState.readout, /Rules/, 'center readout must display the hovered tail category name');
 
   await page.locator('#ag-pulse-status-bar').locator('[data-composition-view="list"]').click();
   await page.waitForTimeout(150);
