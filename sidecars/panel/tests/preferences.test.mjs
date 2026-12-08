@@ -249,6 +249,25 @@ test('turnFooter is omitted when unset, defaults to true and validates booleans'
   ctrl.dispose();
 });
 
+test('barGithub is omitted when unset, defaults to true and validates booleans',async t=>{
+  const {file,store}=await fixture(t);
+  const language=create(null);assert.equal(language.normalizeBarGithub(undefined),true);assert.equal(language.normalizeBarGithub(false),false);assert.equal(language.normalizeBarGithub('no'),true);
+  const initial=await store.get();
+  assert.equal(Object.hasOwn(initial,'barGithub'),false);
+  await store.set({barGithub:false});
+  let saved=await new PreferencesStore({file}).get();assert.equal(saved.barGithub,false);assert.equal(saved.language,null);
+  await store.set({language:'zh-CN'});await store.set({barGithub:true});
+  saved=await new PreferencesStore({file}).get();assert.equal(saved.barGithub,true);assert.equal(saved.language,'zh-CN');
+  for(const bad of [{barGithub:'false'},{barGithub:0},{barGithub:null},{barGithub:false,extra:'x'}])await assert.rejects(store.set(bad));
+  let revision=1,fail=false;
+  const ctrl=language.connectBarGithub({initial:false,write:async input=>{if(fail)throw Error('io');return {language:null,barGithub:input.barGithub,revision:++revision};}});
+  assert.equal(ctrl.enabled,false);
+  await ctrl.choose(true);assert.equal(ctrl.enabled,true);assert.equal(ctrl.error,false);
+  ctrl.sync({language:null,barGithub:false,revision:1});assert.equal(ctrl.enabled,true);
+  fail=true;await ctrl.choose(false);assert.equal(ctrl.enabled,false);assert.equal(ctrl.error,true);
+  ctrl.dispose();
+});
+
 test('quotaFetch is omitted when unset, defaults to true, validates booleans and syncs controller',async t=>{
   const {file,store}=await fixture(t);
   const language=create(null);assert.equal(language.normalizeQuotaFetch(undefined),true);assert.equal(language.normalizeQuotaFetch(false),false);assert.equal(language.normalizeQuotaFetch('no'),true);

@@ -32,6 +32,7 @@ The standalone IDE extension stores its own copy in its own data directory; ask 
 | `hostUiLocalization` | `true`, `false` | Simplified Chinese overlay for the host UI |
 | `barPlacement` | `"inline"`, `"footer"`, `"topbar"` | Status bar position |
 | `barVisualStyle` | `"pill"`, `"classic"` | Status bar visual style |
+| `barGithub` | `true`, `false` | Show GitHub repository shortcut icon at the end of the inline status bar (default `true`) |
 | `stripMode` | `"full"`, `"minimal"` | Full or minimal inline strip |
 | `speedStyle` | `"minimal"`, `"bolt"` | Speed card style |
 | `quotaDisplay` | `"both"`, `"auto"`, `"compact"`, `"weekly"` | Quota windows shown on bar |

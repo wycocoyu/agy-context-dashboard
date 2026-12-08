@@ -21,6 +21,10 @@ try{
  const page=await browser.newPage({viewport:{width:1100,height:860}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port);
 
  await page.locator('[data-card=context]').click();await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>calls.length),0,'Mounting and quota refresh must not check for updates');
+ assert.equal(await page.locator('#bar-github-link').isVisible(),true);
+ assert.equal(await page.locator('#bar-github-link').getAttribute('href'),'https://github.com/wycocoyu/agy-context-dashboard');
+ assert.match(await page.locator('#bar-github-link').getAttribute('title')||'',/设置中关闭/);
+ assert.equal(await page.locator('#settings-github-link').getAttribute('href'),'https://github.com/wycocoyu/agy-context-dashboard');
  assert.equal(await page.locator('#check-update').textContent(),'检查更新');assert.equal(await page.locator('#feedback-link').textContent(),'反馈');await page.locator('#check-update').click();
  await page.locator('#update-status').filter({hasText:'已是最新版本'}).waitFor();assert.equal(await page.locator('#update-current').textContent(),'v0.8.6');assert.equal(await page.locator('#update-latest').textContent(),'v0.8.6');assert.equal(await page.locator('#update-action').isVisible(),false);assert.equal(await page.evaluate(()=>calls.length),1);
  // Check the icon against its actual button, including zoom and both themes.
@@ -160,6 +164,15 @@ try{
  });
  assert.ok(Math.abs(recentered.center-recentered.vw/2)<=2,`Update dialog must re-center when split pane closes: ${JSON.stringify(recentered)}`);
  await page.locator('#update-close').click();
+
+ // Bar GitHub shortcut toggle in Settings modal
+ await page.locator('[data-card=context]').click();
+ await page.locator('#pulse-settings-toggle').click();
+ await page.locator('[data-bar-github-choice="false"]').click();
+ assert.equal(await page.locator('#bar-github-link').isVisible(),false);
+ await page.locator('[data-bar-github-choice="true"]').click();
+ assert.equal(await page.locator('#bar-github-link').isVisible(),true);
+ await page.locator('#pulse-settings-close').click();
 
  assert.deepEqual(errors,[]);console.log(JSON.stringify({manualOnly:true,currentVersion:true,bilingual:true,plainTextNotes:true,installationPolling:true,reload:true,retry:true,localizedLocationErrors:true,stalePlanRecheck:true,passiveRecoveryBadge:true,splitBrowserBounded:true,pageErrors:errors}));
 }finally{await browser.close();await new Promise(r=>server.close(r));}

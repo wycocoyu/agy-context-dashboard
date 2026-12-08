@@ -19,6 +19,7 @@ module.exports = function createHostSettings({
   stripMode,
   barPlacement,
   barVisualStyle,
+  barGithub,
   turnFooter,
   sidebarDashboard,
   quotaFetch,
@@ -432,6 +433,7 @@ module.exports = function createHostSettings({
     if (stripMode?.error) return t('stripModeSaveFailed');
     if (barPlacement?.error) return t('barPlacementSaveFailed');
     if (barVisualStyle?.error) return t('barVisualStyleSaveFailed');
+    if (barGithub?.error) return t('barGithubSaveFailed');
     if (turnFooter?.error) return t('turnFooterSaveFailed');
     if (sidebarDashboard?.error) return t('sidebarDashboardSaveFailed');
     if (quotaFetch?.error) return t('quotaFetchSaveFailed');
@@ -491,6 +493,7 @@ module.exports = function createHostSettings({
     void speedStyle?.choose?.('minimal');
     void barPlacement?.choose?.('inline');
     void barVisualStyle?.choose?.('pill');
+    void barGithub?.choose?.(true);
     void turnFooter?.choose?.(true);
     void sidebarDashboard?.choose?.(true);
     void quotaFetch?.choose?.(true);
@@ -1682,6 +1685,7 @@ module.exports = function createHostSettings({
       stripMode?.mode,
       barPlacement?.placement,
       barVisualStyle?.style,
+      barGithub?.enabled,
       turnFooter?.enabled,
       sidebarDashboard?.enabled,
       quotaFetch?.enabled,
@@ -2103,6 +2107,26 @@ module.exports = function createHostSettings({
           active: barVisualStyle?.style === 'classic',
           failed: Boolean(barVisualStyle?.error && barVisualStyle?.style === 'classic'),
           onClick: () => void barVisualStyle?.choose?.('classic'),
+        },
+      ])
+    );
+    addRow(
+      secBar,
+      t('barGithub'),
+      segGroup(t('barGithub'), [
+        {
+          label: t('barGithubOff'),
+          attrs: { 'data-bar-github-choice': 'false' },
+          active: barGithub?.enabled === false,
+          failed: Boolean(barGithub?.error && barGithub?.enabled === false),
+          onClick: () => void barGithub?.choose?.(false),
+        },
+        {
+          label: t('barGithubOn'),
+          attrs: { 'data-bar-github-choice': 'true' },
+          active: barGithub?.enabled !== false,
+          failed: Boolean(barGithub?.error && barGithub?.enabled !== false),
+          onClick: () => void barGithub?.choose?.(true),
         },
       ])
     );
