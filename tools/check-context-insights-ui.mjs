@@ -533,6 +533,7 @@ try {
   await page.locator('#panel-context-composition').waitFor({ state: 'visible' });
   await page.locator('#panel-composition-source').filter({ hasText: 'host 8-category' }).waitFor();
   assert.equal(await page.locator('#panel-composition-meter i').count(), 9); // 8 categories + remaining
+  assert.equal(await page.locator('#panel-composition-pie').isVisible(), true);
 
   await page.locator('#comp-view-list').click();
   assert.equal(await page.locator('#panel-composition-legend').evaluate(el => el.classList.contains('is-list')), true);
@@ -1195,6 +1196,9 @@ try {
   assert.equal(await widePage.locator('#panel-trend-svg .trend-ref-200k').count(), 1, 'Trend chart shows 200K reference guide when max > 200K');
   assert.equal(await widePage.locator('#panel-trend-ref-200k').isVisible(), true);
 
+  assert.equal(await widePage.locator('#panel-composition-pie').isVisible(), true, 'Wide Bento mode defaults to Pie donut view');
+  assert.equal(await widePage.evaluate(() => localStorage.getItem('ag-pulse-panel-composition-view')), null);
+  await widePage.locator('#comp-view-bar').click();
   await widePage.locator('#comp-view-pie').click();
   await widePage.locator('#panel-composition-pie').waitFor({ state: 'visible' });
   const panelPie = await widePage.evaluate(() => {

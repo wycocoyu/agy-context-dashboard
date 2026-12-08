@@ -174,6 +174,8 @@ try {
     return {
       source: sr.getElementById('composition-source').textContent,
       trackHidden: sr.getElementById('context-track').hidden,
+      pieHidden: sr.getElementById('composition-pie').hidden,
+      meterHidden: sr.getElementById('composition-meter').hidden,
       listHidden: sr.getElementById('composition-list').hidden,
       legendHidden: sr.getElementById('composition-legend').hidden,
       viewOrder,
@@ -190,9 +192,11 @@ try {
   });
   assert.equal(degraded.source, 'Config — · steps + logged text');
   assert.equal(degraded.trackHidden, true, 'Plain track is hidden when composition meter is active');
-  assert.deepEqual(degraded.viewOrder, ['bar', 'pie', 'list'], 'Bar and Pie buttons must appear before List button');
-  assert.equal(degraded.listHidden, true, 'List mode is hidden when Bar mode is active by default');
-  assert.equal(degraded.legendHidden, false, 'Bar 2-col legend is active by default');
+  assert.deepEqual(degraded.viewOrder, ['pie', 'bar', 'list'], 'Pie button must appear first before Bar and List');
+  assert.equal(degraded.pieHidden, false, 'Pie donut mode is active by default');
+  assert.equal(degraded.meterHidden, true, 'Bar meter is hidden when Pie mode is active by default');
+  assert.equal(degraded.listHidden, true, 'List mode is hidden when Pie mode is active by default');
+  assert.equal(degraded.legendHidden, false, '2-col legend is active by default');
   assert.equal(degraded.descending, true, 'List rows must be sorted descending by share');
   assert.equal(degraded.compactionPillText, '1× compacted');
   assert.equal(degraded.compactionPillSvg, null, 'Compaction pill must be plain text with no SVG icon');
@@ -221,7 +225,9 @@ try {
   assert.match(enrichedList.skillsTitle, /^Skills: 9,300 toks .* · exact$/);
   assert.ok(enrichedList.meterClasses.includes('composition-seg-group-skills'));
 
-  // 4. Toggle Bar -> Pie -> List -> Bar and verify persistence in localStorage
+  // 4. Verify default Pie donut, then toggle Bar -> Pie -> List -> Bar and verify persistence in localStorage
+  assert.equal(await page.evaluate(() => localStorage.getItem('ag-pulse-composition-view')), null);
+  await page.locator('#ag-pulse-status-bar').locator('[data-composition-view="bar"]').click();
   await page.locator('#ag-pulse-status-bar').locator('[data-composition-view="pie"]').click();
   await page.waitForTimeout(150);
   const pieState = await page.evaluate(() => {
