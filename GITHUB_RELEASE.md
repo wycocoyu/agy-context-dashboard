@@ -1,6 +1,6 @@
-# Antigravity Dashboard v1.0.23
+# Antigravity Dashboard v1.0.24
 
-## v1.0.23 更新内容
+## v1.0.24 更新内容
 
 - **上下文构成居中分段圆环饼图并默认展示饼图（[#231](https://github.com/wycocoyu/agy-context-dashboard/pull/231)、[#234](https://github.com/wycocoyu/agy-context-dashboard/pull/234)、[#236](https://github.com/wycocoyu/agy-context-dashboard/pull/236)）**：在侧边面板与底栏上下文浮卡中新增交互式居中分段圆环图，带柔和底轨与居中双行读数（常态显示已用百分比与剩余 Token，悬停或聚焦切换当前切片详情），自动折叠 `<2%` 的静态配置长尾项；并将上下文构成默认视图切换为**饼图**（选项顺序为 `饼图 / 条形 / 清单`，侧边面板另保留 `网格`）。
 - **面板专属配色预设、轻量背景壁纸与「主题」文字入口（[#235](https://github.com/wycocoyu/agy-context-dashboard/pull/235)、[#237](https://github.com/wycocoyu/agy-context-dashboard/pull/237)）**：新增 6 套仅作用于侧边面板的配色预设（`跟随宿主`、`Tokyo Night`、`Catppuccin`、`Nord Frost`、`Warm Paper`、`Matcha Mist`）并自动推导高对比度文本色；内置 4 款零资源轻量背景（`极光柔雾`、`晨曦微光`、`星夜流云`、`细腻纸纹`）与隔离存储的本地自定义壁纸上传（支持 PNG/JPEG/WebP/GIF 文件头校验，上限 4 MB），提供蒙版浓度、模糊度与卡片不透明度微调；面板顶栏入口优化为本地化文字按钮「主题」（英文 `Theme` / 繁中 `主題`），底栏输入区保持干净无干扰。
@@ -10,12 +10,12 @@
 
 ## 安装与升级
 
-- **桌面端扩展包**：将 `antigrative-dashboard-1.0.23.zip` 解压到 `~/.gemini/config/plugins/` 之外的独立目录，运行 `python3 manage.py install`（Windows 用 `python manage.py install` 或 `./install.ps1`；已安装用户也可直接在面板点击「检查更新」，详情见 [README.md](README.md)）。
-- **IDE 扩展包**：下载 `antigrative-dashboard-ide-1.0.23.vsix`，在 IDE 扩展视图选择「从 VSIX 安装」。
+- **桌面端扩展包**：将 `antigrative-dashboard-1.0.24.zip` 解压到 `~/.gemini/config/plugins/` 之外的独立目录，运行 `python3 manage.py install`（Windows 用 `python manage.py install` 或 `./install.ps1`；已安装用户也可直接在面板点击「检查更新」，详情见 [README.md](README.md)）。
+- **IDE 扩展包**：下载 `antigrative-dashboard-ide-1.0.24.vsix`，在 IDE 扩展视图选择「从 VSIX 安装」。
 
 ---
 
-## What changed in v1.0.23
+## What changed in v1.0.24
 
 - **Centered segmented donut chart & default Pie view for Context Composition ([#231](https://github.com/wycocoyu/agy-context-dashboard/pull/231), [#234](https://github.com/wycocoyu/agy-context-dashboard/pull/234), [#236](https://github.com/wycocoyu/agy-context-dashboard/pull/236))**: Added an interactive centered segmented donut view across both the sidebar panel and inline context popover with a soft track ring, 2-line center readout (idle used `%` and remaining tokens, live slice breakdown on hover/focus), and automatic `<2%` tail grouping for static config categories; switched the default Context Composition view to **Pie** (`Pie / Bar / List`, plus `Map` in the sidebar panel).
 - **Panel-only theme presets, lightweight wallpaper backdrop & localized Theme button ([#235](https://github.com/wycocoyu/agy-context-dashboard/pull/235), [#237](https://github.com/wycocoyu/agy-context-dashboard/pull/237))**: Added 6 panel-only color palettes (`Follow host`, `Tokyo Night`, `Catppuccin`, `Nord Frost`, `Warm Paper`, `Matcha Mist`) with automatic high-contrast color derivation, 4 zero-weight built-in backgrounds (`Aurora`, `Dawn`, `Nebula`, `Paper grain`), isolated local custom wallpaper uploads (PNG/JPEG/WebP/GIF magic-byte verified, 4 MiB cap) with backdrop veil, blur, and card opacity controls, and a localized **Theme** header text button while leaving the composer bar untouched.
@@ -25,5 +25,5 @@
 
 ## Install or update
 
-- **Desktop App bundle**: Extract `antigrative-dashboard-1.0.23.zip` to a standalone folder outside `~/.gemini/config/plugins/` and run `python3 manage.py install` (`python manage.py install` or `./install.ps1` on Windows, or use **Check for updates** in the panel; see [README.en.md](README.en.md)).
-- **IDE extension**: Download `antigrative-dashboard-ide-1.0.23.vsix` and choose **Install from VSIX…** in the IDE Extensions view.
+- **Desktop App bundle**: Extract `antigrative-dashboard-1.0.24.zip` to a standalone folder outside `~/.gemini/config/plugins/` and run `python3 manage.py install` (`python manage.py install` or `./install.ps1` on Windows, or use **Check for updates** in the panel; see [README.en.md](README.en.md)).
+- **IDE extension**: Download `antigrative-dashboard-ide-1.0.24.vsix` and choose **Install from VSIX…** in the IDE Extensions view.

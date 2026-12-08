@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.24 — 2026-12-08
+
+- **Windows cross-platform CLI path resolution fix (`sidecars/panel/{account-manager.mjs,tests/account-manager.test.mjs}`, [#241](https://github.com/wycocoyu/agy-context-dashboard/pull/241))**: Selected `win32.join` / `posix.join` by target platform inside `resolveAgyCli` and pinned explicit `platform: 'darwin'` in POSIX fixture cases so Windows CI passes all account switcher unit tests cleanly.
+- **Includes the unpublished 1.0.23 release**: Context composition centered segmented donut & default Pie view (`#231`, `#234`, `#236`), panel-only theme presets, lightweight wallpaper backdrop & localized Theme button (`#235`, `#237`), experimental local manual multi-account switcher defaulting to Off (`#229`), default-off opt-in for Handoff to New Session (Beta) & bundled `agy-handoff` skill (`#238`), per-turn execution duration wakeup fix (`#232`, `#233`), and settings scroll preservation (`#230`). The `v1.0.23` tag did not produce a public release because Windows CI hit the two `resolveAgyCli` path separator assertions fixed above.
+
 ## 1.0.23 — 2026-12-08
 
 - **Context composition centered segmented donut & default Pie view (`sidecars/panel/{app.js,index.html,styles.css,tests/context-board.test.mjs}`, `compat/{inline-widget.cjs,i18n.cjs}`, [#231](https://github.com/wycocoyu/agy-context-dashboard/pull/231), [#234](https://github.com/wycocoyu/agy-context-dashboard/pull/234), [#236](https://github.com/wycocoyu/agy-context-dashboard/pull/236))**: Added an interactive centered segmented donut chart view for Context Composition across both the sidebar panel and inline context popover with a soft track ring, 2-line center readout (idle usage `%` and remaining tokens, switching to slice details on hover/focus), and automatic `<2%` tail grouping for static config categories; switched the default Context Composition view to **Pie** (`Pie / Bar / List`, plus `Map` in the sidebar panel).
