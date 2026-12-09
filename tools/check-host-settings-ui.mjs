@@ -23,6 +23,7 @@ const cid = '11111111-1111-1111-1111-111111111111';
 const cidMounted = '22222222-2222-4222-8222-222222222222';
 const cidUnmounted = '33333333-3333-4333-8333-333333333333';
 let prefs = { language: 'zh-CN', languageGuideDismissed: true, revision: 1 };
+let magpieReads = 0;
 let accountApiCalls = 0;
 let scanLocalCount = 0;
 let refreshQuotaCount = 0;
@@ -52,12 +53,25 @@ let mockAccounts = {
   activeLogin: null,
   lastLoginOutcome: null,
 };
-const snapshot = () => ({
+const geminiGroup = { id: 'gemini', name: 'Gemini', windows: { '5h': { available: true, remaining: 0.74 }, weekly: { available: true, remaining: 0.89 } } };
+const claudeGroup = { id: 'claude', name: 'Claude', windows: { '5h': { available: true, remaining: 0.5 }, weekly: { available: true, remaining: 0.6 } } };
+let quotaGroups = [geminiGroup];
+const magpieSnapshot = model => {
+  if (prefs.magpieQuota !== true) return { status: 'off' };
+  magpieReads++;
+  if (model.includes('· Qoder')) return { status: 'ready', provider: 'qoder', label: 'Qoder', plan: 'personal_ultra',
+    windows: { credits: { available: true, remaining: 0.458, resetsAt: '2099-01-01T00:00:00Z', credits: { left: 9430, limit: 20500, unit: 'credits' } } } };
+  if (!model.includes('· ChatGPT')) return { status: 'ready' };
+  return { status: 'ready', provider: 'codex', label: 'ChatGPT', plan: 'plus',
+    windows: { weekly: { available: true, remaining: 0.72, resetsAt: '2099-01-01T00:00:00Z' } } };
+};
+const snapshot = model => ({
+  magpie: magpieSnapshot(model),
   connection: 'live',
   serverTime: new Date().toISOString(),
   quotaUpdatedAt: new Date().toISOString(),
   preferences: prefs,
-  groups: [{ id: 'gemini', name: 'Gemini', windows: { '5h': { available: true, remaining: 0.74 }, weekly: { available: true, remaining: 0.89 } } }],
+  groups: quotaGroups,
   runningSessions: [
     { id: cid, title: 'Current Running Session', durationSec: 240, stepCount: 6, activity: { kind: 'thinking', detail: 'Analyzing current session' } },
     { id: cidMounted, title: 'Mounted Sidebar Session', durationSec: 180, stepCount: 4, activity: { kind: 'command', detail: 'npm test' } },
@@ -115,7 +129,7 @@ body{margin:0;background:#ffffff;color:#202631;font:13px sans-serif;padding:24px
 <script>
 if (location.pathname === '/') history.replaceState({}, '', '/c/${cid}');
 window.agPulseHost = {
-  getMetrics: async () => await (await fetch('/api/metrics')).json(),
+  getMetrics: async input => await (await fetch('/api/metrics?model=' + encodeURIComponent(input?.composerModel || ''))).json(),
   getPreferences: async () => await (await fetch('/api/preferences')).json(),
   setPreferences: async input => await (await fetch('/api/preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })).json(),
   getHostI18nOverrides: async () => ({ overrides: {} }),
@@ -134,7 +148,7 @@ window.__agPulseUsageFactory = (${extract(sources[3])});
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  if (url.pathname === '/api/metrics') { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(snapshot())); return; }
+  if (url.pathname === '/api/metrics') { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(snapshot(url.searchParams.get('model')))); return; }
   if (url.pathname === '/api/preferences') {
     if (req.method === 'POST') { let b = ''; for await (const c of req) b += c; prefs = { ...prefs, ...JSON.parse(b), revision: prefs.revision + 1 }; }
     res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(prefs)); return;
@@ -238,6 +252,10 @@ const server = createServer(async (req, res) => {
 
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
+if (process.argv.includes('--serve')) {
+  console.log(base);
+  await new Promise(resolve => server.once('close', resolve));
+}
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
 const browser = await chromium.launch(process.platform === 'win32' && !process.env.CI ? { channel: 'msedge', headless: true } : { headless: true, ...(process.env.PLAYWRIGHT_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH } : {}) });
 const errors = [];
@@ -286,6 +304,91 @@ try {
   await settingsTab.click();
   assert.equal(await settingsTab.getAttribute('aria-selected'), 'true');
   assert.equal(await dashFrame.isVisible(), false);
+
+  const magpieToggle = panel.locator('[data-setting-key="magpieQuota"] [role="switch"]');
+  const magpieChip = bar.locator('[data-card="magpie"]');
+  const model = page.getByTestId('model-selector-trigger');
+  await magpieToggle.waitFor();
+  assert.equal(await magpieToggle.getAttribute('aria-checked'), 'false');
+  assert.equal(magpieReads, 0);
+  assert.equal(await magpieChip.count(), 0);
+  quotaGroups = [geminiGroup, claudeGroup];
+  await model.evaluate(element => { element.textContent = 'GPT-6.2-Sol · ChatGPT (Medium)'; });
+  await magpieToggle.click();
+  await magpieChip.waitFor({ state: 'visible' });
+  assert.equal(prefs.magpieQuota, true);
+  assert.ok(magpieReads > 0);
+  assert.equal(await magpieChip.innerText(), '72%');
+  assert.ok((await magpieChip.getAttribute('title')).includes('ChatGPT · plus'));
+  assert.equal(await magpieChip.evaluate(element => element.previousElementSibling.dataset.card), 'quota');
+  assert.equal(await magpieChip.locator('.ring-arc').getAttribute('stroke-dasharray'), '36.191 50.265');
+  const gemini = bar.locator('[data-card="quota"]');
+  await gemini.click();
+  await bar.locator('[data-quota-bar-mode="used"]').click();
+  assert.equal(await magpieChip.innerText(), '28%');
+  await bar.locator('[data-quota-bar-mode="remaining"]').click();
+  await page.keyboard.press('Escape');
+  await model.evaluate(element => { element.textContent = 'sonus-then-m4 · routing group (Max)'; });
+  assert.equal(await magpieChip.innerText(), '—');
+  assert.equal(await magpieChip.locator('.ring-arc').getAttribute('stroke-dasharray'), '2 3');
+  await model.evaluate(element => { element.textContent = 'MiniMax-M4 · Qoder Max'; });
+  await page.waitForFunction(() => document.querySelector('#ag-pulse-status-bar')?.shadowRoot?.getElementById('magpie-text')?.textContent === '46%');
+  assert.ok((await magpieChip.getAttribute('title')).includes('Qoder · personal_ultra'));
+  assert.ok((await magpieChip.getAttribute('title')).includes('Credits'));
+  assert.ok((await magpieChip.getAttribute('title')).includes('9430 / 20500 credits'));
+  await magpieChip.hover();
+  const magpieCard = bar.locator('#magpie-card');
+  await magpieCard.waitFor({ state: 'visible' });
+  assert.equal(await magpieChip.getAttribute('aria-expanded'), 'true');
+  assert.equal(await magpieCard.locator('#magpie-card-plan').innerText(), 'Qoder · personal_ultra');
+  assert.ok((await magpieCard.innerText()).includes('Credits'));
+  assert.ok((await magpieCard.innerText()).includes('46%'));
+  assert.equal(await magpieCard.locator('.quota-meta').first().innerText(), '9430');
+  assert.ok(!(await magpieCard.innerText()).includes('20500') && !(await magpieCard.innerText()).includes('9,430'));
+  const magpieRow = magpieCard.locator('.magpie-row');
+  assert.equal(await magpieRow.evaluate(element => getComputedStyle(element).whiteSpace), 'nowrap');
+  const rowBox = await magpieRow.boundingBox();
+  assert.ok(rowBox && rowBox.height <= 20, `magpie card row must stay on one line (height ${rowBox?.height})`);
+  assert.equal(await magpieCard.locator('.quota-meta').evaluateAll(elements => elements.every(element => element.scrollWidth <= element.clientWidth)), true, 'card meta text must not be truncated');
+  await page.mouse.move(2, 2);
+  await magpieCard.waitFor({ state: 'hidden' });
+  assert.equal(await magpieChip.getAttribute('aria-expanded'), 'false');
+  await model.evaluate(element => { element.textContent = 'GPT-6.2-Sol · ChatGPT (Medium)'; });
+  await page.waitForFunction(() => document.querySelector('#ag-pulse-status-bar')?.shadowRoot?.getElementById('magpie-text')?.textContent === '72%');
+  const narrow = await page.evaluate(async () => {
+    const composer = document.querySelector('.rounded-composer');
+    const widget = document.querySelector('#ag-pulse-status-bar');
+    const frame = () => new Promise(requestAnimationFrame);
+    let pair = null;
+    try {
+      for (let width = 500; width >= 230; width -= 5) {
+        composer.style.width = width + 'px';
+        await frame();
+        await frame();
+        const ring = widget.shadowRoot.querySelector('#magpie-chip svg');
+        if (widget.dataset.density === 'icons' && widget.dataset.layout === 'ready') {
+          const quota = widget.shadowRoot.querySelector('[data-card="quota"] svg').getBoundingClientRect();
+          const magpie = ring.getBoundingClientRect();
+          if (!pair && magpie.width > 0) pair = { geminiWidth: quota.width, magpieWidth: magpie.width, separates: quota.right <= magpie.left };
+          if (pair && !magpie.width && quota.width > 0) return { ...pair, keptGemini: true };
+        }
+      }
+      return null;
+    } finally { composer.style.removeProperty('width'); }
+  });
+  assert.ok(narrow, 'both rings fit in icons-only density and Gemini stays visible at tighter widths');
+  assert.equal(narrow.keptGemini, true);
+  assert.equal(narrow.magpieWidth, narrow.geminiWidth);
+  assert.equal(narrow.separates, true);
+  if (!await panel.isVisible()) {
+    await navBtn.click();
+    await settingsTab.click();
+  }
+  await magpieToggle.click();
+  await magpieChip.waitFor({ state: 'detached' });
+  quotaGroups = [geminiGroup];
+  await model.evaluate(element => { element.textContent = 'Gemini 4 Hydrogen (High)'; });
+  assert.equal(prefs.magpieQuota, false);
 
   // Accounts section (#229): default OFF with zero /api/accounts calls and official Chinese Google policy links; explicit On enables collect/switch/remove
   const accountsSec = panel.locator('[data-accounts-section="true"]');
@@ -579,7 +682,7 @@ try {
   assert.equal(new URL(page.url()).pathname, `/c/${cidUnmounted}`);
 
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ hostSettingsUi: true, liveSessionJumpUi: true, accountsSectionUi: true, nested238Layout: true, themeSync: true, colorSync: true, hostI18nSync: true, chipToggle: true, tabSwitchClean: true, pageErrors: [] }));
+  console.log(JSON.stringify({ hostSettingsUi: true, magpieQuotaUi: true, liveSessionJumpUi: true, accountsSectionUi: true, nested238Layout: true, themeSync: true, colorSync: true, hostI18nSync: true, chipToggle: true, tabSwitchClean: true, pageErrors: [] }));
 } finally {
   await browser.close();
   server.closeAllConnections?.();

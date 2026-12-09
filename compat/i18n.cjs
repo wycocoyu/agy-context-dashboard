@@ -1121,6 +1121,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "accountsCliFallbackTitle": "Konto über die native Antigravity-Anmeldung hinzufügen",
       "accountsCliFallbackHint": "Die lokale agy-CLI wurde nicht gefunden. Melde dich in Antigravity oder im Terminal mit dem gewünschten Konto an und klicke dann oben auf „Aktuelle Anmeldung übernehmen“.",
       "accountsActionFailed": "Kontoaktion fehlgeschlagen. Versuche es erneut.",
+      "magpieQuota": "Magpie-Anbieterkontingent",
+      "magpieQuotaHint": "Zeigt das Kontingent des lokalen Magpie-Gateways für Antigravity.",
+      "magpieQuotaUnconfigured": "Erfordert ein lokales Magpie-Gateway für Antigravity.",
+      "magpieQuotaUnavailable": "Der lokale Magpie-Kontingentdienst ist nicht erreichbar.",
+      "magpieQuotaError": "Das Kontingent des Anbieterkontos ist nicht verfügbar.",
+      "magpieQuotaSaveFailed": "Die Magpie-Einstellung konnte nicht gespeichert werden. Bitte erneut versuchen.",
       "usageGuideTitle": "Über deinen Token-Verbrauch",
       "usageGuideHistory": "Verfügbare lokale Unterhaltungen werden automatisch importiert und neue Anfragen fortlaufend aufgezeichnet (standardmäßig der gesamte lokale Antigravity-Datenverkehr, mit der Möglichkeit, nach dem aktuellen Konto zu filtern). Gelöschte oder fehlende Verläufe können Lücken hinterlassen.",
       "usageGuideScope": "Die Summen umfassen den auf diesem Gerät aufgezeichneten Verbrauch, nicht die Kontoabrechnung. Für Tage, Wochen und Monate gilt UTC+8.",
@@ -1246,6 +1252,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "usageNext": "Weiter"
     },
     "en": {
+      "magpieQuota": "Magpie provider quota",
+      "magpieQuotaHint": "Show quota from the local Magpie gateway used by Antigravity.",
+      "magpieQuotaUnconfigured": "Requires a local Magpie gateway configured for Antigravity.",
+      "magpieQuotaUnavailable": "The local Magpie quota endpoint is unavailable.",
+      "magpieQuotaError": "Provider account quota is unavailable.",
+      "magpieQuotaSaveFailed": "Could not save the Magpie quota setting. Try again.",
       "usageGuideTitle": "About your token usage",
       "usageGuideHistory": "Available local conversations are imported automatically and new requests are recorded continuously (defaulting to all local Antigravity traffic, with an option to filter by the current account). Deleted or missing history may leave gaps.",
       "usageGuideScope": "Totals cover usage recorded on this device, not account billing. Days, weeks and months use UTC+8.",
@@ -2240,6 +2252,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "accountsCliFallbackTitle": "Añadir cuenta mediante el inicio de sesión nativo de Antigravity",
       "accountsCliFallbackHint": "No se encontró la CLI agy local. Inicia sesión con la cuenta de destino en Antigravity o en la terminal y luego haz clic en \"Recopilar la actual\" arriba.",
       "accountsActionFailed": "Error en la acción de la cuenta. Inténtalo de nuevo.",
+      "magpieQuota": "Cuota del proveedor de Magpie",
+      "magpieQuotaHint": "Muestra la cuota de la pasarela local de Magpie que usa Antigravity.",
+      "magpieQuotaUnconfigured": "Requiere configurar una pasarela local de Magpie para Antigravity.",
+      "magpieQuotaUnavailable": "El servicio local de cuota de Magpie no está disponible.",
+      "magpieQuotaError": "La cuota de la cuenta del proveedor no está disponible.",
+      "magpieQuotaSaveFailed": "No se pudo guardar el ajuste de Magpie. Inténtalo de nuevo.",
       "usageGuideTitle": "Sobre tu uso de tokens",
       "usageGuideHistory": "Las conversaciones locales disponibles se importan automáticamente y las nuevas solicitudes se registran de forma continua (por defecto, todo el tráfico local de Antigravity, con la opción de filtrar por la cuenta actual). El historial eliminado o ausente puede dejar huecos.",
       "usageGuideScope": "Los totales cubren el uso registrado en este dispositivo, no la facturación de la cuenta. Los días, las semanas y los meses usan UTC+8.",
@@ -3234,6 +3252,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "accountsCliFallbackTitle": "Ajouter un compte via la connexion native d’Antigravity",
       "accountsCliFallbackHint": "La CLI agy locale est introuvable. Connectez-vous avec le compte souhaité dans Antigravity ou dans le terminal, puis cliquez sur « Enregistrer le compte actuel » ci-dessus.",
       "accountsActionFailed": "L’action sur le compte a échoué. Réessayez.",
+      "magpieQuota": "Quota du fournisseur Magpie",
+      "magpieQuotaHint": "Affiche le quota de la passerelle Magpie locale utilisée par Antigravity.",
+      "magpieQuotaUnconfigured": "Une passerelle Magpie locale doit être configurée pour Antigravity.",
+      "magpieQuotaUnavailable": "Le service de quota Magpie local est indisponible.",
+      "magpieQuotaError": "Le quota du compte fournisseur est indisponible.",
+      "magpieQuotaSaveFailed": "Impossible d’enregistrer le réglage Magpie. Réessayez.",
       "usageGuideTitle": "À propos de votre consommation de tokens",
       "usageGuideHistory": "Les conversations locales disponibles sont importées automatiquement et les nouvelles requêtes sont enregistrées en continu (tout le trafic Antigravity local par défaut, avec une option pour filtrer par compte actuel). Un historique supprimé ou manquant peut laisser des lacunes.",
       "usageGuideScope": "Les totaux couvrent la consommation enregistrée sur cet appareil, pas la facturation du compte. Les jours, semaines et mois utilisent le fuseau UTC+8.",
@@ -4228,6 +4252,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "accountsCliFallbackTitle": "Antigravity 標準のログインでアカウントを追加",
       "accountsCliFallbackHint": "ローカルの agy CLI が見つかりませんでした。Antigravity またはターミナルで対象のアカウントにログインし、上の「現在のログインを保存」をクリックしてください。",
       "accountsActionFailed": "アカウントの操作に失敗しました。再試行してください。",
+      "magpieQuota": "Magpie プロバイダー利用枠",
+      "magpieQuotaHint": "Antigravity が使用するローカル Magpie ゲートウェイの利用枠を表示します。",
+      "magpieQuotaUnconfigured": "Antigravity にローカル Magpie ゲートウェイの設定が必要です。",
+      "magpieQuotaUnavailable": "ローカルの Magpie 利用枠を取得できません。",
+      "magpieQuotaError": "プロバイダーアカウントの利用枠を取得できません。",
+      "magpieQuotaSaveFailed": "Magpie の設定を保存できませんでした。再試行してください。",
       "usageGuideTitle": "トークン使用量について",
       "usageGuideHistory": "取得可能なローカルの会話は自動的に取り込まれ、新しいリクエストは継続して記録されます（既定ではローカルの Antigravity の通信全体を対象とし、現在のアカウントで絞り込むこともできます）。削除済みまたは存在しない履歴の分は欠落する場合があります。",
       "usageGuideScope": "合計はこの端末で記録された使用量であり、アカウントの請求額ではありません。日・週・月の区切りには UTC+8 を使用します。",
@@ -5222,6 +5252,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "accountsCliFallbackTitle": "Antigravity 기본 로그인으로 계정 추가",
       "accountsCliFallbackHint": "로컬 agy CLI를 찾지 못했습니다. Antigravity 또는 터미널에서 대상 계정으로 로그인한 뒤 위의 \"현재 로그인 저장\"을 클릭하세요.",
       "accountsActionFailed": "계정 작업에 실패했습니다. 다시 시도하세요.",
+      "magpieQuota": "Magpie 제공자 할당량",
+      "magpieQuotaHint": "Antigravity가 사용하는 로컬 Magpie 게이트웨이의 할당량을 표시합니다.",
+      "magpieQuotaUnconfigured": "Antigravity에 로컬 Magpie 게이트웨이를 설정해야 합니다.",
+      "magpieQuotaUnavailable": "로컬 Magpie 할당량을 가져올 수 없습니다.",
+      "magpieQuotaError": "제공자 계정의 할당량을 가져올 수 없습니다.",
+      "magpieQuotaSaveFailed": "Magpie 설정을 저장하지 못했습니다. 다시 시도하세요.",
       "usageGuideTitle": "토큰 사용량 안내",
       "usageGuideHistory": "사용 가능한 로컬 대화는 자동으로 가져오며 새 요청은 지속적으로 기록합니다(기본적으로 모든 로컬 Antigravity 트래픽을 기록하며, 현재 계정으로 필터링할 수 있습니다). 삭제되거나 누락된 기록으로 인해 집계에 공백이 생길 수 있습니다.",
       "usageGuideScope": "총량은 이 기기에 기록된 사용량이며, 계정 청구 내역이 아닙니다. 일간, 주간, 월간 집계는 UTC+8을 기준으로 합니다.",
@@ -6216,6 +6252,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "accountsCliFallbackTitle": "Adicionar conta pelo login do Antigravity",
       "accountsCliFallbackHint": "A CLI local do agy não foi encontrada. Entre na conta desejada no Antigravity ou no terminal e clique em “Salvar conta atual” acima.",
       "accountsActionFailed": "Não foi possível concluir a ação na conta. Tente novamente.",
+      "magpieQuota": "Cota do provedor no Magpie",
+      "magpieQuotaHint": "Mostra a cota do gateway local do Magpie usado pelo Antigravity.",
+      "magpieQuotaUnconfigured": "É preciso configurar um gateway local do Magpie para o Antigravity.",
+      "magpieQuotaUnavailable": "O serviço local de cota do Magpie está indisponível.",
+      "magpieQuotaError": "A cota da conta do provedor está indisponível.",
+      "magpieQuotaSaveFailed": "Não foi possível salvar a configuração do Magpie. Tente novamente.",
       "usageGuideTitle": "Sobre seu uso de tokens",
       "usageGuideHistory": "As conversas locais disponíveis são importadas automaticamente e novas solicitações são registradas continuamente. Por padrão, todo o tráfego local do Antigravity é incluído, com a opção de filtrar pela conta atual. Conversas excluídas ou registros ausentes podem deixar lacunas.",
       "usageGuideScope": "Os totais refletem o uso registrado neste dispositivo, independentemente da cobrança da conta. Dias, semanas e meses seguem o fuso UTC+8.",
@@ -7210,6 +7252,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "accountsCliFallbackTitle": "Добавить аккаунт через штатный вход Antigravity",
       "accountsCliFallbackHint": "Локальная CLI agy не найдена. Войдите в нужный аккаунт в Antigravity или в терминале, затем нажмите «Собрать текущий» выше.",
       "accountsActionFailed": "Не удалось выполнить действие с аккаунтом. Попробуйте ещё раз.",
+      "magpieQuota": "Квота провайдера Magpie",
+      "magpieQuotaHint": "Показывает квоту локального шлюза Magpie, который использует Antigravity.",
+      "magpieQuotaUnconfigured": "Для Antigravity необходимо настроить локальный шлюз Magpie.",
+      "magpieQuotaUnavailable": "Локальный сервис квот Magpie недоступен.",
+      "magpieQuotaError": "Квота аккаунта провайдера недоступна.",
+      "magpieQuotaSaveFailed": "Не удалось сохранить настройку Magpie. Повторите попытку.",
       "usageGuideTitle": "О расходе токенов",
       "usageGuideHistory": "Доступные локальные беседы импортируются автоматически, а новые запросы записываются постоянно (по умолчанию учитывается весь локальный трафик Antigravity, с возможностью фильтрации по текущему аккаунту). Удалённая или отсутствующая история может оставлять пробелы.",
       "usageGuideScope": "Итоги охватывают расход, записанный на этом устройстве, а не счета аккаунта. Дни, недели и месяцы считаются по UTC+8.",
@@ -8204,6 +8252,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "accountsCliFallbackTitle": "Yerel Antigravity oturumu ile hesap ekle",
       "accountsCliFallbackHint": "Yerel agy CLI bulunamadı. Antigravity veya terminalde hedef hesapla oturum açın, ardından yukarıdaki \"Mevcut olanı al\" düğmesine tıklayın.",
       "accountsActionFailed": "Hesap işlemi başarısız. Tekrar deneyin.",
+      "magpieQuota": "Magpie sağlayıcı kotası",
+      "magpieQuotaHint": "Antigravity’nin kullandığı yerel Magpie ağ geçidinin kotasını gösterir.",
+      "magpieQuotaUnconfigured": "Antigravity için yerel bir Magpie ağ geçidi yapılandırılmalıdır.",
+      "magpieQuotaUnavailable": "Yerel Magpie kota hizmetine ulaşılamıyor.",
+      "magpieQuotaError": "Sağlayıcı hesabının kotası alınamıyor.",
+      "magpieQuotaSaveFailed": "Magpie ayarı kaydedilemedi. Tekrar deneyin.",
       "usageGuideTitle": "Token kullanımınız hakkında",
       "usageGuideHistory": "Erişilebilen yerel sohbetler otomatik olarak içe aktarılır ve yeni istekler sürekli kaydedilir. Varsayılan olarak bu cihazdaki tüm Antigravity trafiği kaydedilir ve verileri mevcut hesaba göre filtreleyebilirsiniz. Silinen veya eksik sohbet geçmişi kayıtlarda boşluklara yol açabilir.",
       "usageGuideScope": "Toplamlar bu cihazda kaydedilen kullanımı gösterir. Hesabınızın faturalandırma verileri kapsam dışıdır. Gün, hafta ve ay hesaplamalarında UTC+8 kullanılır.",
@@ -9198,6 +9252,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "accountsCliFallbackTitle": "Thêm tài khoản bằng tính năng đăng nhập của Antigravity",
       "accountsCliFallbackHint": "Không tìm thấy agy CLI trên thiết bị. Hãy đăng nhập tài khoản cần thêm trong Antigravity hoặc thiết bị đầu cuối, rồi bấm “Lưu tài khoản đang dùng” ở trên.",
       "accountsActionFailed": "Thao tác với tài khoản không thành công. Hãy thử lại.",
+      "magpieQuota": "Hạn mức nhà cung cấp Magpie",
+      "magpieQuotaHint": "Hiển thị hạn mức từ cổng Magpie cục bộ mà Antigravity đang dùng.",
+      "magpieQuotaUnconfigured": "Cần thiết lập cổng Magpie cục bộ cho Antigravity.",
+      "magpieQuotaUnavailable": "Không thể truy cập dịch vụ hạn mức Magpie cục bộ.",
+      "magpieQuotaError": "Không thể lấy hạn mức của tài khoản nhà cung cấp.",
+      "magpieQuotaSaveFailed": "Không lưu được cài đặt Magpie. Vui lòng thử lại.",
       "usageGuideTitle": "Về mức sử dụng token của bạn",
       "usageGuideHistory": "Các cuộc trò chuyện có sẵn trên thiết bị được tự động nhập và các yêu cầu mới được ghi liên tục. Mặc định ghi mọi yêu cầu Antigravity trên thiết bị, với tùy chọn lọc theo tài khoản hiện tại. Lịch sử đã xóa hoặc bị thiếu có thể khiến số liệu không đầy đủ.",
       "usageGuideScope": "Tổng số dựa trên mức sử dụng ghi nhận trên thiết bị này. Thông tin thanh toán của tài khoản được tính riêng. Ngày, tuần và tháng dùng múi giờ UTC+8.",
@@ -9323,6 +9383,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "usageNext": "Tiếp"
     },
     "zh-CN": {
+      "magpieQuota": "Magpie 供应商额度",
+      "magpieQuotaHint": "显示 Antigravity 所使用的本机 Magpie 网关额度。",
+      "magpieQuotaUnconfigured": "需要先为 Antigravity 配置本机 Magpie 网关。",
+      "magpieQuotaUnavailable": "暂时无法读取本机 Magpie 额度。",
+      "magpieQuotaError": "暂时无法读取供应商账号额度。",
+      "magpieQuotaSaveFailed": "Magpie 额度设置保存失败，请重试。",
       "usageGuideTitle": "先了解你的用量统计",
       "usageGuideHistory": "自动汇总本机 Antigravity 可读取的本地历史对话，再持续记录新请求（默认统计本机全部流经流量，也可切换查看当前账号）；已删除或缺失的历史可能无法补齐。",
       "usageGuideScope": "统计仅代表本机已记录的 Token 用量，不是账户账单；天、周、月均按 UTC+8 划分。",
@@ -9448,6 +9514,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "usageNext": "下一个"
     },
     "zh-TW": {
+      "magpieQuota": "Magpie 供應商配額",
+      "magpieQuotaHint": "顯示 Antigravity 使用的本機 Magpie 閘道配額。",
+      "magpieQuotaUnconfigured": "請先為 Antigravity 設定本機 Magpie 閘道。",
+      "magpieQuotaUnavailable": "暫時無法讀取本機 Magpie 配額。",
+      "magpieQuotaError": "暫時無法讀取供應商帳號配額。",
+      "magpieQuotaSaveFailed": "Magpie 配額設定儲存失敗，請再試一次。",
       "usageGuideTitle": "先了解您的用量統計",
       "usageGuideHistory": "自動彙總本機 Antigravity 可讀取的本機歷史對話，並持續記錄新請求（預設統計本機全部流經流量，亦可切換檢視目前帳號）；已刪除或缺失的記錄可能無法補齊。",
       "usageGuideScope": "統計僅代表本機已記錄的 Token 用量，非帳號帳單；日、週、月均按 UTC+8 劃分。",
@@ -9901,6 +9973,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function connectQuotaFetch(options){
     const ctrl=connectChoicePreference({key:'quotaFetch',allowed:QUOTA_FETCHES,fallback:true,...options});
     return {sync:ctrl.sync,choose:value=>ctrl.choose(value!==false),get enabled(){return ctrl.value!==false;},get error(){return ctrl.error;},dispose:ctrl.dispose};
+  }
+  function connectMagpieQuota(options){
+    const ctrl=connectChoicePreference({key:'magpieQuota',allowed:[false,true],fallback:false,...options});
+    return {sync:ctrl.sync,choose:ctrl.choose,get enabled(){return ctrl.value;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectLiveSessions(options){
     const ctrl=connectChoicePreference({key:'liveSessions',allowed:LIVE_SESSIONS,fallback:true,...options});
@@ -10403,5 +10479,5 @@ module.exports = function createDashboardI18n(initialLanguage) {
     if(mode==='compact'&&show){const other=show==='5h'?wv:fv;if(other!==null&&other<=0.25)dot=other<=0.10?'danger':'warn';}
     return {five,week,min,show,arcValue,level,dot};
   }
-  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeDailyWorkHours,normalizeHostUiLocalization,connectHostUiLocalization,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeQuotaForecast,connectQuotaForecast,normalizeHandoff,connectHandoff,normalizeHandoffSkill,connectHandoffSkill,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,shortEta,quotaForecast,groupQuotaPace,countdown,elapsed,resetDate,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
+  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeDailyWorkHours,normalizeHostUiLocalization,connectHostUiLocalization,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeQuotaFetch,connectQuotaFetch,connectMagpieQuota,normalizeLiveSessions,connectLiveSessions,normalizeQuotaForecast,connectQuotaForecast,normalizeHandoff,connectHandoff,normalizeHandoffSkill,connectHandoffSkill,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,shortEta,quotaForecast,groupQuotaPace,countdown,elapsed,resetDate,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
 };
