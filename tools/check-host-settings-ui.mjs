@@ -335,7 +335,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#ag-pulse-status-bar')?.shadowRoot?.getElementById('magpie-text')?.textContent === '46%');
   assert.ok((await magpieChip.getAttribute('title')).includes('Qoder · personal_ultra'));
   assert.ok((await magpieChip.getAttribute('title')).includes('Credits'));
-  assert.ok((await magpieChip.getAttribute('title')).includes('9,430 / 20,500 credits'));
+  assert.ok((await magpieChip.getAttribute('title')).includes('9430 / 20500 credits'));
   await magpieChip.hover();
   const magpieCard = bar.locator('#magpie-card');
   await magpieCard.waitFor({ state: 'visible' });
@@ -343,7 +343,8 @@ try {
   assert.equal(await magpieCard.locator('#magpie-card-plan').innerText(), 'Qoder · personal_ultra');
   assert.ok((await magpieCard.innerText()).includes('Credits'));
   assert.ok((await magpieCard.innerText()).includes('46%'));
-  assert.ok((await magpieCard.innerText()).includes('9,430 / 20,500 credits'));
+  assert.equal(await magpieCard.locator('.quota-meta').first().innerText(), '9430');
+  assert.ok(!(await magpieCard.innerText()).includes('20500') && !(await magpieCard.innerText()).includes('9,430'));
   const magpieRow = magpieCard.locator('.magpie-row');
   assert.equal(await magpieRow.evaluate(element => getComputedStyle(element).whiteSpace), 'nowrap');
   const rowBox = await magpieRow.boundingBox();
