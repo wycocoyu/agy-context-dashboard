@@ -634,8 +634,6 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
     const prefs = await sidebarPreferences.get();
     return sidebarCollector.snapshot({
       showArchived: prefs.showArchived,
-      requirementOverrides: prefs.requirementOverrides,
-      explicitTopicsOnly: prefs.explicitTopicsOnly !== false,
     });
   }, 'GET');
   app.api('/api/sidebar-preferences', () => sidebarPreferences.get(), 'GET');
@@ -643,12 +641,6 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
     const updated = await sidebarPreferences.set(data || {});
     sidebarCollector.invalidateCache();
     return updated;
-  }, 'POST');
-  app.api('/api/sidebar-requirement-overrides', async data => {
-    const body = data && typeof data === 'object' && !Array.isArray(data) ? data : {};
-    const updated = await sidebarPreferences.patchRequirementOverrides(body.overrides || body.set || {}, { remove: Array.isArray(body.remove) ? body.remove : [] });
-    sidebarCollector.invalidateCache();
-    return { requirementOverrides: updated.requirementOverrides };
   }, 'POST');
   app.api('/api/preferences',()=>preferences.snapshot(),'GET');
   app.api('/api/preferences',async data=>{try{const saved=await preferences.set(data);syncAccountSwitcherState(saved);void integration.pushPreferences?.(saved);return saved;}catch{return new Response(JSON.stringify({error:'Language preference could not be saved'}),{status:400,contentType:'application/json'});}},'POST');

@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { platformPaths } from './platform.mjs';
 
 const VALID_LANGUAGES = new Set(['zh-CN', 'en']);
-export const VALID_DIMENSIONS = ['project', 'requirement', 'repo', 'location', 'status'];
+export const VALID_DIMENSIONS = ['project', 'repo', 'location', 'status'];
 const VALID_DIM_SET = new Set(VALID_DIMENSIONS);
 export const VALID_RETIRE_HOURS = [12, 24, 48, 168];
 const VALID_RETIRE_SET = new Set(VALID_RETIRE_HOURS);
@@ -15,14 +15,14 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   collapsedGroupKeys: [],
   showArchived: false,
   sidebarEnabled: true,
+  sidebarMode: 'list',
+  inboxTab: 'todo',
+  sidebarFilters: Object.freeze({}),
   inboxEnabled: true,
   inboxEnabledAtMs: 0,
   inboxAutoRetireHours: 24,
   inboxSettled: Object.freeze({}),
   inboxFollowUp: Object.freeze({}),
-  inboxSnoozed: Object.freeze({}),
-  explicitTopicsOnly: true,
-  requirementOverrides: Object.freeze({}),
 });
 
 function toNonNegInt(value, fallback = 0) {
@@ -58,14 +58,6 @@ function parseSettledEntry(val) {
   return out;
 }
 
-function parseSnoozedEntry(val) {
-  if (!val || typeof val !== 'object' || Array.isArray(val)) return null;
-  const untilMs = toNonNegInt(val.untilMs, 0);
-  const setAtMs = toNonNegInt(val.setAtMs, 0);
-  if (untilMs <= 0 || setAtMs <= 0) return null;
-  return { untilMs, setAtMs, updatedMs: toNonNegInt(val.updatedMs, 0) };
-}
-
 export function parseRequirementOverrideEntry(val) {
   if (!val || typeof val !== 'object' || Array.isArray(val)) return null;
   const key = typeof val.key === 'string' ? val.key.replace(/\s+/g, ' ').trim() : '';
@@ -89,6 +81,23 @@ export function normalizePreferences(raw = {}, fallback = DEFAULT_PREFERENCES) {
   const sidebarEnabled = typeof raw.sidebarEnabled === 'boolean'
     ? raw.sidebarEnabled
     : (typeof base.sidebarEnabled === 'boolean' ? base.sidebarEnabled : DEFAULT_PREFERENCES.sidebarEnabled);
+  const sidebarMode = ['list', 'inbox'].includes(raw.sidebarMode)
+    ? raw.sidebarMode
+    : (['list', 'inbox'].includes(base.sidebarMode) ? base.sidebarMode : 'list');
+  const inboxTab = ['todo', 'active', 'done'].includes(raw.inboxTab)
+    ? raw.inboxTab
+    : (['todo', 'active', 'done'].includes(base.inboxTab) ? base.inboxTab : 'todo');
+  const pickList = v => Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string' && x && x.length <= 160))].slice(0, 80) : [];
+  const rawFilters = raw.sidebarFilters && typeof raw.sidebarFilters === 'object' && !Array.isArray(raw.sidebarFilters) ? raw.sidebarFilters : {};
+  const baseFilters = base.sidebarFilters && typeof base.sidebarFilters === 'object' && !Array.isArray(base.sidebarFilters) ? base.sidebarFilters : {};
+  const sidebarFilters = {
+    projects: 'projects' in rawFilters ? pickList(rawFilters.projects) : pickList(baseFilters.projects),
+    statuses: 'statuses' in rawFilters ? pickList(rawFilters.statuses).filter(x => ['blocked', 'in_progress', 'idle'].includes(x)) : pickList(baseFilters.statuses).filter(x => ['blocked', 'in_progress', 'idle'].includes(x)),
+    envs: 'envs' in rawFilters ? pickList(rawFilters.envs).filter(x => ['local', 'cloud'].includes(x)) : pickList(baseFilters.envs).filter(x => ['local', 'cloud'].includes(x)),
+    recent: ['all', 'today', '7d'].includes(rawFilters.recent) ? rawFilters.recent : (['all', 'today', '7d'].includes(baseFilters.recent) ? baseFilters.recent : 'all'),
+    hideNested: typeof rawFilters.hideNested === 'boolean' ? rawFilters.hideNested : Boolean(baseFilters.hideNested),
+    hideSettled: typeof rawFilters.hideSettled === 'boolean' ? rawFilters.hideSettled : Boolean(baseFilters.hideSettled),
+  };
   const inboxEnabled = typeof raw.inboxEnabled === 'boolean'
     ? raw.inboxEnabled
     : (typeof base.inboxEnabled === 'boolean' ? base.inboxEnabled : DEFAULT_PREFERENCES.inboxEnabled);
@@ -113,8 +122,6 @@ export function normalizePreferences(raw = {}, fallback = DEFAULT_PREFERENCES) {
         }
       }
     }
-  } else if (raw.groupByRequirement === true && groupByDimensions === null) {
-    groupByDimensions = ['requirement'];
   }
 
   let collapsedGroupKeys = Array.isArray(base.collapsedGroupKeys) ? [...base.collapsedGroupKeys] : [];
@@ -142,15 +149,7 @@ export function normalizePreferences(raw = {}, fallback = DEFAULT_PREFERENCES) {
     return ts > 0 ? ts : null;
   }, v => v, 500);
 
-  const rawSnoozed = 'inboxSnoozed' in raw ? raw.inboxSnoozed : base.inboxSnoozed;
-  const inboxSnoozed = sanitizeIdMap(rawSnoozed, parseSnoozedEntry, v => v.setAtMs, 500);
 
-  const explicitTopicsOnly = typeof raw.explicitTopicsOnly === 'boolean'
-    ? raw.explicitTopicsOnly
-    : (typeof base.explicitTopicsOnly === 'boolean' ? base.explicitTopicsOnly : DEFAULT_PREFERENCES.explicitTopicsOnly);
-
-  const rawOverrides = 'requirementOverrides' in raw ? raw.requirementOverrides : base.requirementOverrides;
-  const requirementOverrides = sanitizeIdMap(rawOverrides, parseRequirementOverrideEntry, () => 0, 2000);
 
   return {
     language,
@@ -158,14 +157,14 @@ export function normalizePreferences(raw = {}, fallback = DEFAULT_PREFERENCES) {
     collapsedGroupKeys,
     showArchived,
     sidebarEnabled,
+    sidebarMode,
+    inboxTab,
+    sidebarFilters,
     inboxEnabled,
     inboxEnabledAtMs,
     inboxAutoRetireHours,
     inboxSettled,
     inboxFollowUp,
-    inboxSnoozed,
-    explicitTopicsOnly,
-    requirementOverrides,
   };
 }
 
@@ -210,45 +209,16 @@ export class PreferencesStore {
     return run;
   }
 
-  async patchRequirementOverrides(updates = {}, { remove = [] } = {}) {
-    if (!updates || typeof updates !== 'object' || Array.isArray(updates)) {
-      throw new Error('Invalid requirementOverrides updates');
-    }
-    const removeSet = new Set(Array.isArray(remove) ? remove.filter(id => typeof id === 'string' && id) : []);
-    const run = this.queue.then(async () => {
-      const current = await this.get();
-      const next = { ...(current.requirementOverrides || {}) };
-      for (const id of removeSet) delete next[id];
-      for (const [id, entry] of Object.entries(updates)) {
-        if (typeof id !== 'string' || !id || id.length > 128) continue;
-        if (entry === null) {
-          delete next[id];
-        } else {
-          const parsed = parseRequirementOverrideEntry(entry);
-          if (parsed) next[id] = parsed;
-        }
-      }
-      const merged = normalizePreferences({ ...current, requirementOverrides: next }, current);
-      await atomicWriteJson(this.file, merged);
-      return merged;
-    });
-    this.queue = run.catch(() => {});
-    return run;
-  }
-
   async patchInboxState({
     settle = {},
     unsettle = [],
     followUp = {},
     unfollowUp = [],
-    snooze = {},
-    unsnooze = [],
   } = {}) {
     const run = this.queue.then(async () => {
       const current = await this.get();
       const nextSettled = { ...(current.inboxSettled || {}) };
       const nextFollow = { ...(current.inboxFollowUp || {}) };
-      const nextSnoozed = { ...(current.inboxSnoozed || {}) };
 
       for (const id of Array.isArray(unsettle) ? unsettle : []) {
         if (typeof id === 'string' && id) delete nextSettled[id];
@@ -272,22 +242,10 @@ export class PreferencesStore {
         }
       }
 
-      for (const id of Array.isArray(unsnooze) ? unsnooze : []) {
-        if (typeof id === 'string' && id) delete nextSnoozed[id];
-      }
-      if (snooze && typeof snooze === 'object' && !Array.isArray(snooze)) {
-        for (const [id, entry] of Object.entries(snooze)) {
-          if (typeof id !== 'string' || !id || id.length > 128) continue;
-          const parsed = parseSnoozedEntry(entry);
-          if (parsed) nextSnoozed[id] = parsed;
-        }
-      }
-
       const merged = normalizePreferences({
         ...current,
         inboxSettled: nextSettled,
         inboxFollowUp: nextFollow,
-        inboxSnoozed: nextSnoozed,
       }, current);
       await atomicWriteJson(this.file, merged);
       return merged;

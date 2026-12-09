@@ -361,90 +361,15 @@ export function resolveGroupIdDescriptor(groupId, groupLabel = '') {
   };
 }
 
-export function assignRequirements(convs = [], { requirementOverrides = {}, explicitTopicsOnly = false } = {}) {
-  const overrides = requirementOverrides && typeof requirementOverrides === 'object' ? requirementOverrides : {};
-  const themeCounts = new Map();
-
-  const prepared = convs.map(conv => {
-    const id = String(conv.id || conv.conversation_id || '').trim();
-    const projectKey = conv.projectKey || '__unassigned__';
-    const tier1 = id ? resolveRequirementOverrideDescriptor(overrides[id], projectKey) : null;
-    const tier2 = (tier1 || explicitTopicsOnly) ? null : extractRequirementDescriptor(conv.title);
-    if (tier2?.kind === 'theme-candidate') {
-      const scopeKey = `${projectKey}::${tier2.key}`;
-      themeCounts.set(scopeKey, (themeCounts.get(scopeKey) || 0) + 1);
-    }
-    return { conv, projectKey, tier1, tier2 };
-  });
-
-  const groupCounts = new Map();
-  const overrideLabels = new Map();
-  const groupLabels = new Map();
-
-  const resolved = prepared.map(({ conv, projectKey, tier1, tier2 }) => {
-    let effectiveKey = 'INBOX';
-    let kind = 'inbox';
-    let label = '';
-    let reqSource = 'inbox';
-
-    if (tier1) {
-      reqSource = 'override';
-      if (tier1.kind !== 'inbox') {
-        effectiveKey = tier1.effectiveKey;
-        kind = tier1.kind;
-        label = tier1.label;
-      }
-    } else if (tier2?.kind === 'issue') {
-      reqSource = 'title';
-      effectiveKey = tier2.scopeByProject ? `${projectKey}::${tier2.key}` : tier2.key;
-      kind = 'issue';
-      label = tier2.label;
-    } else if (tier2?.kind === 'theme-candidate') {
-      const scopeKey = `${projectKey}::${tier2.key}`;
-      if ((themeCounts.get(scopeKey) || 0) >= 2) {
-        reqSource = 'title';
-        effectiveKey = scopeKey;
-        kind = 'theme';
-        label = tier2.label;
-      }
-    }
-
-    if (!explicitTopicsOnly && effectiveKey === 'INBOX' && reqSource === 'inbox') {
-      const tier3 = resolveGroupIdDescriptor(conv.groupId ?? conv.group_id, conv.groupLabel ?? conv.group_label ?? '');
-      if (tier3) {
-        reqSource = 'group_id';
-        effectiveKey = tier3.effectiveKey;
-        kind = 'convgroup';
-        label = tier3.label;
-      }
-    }
-
-    if (effectiveKey !== 'INBOX') {
-      groupCounts.set(effectiveKey, (groupCounts.get(effectiveKey) || 0) + 1);
-      if (reqSource === 'override') {
-        const prev = overrideLabels.get(effectiveKey);
-        if (!prev || label.length > prev.length) overrideLabels.set(effectiveKey, label);
-      }
-      const prevAny = groupLabels.get(effectiveKey);
-      if (!prevAny || label.length > prevAny.length) groupLabels.set(effectiveKey, label);
-    }
-
-    return { conv, effectiveKey, kind, label, reqSource };
-  });
-
-  return resolved.map(({ conv, effectiveKey, kind, label, reqSource }) => {
-    if (effectiveKey === 'INBOX') {
-      return { ...conv, reqKey: 'INBOX', reqLabel: '', reqKind: 'inbox', reqCount: 1, reqSource };
-    }
-    return {
-      ...conv,
-      reqKey: effectiveKey,
-      reqLabel: overrideLabels.get(effectiveKey) || groupLabels.get(effectiveKey) || label,
-      reqKind: kind,
-      reqCount: groupCounts.get(effectiveKey) || 1,
-      reqSource,
-    };
-  });
+export function assignRequirements(convs = []) {
+  return (convs || []).map(conv => ({
+    ...conv,
+    reqKey: 'INBOX',
+    reqLabel: '',
+    reqKind: 'inbox',
+    reqCount: 1,
+    reqSource: 'inbox',
+  }));
 }
 
 export function parseTimestampMs(value) {
@@ -461,8 +386,6 @@ export function buildSidebarSnapshot({
   rows = [],
   archivedIds = new Set(),
   showArchived = false,
-  requirementOverrides = {},
-  explicitTopicsOnly = false,
 } = {}) {
   const realProjects = filterRealProjects(rawProjects, sidecarProjectIds);
   const projectsById = new Map(realProjects.map(p => [p.id, p]));
@@ -542,7 +465,7 @@ export function buildSidebarSnapshot({
     if (item.updatedAtMs > pSum.latestMs) pSum.latestMs = item.updatedAtMs;
   }
 
-  const conversations = assignRequirements(items, { requirementOverrides, explicitTopicsOnly });
+  const conversations = assignRequirements(items);
 
   conversations.sort((a, b) => {
     if (a.status !== b.status) return a.status === 'running' ? -1 : 1;
@@ -735,36 +658,12 @@ export class SidebarCollector {
     }
   }
 
-  async readTopicPreferences() {
-    if (typeof this.paths?.preferences !== 'string' || !this.paths.preferences) {
-      return { requirementOverrides: {}, explicitTopicsOnly: true };
-    }
-    const prefs = await new PreferencesStore(this.paths.preferences).get();
-    return {
-      requirementOverrides: prefs.requirementOverrides || {},
-      explicitTopicsOnly: prefs.explicitTopicsOnly !== false,
-    };
-  }
-
-  async snapshot({ force = false, showArchived = false, requirementOverrides, explicitTopicsOnly } = {}) {
-    let resolvedOverrides = requirementOverrides;
-    let resolvedExplicitOnly = explicitTopicsOnly;
-    if (!resolvedOverrides || typeof resolvedOverrides !== 'object' || typeof resolvedExplicitOnly !== 'boolean') {
-      const stored = await this.readTopicPreferences();
-      if (!resolvedOverrides || typeof resolvedOverrides !== 'object') {
-        resolvedOverrides = stored.requirementOverrides;
-      }
-      if (typeof resolvedExplicitOnly !== 'boolean') {
-        resolvedExplicitOnly = stored.explicitTopicsOnly;
-      }
-    }
-    const overridesKey = `${resolvedExplicitOnly ? '1' : '0'}:${JSON.stringify(resolvedOverrides)}`;
+  async snapshot({ force = false, showArchived = false } = {}) {
     const now = Date.now();
     if (
       !force
       && this.snapshotCache.data
       && this.snapshotCache.showArchived === showArchived
-      && this.snapshotCache.overridesKey === overridesKey
       && now - this.snapshotCache.fetchedAt < 1500
     ) {
       return this.snapshotCache.data;
@@ -781,10 +680,8 @@ export class SidebarCollector {
       rows,
       archivedIds,
       showArchived,
-      requirementOverrides: resolvedOverrides,
-      explicitTopicsOnly: resolvedExplicitOnly,
     });
-    this.snapshotCache = { fetchedAt: Date.now(), showArchived, overridesKey, data };
+    this.snapshotCache = { fetchedAt: Date.now(), showArchived, data };
     return data;
   }
 }

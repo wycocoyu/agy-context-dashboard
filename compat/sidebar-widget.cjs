@@ -246,100 +246,15 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     };
   }
 
-  function assignRequirements(convs, opts = {}) {
-    const overrides = opts?.requirementOverrides && typeof opts.requirementOverrides === 'object'
-      ? opts.requirementOverrides
-      : {};
-    const explicitTopicsOnly = opts?.explicitTopicsOnly === true;
-    const prepared = (convs || []).map(c => {
-      const projectKey = c.projectKey || '__unassigned__';
-      const tier1 = c.id ? resolveRequirementOverrideDescriptor(overrides[c.id], projectKey) : null;
-      const desc = (tier1 || explicitTopicsOnly) ? null : extractRequirementDescriptor(c.title);
-      return { conv: c, projectKey, tier1, desc };
-    });
-
-    const themeCounts = new Map();
-    const groupCounts = new Map();
-    const overrideLabels = new Map();
-    const groupLabels = new Map();
-    for (const p of prepared) {
-      if (p.desc?.kind === 'theme-candidate') {
-        const scopeKey = `${p.projectKey}::${p.desc.key}`;
-        themeCounts.set(scopeKey, (themeCounts.get(scopeKey) || 0) + 1);
-      }
-    }
-
-    const resolved = prepared.map(p => {
-      let reqKey = 'INBOX';
-      let reqLabel = '';
-      let reqKind = 'inbox';
-      let reqSource = 'inbox';
-
-      if (p.tier1) {
-        reqSource = 'override';
-        if (p.tier1.kind !== 'inbox') {
-          reqKey = p.tier1.effectiveKey;
-          reqKind = p.tier1.kind;
-          reqLabel = p.tier1.label;
-        }
-      } else if (p.desc?.kind === 'issue') {
-        reqSource = 'title';
-        reqKey = p.desc.scopeByProject ? `${p.projectKey}::${p.desc.key}` : p.desc.key;
-        reqKind = 'issue';
-        reqLabel = p.desc.label;
-      } else if (p.desc?.kind === 'theme-candidate') {
-        const scopeKey = `${p.projectKey}::${p.desc.key}`;
-        if ((themeCounts.get(scopeKey) || 0) >= 2) {
-          reqSource = 'title';
-          reqKey = scopeKey;
-          reqKind = 'theme';
-          reqLabel = p.desc.label;
-        }
-      }
-
-      if (!explicitTopicsOnly && reqKey === 'INBOX' && reqSource === 'inbox') {
-        if (p.conv.reqSource === 'group_id' && p.conv.reqKey && p.conv.reqKey !== 'INBOX') {
-          reqSource = 'group_id';
-          reqKey = p.conv.reqKey;
-          reqKind = p.conv.reqKind || 'convgroup';
-          reqLabel = p.conv.reqLabel || reqKey;
-        } else {
-          const tier3 = resolveGroupIdDescriptor(p.conv.groupId ?? p.conv.group_id, p.conv.groupLabel ?? p.conv.group_label ?? '');
-          if (tier3) {
-            reqSource = 'group_id';
-            reqKey = tier3.effectiveKey;
-            reqKind = 'convgroup';
-            reqLabel = tier3.label;
-          }
-        }
-      }
-
-      if (reqKey !== 'INBOX') {
-        groupCounts.set(reqKey, (groupCounts.get(reqKey) || 0) + 1);
-        if (reqSource === 'override') {
-          const prev = overrideLabels.get(reqKey);
-          if (!prev || reqLabel.length > prev.length) overrideLabels.set(reqKey, reqLabel);
-        }
-        const prevAny = groupLabels.get(reqKey);
-        if (!prevAny || reqLabel.length > prevAny.length) groupLabels.set(reqKey, reqLabel);
-      }
-
-      return { conv: p.conv, reqKey, reqLabel, reqKind, reqSource };
-    });
-
-    return resolved.map(r => {
-      if (r.reqKey === 'INBOX') {
-        return { ...r.conv, reqKey: 'INBOX', reqLabel: '', reqKind: 'inbox', reqCount: 1, reqSource: r.reqSource };
-      }
-      return {
-        ...r.conv,
-        reqKey: r.reqKey,
-        reqLabel: overrideLabels.get(r.reqKey) || groupLabels.get(r.reqKey) || r.reqLabel,
-        reqKind: r.reqKind,
-        reqCount: groupCounts.get(r.reqKey) || 1,
-        reqSource: r.reqSource,
-      };
-    });
+  function assignRequirements(convs) {
+    return (convs || []).map(conv => ({
+      ...conv,
+      reqKey: 'INBOX',
+      reqLabel: '',
+      reqKind: 'inbox',
+      reqCount: 1,
+      reqSource: 'inbox',
+    }));
   }
 
   function getStatusGroup(conv) {
@@ -669,16 +584,6 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       && updatedAtMs > userInputAtMs + EPS_MS;
     const followValid = rawFollowAtMs > 0 && !followNewTurn;
 
-    const rawSnooze = inboxPrefs.snoozed?.[id];
-    const snoozeBaseUpdated = Number(rawSnooze?.updatedMs || 0);
-    const snoozeValid = Boolean(
-      rawSnooze
-      && Number(rawSnooze.untilMs) > 0
-      && Number(rawSnooze.setAtMs) > 0
-      && !(updatedAtMs > snoozeBaseUpdated + EPS_MS)
-      && !(userInputAtMs > Number(rawSnooze.setAtMs) + EPS_MS)
-    );
-
     let winner = null;
     let bestAt = -1;
     if (settledValid && Number(rawSettled.atMs) > bestAt) {
@@ -689,11 +594,6 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       bestAt = rawFollowAtMs;
       winner = 'followUp';
     }
-    if (snoozeValid && Number(rawSnooze.setAtMs) > bestAt) {
-      bestAt = Number(rawSnooze.setAtMs);
-      winner = 'snooze';
-    }
-
     if (winner === 'followUp') {
       return {
         bucket: 'inbox',
@@ -701,35 +601,6 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
         followUpAtMs: rawFollowAtMs,
         anchorMs: Math.max(rawFollowAtMs, updatedAtMs),
         reason: 'follow_up',
-      };
-    }
-
-    if (winner === 'snooze') {
-      const untilMs = Number(rawSnooze.untilMs);
-      if (nowMs < untilMs) {
-        return {
-          bucket: 'snoozed',
-          isSnoozed: true,
-          snoozedUntilMs: untilMs,
-          anchorMs: untilMs,
-          reason: 'snoozed',
-        };
-      }
-      const wokeAnchorMs = Math.max(updatedAtMs, untilMs);
-      if (conv.markedAsUnread || nowMs - wokeAnchorMs <= retireWindowMs) {
-        return {
-          bucket: 'inbox',
-          isWoke: true,
-          wokeAtMs: untilMs,
-          anchorMs: wokeAnchorMs,
-          reason: 'woke',
-        };
-      }
-      return {
-        bucket: 'idle',
-        isAutoRetired: true,
-        anchorMs: wokeAnchorMs,
-        reason: 'woke_retired',
       };
     }
 
@@ -783,9 +654,24 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     };
   }
 
+  function applyAgySidebarFilters(convs, filters = {}, inboxPrefs = null, nowMs = Date.now()) {
+    const f = filters && typeof filters === 'object' ? filters : {};
+    const has = key => Array.isArray(f[key]) && f[key].length > 0;
+    const cutoff = f.recent === 'today' ? nowMs - 24 * 3600000 : (f.recent === '7d' ? nowMs - 7 * 24 * 3600000 : 0);
+    return (convs || []).filter(c => {
+      if (!c) return false;
+      if (has('projects') && !f.projects.includes(c.projectKey || c.projectId || c.project || '')) return false;
+      if (has('statuses') && !f.statuses.includes(getStatusGroup(c))) return false;
+      if (has('envs') && !f.envs.includes(c.envKind || 'local')) return false;
+      if (cutoff && Number(c.updatedAtMs || 0) < cutoff) return false;
+      if (f.hideNested && Number(c.nestingDepth || 0) > 0) return false;
+      if (f.hideSettled && inboxPrefs && classifyInboxConversation(c, inboxPrefs, nowMs).reason === 'settled') return false;
+      return true;
+    });
+  }
+
   function partitionInboxBuckets(convs, inboxPrefs, nowMs = Date.now()) {
     const inboxEntries = [];
-    const snoozedEntries = [];
     const remainingConvs = [];
     const metaById = new Map();
 
@@ -794,8 +680,6 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       metaById.set(c.id, cls);
       if (cls.bucket === 'inbox') {
         inboxEntries.push({ conv: c, cls });
-      } else if (cls.bucket === 'snoozed') {
-        snoozedEntries.push({ conv: c, cls });
       } else {
         remainingConvs.push(c);
       }
@@ -814,12 +698,10 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       return (b.cls.anchorMs || b.conv.updatedAtMs || 0) - (a.cls.anchorMs || a.conv.updatedAtMs || 0);
     });
 
-    snoozedEntries.sort((a, b) => (a.cls.snoozedUntilMs || 0) - (b.cls.snoozedUntilMs || 0));
-
-    return { inboxEntries, snoozedEntries, remainingConvs, metaById };
+    return { inboxEntries, remainingConvs, metaById };
   }
 
-  function buildInboxSectionItems(inboxEntries, snoozedEntries, opts) {
+  function buildInboxSectionItems(inboxEntries, opts) {
     const { t } = opts;
     const out = [];
 
@@ -871,46 +753,6 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
           label: `${t.showMore || 'Show more'} (${inboxEntries.length - visible.length})`,
           _agyIndentPx: 0,
         });
-      }
-    }
-
-    if (snoozedEntries.length > 0) {
-      const snoozeToggleKey = 'exp:inbox:snoozed';
-      const isSnoozeCollapsed = resolveHeaderCollapse(snoozedEntries.map(e => e.conv), snoozeToggleKey, true, opts);
-      out.push({
-        type: 'header',
-        id: 'header-inbox-snoozed',
-        label: t.snoozedTitle || 'Snoozed',
-        count: snoozedEntries.length,
-        isCollapsed: isSnoozeCollapsed,
-        _agyKind: 'top-header',
-        _agyIconName: 'snooze',
-        _agyInboxKind: 'snoozed',
-        _agyDepth: 0,
-        _agyToggleKey: snoozeToggleKey,
-      });
-
-      if (!isSnoozeCollapsed) {
-        const sVisible = sliceWithReveal(snoozedEntries, 40, 'inbox:snoozed', e => opts?._revealMatchFn?.(e.conv), opts);
-        for (const e of sVisible) {
-          out.push({
-            type: 'row',
-            id: e.conv.id,
-            cascadeId: e.conv.id,
-            isIndented: true,
-            groupId: 'inbox-snoozed',
-          });
-        }
-        if (snoozedEntries.length > sVisible.length) {
-          out.push({
-            type: 'show-more',
-            id: 'show-more-agy-page:inbox:snoozed',
-            groupId: 'agy-page:inbox:snoozed',
-            isIndented: false,
-            label: `${t.showMore || 'Show more'} (${snoozedEntries.length - sVisible.length})`,
-            _agyIndentPx: 0,
-          });
-        }
       }
     }
 
@@ -1363,13 +1205,43 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     return out;
   }
 
+  function buildCindyInboxItems(convs, opts = {}) {
+    const nowMs = Number.isFinite(opts.nowMs) ? opts.nowMs : Date.now();
+    const inboxPrefs = opts.inbox || {};
+    const tab = ['todo', 'active', 'done'].includes(opts.inboxTab) ? opts.inboxTab : 'todo';
+    const entries = [];
+    const metaById = new Map();
+    for (const conv of convs || []) {
+      const cls = classifyInboxConversation(conv, inboxPrefs, nowMs);
+      metaById.set(conv.id, cls);
+      const match = tab === 'todo' ? cls.bucket === 'inbox'
+        : tab === 'active' ? cls.bucket === 'active'
+        : cls.reason === 'settled';
+      if (match) entries.push({ conv, cls });
+    }
+    entries.sort((a, b) => {
+      return (b.cls.anchorMs || b.conv.updatedAtMs || 0) - (a.cls.anchorMs || a.conv.updatedAtMs || 0);
+    });
+    const rows = entries.slice(0, opts.isHistory ? entries.length : 120).map(e => ({
+      type: 'row',
+      id: e.conv.id,
+      cascadeId: e.conv.id,
+      isIndented: false,
+      groupId: `agy-inbox-${tab}`,
+    }));
+    return { rows, metaById, counts: {
+      todo: 0,
+      active: 0,
+      done: 0,
+    } };
+  }
+
   function buildVirtualItemsForDims(convs, dims, opts = {}) {
     const t = opts.t || {
       statusBlocked: 'Blocked',
       statusInProgress: 'In Progress',
       statusIdle: 'Idle',
       inboxTitle: 'Inbox',
-      snoozedTitle: 'Snoozed',
       envLocal: 'This Computer',
       envCloud: 'Remote',
       standalone: 'Standalone',
@@ -1410,12 +1282,12 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     }
 
     const nowMs = Number.isFinite(opts.nowMs) ? opts.nowMs : Date.now();
-    const { inboxEntries, snoozedEntries, remainingConvs, metaById } = partitionInboxBuckets(scoped, inboxPrefs, nowMs);
+    const { inboxEntries, remainingConvs, metaById } = partitionInboxBuckets(scoped, inboxPrefs, nowMs);
     if (opts.outMetaById instanceof Map) {
       for (const [k, v] of metaById.entries()) opts.outMetaById.set(k, v);
     }
 
-    const inboxItems = buildInboxSectionItems(inboxEntries, snoozedEntries, sharedOpts);
+    const inboxItems = buildInboxSectionItems(inboxEntries, sharedOpts);
 
     if (dimList[0] === 'status') {
       return emitGenericDims(remainingConvs, dimList, '', 0, {
@@ -1469,7 +1341,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     };
   }
 
-  const VALID_DIMS = ['project', 'requirement', 'repo', 'location', 'status'];
+  const VALID_DIMS = ['project', 'repo', 'location', 'status'];
 
   function getEffectiveDimsFromState(prefs, detectedNativeDim) {
     if (Array.isArray(prefs?.groupByDimensions)) {
@@ -1756,21 +1628,18 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     computer: 'M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Z',
     cloud: 'M260-160q-91 0-155.5-63T40-377q0-78 47-139t123-78q25-92 100-149t170-57q117 0 198.5 81.5T760-520q69 8 114.5 59.5T920-340q0 75-52.5 127.5T740-160H260Zm0-80h480q42 0 71-29t29-71q0-42-29-71t-71-29h-60v-80q0-83-58.5-141.5T480-720q-83 0-141.5 58.5T280-520h-20q-58 0-99 41t-41 99q0 58 41 99t99 41Z',
     inbox: 'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-120H640q-30 38-71.5 59T480-240q-47 0-88.5-21T320-320H200v120Zm280-120q38 0 69-22t43-58h168v-360H200v360h168q12 36 43 58t69 22ZM200-200h560-560Z',
-    snooze: 'M480-80q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T120-440q0-75 28.5-140.5t77-114q48.5-48.5 114-77T480-880q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-440q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-80Zm0-80q116 0 198-82t82-198q0-116-82-198t-198-82q-116 0-198 82t-82 198q0 116 82 198t198 82Zm116-148 56-56-132-132v-184h-80v216l156 156ZM224-854l56 56-170 170-56-56 170-170Zm512 0 170 170-56 56-170-170 56-56Z',
     check: 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z',
     done_all: 'M268-240 42-466l57-56 170 170 56 56-57 56Zm226 0L268-466l56-57 170 170 368-368 56 57-424 424Zm0-226-57-56 198-198 57 56-198 198Z',
     push_pin: 'm640-480 80 80v80H520v240l-40 40-40-40v-240H240v-80l80-80v-280h-40v-80h400v80h-40v280Zm-286 0h252l-46-46v-314H400v314l-46 46Zm126 0Z',
-    wake: 'M380-240 240-380l56-56 84 84 224-224 56 56-280 280ZM480-80q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T120-440q0-75 28.5-140.5t77-114q48.5-48.5 114-77T480-880q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-440q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-80Zm0-80q116 0 198-82t82-198q0-116-82-198t-198-82q-116 0-198 82t-82 198q0 116 82 198t198 82ZM224-854l56 56-170 170-56-56 170-170Zm512 0 170 170-56 56-170-170 56-56Z',
   };
 
   const MENU_INBOX_TOGGLE_ID = 'agy-menu-inbox-toggle';
   const MENU_INBOX_RETIRE_ID = 'agy-menu-inbox-retire';
-  const SNOOZE_POPOVER_ID = 'agy-inbox-snooze-popover';
   const INBOX_TOAST_ID = 'agy-inbox-toast';
   const REVEAL_BTN_ID = 'agy-reveal-sidebar-btn';
-  const VIEW_TOGGLE_BTN_ID = 'agy-view-toggle-btn';
   const ENHANCEMENT_TOGGLE_BTN_ID = 'agy-enhancement-toggle-btn';
   const ENHANCEMENT_TOOLBAR_ID = 'agy-enhancement-toolbar';
+  const FILTER_POPOVER_ID = 'agy-sidebar-filter-popover';
   const REVEAL_FLASH_CLASS = 'agy-reveal-flash';
 
   const getI18n = lang => {
@@ -1792,19 +1661,12 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       statusInProgress: raw.statusInProgress || 'In Progress',
       statusIdle: raw.statusIdle || 'Idle',
       inboxTitle: raw.inboxTitle || '收件箱',
-      snoozedTitle: raw.snoozedTitle || '延后',
       actionSettle: raw.actionSettle || '已完成',
       actionFollowUp: raw.actionFollowUp || '待续保留',
       actionUnfollowUp: raw.actionUnfollowUp || '取消待续',
-      actionSnooze: raw.actionSnooze || '延后',
-      actionWake: raw.actionWake || '立即唤醒',
       actionKeepInbox: raw.actionKeepInbox || '加入收件箱',
-      snooze2h: raw.snooze2h || '2 小时后',
-      snoozeTomorrow: raw.snoozeTomorrow || '明早 09:00',
-      snooze3d: raw.snooze3d || '3 天后',
       undo: raw.undo || '撤销',
       toastSettled: raw.toastSettled || '已移至 Idle',
-      toastSnoozed: raw.toastSnoozed || '已延后至 {time}',
       toastFollowUp: raw.toastFollowUp || '已锁定在收件箱',
       menuInboxTriage: raw.menuInboxTriage || '收件箱工作流',
       menuAutoRetire: raw.menuAutoRetire || '自动退场时限',
@@ -1815,10 +1677,6 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       expandReadIdle: raw.expandReadIdle || '▸ 展开其余 {n} 条已读空闲会话',
       collapseReadIdle: raw.collapseReadIdle || '▾ 收起 {n} 条已读空闲会话',
       revealLabel: raw.revealLabel || '定位',
-      viewInbox: raw.viewInbox || '收件箱',
-      viewTopics: raw.viewTopics || '话题',
-      switchToTopics: raw.switchToTopics || '切换到话题视图',
-      switchToInbox: raw.switchToInbox || '切换到收件箱视图',
       enhancementEnabled: raw.enhancementEnabled || '增强',
       enhancementNative: raw.enhancementNative || '原生',
       switchToNative: raw.switchToNative || '关闭侧边栏增强，切换为原生视图',
@@ -2051,70 +1909,26 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
 .agy-inbox-badge[data-agy-kind="followup"] {
   color: #2563eb;
 }
-.agy-inbox-badge[data-agy-kind="woke"] {
-  color: #d97706;
-}
-.agy-topic-pill {
-  position: absolute;
-  right: 8px;
-  bottom: 4px;
-  max-width: 112px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 10px;
-  line-height: 1.2;
-  color: var(--muted-foreground, #71717a);
-  background: var(--secondary, rgba(127,127,127,0.12));
-  border: 1px solid var(--border, rgba(127,127,127,0.18));
-  padding: 1px 6px;
-  border-radius: 999px;
-  pointer-events: none;
-  z-index: 2;
-}
 [data-testid="conversation-row-sidebar"]:hover .agy-inbox-badge,
-[data-testid="conversation-row-sidebar"]:has(:focus-visible) .agy-inbox-badge,
-[data-testid="conversation-row-sidebar"]:hover .agy-topic-pill,
-[data-testid="conversation-row-sidebar"]:has(:focus-visible) .agy-topic-pill {
+[data-testid="conversation-row-sidebar"]:has(:focus-visible) .agy-inbox-badge {
   opacity: 0;
 }
-#${SNOOZE_POPOVER_ID} {
-  position: fixed;
-  z-index: 99999;
-  min-width: 176px;
-  padding: 4px;
-  border-radius: 10px;
-  border: 1px solid var(--border, rgba(0,0,0,0.12));
-  background: var(--card, #ffffff);
-  color: var(--foreground, #18181b);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.16);
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  font-size: 12.5px;
+#${FILTER_POPOVER_ID} {
+  z-index: 120000;
+  width: 256px;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(255,255,255,0.12));
+  background: var(--popover, var(--sidebar, #18181b));
+  color: var(--popover-foreground, var(--foreground, #fafafa));
+  box-shadow: 0 18px 48px rgba(0,0,0,0.42), 0 4px 14px rgba(0,0,0,0.28);
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-app-region: no-drag;
 }
-.agy-inbox-pop-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  width: 100%;
-  border: none;
-  background: transparent;
+#${FILTER_POPOVER_ID} button {
   color: inherit;
-  border-radius: 6px;
-  padding: 5px 8px;
-  cursor: pointer;
-  text-align: left;
-  font-size: 12.5px;
-}
-.agy-inbox-pop-item:hover {
-  background: var(--secondary, rgba(10,10,12,0.07));
-}
-.agy-inbox-pop-time {
-  color: var(--muted-foreground, #71717a);
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
+  -webkit-app-region: no-drag;
 }
 #${INBOX_TOAST_ID} {
   position: fixed;
@@ -2253,14 +2067,14 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       collapsedGroupKeys: [],
       showArchived: false,
       sidebarEnabled: true,
+      sidebarMode: 'list',
+      inboxTab: 'todo',
+      sidebarFilters: {},
       inboxEnabled: true,
       inboxEnabledAtMs: 0,
       inboxAutoRetireHours: 24,
       inboxSettled: {},
       inboxFollowUp: {},
-      inboxSnoozed: {},
-      explicitTopicsOnly: true,
-      requirementOverrides: {},
     },
     detectedNativeDim: 'status',
     tree: { projects: [], conversations: [], stats: { totalProjects: 0, totalConversations: 0, runningCount: 0 } },
@@ -2274,7 +2088,6 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     toastTimer: null,
     flashTimer: null,
     revealSeq: 0,
-    popoverState: null,
     refreshTick: 0,
     prefsSeq: 0,
     triggerRefresh: null,
@@ -2295,7 +2108,6 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       autoRetireHours: Number(prefs.inboxAutoRetireHours || 24),
       settled: prefs.inboxSettled || {},
       followUp: prefs.inboxFollowUp || {},
-      snoozed: prefs.inboxSnoozed || {},
     };
   }
 
@@ -2319,41 +2131,6 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
   function formatTimeHHMM(ms) {
     const d = new Date(ms);
     return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-  }
-
-  function formatShortUntil(ms, nowMs = Date.now()) {
-    const d = new Date(ms);
-    const now = new Date(nowMs);
-    if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()) {
-      return formatTimeHHMM(ms);
-    }
-    return `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())} ${formatTimeHHMM(ms)}`;
-  }
-
-  function computeSnoozeOptions(nowMs, t) {
-    const h2 = nowMs + 2 * 3600000;
-    const tmr = new Date(nowMs);
-    tmr.setDate(tmr.getDate() + 1);
-    tmr.setHours(9, 0, 0, 0);
-    const d3 = nowMs + 72 * 3600000;
-    return [
-      { key: '2h', label: t.snooze2h, untilMs: h2, hint: formatTimeHHMM(h2) },
-      { key: 'tomorrow', label: t.snoozeTomorrow, untilMs: tmr.getTime(), hint: formatTimeHHMM(tmr.getTime()) },
-      { key: '3d', label: t.snooze3d, untilMs: d3, hint: formatShortUntil(d3, nowMs) },
-    ];
-  }
-
-  function cloneInboxSnapshot(prefs = state.prefs) {
-    return {
-      inboxSettled: { ...(prefs.inboxSettled || {}) },
-      inboxFollowUp: { ...(prefs.inboxFollowUp || {}) },
-      inboxSnoozed: { ...(prefs.inboxSnoozed || {}) },
-    };
-  }
-
-  function closeSnoozePopover() {
-    state.popoverState = null;
-    document.getElementById(SNOOZE_POPOVER_ID)?.remove();
   }
 
   function clearUndoToast() {
@@ -2442,20 +2219,16 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     const seq = state.prefsSeq;
     const nextSettled = { ...(state.prefs.inboxSettled || {}) };
     const nextFollow = { ...(state.prefs.inboxFollowUp || {}) };
-    const nextSnoozed = { ...(state.prefs.inboxSnoozed || {}) };
 
     for (const id of delta.unsettle || []) delete nextSettled[id];
     for (const [id, entry] of Object.entries(delta.settle || {})) nextSettled[id] = entry;
     for (const id of delta.unfollowUp || []) delete nextFollow[id];
     for (const [id, ts] of Object.entries(delta.followUp || {})) nextFollow[id] = ts;
-    for (const id of delta.unsnooze || []) delete nextSnoozed[id];
-    for (const [id, entry] of Object.entries(delta.snooze || {})) nextSnoozed[id] = entry;
 
     state.prefs = {
       ...state.prefs,
       inboxSettled: nextSettled,
       inboxFollowUp: nextFollow,
-      inboxSnoozed: nextSnoozed,
     };
     syncOfficialMenus();
     requestReactRefresh();
@@ -2463,7 +2236,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
 
     const host = window.__agyProjectSidebarHost;
     if (typeof host?.patchInbox !== 'function') {
-      void updatePrefs({ inboxSettled: nextSettled, inboxFollowUp: nextFollow, inboxSnoozed: nextSnoozed });
+      void updatePrefs({ inboxSettled: nextSettled, inboxFollowUp: nextFollow });
       return;
     }
 
@@ -2484,10 +2257,8 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     };
     pushArrChunks('unsettle', delta.unsettle);
     pushArrChunks('unfollowUp', delta.unfollowUp);
-    pushArrChunks('unsnooze', delta.unsnooze);
     pushObjChunks('settle', delta.settle);
     pushObjChunks('followUp', delta.followUp);
-    pushObjChunks('snooze', delta.snooze);
 
     try {
       let lastSaved = null;
@@ -2508,7 +2279,6 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     if (!id) return;
     const prevSettled = state.prefs.inboxSettled?.[id];
     const prevFollow = state.prefs.inboxFollowUp?.[id];
-    const prevSnoozed = state.prefs.inboxSnoozed?.[id];
     const conv = state.convById.get(id);
     const nowMs = Date.now();
     const entry = {
@@ -2516,19 +2286,16 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       updatedMs: Number(conv?.updatedAtMs || 0),
       ...(conv?.markedAsUnread ? { settledMarkedUnread: true } : {}),
     };
-    closeSnoozePopover();
     const t = getI18n(state.prefs.language);
     showUndoToast(t.toastSettled, () => {
       void applyInboxDelta({
         ...(prevSettled ? { settle: { [id]: prevSettled } } : { unsettle: [id] }),
         ...(prevFollow ? { followUp: { [id]: prevFollow } } : {}),
-        ...(prevSnoozed ? { snooze: { [id]: prevSnoozed } } : {}),
       });
     });
     void applyInboxDelta({
       settle: { [id]: entry },
       unfollowUp: [id],
-      unsnooze: [id],
     });
   }
 
@@ -2539,7 +2306,6 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     const settleMap = {};
     const restoreSettled = {};
     const unsettleOnUndo = [];
-    const restoreSnoozed = {};
     for (const id of cleanIds) {
       const conv = state.convById.get(id);
       settleMap[id] = {
@@ -2549,20 +2315,16 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       };
       if (state.prefs.inboxSettled?.[id]) restoreSettled[id] = state.prefs.inboxSettled[id];
       else unsettleOnUndo.push(id);
-      if (state.prefs.inboxSnoozed?.[id]) restoreSnoozed[id] = state.prefs.inboxSnoozed[id];
     }
-    closeSnoozePopover();
     const t = getI18n(state.prefs.language);
     showUndoToast(t.toastSettledAll.replace('{n}', String(cleanIds.length)), () => {
       void applyInboxDelta({
         settle: restoreSettled,
         unsettle: unsettleOnUndo,
-        snooze: restoreSnoozed,
       });
     });
     void applyInboxDelta({
       settle: settleMap,
-      unsnooze: cleanIds,
     });
   }
 
@@ -2571,109 +2333,16 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     const meta = state.inboxMetaById.get(id);
     const nextEnable = typeof forceValue === 'boolean' ? forceValue : !Boolean(meta?.isFollowUp);
     const nowMs = Date.now();
-    closeSnoozePopover();
     if (nextEnable) {
       const t = getI18n(state.prefs.language);
       showSidebarToast(t.toastFollowUp, null, 2400);
       void applyInboxDelta({
         followUp: { [id]: nowMs },
         unsettle: [id],
-        unsnooze: [id],
       });
     } else {
       void applyInboxDelta({ unfollowUp: [id] });
     }
-  }
-
-  function snoozeConversation(id, untilMs) {
-    if (!id || !(untilMs > 0)) return;
-    const prevSettled = state.prefs.inboxSettled?.[id];
-    const prevFollow = state.prefs.inboxFollowUp?.[id];
-    const prevSnoozed = state.prefs.inboxSnoozed?.[id];
-    const conv = state.convById.get(id);
-    const nowMs = Date.now();
-    const entry = {
-      untilMs,
-      setAtMs: nowMs,
-      updatedMs: Number(conv?.updatedAtMs || 0),
-    };
-    closeSnoozePopover();
-    const t = getI18n(state.prefs.language);
-    showUndoToast(t.toastSnoozed.replace('{time}', formatShortUntil(untilMs, nowMs)), () => {
-      void applyInboxDelta({
-        ...(prevSnoozed ? { snooze: { [id]: prevSnoozed } } : { unsnooze: [id] }),
-        ...(prevSettled ? { settle: { [id]: prevSettled } } : {}),
-        ...(prevFollow ? { followUp: { [id]: prevFollow } } : {}),
-      });
-    });
-    void applyInboxDelta({
-      snooze: { [id]: entry },
-      unsettle: [id],
-      unfollowUp: [id],
-    });
-  }
-
-  function wakeConversation(id) {
-    if (!id) return;
-    const conv = state.convById.get(id);
-    const nowMs = Date.now();
-    closeSnoozePopover();
-    void applyInboxDelta({
-      snooze: {
-        [id]: {
-          untilMs: nowMs,
-          setAtMs: nowMs - 1,
-          updatedMs: Number(conv?.updatedAtMs || 0),
-        },
-      },
-      unsettle: [id],
-    });
-  }
-
-  function openSnoozePopover(id, anchorEl) {
-    if (state.popoverState?.cascadeId === id) {
-      closeSnoozePopover();
-      return;
-    }
-    closeSnoozePopover();
-    const nowMs = Date.now();
-    const t = getI18n(state.prefs.language);
-    const opts = computeSnoozeOptions(nowMs, t);
-    const pop = el('div', '');
-    pop.id = SNOOZE_POPOVER_ID;
-    pop.setAttribute('data-cascade-id', id);
-
-    const stopEv = ev => {
-      ev.stopPropagation();
-    };
-    pop.addEventListener('pointerdown', stopEv);
-    pop.addEventListener('mousedown', stopEv);
-
-    for (const opt of opts) {
-      const btn = el('button', 'agy-inbox-pop-item');
-      btn.type = 'button';
-      btn.setAttribute('data-agy-snooze-preset', opt.key);
-      const l = el('span', '', opt.label);
-      const r = el('span', 'agy-inbox-pop-time', opt.hint);
-      btn.appendChild(l);
-      btn.appendChild(r);
-      btn.addEventListener('click', ev => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        snoozeConversation(id, opt.untilMs);
-      });
-      pop.appendChild(btn);
-    }
-
-    document.body.appendChild(pop);
-    const anchorRect = anchorEl.getBoundingClientRect();
-    const popRect = pop.getBoundingClientRect();
-    const left = Math.min(Math.max(8, anchorRect.left), Math.max(8, window.innerWidth - popRect.width - 8));
-    const fitsBelow = anchorRect.bottom + 4 + popRect.height <= window.innerHeight - 8;
-    const top = fitsBelow ? anchorRect.bottom + 4 : Math.max(8, anchorRect.top - popRect.height - 4);
-    pop.style.left = `${Math.round(left)}px`;
-    pop.style.top = `${Math.round(top)}px`;
-    state.popoverState = { cascadeId: id };
   }
 
   function makeHoverBtn({ iconPath, title, action, active = false, onClick }) {
@@ -2699,134 +2368,70 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
 
   function syncRowInboxControls() {
     const enabled = shouldRenderCustomGrouping() && state.prefs.inboxEnabled !== false && !state.prefs.showArchived;
-    const dims = getEffectiveDims();
-    const showTopicPills = state.prefs.sidebarEnabled !== false && !dims.includes('requirement') && !state.prefs.showArchived;
-    if (!enabled && !showTopicPills) {
-      for (const n of document.querySelectorAll('.agy-inbox-controls, .agy-inbox-badge, .agy-topic-pill')) n.remove();
-      closeSnoozePopover();
+    if (!enabled) {
+      for (const n of document.querySelectorAll('.agy-inbox-controls, .agy-inbox-badge')) n.remove();
       return;
     }
     const listEl = document.querySelector('[data-testid="conversation-list-sidebar"]');
     if (!listEl) return;
     const t = getI18n(state.prefs.language);
-    const nowMs = Date.now();
     const rows = listEl.querySelectorAll('[data-testid="conversation-row-sidebar"][data-cascade-id]');
 
     for (const row of rows) {
       const id = row.getAttribute('data-cascade-id');
       if (!id) continue;
-      const meta = enabled ? state.inboxMetaById.get(id) : null;
-      const scopedConv = showTopicPills ? state.scopedById.get(id) : null;
-      const topicLabel = (scopedConv && scopedConv.reqKind !== 'inbox' && scopedConv.reqLabel) ? scopedConv.reqLabel : '';
+      const meta = state.inboxMetaById.get(id);
       const actions = row.querySelector('.agy-row-actions');
       const existingCtrl = row.querySelector('.agy-inbox-controls');
       const existingBadge = row.querySelector('.agy-inbox-badge');
-      const existingPill = row.querySelector('.agy-topic-pill');
 
       if (!meta || meta.bucket === 'active') {
         existingCtrl?.remove();
         existingBadge?.remove();
-        if (!topicLabel) {
-          existingPill?.remove();
-        } else if (!existingPill || existingPill.getAttribute('data-agy-tsig') !== topicLabel) {
-          existingPill?.remove();
-          const pill = el('span', 'agy-topic-pill', topicLabel);
-          pill.setAttribute('data-agy-tsig', topicLabel);
-          pill.title = `${t.viewTopics}: ${topicLabel}`;
-          row.appendChild(pill);
-        }
         continue;
       }
 
-      const desiredSig = `${meta.bucket}|${meta.isFollowUp ? 1 : 0}|${meta.isWoke ? 1 : 0}|${meta.snoozedUntilMs || 0}|${state.prefs.language}`;
-      if (actions) {
-        if (!existingCtrl || existingCtrl.getAttribute('data-agy-sig') !== desiredSig) {
-          existingCtrl?.remove();
-          const wrap = el('span', 'agy-inbox-controls');
-          wrap.setAttribute('data-agy-sig', desiredSig);
-          if (meta.bucket === 'inbox') {
-            wrap.appendChild(makeHoverBtn({
-              iconPath: ICON_PATHS.push_pin,
-              title: meta.isFollowUp ? t.actionUnfollowUp : t.actionFollowUp,
-              action: 'followup',
-              active: Boolean(meta.isFollowUp),
-              onClick: () => toggleFollowUpConversation(id),
-            }));
-            wrap.appendChild(makeHoverBtn({
-              iconPath: ICON_PATHS.snooze,
-              title: t.actionSnooze,
-              action: 'snooze',
-              onClick: btn => openSnoozePopover(id, btn),
-            }));
-            wrap.appendChild(makeHoverBtn({
-              iconPath: ICON_PATHS.check,
-              title: t.actionSettle,
-              action: 'settle',
-              onClick: () => settleConversation(id),
-            }));
-          } else if (meta.bucket === 'snoozed') {
-            wrap.appendChild(makeHoverBtn({
-              iconPath: ICON_PATHS.wake,
-              title: t.actionWake,
-              action: 'wake',
-              onClick: () => wakeConversation(id),
-            }));
-            wrap.appendChild(makeHoverBtn({
-              iconPath: ICON_PATHS.check,
-              title: t.actionSettle,
-              action: 'settle',
-              onClick: () => settleConversation(id),
-            }));
-          } else {
-            wrap.appendChild(makeHoverBtn({
-              iconPath: ICON_PATHS.push_pin,
-              title: t.actionKeepInbox,
-              action: 'keep',
-              onClick: () => toggleFollowUpConversation(id, true),
-            }));
-          }
-          actions.insertBefore(wrap, actions.firstChild);
+      const desiredSig = `${meta.bucket}|${meta.isFollowUp ? 1 : 0}|${state.prefs.language}`;
+      if (actions && (!existingCtrl || existingCtrl.getAttribute('data-agy-sig') !== desiredSig)) {
+        existingCtrl?.remove();
+        const wrap = el('span', 'agy-inbox-controls');
+        wrap.setAttribute('data-agy-sig', desiredSig);
+        if (meta.bucket === 'inbox') {
+          wrap.appendChild(makeHoverBtn({
+            iconPath: ICON_PATHS.push_pin,
+            title: meta.isFollowUp ? t.actionUnfollowUp : t.actionFollowUp,
+            action: 'followup',
+            active: Boolean(meta.isFollowUp),
+            onClick: () => toggleFollowUpConversation(id),
+          }));
+          wrap.appendChild(makeHoverBtn({
+            iconPath: ICON_PATHS.check,
+            title: t.actionSettle,
+            action: 'settle',
+            onClick: () => settleConversation(id),
+          }));
+        } else {
+          wrap.appendChild(makeHoverBtn({
+            iconPath: ICON_PATHS.push_pin,
+            title: t.actionKeepInbox,
+            action: 'keep',
+            onClick: () => toggleFollowUpConversation(id, true),
+          }));
         }
+        actions.insertBefore(wrap, actions.firstChild);
       }
 
-      let badgeKind = '';
-      let badgeText = '';
-      let badgeTitle = '';
       if (meta.bucket === 'inbox' && meta.isFollowUp) {
-        badgeKind = 'followup';
-        badgeText = '📌';
-        badgeTitle = t.actionFollowUp;
-      } else if (meta.bucket === 'inbox' && meta.isWoke) {
-        badgeKind = 'woke';
-        badgeText = '⏰';
-        badgeTitle = t.snoozedTitle;
-      } else if (meta.bucket === 'snoozed' && meta.snoozedUntilMs) {
-        badgeKind = 'snoozed';
-        badgeText = `⏰ ${formatShortUntil(meta.snoozedUntilMs, nowMs)}`;
-        badgeTitle = badgeText;
-      }
-
-      if (!badgeKind) {
-        existingBadge?.remove();
-        if (!topicLabel) {
-          existingPill?.remove();
-        } else if (!existingPill || existingPill.getAttribute('data-agy-tsig') !== topicLabel) {
-          existingPill?.remove();
-          const pill = el('span', 'agy-topic-pill', topicLabel);
-          pill.setAttribute('data-agy-tsig', topicLabel);
-          pill.title = `${t.viewTopics}: ${topicLabel}`;
-          row.appendChild(pill);
-        }
-      } else {
-        existingPill?.remove();
-        if (!existingBadge || existingBadge.getAttribute('data-agy-bsig') !== `${badgeKind}:${badgeText}`) {
+        if (!existingBadge || existingBadge.getAttribute('data-agy-bsig') !== 'followup') {
           existingBadge?.remove();
-          const badge = el('span', 'agy-inbox-badge', badgeText);
-          badge.setAttribute('data-agy-kind', badgeKind);
-          badge.setAttribute('data-agy-bsig', `${badgeKind}:${badgeText}`);
-          if (badgeTitle) badge.title = badgeTitle;
+          const badge = el('span', 'agy-inbox-badge', '📌');
+          badge.setAttribute('data-agy-kind', 'followup');
+          badge.setAttribute('data-agy-bsig', 'followup');
+          badge.title = t.actionFollowUp;
           row.appendChild(badge);
         }
+      } else {
+        existingBadge?.remove();
       }
     }
   }
@@ -2974,7 +2579,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     state.prefs = { ...state.prefs, ...patch };
     syncOfficialMenus();
     syncEnhancementToggleButton();
-    syncViewToggleButton();
+    syncCindyControls();
     syncRevealButton();
     requestReactRefresh();
     requestAnimationFrame(() => syncRowInboxControls());
@@ -2984,8 +2589,8 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
         state.prefs = { ...state.prefs, ...saved };
         syncOfficialMenus();
         syncEnhancementToggleButton();
-        syncViewToggleButton();
-        syncRevealButton();
+        syncCindyControls();
+            syncRevealButton();
         requestReactRefresh();
         requestAnimationFrame(() => syncRowInboxControls());
       }
@@ -3032,35 +2637,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
 
     groupBox.classList.add(MANAGED_GROUP_CLASS);
 
-    let reqItem = groupBox.querySelector(`#${MENU_OPT_ID}`);
-    if (!reqItem) {
-      reqItem = el(
-        'div',
-        'agy-overlay-item group w-full pr-2 pl-2 text-left text-compact cursor-pointer outline-none no-focus-ring transition-colors select-none flex items-center rounded-md py-1 gap-1.5 text-secondary-foreground justify-between',
-      );
-      reqItem.id = MENU_OPT_ID;
-      reqItem.setAttribute('role', 'menuitemradio');
-      reqItem.setAttribute('tabindex', '-1');
-
-      const labelOuter = el('span', 'min-w-0 truncate');
-      const labelInner = el('span', '', t.labels.requirement);
-      labelInner.setAttribute('data-testid', 'group-by-option-requirement');
-      labelOuter.appendChild(labelInner);
-      reqItem.appendChild(labelOuter);
-
-      reqItem.addEventListener('pointerenter', () => {
-        for (const sib of groupBox.querySelectorAll('[role="menuitemradio"][data-highlighted]')) {
-          if (sib !== reqItem) sib.removeAttribute('data-highlighted');
-        }
-        reqItem.setAttribute('data-highlighted', '');
-      });
-      reqItem.addEventListener('pointerleave', () => {
-        reqItem.removeAttribute('data-highlighted');
-      });
-
-      if (projItem.nextSibling) groupBox.insertBefore(reqItem, projItem.nextSibling);
-      else groupBox.appendChild(reqItem);
-    }
+    groupBox.querySelector(`#${MENU_OPT_ID}`)?.remove();
 
     const showOrder = dims.length >= 2;
     for (const radio of groupBox.querySelectorAll('[role="menuitemradio"]')) {
@@ -3278,18 +2855,18 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     }
 
     if (collectorMap.size > 0) {
-      for (const rawItem of postMainItems || []) {
-        if (rawItem.type !== 'row' || !rawItem.cascadeId || seen.has(rawItem.cascadeId) || excludedIds.has(rawItem.cascadeId)) continue;
-        const base = collectorMap.get(rawItem.cascadeId);
-        if (base) {
-          seen.add(rawItem.cascadeId);
-          merged.push({
-            ...base,
-            statusGroup: getStatusGroup(base),
-            isUnread: Boolean(base.isUnread) && base.id !== activeChatId,
-            markedAsUnread: Boolean(base.markedAsUnread),
-          });
-        }
+      for (const base of collectorMap.values()) {
+        if (!base?.id || seen.has(base.id) || excludedIds.has(base.id)) continue;
+        if (archivedOnly ? !base.isArchived : base.isArchived) continue;
+        if (useExactVisibleFilter && !visibleRowIds.has(base.id)) continue;
+        if (!useExactVisibleFilter && activeFilters.length > 0 && !matchesNativeFilter(base, null, activeFilters, visibleRowIds, nowMs)) continue;
+        seen.add(base.id);
+        merged.push({
+          ...base,
+          statusGroup: getStatusGroup(base),
+          isUnread: Boolean(base.isUnread) && base.id !== activeChatId,
+          markedAsUnread: Boolean(base.markedAsUnread),
+        });
       }
     }
 
@@ -3592,21 +3169,30 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       const outMetaById = new Map();
       const outScopedById = new Map();
       const useInbox = !archivedOnly && !isHistory && state.prefs.inboxEnabled !== false;
-      const virtualItems = buildVirtualItemsForDims(liveConvs, dims, {
-        collapsedSet,
-        expandedReadIdleGroups: state.expandedReadIdleGroups,
-        expandedLimits: state.expandedLimits,
-        activeChatId: currentChatId(),
-        isHistory,
-        sortBy: nativeSettings.sortBy,
-        requirementOverrides: state.prefs.requirementOverrides,
-        explicitTopicsOnly: state.prefs.explicitTopicsOnly !== false,
-        inbox: useInbox ? getInboxPrefsFromState(state.prefs) : undefined,
+      const inboxPrefsForRender = useInbox ? getInboxPrefsFromState(state.prefs) : undefined;
+      const filteredConvs = applyAgySidebarFilters(liveConvs, state.prefs.sidebarFilters, inboxPrefsForRender, Date.now());
+      const useCindyInbox = useInbox && state.prefs.sidebarMode === 'inbox';
+      const cindyInboxResult = useCindyInbox ? buildCindyInboxItems(filteredConvs, {
+        inbox: inboxPrefsForRender,
+        inboxTab: state.prefs.inboxTab,
         nowMs: Date.now(),
-        outMetaById,
-        outScopedById,
-        t,
-      });
+        isHistory,
+      }) : null;
+      const virtualItems = useCindyInbox
+        ? cindyInboxResult.rows
+        : buildVirtualItemsForDims(filteredConvs, dims, {
+          collapsedSet,
+          expandedReadIdleGroups: state.expandedReadIdleGroups,
+          expandedLimits: state.expandedLimits,
+          activeChatId: currentChatId(),
+          isHistory,
+          sortBy: nativeSettings.sortBy,
+          inbox: inboxPrefsForRender,
+          nowMs: Date.now(),
+          outMetaById,
+          outScopedById,
+          t,
+        });
       const nativeActionsItem = (mainHdr?.headerActions && mainHdr)
         || postMainItems.find(it => it?.type === 'section-header' && it.headerActions);
       const nativeHeaderActions = nativeActionsItem?.headerActions;
@@ -3623,7 +3209,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
         firstCustomHeader.trailingActions = nativeTrailingActions;
       }
       if (!isHistory) {
-        state.inboxMetaById = outMetaById;
+        state.inboxMetaById = useCindyInbox ? cindyInboxResult.metaById : outMetaById;
         state.scopedById = outScopedById;
       }
 
@@ -3733,13 +3319,9 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
   const onWindowMenuEvent = e => {
     if (bypassingMenuIntercept) return;
     const targetEl = e.target;
-    if (e.type === 'pointerdown' && state.popoverState) {
-      const pop = document.getElementById(SNOOZE_POPOVER_ID);
-      if (pop && !pop.contains(targetEl) && !targetEl?.closest?.('[data-agy-action="snooze"]')) {
-        closeSnoozePopover();
-      }
+    if (e.type === 'pointerdown' && document.getElementById(FILTER_POPOVER_ID) && !targetEl?.closest?.(`#${FILTER_POPOVER_ID}, #agy-sidebar-filter-btn`)) {
+      closeFilterPopover();
     }
-
     const inboxMenuEl = targetEl?.closest?.(`#${MENU_INBOX_TOGGLE_ID}, #${MENU_INBOX_RETIRE_ID}`);
     if (inboxMenuEl) {
       e.preventDefault();
@@ -4041,23 +3623,266 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     if (!sidebarRoot || !scrollEl) return null;
     let toolbar = document.getElementById(ENHANCEMENT_TOOLBAR_ID);
     if (!toolbar) {
-      toolbar = el('div', 'flex h-8 shrink-0 items-center justify-end gap-1 px-2');
+      toolbar = el('div', 'flex shrink-0 flex-col gap-1 px-2 py-1');
       toolbar.id = ENHANCEMENT_TOOLBAR_ID;
       toolbar.setAttribute('data-testid', 'agy-sidebar-enhancement-toolbar');
+      const topRow = el('div', 'flex h-7 items-center justify-start gap-1');
+      topRow.id = 'agy-enhancement-toolbar-top';
+      const tabsRow = el('div', 'grid h-7 grid-cols-3 gap-1 rounded-lg bg-muted/60 p-0.5');
+      tabsRow.id = 'agy-inbox-tabs-row';
+      toolbar.appendChild(topRow);
+      toolbar.appendChild(tabsRow);
     }
     if (toolbar.parentElement !== sidebarRoot || toolbar.nextElementSibling !== scrollEl) {
       sidebarRoot.insertBefore(toolbar, scrollEl);
     }
-    return toolbar;
+    return toolbar.querySelector('#agy-enhancement-toolbar-top') || toolbar;
+  }
+
+  function closeFilterPopover() {
+    document.getElementById(FILTER_POPOVER_ID)?.remove();
+  }
+
+  function sidebarUiText() {
+    const zh = state.prefs.language !== 'en';
+    return zh ? {
+      list: '列表', inbox: '收件箱', filter: '筛选', reset: '重置筛选', project: '项目', status: '状态', env: '环境', recent: '最近活跃', hide: '隐藏', all: '全部', today: '24 小时', week: '7 天', local: '本机', cloud: '云端', blocked: 'Blocked', active: 'In Progress', idle: 'Idle', nested: '子会话', settled: '已处理', todo: '待处理', doing: '进行中', done: '已处理',
+    } : {
+      list: 'List', inbox: 'Inbox', filter: 'Filter', reset: 'Reset filters', project: 'Project', status: 'Status', env: 'Environment', recent: 'Recent', hide: 'Hide', all: 'All', today: '24h', week: '7d', local: 'Local', cloud: 'Cloud', blocked: 'Blocked', active: 'In Progress', idle: 'Idle', nested: 'Nested', settled: 'Settled', todo: 'To do', doing: 'Active', done: 'Done',
+    };
+  }
+
+  function inboxBucketCounts() {
+    const counts = { todo: 0, active: 0, done: 0 };
+    const inboxPrefs = getInboxPrefsFromState(state.prefs);
+    const convs = applyAgySidebarFilters(state.lastLiveConvs || [], state.prefs.sidebarFilters, inboxPrefs, Date.now());
+    for (const c of convs) {
+      const cls = classifyInboxConversation(c, inboxPrefs, Date.now());
+      if (cls.bucket === 'inbox') counts.todo += 1;
+      else if (cls.bucket === 'active') counts.active += 1;
+      else if (cls.reason === 'settled') counts.done += 1;
+    }
+    return counts;
+  }
+
+  function smallControlButton(id, label, onClick) {
+    const btn = el('button', REVEAL_BTN_CLASS, label);
+    btn.id = id;
+    btn.type = 'button';
+    if (id === 'agy-sidebar-filter-btn') btn.setAttribute('data-testid', 'agy-sidebar-filter');
+    btn.style.webkitAppRegion = 'no-drag';
+    for (const evName of ['pointerdown', 'mousedown']) btn.addEventListener(evName, ev => ev.stopPropagation());
+    btn.addEventListener('click', ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      onClick(btn, ev);
+    });
+    return btn;
+  }
+
+  function syncInboxTabs() {
+    const row = document.getElementById('agy-inbox-tabs-row');
+    if (!row) return;
+    const show = state.prefs.sidebarEnabled !== false && state.prefs.sidebarMode === 'inbox';
+    row.style.display = show ? 'grid' : 'none';
+    if (!show) return;
+    const ui = sidebarUiText();
+    const counts = inboxBucketCounts();
+    const tabs = [
+      ['todo', ui.todo], ['active', ui.doing], ['done', ui.done],
+    ];
+    const sig = JSON.stringify([state.prefs.inboxTab || 'todo', counts, state.prefs.language]);
+    if (row.getAttribute('data-agy-tabs-sig') === sig) return;
+    row.setAttribute('data-agy-tabs-sig', sig);
+    row.textContent = '';
+    for (const [key, label] of tabs) {
+      const active = (state.prefs.inboxTab || 'todo') === key;
+      const b = el('button', `flex min-w-0 items-center justify-center gap-1 rounded-md px-1 text-[11px] transition-colors ${active ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`);
+      b.type = 'button';
+      b.setAttribute('data-testid', `agy-inbox-tab-${key}`);
+      b.appendChild(el('span', 'truncate', label));
+      b.appendChild(el('span', 'tabular-nums opacity-70', String(counts[key] || 0)));
+      b.addEventListener('click', ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        void updatePrefs({ inboxTab: key });
+      });
+      row.appendChild(b);
+    }
+  }
+
+  function currentFilterState() {
+    const f = state.prefs.sidebarFilters && typeof state.prefs.sidebarFilters === 'object' ? state.prefs.sidebarFilters : {};
+    return {
+      projects: Array.isArray(f.projects) ? f.projects : [],
+      statuses: Array.isArray(f.statuses) ? f.statuses : [],
+      envs: Array.isArray(f.envs) ? f.envs : [],
+      recent: f.recent || 'all',
+      hideNested: Boolean(f.hideNested),
+      hideSettled: Boolean(f.hideSettled),
+    };
+  }
+
+  function refreshOpenFilterPopover() {
+    const btn = document.getElementById('agy-sidebar-filter-btn');
+    if (btn && document.getElementById(FILTER_POPOVER_ID)) renderFilterPopover(btn);
+  }
+
+  function updateFilterPrefs(patch) {
+    void updatePrefs({ sidebarFilters: { ...currentFilterState(), ...patch } }).then(() => refreshOpenFilterPopover());
+  }
+
+  function toggleFilterListValue(key, value) {
+    const cur = currentFilterState();
+    const arr = new Set(cur[key] || []);
+    if (arr.has(value)) arr.delete(value);
+    else arr.add(value);
+    updateFilterPrefs({ [key]: [...arr] });
+  }
+
+  function renderFilterPopover(anchor) {
+    closeFilterPopover();
+    const ui = sidebarUiText();
+    const cur = currentFilterState();
+    const pop = el('div', 'fixed z-[120] w-64 rounded-xl border bg-popover p-3 text-popover-foreground shadow-xl');
+    pop.id = FILTER_POPOVER_ID;
+    pop.setAttribute('data-testid', 'agy-sidebar-filter-popover');
+    const rect = anchor.getBoundingClientRect();
+    pop.style.left = `${Math.max(8, Math.min(rect.right - 256, window.innerWidth - 272))}px`;
+    pop.style.top = `${Math.round(rect.bottom + 6)}px`;
+    pop.addEventListener('pointerdown', ev => ev.stopPropagation());
+    pop.addEventListener('mousedown', ev => ev.stopPropagation());
+    pop.addEventListener('click', ev => ev.stopPropagation());
+    const section = label => {
+      pop.appendChild(el('div', 'mt-2 first:mt-0 text-[11px] font-medium text-muted-foreground', label));
+    };
+    const checkRow = (label, checked, onClick) => {
+      const row = el('button', 'flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs hover:bg-secondary');
+      row.type = 'button';
+      row.appendChild(el('span', 'w-3 text-center', checked ? '✓' : ''));
+      row.appendChild(el('span', 'truncate', label));
+      row.addEventListener('click', ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        onClick();
+      });
+      pop.appendChild(row);
+    };
+    section(ui.project);
+    const projects = new Map();
+    for (const p of state.tree?.projects || []) {
+      const key = p.key || p.id || p.projectId;
+      if (key) projects.set(key, key === '__unassigned__' ? (state.prefs.language === 'en' ? 'Unassigned' : '未分配') : (p.name || p.title || key));
+    }
+    for (const c of state.lastLiveConvs || []) {
+      const key = c.projectKey || c.projectId || c.project;
+      if (key && !projects.has(key)) projects.set(key, key === '__unassigned__' ? (state.prefs.language === 'en' ? 'Unassigned' : '未分配') : (c.projectName || key));
+    }
+    if (!projects.size) checkRow(ui.all, cur.projects.length === 0, () => updateFilterPrefs({ projects: [] }));
+    for (const [key, label] of [...projects.entries()].slice(0, 8)) {
+      checkRow(String(label).slice(0, 40), cur.projects.includes(key), () => toggleFilterListValue('projects', key));
+    }
+    section(ui.status);
+    for (const [key, label] of [['blocked', ui.blocked], ['in_progress', ui.active], ['idle', ui.idle]]) {
+      checkRow(label, cur.statuses.includes(key), () => toggleFilterListValue('statuses', key));
+    }
+    section(ui.env);
+    for (const [key, label] of [['local', ui.local], ['cloud', ui.cloud]]) {
+      checkRow(label, cur.envs.includes(key), () => toggleFilterListValue('envs', key));
+    }
+    section(ui.recent);
+    for (const [key, label] of [['all', ui.all], ['today', ui.today], ['7d', ui.week]]) {
+      checkRow(label, cur.recent === key, () => updateFilterPrefs({ recent: key }));
+    }
+    section(ui.hide);
+    checkRow(ui.nested, cur.hideNested, () => updateFilterPrefs({ hideNested: !cur.hideNested }));
+    checkRow(ui.settled, cur.hideSettled, () => updateFilterPrefs({ hideSettled: !cur.hideSettled }));
+    const reset = el('button', 'mt-3 w-full rounded-md bg-secondary px-2 py-1.5 text-xs hover:bg-secondary/80', ui.reset);
+    reset.type = 'button';
+    reset.addEventListener('click', ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      void updatePrefs({ sidebarFilters: { projects: [], statuses: [], envs: [], recent: 'all', hideNested: false, hideSettled: false } });
+      closeFilterPopover();
+    });
+    pop.appendChild(reset);
+    document.body.appendChild(pop);
+  }
+
+  function syncCindyControls() {
+    const host = ensureEnhancementToolbar();
+    const wrapId = 'agy-cindy-mode-controls';
+    for (const dup of [...document.querySelectorAll(`#${wrapId}`)].slice(1)) dup.remove();
+    for (const dup of [...document.querySelectorAll('#agy-sidebar-filter-btn')].slice(1)) dup.remove();
+    let wrap = document.getElementById(wrapId);
+    if (!host) return;
+    if (state.prefs.sidebarEnabled === false) {
+      wrap?.remove();
+      document.getElementById('agy-sidebar-filter-btn')?.remove();
+      closeFilterPopover();
+      syncInboxTabs();
+      return;
+    }
+    const ui = sidebarUiText();
+    if (!wrap) {
+      wrap = el('span', 'inline-flex h-7 items-center gap-0.5 rounded-lg bg-muted/60 p-0.5');
+      wrap.id = wrapId;
+      for (const [key, label] of [['list', ui.list], ['inbox', ui.inbox]]) {
+        const b = el('button', 'h-6 rounded-md px-2 text-xs', label);
+        b.type = 'button';
+        b.id = `agy-sidebar-mode-${key}`;
+        b.setAttribute('data-testid', `agy-sidebar-mode-${key}`);
+        b.setAttribute('data-mode-key', key);
+        b.addEventListener('click', ev => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          closeFilterPopover();
+          void updatePrefs({ sidebarMode: key, inboxEnabled: true });
+        });
+        wrap.appendChild(b);
+      }
+      const filter = smallControlButton('agy-sidebar-filter-btn', '', btn => {
+        if (document.getElementById(FILTER_POPOVER_ID)) closeFilterPopover();
+        else renderFilterPopover(btn);
+      });
+      const filterLabel = el('span', '', ui.filter);
+      filterLabel.setAttribute('data-filter-label', 'true');
+      filter.appendChild(filterLabel);
+      wrap.appendChild(filter);
+    }
+    for (const b of wrap.querySelectorAll('[data-mode-key]')) {
+      const active = (state.prefs.sidebarMode || 'list') === b.getAttribute('data-mode-key');
+      b.className = `h-6 rounded-md px-2 text-xs ${active ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`;
+    }
+    const filterBtn = wrap.querySelector('#agy-sidebar-filter-btn');
+    if (filterBtn) {
+      filterBtn.querySelector('[data-filter-label]').textContent = ui.filter;
+      const f = currentFilterState();
+      const activeCount = f.projects.length + f.statuses.length + f.envs.length + (f.recent !== 'all' ? 1 : 0) + (f.hideNested ? 1 : 0) + (f.hideSettled ? 1 : 0);
+      if (filterBtn.getAttribute('data-count') !== String(activeCount)) {
+        filterBtn.setAttribute('data-count', String(activeCount));
+        filterBtn.querySelector('[data-filter-count]')?.remove();
+        if (activeCount) {
+          const badge = el('span', 'ml-1 rounded-full bg-primary px-1 text-[10px] text-primary-foreground', String(activeCount));
+          badge.setAttribute('data-filter-count', 'true');
+          filterBtn.appendChild(badge);
+        }
+      }
+    }
+    const enhanceBtn = document.getElementById(ENHANCEMENT_TOGGLE_BTN_ID);
+    if (wrap.parentElement !== host) {
+      if (enhanceBtn?.nextSibling) host.insertBefore(wrap, enhanceBtn.nextSibling);
+      else host.appendChild(wrap);
+    } else if (enhanceBtn && wrap.previousElementSibling !== enhanceBtn) {
+      host.insertBefore(wrap, enhanceBtn.nextSibling);
+    }
+    syncInboxTabs();
   }
 
   function syncEnhancementToggleButton() {
     const host = ensureEnhancementToolbar();
     const existing = document.getElementById(ENHANCEMENT_TOGGLE_BTN_ID);
-    if (!host) {
-      existing?.remove();
-      return;
-    }
+    if (!host) return;
     const t = getI18n(state.prefs.language);
     const enabled = state.prefs.sidebarEnabled !== false;
     const labelText = enabled ? t.enhancementEnabled : t.enhancementNative;
@@ -4089,73 +3914,24 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     btn.addEventListener('click', ev => {
       ev.preventDefault();
       ev.stopPropagation();
-      closeSnoozePopover();
-      void updatePrefs({ sidebarEnabled: state.prefs.sidebarEnabled === false });
+        void updatePrefs({ sidebarEnabled: state.prefs.sidebarEnabled === false });
     });
     host.insertBefore(btn, host.firstChild);
-  }
-
-  function syncViewToggleButton() {
-    const host = ensureEnhancementToolbar();
-    const existing = document.getElementById(VIEW_TOGGLE_BTN_ID);
-    if (!host || state.prefs.sidebarEnabled === false) {
-      existing?.remove();
-      return;
-    }
-    const t = getI18n(state.prefs.language);
-    const dims = getEffectiveDims();
-    const isTopicsView = dims.length === 1 && dims[0] === 'requirement';
-    const labelText = isTopicsView ? t.viewInbox : t.viewTopics;
-    const tooltip = isTopicsView ? t.switchToInbox : t.switchToTopics;
-    if (existing) {
-      if (existing.className !== REVEAL_BTN_CLASS) existing.className = REVEAL_BTN_CLASS;
-      existing.setAttribute('aria-label', tooltip);
-      existing.setAttribute('title', tooltip);
-      existing.setAttribute('data-agy-view-mode', isTopicsView ? 'topics' : 'inbox');
-      const labelNode = existing.querySelector('[data-agy-view-label]');
-      if (labelNode && labelNode.textContent !== labelText) labelNode.textContent = labelText;
-      if (existing.parentElement !== host) host.appendChild(existing);
-      return;
-    }
-    const btn = el('button', REVEAL_BTN_CLASS);
-    btn.id = VIEW_TOGGLE_BTN_ID;
-    btn.type = 'button';
-    btn.style.webkitAppRegion = 'no-drag';
-    btn.setAttribute('data-testid', 'agy-view-toggle-button');
-    btn.setAttribute('data-agy-view-mode', isTopicsView ? 'topics' : 'inbox');
-    btn.setAttribute('aria-label', tooltip);
-    btn.setAttribute('title', tooltip);
-    const labelSpan = el('span', '', labelText);
-    labelSpan.setAttribute('data-agy-view-label', 'true');
-    btn.appendChild(labelSpan);
-    for (const evName of ['pointerdown', 'mousedown']) {
-      btn.addEventListener(evName, ev => ev.stopPropagation());
-    }
-    btn.addEventListener('click', ev => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const curDims = getEffectiveDims();
-      const curIsTopics = curDims.length === 1 && curDims[0] === 'requirement';
-      if (curIsTopics) {
-        void updatePrefs({ groupByDimensions: ['status'], inboxEnabled: true });
-      } else {
-        void updatePrefs({ groupByDimensions: ['requirement'] });
-      }
-    });
-    host.appendChild(btn);
   }
 
   function syncRevealButton() {
     const activeId = currentChatId();
     const existing = document.getElementById(REVEAL_BTN_ID);
     const host = ensureEnhancementToolbar();
-    if (!activeId || !host || state.prefs.sidebarEnabled === false) {
+    if (!host) return;
+    if (!activeId || state.prefs.sidebarEnabled === false) {
       existing?.remove();
       return;
     }
     const t = getI18n(state.prefs.language);
     if (existing) {
       if (existing.className !== REVEAL_BTN_CLASS) existing.className = REVEAL_BTN_CLASS;
+      existing.style.marginLeft = 'auto';
       existing.setAttribute('aria-label', t.revealTooltip);
       existing.setAttribute('title', t.revealTooltip);
       for (const svg of existing.querySelectorAll('svg')) svg.remove();
@@ -4202,8 +3978,8 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       syncOfficialMenus();
       syncRowInboxControls();
       syncEnhancementToggleButton();
-      syncViewToggleButton();
-      syncRevealButton();
+      syncCindyControls();
+        syncRevealButton();
     });
   };
 
@@ -4213,15 +3989,17 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     requestAnimationFrame(() => {
       syncRowInboxControls();
       syncEnhancementToggleButton();
-      syncViewToggleButton();
-      syncRevealButton();
+      syncCindyControls();
+        syncRevealButton();
     });
   };
 
   const mo = new MutationObserver(() => {
     scheduleSync();
   });
-  mo.observe(document.body, { childList: true, subtree: true });
+  const mutationRoot = document.body || document.documentElement;
+  if (mutationRoot) mo.observe(mutationRoot, { childList: true, subtree: true });
+  else document.addEventListener('DOMContentLoaded', () => mo.observe(document.body, { childList: true, subtree: true }), { once: true });
 
   window.addEventListener('popstate', onRouteChange);
 
@@ -4232,7 +4010,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
   syncOfficialMenus();
   syncRowInboxControls();
   syncEnhancementToggleButton();
-  syncViewToggleButton();
+  syncCindyControls();
   syncRevealButton();
   void pollTree(true);
 
@@ -4241,7 +4019,6 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     clearInterval(pollTimer);
     clearUndoToast();
     clearRevealFlash();
-    closeSnoozePopover();
     mo.disconnect();
     for (const ev of INTERCEPT_EVENTS) {
       window.removeEventListener(ev, onWindowMenuEvent, true);
@@ -4249,13 +4026,13 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     window.removeEventListener('popstate', onRouteChange);
     delete window.__agyProjectSidebarReveal;
     document.getElementById(REVEAL_BTN_ID)?.remove();
-    document.getElementById(VIEW_TOGGLE_BTN_ID)?.remove();
     document.getElementById(ENHANCEMENT_TOGGLE_BTN_ID)?.remove();
     document.getElementById(ENHANCEMENT_TOOLBAR_ID)?.remove();
+    document.getElementById(FILTER_POPOVER_ID)?.remove();
     document.getElementById(MENU_OPT_ID)?.remove();
     document.getElementById(MENU_INBOX_TOGGLE_ID)?.remove();
     document.getElementById(MENU_INBOX_RETIRE_ID)?.remove();
-    for (const n of document.querySelectorAll('.agy-inbox-controls, .agy-inbox-badge, .agy-topic-pill')) n.remove();
+    for (const n of document.querySelectorAll('.agy-inbox-controls, .agy-inbox-badge')) n.remove();
     for (const n of document.querySelectorAll('[data-agy-req-groupby]')) n.removeAttribute('data-agy-req-groupby');
     for (const n of document.querySelectorAll('[data-agy-checked]')) n.removeAttribute('data-agy-checked');
     for (const n of document.querySelectorAll('[data-agy-order]')) n.removeAttribute('data-agy-order');

@@ -22,24 +22,32 @@ test('sidebar widget exposes AGY 2.39 customize-menu selectors alongside legacy 
   const api = mountSidebarWidget({ __unitTestOnly: true });
   assert.equal(typeof api.assignRequirements, 'function');
   assert.equal(typeof api.buildVirtualItemsForDims, 'function');
-  assert.equal(api.shouldUseCustomGrouping({ prefs: { sidebarEnabled: false, groupByDimensions: ['status', 'requirement'] }, detectedNativeDim: 'status' }), false);
-  assert.equal(api.shouldUseCustomGrouping({ prefs: { sidebarEnabled: true, groupByDimensions: ['status', 'requirement'] }, detectedNativeDim: 'status' }), true);
+  assert.equal(api.shouldUseCustomGrouping({ prefs: { sidebarEnabled: false, groupByDimensions: ['status'] }, detectedNativeDim: 'status' }), false);
+  assert.equal(api.shouldUseCustomGrouping({ prefs: { sidebarEnabled: true, groupByDimensions: ['requirement'] }, detectedNativeDim: 'status' }), false);
+  assert.equal(api.assignRequirements([{ id: 'c-topic', title: '1209 | 功能 | COC-4 测试' }])[0].reqKey, 'INBOX');
 });
 
-test('sidebar preferences persist explicit topics and chunked inbox state atomically', async () => {
+test('sidebar preferences persist conversation-first mode, filters, and chunked inbox state atomically', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pulse-sidebar-prefs-'));
   try {
     const file = join(dir, 'project-sidebar-preferences.json');
     const store = new PreferencesStore(file);
     const saved = await store.set({
-      groupByDimensions: ['status', 'requirement', 'status'],
+      groupByDimensions: ['status', 'requirement', 'project', 'status'],
+      sidebarMode: 'inbox',
+      inboxTab: 'done',
+      sidebarFilters: { projects: ['p1'], statuses: ['idle'], envs: ['local'], recent: '7d', hideNested: true, hideSettled: true },
       explicitTopicsOnly: true,
-      requirementOverrides: { 'c-1': { key: 'TOPIC:侧边栏融合', label: '侧边栏融合' } },
+      requirementOverrides: { 'c-1': { key: 'TOPIC:legacy', label: 'legacy' } },
+      inboxSnoozed: { 'c-1': { untilMs: 1, setAtMs: 1 } },
     });
-    assert.deepEqual(saved.groupByDimensions, ['status', 'requirement']);
-    assert.equal(saved.explicitTopicsOnly, true);
-    assert.equal(saved.requirementOverrides['c-1'].key, 'TOPIC:侧边栏融合');
-    assert.equal(saved.sidebarEnabled, true);
+    assert.deepEqual(saved.groupByDimensions, ['status', 'project']);
+    assert.equal(saved.sidebarMode, 'inbox');
+    assert.equal(saved.inboxTab, 'done');
+    assert.deepEqual(saved.sidebarFilters.statuses, ['idle']);
+    assert.equal('explicitTopicsOnly' in saved, false);
+    assert.equal('requirementOverrides' in saved, false);
+    assert.equal('inboxSnoozed' in saved, false);
     assert.equal((await store.set({ sidebarEnabled: false })).sidebarEnabled, false);
     assert.equal((await store.set({ sidebarEnabled: true })).sidebarEnabled, true);
 
@@ -54,7 +62,7 @@ test('sidebar preferences persist explicit topics and chunked inbox state atomic
   }
 });
 
-test('SidebarCollector reads AGY SQLite and applies override, group_id, and explicit-topic precedence', async () => {
+test('SidebarCollector reads AGY SQLite conversations as first-class conversations without topic grouping', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pulse-sidebar-db-'));
   const dbPath = join(dir, 'conversation_summaries.db');
   const prefsPath = join(dir, 'preferences.json');
@@ -77,28 +85,27 @@ test('SidebarCollector reads AGY SQLite and applies override, group_id, and expl
       INSERT INTO conversation_summaries VALUES
         ('c-topic', 'uncategorized', 'CASCADE_RUN_STATUS_IDLE', 'p1', '["file:///tmp/ws/p1"]', 0, 0, 0, '2026-12-01 10:00:00+00:00', ''),
         ('c-native', 'uncategorized', 'CASCADE_RUN_STATUS_IDLE', 'p1', '["file:///tmp/ws/p1"]', 0, 0, 0, '2026-12-01 09:00:00+00:00', 'convgroup:native'),
-        ('c-inbox', 'uncategorized', 'CASCADE_RUN_STATUS_IDLE', 'p1', '["file:///tmp/ws/p1"]', 0, 0, 0, '2026-12-01 08:00:00+00:00', '');
+        ('c-running', 'uncategorized', 'CASCADE_RUN_STATUS_RUNNING', 'p1', '["file:///tmp/ws/p1"]', 1, 0, 0, '2026-12-01 08:00:00+00:00', '');
     `);
     db.close();
     writeFileSync(prefsPath, JSON.stringify({
       explicitTopicsOnly: true,
-      requirementOverrides: { 'c-topic': { key: 'TOPIC:融合', label: '融合' } },
+      requirementOverrides: { 'c-topic': { key: 'TOPIC:legacy', label: 'legacy' } },
     }));
     const collector = new SidebarCollector({ conversationsDb: dbPath, preferences: prefsPath, pluginConfig: join(dir, 'missing.json') });
     collector.fetchProjectsCached = async () => ({ fetchedAt: Date.now(), rawProjects: [], sidecarProjectIds: new Set() });
     const snapshot = await collector.snapshot({ force: true });
     const byId = Object.fromEntries(snapshot.conversations.map(c => [c.id, c]));
-    assert.equal(byId['c-topic'].reqKey, 'TOPIC:融合');
-    assert.equal(byId['c-topic'].reqSource, 'override');
+    assert.equal(byId['c-topic'].reqKey, 'INBOX');
+    assert.equal(byId['c-topic'].reqSource, 'inbox');
     assert.equal(byId['c-native'].reqKey, 'INBOX');
-    assert.equal(byId['c-native'].reqSource, 'inbox');
-    assert.equal(byId['c-inbox'].reqKey, 'INBOX');
+    assert.equal(byId['c-native'].groupId, 'convgroup:native');
+    assert.equal(byId['c-running'].status, 'running');
+    assert.equal(byId['c-running'].statusGroup, 'in_progress');
 
-    const legacy = assignRequirements([{ id: 'native', title: 'plain', projectKey: 'p1', groupId: 'convgroup:native' }], { explicitTopicsOnly: false });
-    assert.equal(legacy[0].reqKey, 'convgroup:native');
-    assert.equal(legacy[0].reqSource, 'group_id');
-    const assigned = assignRequirements([{ id: 'x', title: '1209 | 功能 | COC-4 测试', projectKey: 'p1' }], { explicitTopicsOnly: true });
+    const assigned = assignRequirements([{ id: 'native', title: 'plain', projectKey: 'p1', groupId: 'convgroup:native' }]);
     assert.equal(assigned[0].reqKey, 'INBOX');
+    assert.equal(assigned[0].reqSource, 'inbox');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -138,9 +145,10 @@ test('RuntimeUi routes sidebar tree, preferences, and large inbox patches over t
     await send(1, 'sidebar-tree', { force: true });
     assert.equal(calls.length, 1);
     assert.equal(calls[0].force, true);
-    assert.equal(calls[0].explicitTopicsOnly, true);
-    await send(2, 'sidebar-preferences', { groupByDimensions: ['requirement'] });
-    assert.deepEqual((await sidebarPreferences.get()).groupByDimensions, ['requirement']);
+    assert.equal('explicitTopicsOnly' in calls[0], false);
+    assert.equal('requirementOverrides' in calls[0], false);
+    await send(2, 'sidebar-preferences', { groupByDimensions: ['requirement', 'status'] });
+    assert.deepEqual((await sidebarPreferences.get()).groupByDimensions, ['status']);
     const settle = Object.fromEntries(Array.from({ length: 90 }, (_, i) => [`bulk-${i}`, { atMs: 1700000000000 + i, updatedMs: 1700000000000 + i }]));
     await send(3, 'sidebar-inbox-patch', { settle });
     assert.equal(Object.keys((await sidebarPreferences.get()).inboxSettled).length, 90);

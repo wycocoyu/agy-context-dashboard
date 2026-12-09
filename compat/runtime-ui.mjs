@@ -343,8 +343,6 @@ export class RuntimeUi {
           const tree = await this.sidebarSnapshot({
             force: input.input?.force === true,
             showArchived: prefs.showArchived,
-            requirementOverrides: prefs.requirementOverrides,
-            explicitTopicsOnly: prefs.explicitTopicsOnly !== false,
           });
           result = { ...tree, preferences: prefs };
         }
