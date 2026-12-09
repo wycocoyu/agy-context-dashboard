@@ -20,7 +20,7 @@ async function entryFixture(host,url,selection=false){
   const fakeProcess={env:host==='ide'?{AG_PULSE_IDE_PROFILE:'fixture'}:host==='app'?{ANTIGRAVITY_SIDECAR_WEB_PORT:'1'}:{},exit(){throw Error('Unexpected exit');},on(){},once(){}};
   const context=createContext({process:fakeProcess,console,URL,URLSearchParams,setInterval:()=>({unref(){}}),clearInterval(){},setTimeout:()=>({unref(){}}),clearTimeout(){}});
   const modules={
-    'node:fs':{existsSync:()=>false,statSync:()=>({mtimeNs:1n,ctimeNs:1n,size:1n}),readFileSync(file){state.diskReads++;return String(file).endsWith('.cjs')?'module.exports = function() {};':'{}';}},
+    'node:fs':{existsSync:()=>false,copyFileSync(){},mkdirSync(){},statSync:()=>({mtimeNs:1n,ctimeNs:1n,size:1n}),readFileSync(file){state.diskReads++;return String(file).endsWith('.cjs')?'module.exports = function() {};':'{}';}},
     'node:fs/promises':{readFile:async()=> 'module.exports = function() {};',mkdir:async()=>{},writeFile:async()=>{}},
     'node:http':{createServer(handler){if(host!=='preview')throw Error('Unexpected preview server');http=handler;return {listen(){}};}},
     'node:module':{createRequire:()=>()=>()=>({css:()=>''})},
@@ -37,6 +37,8 @@ async function entryFixture(host,url,selection=false){
     'platform.mjs':{agentExecutables:()=>[],isRemoteHeadlessHost:()=>false,platformPaths:()=>({data:'fixture',settings:'settings.json'})},
     'launch-config.mjs':{ensureDesktopLaunchConfig:async()=>({configured:false,supported:false,entrypoints:[]}),inspectDesktopLaunch:async()=>({configured:false,supported:false,entrypoints:[]}),inspectHostArchive:async()=>({version:'2.33.0',requiresDebugFlag:true})},
     'preferences.mjs':{PreferencesStore:class{async get(){return state.prefs;}async snapshot(){return state.prefs;}async set(v){state.prefs={...state.prefs,...v};return state.prefs;}}},
+    'sidebar-preferences.mjs':{PreferencesStore:class{async get(){return {};}async set(v){return v;}async patchInboxState(v){return v;}async patchRequirementOverrides(v){return {requirementOverrides:v};}}},
+    'sidebar-collector.mjs':{SidebarCollector:class{async snapshot(){return {projects:[],conversations:[],stats:{totalProjects:0,totalConversations:0,runningCount:0}};}invalidateCache(){}}},
     'debug-relaunch.mjs':{scheduleHostRelaunch:async input=>{state.relaunchCalls.push(input);return {scheduled:true,reason:input.reason};}},
     'remote-ssh.mjs':{sanitizeRemoteHost:()=>null,resolveRemoteEndpoint:()=>null,fetchRemoteMetrics:async()=>({ok:false}),mergeRemoteMetrics:x=>x,buildRemoteFallbackMetrics:x=>x,validateBridgePort:()=>null,startRemoteBridgeServer:()=>null,createUnreachableTracker:()=>({isCoolingDown:()=>false,markFailed(){},markOk(){}}),normalizeRendererTrajectory:x=>x},
     'sidecar-owner.mjs':{SidecarOwner:Owner},'host-theme.mjs':{readHostTheme:async()=>({})},

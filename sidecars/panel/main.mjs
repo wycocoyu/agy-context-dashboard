@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:http';
@@ -16,6 +17,8 @@ import { RuntimeUi, makeRendererSource } from '../../compat/runtime-ui.mjs';
 import { agentExecutables, isRemoteHeadlessHost, platformPaths } from '../../compat/platform.mjs';
 import { inspectHostArchive, inspectDesktopLaunch, ensureDesktopLaunchConfig } from '../../compat/launch-config.mjs';
 import { PreferencesStore } from '../../compat/preferences.mjs';
+import { PreferencesStore as SidebarPreferencesStore } from '../../compat/sidebar-preferences.mjs';
+import { SidebarCollector } from './sidebar-collector.mjs';
 import createI18n from '../../compat/i18n.cjs';
 import { SidecarOwner } from '../../compat/sidecar-owner.mjs';
 import { readHostTheme } from '../../compat/host-theme.mjs';
@@ -61,6 +64,20 @@ store.onTrajectory=async(scope,id,raw,options={})=>{
 };
 store.onBackgroundResult=(scope,id,file,options)=>usage.ingestDisk(scope,id,file,options);
 const preferences=new PreferencesStore();
+const sidebarPreferencesFile = join(dirname(paths.settings), 'project-sidebar-preferences.json');
+const legacySidebarPreferencesFile = join(homedir(), '.gemini', 'antigravity', 'sidecar_data', 'agy-project-sidebar', 'panel', 'preferences.json');
+if (!existsSync(sidebarPreferencesFile) && existsSync(legacySidebarPreferencesFile)) {
+  try {
+    mkdirSync(dirname(sidebarPreferencesFile), { recursive: true });
+    copyFileSync(legacySidebarPreferencesFile, sidebarPreferencesFile);
+  } catch {}
+}
+const sidebarPreferences = new SidebarPreferencesStore(sidebarPreferencesFile);
+const sidebarCollector = new SidebarCollector({
+  conversationsDb: join(homedir(), '.gemini', 'antigravity', 'conversation_summaries.db'),
+  pluginConfig: paths.pluginConfig,
+  preferences: sidebarPreferencesFile,
+});
 const wallpaperStore = new WallpaperStore({ dir: dirname(preferences.file || paths.settings) });
 const MAX_WALLPAPER_BODY_BYTES = Math.ceil(MAX_WALLPAPER_BYTES * 4 / 3) + 65536;
 const handleWallpaperGet = async (query = {}) => {
@@ -478,14 +495,32 @@ const syncLaunchConfig = async (force = false) => {
   return cachedLaunch;
 };
 const RENDERER_FILES=[join(HERE,'..','..','compat','i18n.cjs'),join(HERE,'..','..','compat','inline-widget.cjs'),join(HERE,'..','..','compat','theme.cjs'),join(HERE,'..','..','compat','host-settings.cjs')];
-const RENDERER_STAT_FILES=[...RENDERER_FILES,join(HERE,'..','..','compat','update-ui.cjs'),join(HERE,'..','..','compat','usage-ui.cjs'),join(HERE,'..','..','compat','host-i18n.cjs'),join(HERE,'..','..','compat','host-i18n-dict.json'),join(HERE,'..','..','plugin.json')];
+const SIDEBAR_RENDERER_FILES=[join(HERE,'..','..','compat','sidebar-i18n.cjs'),join(HERE,'..','..','compat','sidebar-widget.cjs')];
+const RENDERER_STAT_FILES=[...RENDERER_FILES,...SIDEBAR_RENDERER_FILES,join(HERE,'..','..','compat','update-ui.cjs'),join(HERE,'..','..','compat','usage-ui.cjs'),join(HERE,'..','..','compat','host-i18n.cjs'),join(HERE,'..','..','compat','host-i18n-dict.json'),join(HERE,'..','..','plugin.json')];
+const extractRendererExport = source => {
+  const prefix = 'module.exports = ';
+  const index = source.indexOf(prefix);
+  if (index < 0) throw new Error('Widget source format changed');
+  return source.slice(index + prefix.length).trim().replace(/;$/, '');
+};
+const sidebarRuntimeSource = () => {
+  const [sidebarI18n, sidebarWidget] = SIDEBAR_RENDERER_FILES.map(f => readFileSync(f, 'utf8'));
+  return 'window.__agyProjectSidebarI18nFactory=(' + extractRendererExport(sidebarI18n) + ');'
+    + 'window.__agyProjectSidebarHost={'
+    + 'getTree:input=>window.agPulseHost.sidebarTree(input),'
+    + 'getPreferences:()=>window.agPulseHost.sidebarGetPreferences(),'
+    + 'setPreferences:input=>window.agPulseHost.sidebarSetPreferences(input),'
+    + 'patchInbox:input=>window.agPulseHost.sidebarPatchInbox(input)'
+    + '};'
+    + 'try{(' + extractRendererExport(sidebarWidget) + ')();}catch(error){console.error("[agy-project-sidebar] initialization failed",error);}';
+};
 let cachedSourceStamp='',cachedRendererCode='';
 const rendererSource=()=>{
   try{
     const stamp=statStamp(RENDERER_STAT_FILES);
     if(stamp!==cachedSourceStamp||!cachedRendererCode){
       const parts=RENDERER_FILES.map(f=>readFileSync(f,'utf8'));
-      cachedRendererCode=makeRendererSource(parts[0],parts[1],parts[2],ownership?.token,ownership?.startedAt,updateSource()+usageSource()+hostI18nSource()+hostSettingsSource());
+      cachedRendererCode=makeRendererSource(parts[0],parts[1],parts[2],ownership?.token,ownership?.startedAt,updateSource()+usageSource()+hostI18nSource()+hostSettingsSource()+sidebarRuntimeSource());
       cachedSourceStamp=stamp;
     }
   }catch{}
@@ -505,6 +540,8 @@ const integration = new RuntimeUi({
   handoffModels: input => listHandoffModels({ client: store.client, conversationId: input?.conversationId || null }),
   handoffSpawn: async input => spawnHandoffConversation({ client: store.client, sourceConversationId: input?.sourceConversationId || null, goal: input?.goal || '', model: input?.model || '', locale: input?.locale || 'en', useSkill: (await preferences.get().catch(() => ({}))).handoffSkill === true }),
   accounts: handleAccountRequest,
+  sidebarSnapshot: input => sidebarCollector.snapshot(input),
+  sidebarPreferences,
   owner:ownership?.token,owns:()=>ownership?ownership.isOwner():true,
   source: rendererSource(),
   sourceForTarget: rendererSource,
@@ -590,6 +627,26 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
   app.api('/api/insights', data => sessionInsights({ force: data.force === true || data.force === '1', status: data.status, sort: data.sort, query: data.query, date: data.date }), 'GET');
   app.api('/api/request-logs', data => requestLogs({ scope: data.scope, conversationId: data.conversationId || null, model: data.model || '', role: data.role || 'all', page: data.page, pageSize: data.pageSize, force: data.force === true || data.force === '1' }), 'GET');
   app.api('/api/integration', () => integration.health, 'GET');
+  app.api('/api/sidebar-tree', async () => {
+    const prefs = await sidebarPreferences.get();
+    return sidebarCollector.snapshot({
+      showArchived: prefs.showArchived,
+      requirementOverrides: prefs.requirementOverrides,
+      explicitTopicsOnly: prefs.explicitTopicsOnly !== false,
+    });
+  }, 'GET');
+  app.api('/api/sidebar-preferences', () => sidebarPreferences.get(), 'GET');
+  app.api('/api/sidebar-preferences', async data => {
+    const updated = await sidebarPreferences.set(data || {});
+    sidebarCollector.invalidateCache();
+    return updated;
+  }, 'POST');
+  app.api('/api/sidebar-requirement-overrides', async data => {
+    const body = data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+    const updated = await sidebarPreferences.patchRequirementOverrides(body.overrides || body.set || {}, { remove: Array.isArray(body.remove) ? body.remove : [] });
+    sidebarCollector.invalidateCache();
+    return { requirementOverrides: updated.requirementOverrides };
+  }, 'POST');
   app.api('/api/preferences',()=>preferences.snapshot(),'GET');
   app.api('/api/preferences',async data=>{try{const saved=await preferences.set(data);syncAccountSwitcherState(saved);void integration.pushPreferences?.(saved);return saved;}catch{return new Response(JSON.stringify({error:'Language preference could not be saved'}),{status:400,contentType:'application/json'});}},'POST');
   app.api('/api/relaunch-debug',async()=>{

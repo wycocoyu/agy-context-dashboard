@@ -199,6 +199,10 @@ function rendererBridge(binding, allowNested = false) {
     handoffChat: input => call('handoff-chat', input),
     getSessionAudit: input => call('session-audit', input),
     accounts: input => call('accounts', input),
+    sidebarTree: input => call('sidebar-tree', input),
+    sidebarGetPreferences: () => call('sidebar-preferences', {}),
+    sidebarSetPreferences: input => call('sidebar-preferences', input),
+    sidebarPatchInbox: input => call('sidebar-inbox-patch', input),
     report: input => { void call('diagnostic', input); },
   };
 }
@@ -210,7 +214,7 @@ export function makeRendererSource(i18n, widget, theme = '', owner = null, gener
     return source.slice(index + prefix.length).trim().replace(/;$/, '');
   };
   const version = createHash('sha256').update(i18n + widget + theme + extraSource + rendererBridge.toString()+JSON.stringify([owner,allowNested])).digest('hex');
-  const upgrade = 'if(window.__agPulseRuntimeVersion!==' + JSON.stringify(version) + '){window.__agPulseDispose?.();window.__agPulseRuntimeBridge?.dispose();delete window.agPulseHost;window.__agPulseRuntimeVersion=' + JSON.stringify(version) + ';}';
+  const upgrade = 'if(window.__agPulseRuntimeVersion!==' + JSON.stringify(version) + '){window.__agPulseDispose?.();window.__agyProjectSidebarDispose?.();window.__agPulseRuntimeBridge?.dispose();delete window.agPulseHost;delete window.__agyProjectSidebarHost;window.__agPulseRuntimeVersion=' + JSON.stringify(version) + ';}';
   const binding=owner?BINDING+'_'+owner.replaceAll('-',''):BINDING;
   const rank=JSON.stringify([generation,owner||'']);
   const code=upgrade + 'window.__agPulseRuntimeOwner='+JSON.stringify(owner)+';window.__agPulseRuntimeRank='+rank+';window.__agPulseAllowNested='+JSON.stringify(allowNested===true)+';' + '(' + rendererBridge.toString() + ')('+JSON.stringify(binding)+','+JSON.stringify(allowNested===true)+');window.__agPulseI18nFactory=(' + extract(i18n) + ');'
@@ -225,8 +229,8 @@ const frameHref = frame => typeof frame?.url === 'string'
 
 export class RuntimeUi {
   constructor({ snapshot, source, profile = platformPaths().profile,
-    dataDir, preferences, onPreferencesSaved = null, overrideFiles = null, updater=null, sessionAudit=null, handoffModels=null, handoffSpawn=null, accounts=null, owner=null, owns=async()=>true, enabled = async () => true, discover = discoverTargets, diagnoseError = null, onTargets = null, onTargetInvalidated = null, targetOrigin = target => new URL(target.url).origin, sourceForTarget = () => source, connect = (url, options) => new CdpConnection(url, options), interval = 3000, onMissingDebugPort = null } = {}) {
-    this.snapshot = snapshot; this.source = source; this.profile = profile; this.dataDir = dataDir; this.enabled = enabled; this.sessionAudit = sessionAudit; this.handoffModels = handoffModels; this.handoffSpawn = handoffSpawn; this.accounts = accounts; this.onPreferencesSaved = onPreferencesSaved;
+    dataDir, preferences, onPreferencesSaved = null, overrideFiles = null, updater=null, sessionAudit=null, handoffModels=null, handoffSpawn=null, accounts=null, sidebarSnapshot=null, sidebarPreferences=null, owner=null, owns=async()=>true, enabled = async () => true, discover = discoverTargets, diagnoseError = null, onTargets = null, onTargetInvalidated = null, targetOrigin = target => new URL(target.url).origin, sourceForTarget = () => source, connect = (url, options) => new CdpConnection(url, options), interval = 3000, onMissingDebugPort = null } = {}) {
+    this.snapshot = snapshot; this.source = source; this.profile = profile; this.dataDir = dataDir; this.enabled = enabled; this.sessionAudit = sessionAudit; this.handoffModels = handoffModels; this.handoffSpawn = handoffSpawn; this.accounts = accounts; this.sidebarSnapshot = sidebarSnapshot; this.sidebarPreferences = sidebarPreferences; this.onPreferencesSaved = onPreferencesSaved;
     this.discover = discover; this.diagnoseError = diagnoseError; this.onTargets = onTargets; this.onTargetInvalidated = onTargetInvalidated; this.connect = connect; this.interval = interval; this.sessions = new Map(); this.running = false;
     this.targetOrigin=targetOrigin;
     this.sourceForTarget=sourceForTarget;
@@ -311,7 +315,7 @@ export class RuntimeUi {
     if (message.method === 'Runtime.executionContextDestroyed') { if(connection.contexts.has(p.executionContextId))connection.generation++;connection.contexts.delete(p.executionContextId);connection.contextCandidates.delete(p.executionContextId);return; }
     if (message.method !== 'Runtime.bindingCalled' || p.name !== this.binding || !connection.contexts.has(p.executionContextId)) return;
     if(!await this.owns()||connection.closed||connection.revoked||!connection.contexts.has(p.executionContextId))return;
-    if (typeof p.payload !== 'string' || p.payload.length > 4096) return;
+    if (typeof p.payload !== 'string' || p.payload.length > 262144) return;
     let input;
     try { input = JSON.parse(p.payload); if (!Number.isSafeInteger(input.id) || input.id < 1) return; } catch { return; }
     const generation=connection.generation;
@@ -331,7 +335,31 @@ export class RuntimeUi {
     connection.inflight++;
     try {
       let result = {};
-      if (input.type === 'metrics') {
+      if (input.type === 'sidebar-tree') {
+        if (!await this.enabled() || typeof this.sidebarSnapshot !== 'function' || !this.sidebarPreferences) {
+          result = { offline: true, projects: [], conversations: [], stats: { totalProjects: 0, totalConversations: 0, runningCount: 0 } };
+        } else {
+          const prefs = await this.sidebarPreferences.get();
+          const tree = await this.sidebarSnapshot({
+            force: input.input?.force === true,
+            showArchived: prefs.showArchived,
+            requirementOverrides: prefs.requirementOverrides,
+            explicitTopicsOnly: prefs.explicitTopicsOnly !== false,
+          });
+          result = { ...tree, preferences: prefs };
+        }
+      }
+      else if (input.type === 'sidebar-preferences') {
+        if (!await this.enabled() || !this.sidebarPreferences) throw new Error('Sidebar preferences unavailable');
+        const patch = input.input && typeof input.input === 'object' && !Array.isArray(input.input) ? input.input : {};
+        result = Object.keys(patch).length ? await this.sidebarPreferences.set(patch) : await this.sidebarPreferences.get();
+      }
+      else if (input.type === 'sidebar-inbox-patch') {
+        if (!await this.enabled() || !this.sidebarPreferences) throw new Error('Sidebar preferences unavailable');
+        const delta = input.input && typeof input.input === 'object' && !Array.isArray(input.input) ? input.input : {};
+        result = await this.sidebarPreferences.patchInboxState(delta);
+      }
+      else if (input.type === 'metrics') {
         if (await this.enabled()) {
           const metricsInput = validatedInput(input.input);
           if (connection.ideWebview && connection.origin) {
@@ -648,7 +676,7 @@ export class RuntimeUi {
       const ids=connection.ideWebview?[...new Set([...connection.contexts,...connection.retiredContexts])]:[undefined];
       const cleanupExpr=preserveUi
         ? this.rendererGuard('window.__agPulseRuntimeBridge?.reconnect?.();')
-        : this.rendererGuard('window.__agPulseDispose?.();window.__agPulseRuntimeBridge?.dispose();delete window.agPulseHost;');
+        : this.rendererGuard('window.__agPulseDispose?.();window.__agyProjectSidebarDispose?.();window.__agPulseRuntimeBridge?.dispose();delete window.agPulseHost;delete window.__agyProjectSidebarHost;');
       for(const contextId of ids)try{
         await connection.command('Runtime.evaluate',{expression:cleanupExpr,...(contextId===undefined?{}:{contextId})});
       }catch{/* Destroyed contexts need no cleanup; still remove the preload/binding. */}
