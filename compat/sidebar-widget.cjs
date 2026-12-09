@@ -1770,6 +1770,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
   const REVEAL_BTN_ID = 'agy-reveal-sidebar-btn';
   const VIEW_TOGGLE_BTN_ID = 'agy-view-toggle-btn';
   const ENHANCEMENT_TOGGLE_BTN_ID = 'agy-enhancement-toggle-btn';
+  const ENHANCEMENT_TOOLBAR_ID = 'agy-enhancement-toolbar';
   const REVEAL_FLASH_CLASS = 'agy-reveal-flash';
 
   const getI18n = lang => {
@@ -4029,8 +4030,29 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
 
   const REVEAL_BTN_CLASS = 'agy-button inline-flex items-center justify-center font-medium transition-colors select-none outline-none cursor-pointer h-7 px-2 shrink-0 rounded-lg bg-transparent text-secondary-foreground hover:text-foreground hover:bg-secondary focus-visible:text-foreground focus-visible:bg-secondary text-xs';
 
+  function ensureEnhancementToolbar() {
+    const listEl = document.querySelector('[data-testid="conversation-list-sidebar"]');
+    if (!listEl) return null;
+    let scrollEl = listEl;
+    while (scrollEl?.parentElement && !scrollEl.parentElement.classList.contains('bg-sidebar')) {
+      scrollEl = scrollEl.parentElement;
+    }
+    const sidebarRoot = scrollEl?.parentElement;
+    if (!sidebarRoot || !scrollEl) return null;
+    let toolbar = document.getElementById(ENHANCEMENT_TOOLBAR_ID);
+    if (!toolbar) {
+      toolbar = el('div', 'flex h-8 shrink-0 items-center justify-end gap-1 px-2');
+      toolbar.id = ENHANCEMENT_TOOLBAR_ID;
+      toolbar.setAttribute('data-testid', 'agy-sidebar-enhancement-toolbar');
+    }
+    if (toolbar.parentElement !== sidebarRoot || toolbar.nextElementSibling !== scrollEl) {
+      sidebarRoot.insertBefore(toolbar, scrollEl);
+    }
+    return toolbar;
+  }
+
   function syncEnhancementToggleButton() {
-    const host = document.querySelector('.agy-layout-vars');
+    const host = ensureEnhancementToolbar();
     const existing = document.getElementById(ENHANCEMENT_TOGGLE_BTN_ID);
     if (!host) {
       existing?.remove();
@@ -4074,7 +4096,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
   }
 
   function syncViewToggleButton() {
-    const host = document.querySelector('.agy-layout-vars');
+    const host = ensureEnhancementToolbar();
     const existing = document.getElementById(VIEW_TOGGLE_BTN_ID);
     if (!host || state.prefs.sidebarEnabled === false) {
       existing?.remove();
@@ -4126,7 +4148,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
   function syncRevealButton() {
     const activeId = currentChatId();
     const existing = document.getElementById(REVEAL_BTN_ID);
-    const host = document.querySelector('.agy-layout-vars');
+    const host = ensureEnhancementToolbar();
     if (!activeId || !host || state.prefs.sidebarEnabled === false) {
       existing?.remove();
       return;
@@ -4229,6 +4251,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     document.getElementById(REVEAL_BTN_ID)?.remove();
     document.getElementById(VIEW_TOGGLE_BTN_ID)?.remove();
     document.getElementById(ENHANCEMENT_TOGGLE_BTN_ID)?.remove();
+    document.getElementById(ENHANCEMENT_TOOLBAR_ID)?.remove();
     document.getElementById(MENU_OPT_ID)?.remove();
     document.getElementById(MENU_INBOX_TOGGLE_ID)?.remove();
     document.getElementById(MENU_INBOX_RETIRE_ID)?.remove();
