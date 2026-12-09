@@ -132,12 +132,4 @@ v0.6.3 主分支第一次 Windows Verify 在 CLI shell 传输测试中超过 10 
 
 安装目录解耦避免了更新覆盖，但无法保证宿主永远保留 DOM、调试入口、原生 SDK、RPC 与计量字段。变化时内嵌挂载可能失败，后台报告状态并重试；原生面板在其 SDK 仍兼容时可用。SDK/计量协议变化仍需维护适配器。
 
-诊断顺序：`python manage.py doctor` → `python manage.py status` → 检查健康文件 `checkedAt` 是否新鲜 → 原生侧面板 → 本地日志。不要用旧归档覆盖新版 App；不要直接公开原始宿主日志。
-
-## 健康检查诊断（doctor）
-
-`python manage.py doctor` 把上面散落的排查步骤压成一次只读扫描：默认 32 项，`--scope all` 追加 ide/release/dev 作用域后共 36 项，覆盖运行时前置、安装挂载、sidecar 归属与 HTTP、文件系统、更新链路、CLI 状态栏和平台环境。每项输出 `id/group/scope/title/status/severity/evidence/message/remediation`，`--json` 给单文档（schema v1），`--output` 是唯一落盘路径。
-
-只读边界是该命令存在的前提：不写用户数据、不启停进程、不删生命周期锁与备份（锁只做非阻塞探测，随即将句柄释放），可写探针只在目标目录内以随机名创建→`os.replace`→删除并在异常路径清理，网络只允许 `http://127.0.0.1:*`，输出不含邮箱、凭据与会话正文，`evidence` 只放扁平标量。工具缺失（`lsof`/`netstat` 不可用）与未安装链路记 `skip` 并附 `evidence.reason`，多实例并存时拒绝猜测端口归属。
-
-退出码 `0`（无 fail）/ `1`（有 fail，`--strict` 时含 warn）/ `2`（平台不支持、参数错误、内部异常或输出写入失败），因此可以直接进 CI 或 agent 脚本。`--check` 单选或逗号组合，`--timeout` 控制整体预算（默认 60 秒，预算耗尽后未跑的项记 `warn`+`reason=timeout`，不计入默认退出码），`--quiet` 只留 fail/warn 与汇总。完整检查表与验收口径见 [health-check-diagnostics-requirements.md](health-check-diagnostics-requirements.md)。
+诊断顺序：`python manage.py status` → 检查健康文件 `checkedAt` 是否新鲜 → 原生侧面板 → 本地日志。不要用旧归档覆盖新版 App；不要直接公开原始宿主日志。
