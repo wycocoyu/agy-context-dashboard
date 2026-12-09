@@ -1477,7 +1477,7 @@ module.exports = function installAgPulseInlineWidget() {
     if(!cardName)return;
     const button=root.querySelector(cardName==='live'?'#live-sessions-chip':`[data-card="${cardName}"]`),card=$(cardIdFor(cardName)),rect=button.getBoundingClientRect();
     const bounds=paneBounds(),availW=Math.max(0,bounds.right-bounds.left);
-    const maxW=cardName==='live'?468:cardName==='context'?392:312;
+    const maxW=cardName==='live'?468:cardName==='context'?392:cardName==='magpie'?360:312;
     const width=Math.min(maxW,availW-24);style(card,'width',`${width}px`);
     const roomAbove=rect.top-21,roomBelow=window.innerHeight-rect.bottom-21;
     style(card,'overflow-y','auto');
@@ -1719,6 +1719,7 @@ module.exports = function installAgPulseInlineWidget() {
       :is([data-card=quota],[data-card=magpie])[data-quota-dot]::after{content:'';position:absolute;top:1px;left:14px;z-index:1;width:6px;height:6px;border-radius:50%;box-shadow:0 0 0 1.5px var(--pulse-card);pointer-events:none}
       :is([data-card=quota],[data-card=magpie])[data-quota-dot=warn]::after{background:var(--pulse-warning)}:is([data-card=quota],[data-card=magpie])[data-quota-dot=danger]::after{background:var(--pulse-danger)}
       :host(.icons-only) :is([data-card=quota],[data-card=magpie])[data-quota-dot]::after{left:15px}
+      .magpie-row{white-space:nowrap}.magpie-row .quota-meta{min-width:0;overflow:hidden;text-overflow:ellipsis}
       #transcript-details{margin-top:10px;border-top:1px solid var(--pulse-separator);padding-top:9px}#transcript-details summary{cursor:pointer;font-size:11px;color:var(--pulse-label)}#transcript-total{float:right;margin-left:8px;font-variant-numeric:tabular-nums;color:var(--pulse-foreground);font-size:11px}
       :host{--pulse-bolt:#fbbf24;--pulse-bolt-glow:rgba(251,191,36,.42);--cat:var(--pulse-accent);--cat-shade:color-mix(in srgb,var(--pulse-accent) 70%,var(--pulse-background));--cat-light:color-mix(in srgb,var(--pulse-accent) 18%,var(--pulse-foreground));--cat-outline:color-mix(in srgb,var(--pulse-accent) 28%,var(--pulse-background));--cat-pink:color-mix(in srgb,var(--pulse-emphasis) 55%,var(--pulse-foreground));--cat-eye:var(--pulse-background);--cat-whisker:color-mix(in srgb,var(--pulse-accent) 32%,var(--pulse-foreground));--cat-tip:var(--pulse-emphasis);--cat-tint:color-mix(in srgb,var(--pulse-accent) 15%,transparent)}
       :host([data-pulse-theme="light"]){--pulse-bolt:#d97706;--pulse-bolt-glow:rgba(217,119,6,.32);--cat-shade:color-mix(in srgb,var(--pulse-accent) 72%,var(--pulse-foreground));--cat-light:color-mix(in srgb,var(--pulse-accent) 16%,#fff);--cat-outline:color-mix(in srgb,var(--pulse-accent) 28%,var(--pulse-foreground));--cat-eye:var(--pulse-foreground);--cat-whisker:color-mix(in srgb,var(--pulse-accent) 38%,var(--pulse-foreground));--cat-tint:color-mix(in srgb,var(--pulse-accent) 12%,transparent)}
@@ -2703,7 +2704,7 @@ module.exports = function installAgPulseInlineWidget() {
       const value=quotaRatio(language.quotaRemaining(window));
       const reset=resetText(window);
       tips.push(`${windowName(key)} ${modeWord} ${value===null?'—':ringPct(value)}${reset?` · ${reset}`:''}`);
-      rows.push(`<section class="quota-section"><div class="quota-row-top"><span class="quota-name">${windowName(key)} ${modeWord}</span>${reset?`<span class="quota-meta">${reset}</span>`:''}<strong>${value===null?'—':ringPct(value)}</strong></div></section>`);
+      rows.push(`<section class="quota-section"><div class="quota-row-top magpie-row"><span class="quota-name">${windowName(key)} ${modeWord}</span>${reset?`<span class="quota-meta">${reset}</span>`:''}<strong>${value===null?'—':ringPct(value)}</strong></div></section>`);
     }
     const unknown=view.arcValue===null?t(selected?.error?'magpieQuotaError':'quotaRingUnknown'):'';
     if(unknown)tips.push(unknown);

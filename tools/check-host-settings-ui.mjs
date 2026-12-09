@@ -342,6 +342,11 @@ try {
   assert.equal(await magpieCard.locator('#magpie-card-plan').innerText(), 'Qoder · personal_ultra');
   assert.ok((await magpieCard.innerText()).includes('Credits'));
   assert.ok((await magpieCard.innerText()).includes('46%'));
+  const magpieRow = magpieCard.locator('.magpie-row');
+  assert.equal(await magpieRow.evaluate(element => getComputedStyle(element).whiteSpace), 'nowrap');
+  const rowBox = await magpieRow.boundingBox();
+  assert.ok(rowBox && rowBox.height <= 20, `magpie card row must stay on one line (height ${rowBox?.height})`);
+  assert.equal(await magpieCard.locator('.quota-meta').evaluate(element => element.scrollWidth <= element.clientWidth), true, 'reset time must not be truncated');
   await page.mouse.move(2, 2);
   await magpieCard.waitFor({ state: 'hidden' });
   assert.equal(await magpieChip.getAttribute('aria-expanded'), 'false');
