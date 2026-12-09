@@ -1929,6 +1929,10 @@ module.exports = function installAgPulseInlineWidget() {
       <div class="quota-details">${['five','week'].map(name=>`<section class="quota-section" id="${name}-quota-section" data-i18n-aria="${name}" aria-label="${t(name)}"><div class="quota-row-top"><span class="quota-name">${svg(name)}<span id="${name}-quota-title" data-i18n="${name}">${t(name)}</span></span><span class="quota-meta"><span class="reset" id="${name}-countdown">—</span></span><strong id="${name}-balance">—</strong></div><div class="track quota-track" role="progressbar" data-i18n-aria="${name}" id="${name}-track"><i class="track-actual" id="${name}-fill"></i><span class="track-pace" id="${name}-pace" hidden></span></div><div class="quota-forecast" id="${name}-forecast" hidden><span class="forecast-main" id="${name}-forecast-text"></span><span class="usage-hint" id="${name}-usage" hidden></span></div><p class="footnote" id="${name}-note" hidden></p></section>`).join('')}</div><div class="quota-reset-row"><div class="composition-toggle" id="quota-reset-mode-toggle" role="group" data-i18n-aria="quotaResetMode"><button type="button" class="composition-toggle-btn" data-quota-reset-mode="countdown" data-i18n="quotaResetRelative">${t('quotaResetRelative')}</button><button type="button" class="composition-toggle-btn" data-quota-reset-mode="exact" data-i18n="quotaResetExact">${t('quotaResetExact')}</button></div></div>
       <p class="footnote quota-error" id="quota-error" hidden></p>
       <div class="quota-siblings" id="quota-siblings" hidden></div>
+    </section><section class="card" id="magpie-card" role="region" data-i18n-aria="magpieQuota" hidden>
+      <div class="heading"><span class="hero-label" id="magpie-card-title"></span><span class="tag" id="magpie-card-plan"></span></div>
+      <div class="quota-details" id="magpie-card-rows"></div>
+      <p class="footnote" id="magpie-card-note" hidden></p>
     </section><section class="card context-card" id="context-card" role="region" data-i18n-aria="context" hidden>
       <div class="heading context-hero"><span class="hero-label">${svg('context')}<span data-i18n="context">Context window</span><span class="tag" id="remote-connected-tag" hidden></span></span><span class="tag" id="context-model">—</span></div>
       <div class="context-hero-row"><strong id="context-summary">—</strong><span class="context-hero-meta"><span id="context-tokens">—</span><span class="context-remaining" id="context-remaining" hidden></span></span></div>
@@ -2667,12 +2671,17 @@ module.exports = function installAgPulseInlineWidget() {
   function renderMagpieQuota(){
     let chip=$('magpie-chip');
     const magpie=data.magpie;
-    if(!magpieQuota.enabled||magpie?.status!=='ready'||data.remoteSession){chip?.remove();return;}
+    if(!magpieQuota.enabled||magpie?.status!=='ready'||data.remoteSession){if(cardName==='magpie')hide();chip?.remove();return;}
     if(!chip){
-      chip=document.createElement('span');
+      chip=document.createElement('button');
+      chip.type='button';
       chip.className='chip';chip.dataset.card='magpie';chip.id='magpie-chip';
-      chip.setAttribute('role','img');chip.tabIndex=0;
+      chip.setAttribute('aria-controls','magpie-card');chip.setAttribute('aria-expanded','false');
       setMarkup(chip,`${quotaRingMarkup('magpie-ring-arc')}<span class="quota-text" id="magpie-text"></span>`);
+      chip.addEventListener('pointerenter',()=>hoverChip('magpie'));
+      chip.addEventListener('pointerleave',leaveChip);
+      chip.addEventListener('focus',()=>{if(chip.matches(':focus-visible'))show('magpie');});
+      chip.addEventListener('click',()=>show('magpie'));
       root.querySelector('[data-card=quota]').after(chip);
     }
     const selected=magpieComposerModel===currentComposerModel()?magpie:null;
@@ -2686,17 +2695,28 @@ module.exports = function installAgPulseInlineWidget() {
     const html=view.arcValue===null?'<span class="dim">—</span>':`<strong>${ringPct(quotaRatio(view.arcValue))}</strong>`;
     if(label._markup!==html){label._markup=html;setMarkup(label,html);}
     const modeWord=quotaBarMode==='used'?t('quotaBarUsed'):t('remaining');
+    const windowName=key=>key==='5h'?'5h':key==='credits'?t('creditsLabel'):t('weekShort');
+    const resetText=window=>window.resetsAt?`${t('resetTime')} ${language.resetDate(window.resetsAt)}`:'';
     const tips=[t('magpieQuota'),selected?.label,selected?.plan];
+    const rows=[];
     for(const [key,window] of Object.entries(selected?.windows||{})){
       const value=quotaRatio(language.quotaRemaining(window));
-      const name=key==='5h'?'5h':key==='credits'?t('creditsLabel'):t('weekShort');
-      const reset=window.resetsAt?` · ${t('resetTime')} ${language.resetDate(window.resetsAt)}`:'';
-      tips.push(`${name} ${modeWord} ${value===null?'—':ringPct(value)}${reset}`);
+      const reset=resetText(window);
+      tips.push(`${windowName(key)} ${modeWord} ${value===null?'—':ringPct(value)}${reset?` · ${reset}`:''}`);
+      rows.push(`<section class="quota-section"><div class="quota-row-top"><span class="quota-name">${windowName(key)} ${modeWord}</span>${reset?`<span class="quota-meta">${reset}</span>`:''}<strong>${value===null?'—':ringPct(value)}</strong></div></section>`);
     }
-    if(view.arcValue===null)tips.push(t(selected?.error?'magpieQuotaError':'quotaRingUnknown'));
+    const unknown=view.arcValue===null?t(selected?.error?'magpieQuotaError':'quotaRingUnknown'):'';
+    if(unknown)tips.push(unknown);
     const tip=tips.filter(Boolean).join(' · ');
     attribute(chip,'title',tip);
     attribute(chip,'aria-label',tip);
+    text('magpie-card-title',t('magpieQuota'));
+    text('magpie-card-plan',[selected?.label,selected?.plan].filter(Boolean).join(' · '));
+    const cardRows=$('magpie-card-rows'),rowsMarkup=rows.join('');
+    if(cardRows&&cardRows._markup!==rowsMarkup){cardRows._markup=rowsMarkup;setMarkup(cardRows,rowsMarkup);}
+    text('magpie-card-note',unknown);
+    const cardNote=$('magpie-card-note');
+    if(cardNote)hidden(cardNote,!unknown);
   }
   function render(){
     if(!root||!data)return;

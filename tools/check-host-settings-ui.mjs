@@ -335,6 +335,16 @@ try {
   await page.waitForFunction(() => document.querySelector('#ag-pulse-status-bar')?.shadowRoot?.getElementById('magpie-text')?.textContent === '46%');
   assert.ok((await magpieChip.getAttribute('title')).includes('Qoder · personal_ultra'));
   assert.ok((await magpieChip.getAttribute('title')).includes('Credits'));
+  await magpieChip.hover();
+  const magpieCard = bar.locator('#magpie-card');
+  await magpieCard.waitFor({ state: 'visible' });
+  assert.equal(await magpieChip.getAttribute('aria-expanded'), 'true');
+  assert.equal(await magpieCard.locator('#magpie-card-plan').innerText(), 'Qoder · personal_ultra');
+  assert.ok((await magpieCard.innerText()).includes('Credits'));
+  assert.ok((await magpieCard.innerText()).includes('46%'));
+  await page.mouse.move(2, 2);
+  await magpieCard.waitFor({ state: 'hidden' });
+  assert.equal(await magpieChip.getAttribute('aria-expanded'), 'false');
   await model.evaluate(element => { element.textContent = 'GPT-6.2-Sol · ChatGPT (Medium)'; });
   await page.waitForFunction(() => document.querySelector('#ag-pulse-status-bar')?.shadowRoot?.getElementById('magpie-text')?.textContent === '72%');
   const narrow = await page.evaluate(async () => {
