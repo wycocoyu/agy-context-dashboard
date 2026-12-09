@@ -7,7 +7,7 @@ import {spawnSync} from 'node:child_process';
 async function entryFixture(host,url,selection=false){
   const {SourceTextModule,SyntheticModule,createContext}=await import('node:vm');
   const {readFile}=await import('node:fs/promises');
-  const state={owned:true,asyncChecks:0,diskReads:0,syncs:[],snapshots:[],predicates:[],ingests:0,metricsInputs:[],relaunchCalls:[],prefs:{language:null,revision:0}};
+  const state={owned:true,asyncChecks:0,diskReads:0,syncs:[],snapshots:[],predicates:[],ingests:0,metricsInputs:[],magpieInputs:[],relaunchCalls:[],prefs:{language:null,revision:0}};
   const apis=new Map();let snapshot,http,uiOptions;
   class Owner{token='fixture';startedAt=1;async claim(){return true;}owns(){return state.owned;}async isOwner(){state.asyncChecks++;if(state.ownerGate)await state.ownerGate;return state.owned;}watch(){}stop(){state.owned=false;}}
   class Store{constructor(client,options){state.store=this;state.storeOptions=options;state.predicates.push(options.owns);}setMultiAccountQuotaEnabled(v){state.multiAccountQuotaEnabled=v;}async snapshot(input){state.metricsInputs.push(input);return {connection:'live'};}dispose(){}}
@@ -47,6 +47,7 @@ async function entryFixture(host,url,selection=false){
     'account-manager.mjs':{AccountManager:class{constructor(){state.accountManagerConstructed=(state.accountManagerConstructed||0)+1;}async request(){return {ok:true,supported:false,accounts:[]};}dispose(){}}},
     'wallpaper-store.mjs':{WallpaperStore:class{async read(){return null;}async saveFromBase64(){return {ok:true,mime:'image/png',bytes:12,rev:1};}async remove(){return {ok:true};}},MAX_WALLPAPER_BYTES:4*1024*1024},
     'quota-snapshots.mjs':{extractAccountPlanTag:()=>null},
+    'magpie-quota.mjs':{createMagpieQuotaReader:()=>async input=>{state.magpieInputs.push(input);return {status:input.enabled?'ready':'off'};}},
     'history.mjs':{SessionHistory:class{}},'transcript.mjs':{TranscriptReader:class{},transcriptBrainRoot:()=>''},
     'client.mjs':{IdeClient:class{}},'runtime.mjs':{ideTargets:async()=>({targets:[],port:0})},
   };
@@ -100,7 +101,13 @@ async function entryFixture(host,url,selection=false){
         await http({method:'GET',url:'/api/metrics'+query,headers:{host:'127.0.0.1:17891'}},{setHeader(){},writeHead(status){statuses.push(status);},end(){}});
       }
     }
-    return {inlineInputs,panelInputs:state.metricsInputs,statuses};
+    const panelInputs=state.metricsInputs.splice(0);
+    state.magpieInputs.length=0;
+    const off=(await snapshot({composerModel:'codex/model'})).magpie;
+    state.prefs.magpieQuota=true;
+    const selected=(await snapshot({composerModel:'codex/model'})).magpie;
+    const usageOnly=(await snapshot({usageOnly:true})).magpie;
+    return {inlineInputs,panelInputs,statuses,off,selected,usageOnly,magpieInputs:state.magpieInputs};
   }
   for(const input of [{conversationId:'fixture'}, {force:true}, {conversationId:'fixture',force:true}, {conversationId:'fixture',force:true,usageSync:'true'}])await snapshot(input);
   const ordinarySyncs=state.syncs.length,ordinarySnapshots=[...state.snapshots];
@@ -156,6 +163,8 @@ for(const host of ['app','preview'])test(`${host} real entrypoint keeps unknown 
   assert.equal(value.panelInputs.at(-1).conversationId,'22222222-2222-2222-2222-222222222222');
   assert.equal(value.panelInputs.at(-1).force,true);
   if(host==='preview')assert.deepEqual(value.statuses,[200,200,200]);
+  assert.deepEqual([value.off,value.selected,value.usageOnly],[{status:'off'},{status:'ready'},{status:'ready'}]);
+  assert.deepEqual(value.magpieInputs,[{composerModel:'codex/model'},{enabled:true,composerModel:'codex/model'},{enabled:true}]);
 });
 
 for(const host of ['app','preview'])test(`${host} real entrypoint guards debug-port relaunch endpoints and default auto-recovery`,()=>{

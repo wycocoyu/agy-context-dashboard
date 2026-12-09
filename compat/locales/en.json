@@ -1,4 +1,10 @@
 {
+  "magpieQuota": "Magpie provider quota",
+  "magpieQuotaHint": "Show quota from the local Magpie gateway used by Antigravity.",
+  "magpieQuotaUnconfigured": "Requires a local Magpie gateway configured for Antigravity.",
+  "magpieQuotaUnavailable": "The local Magpie quota endpoint is unavailable.",
+  "magpieQuotaError": "Provider account quota is unavailable.",
+  "magpieQuotaSaveFailed": "Could not save the Magpie quota setting. Try again.",
   "usageGuideTitle": "About your token usage",
   "usageGuideHistory": "Available local conversations are imported automatically and new requests are recorded continuously (defaulting to all local Antigravity traffic, with an option to filter by the current account). Deleted or missing history may leave gaps.",
   "usageGuideScope": "Totals cover usage recorded on this device, not account billing. Days, weeks and months use UTC+8.",

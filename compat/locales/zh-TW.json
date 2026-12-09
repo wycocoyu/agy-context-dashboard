@@ -1,4 +1,10 @@
 {
+  "magpieQuota": "Magpie 供應商配額",
+  "magpieQuotaHint": "顯示 Antigravity 使用的本機 Magpie 閘道配額。",
+  "magpieQuotaUnconfigured": "請先為 Antigravity 設定本機 Magpie 閘道。",
+  "magpieQuotaUnavailable": "暫時無法讀取本機 Magpie 配額。",
+  "magpieQuotaError": "暫時無法讀取供應商帳號配額。",
+  "magpieQuotaSaveFailed": "Magpie 配額設定儲存失敗，請再試一次。",
   "usageGuideTitle": "先了解您的用量統計",
   "usageGuideHistory": "自動彙總本機 Antigravity 可讀取的本機歷史對話，並持續記錄新請求（預設統計本機全部流經流量，亦可切換檢視目前帳號）；已刪除或缺失的記錄可能無法補齊。",
   "usageGuideScope": "統計僅代表本機已記錄的 Token 用量，非帳號帳單；日、週、月均按 UTC+8 劃分。",

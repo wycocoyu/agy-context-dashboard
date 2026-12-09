@@ -37,6 +37,7 @@ The standalone IDE extension stores its own copy in its own data directory; ask 
 | `speedStyle` | `"minimal"`, `"bolt"` | Speed card style |
 | `quotaDisplay` | `"both"`, `"auto"`, `"compact"`, `"weekly"` | Quota windows shown on bar |
 | `quotaFetch` | `true`, `false` | `false` stops host quota requests |
+| `magpieQuota` | `true`, `false` | Show local Magpie provider quota when configured for Antigravity (default `false`) |
 | `quotaForecast` | `true`, `false` | Depletion-pace forecast badge |
 | `themeMode` | `"auto"`, `"light"`, `"dark"` | Dashboard theme |
 | `panelTheme` | `"host"`, `"tokyo-night"`, `"catppuccin"`, `"nord"`, `"warm-paper"`, `"matcha"` | Side-panel color palette preset |

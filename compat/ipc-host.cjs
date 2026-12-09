@@ -71,7 +71,7 @@ module.exports = function installAgPulseIpc(electron, authorities) {
     try {
       const origin=new URL(event.senderFrame?.url||event.sender.getURL());
       if(!['127.0.0.1','localhost','[::1]'].includes(origin.hostname)||!['http:','https:'].includes(origin.protocol))throw new Error('Invalid preference origin');
-      if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(key=>!['language','usageScope','speedStyle','quotaDisplay','hostUiLocalization','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','barVisualStyle','barGithub','turnFooter','sidebarDashboard','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key)))throw new Error('Invalid preference input');
+      if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(key=>!['language','usageScope','speedStyle','quotaDisplay','hostUiLocalization','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','barVisualStyle','barGithub','turnFooter','sidebarDashboard','quotaFetch','magpieQuota','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key)))throw new Error('Invalid preference input');
       if(!preferenceStore){
         const file=path.join(os.homedir(),'.gemini','config','plugins','antigravity-pulse','compat','preferences.mjs');
         preferenceStore=import(require('node:url').pathToFileURL(file).href).then(({PreferencesStore})=>new PreferencesStore());
@@ -119,6 +119,7 @@ module.exports = function installAgPulseIpc(electron, authorities) {
     url.hostname='127.0.0.1'; url.pathname='/api/metrics';url.search='';
     if(input.conversationId)url.searchParams.set('conversationId',input.conversationId);
     if(input.force===true)url.searchParams.set('force','1');
+    if(typeof input.composerModel==='string')url.searchParams.set('composerModel',input.composerModel.slice(0,120));
     if(input.quotaRefresh===true)url.searchParams.set('quotaRefresh','1');
     if(input.contextDetail===true)url.searchParams.set('contextDetail','1');
     if(input.includeLiveSessions===true)url.searchParams.set('includeLiveSessions','1');

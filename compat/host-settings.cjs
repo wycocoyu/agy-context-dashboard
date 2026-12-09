@@ -23,6 +23,8 @@ module.exports = function createHostSettings({
   turnFooter,
   sidebarDashboard,
   quotaFetch,
+  magpieQuota,
+  getMagpieQuotaStatus,
   liveSessions,
   quotaForecast,
   handoff,
@@ -452,6 +454,7 @@ module.exports = function createHostSettings({
     if (turnFooter?.error) return t('turnFooterSaveFailed');
     if (sidebarDashboard?.error) return t('sidebarDashboardSaveFailed');
     if (quotaFetch?.error) return t('quotaFetchSaveFailed');
+    if (magpieQuota?.error) return t('magpieQuotaSaveFailed');
     if (liveSessions?.error) return t('liveSessionsSaveFailed');
     if (quotaForecast?.error) return t('quotaForecastSaveFailed');
     if (handoff?.error) return t('handoffSaveFailed');
@@ -512,6 +515,7 @@ module.exports = function createHostSettings({
     void turnFooter?.choose?.(true);
     void sidebarDashboard?.choose?.(true);
     void quotaFetch?.choose?.(true);
+    if (magpieQuota?.enabled) void magpieQuota.choose(false);
     void liveSessions?.choose?.(true);
     void quotaForecast?.choose?.(false);
     void handoff?.choose?.(false);
@@ -1864,6 +1868,8 @@ module.exports = function createHostSettings({
       turnFooter?.enabled,
       sidebarDashboard?.enabled,
       quotaFetch?.enabled,
+      magpieQuota?.enabled,
+      getMagpieQuotaStatus?.(),
       liveSessions?.enabled,
       quotaForecast?.enabled,
       handoff?.enabled,
@@ -2453,6 +2459,19 @@ module.exports = function createHostSettings({
       ]),
       t('quotaFetchHint')
     );
+    const magpieStatus = getMagpieQuotaStatus?.();
+    if (magpieStatus) {
+      const toggle = el('button', 'hs-switch');
+      toggle.type = 'button';
+      toggle.setAttribute('role', 'switch');
+      toggle.setAttribute('aria-checked', String(magpieQuota.enabled));
+      toggle.setAttribute('aria-label', t('magpieQuota'));
+      toggle.disabled = magpieStatus === 'unconfigured' && !magpieQuota.enabled;
+      toggle.addEventListener('click', () => void magpieQuota.choose(!magpieQuota.enabled));
+      const hint = magpieStatus === 'unconfigured' ? 'magpieQuotaUnconfigured'
+        : magpieStatus === 'unavailable' && magpieQuota.enabled ? 'magpieQuotaUnavailable' : 'magpieQuotaHint';
+      addRow(secBar, t('magpieQuota'), toggle, t(hint), 'magpieQuota');
+    }
     addRow(
       secBar,
       t('liveSessionsToggle'),

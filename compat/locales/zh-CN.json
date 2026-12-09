@@ -1,4 +1,10 @@
 {
+  "magpieQuota": "Magpie 供应商额度",
+  "magpieQuotaHint": "显示 Antigravity 所使用的本机 Magpie 网关额度。",
+  "magpieQuotaUnconfigured": "需要先为 Antigravity 配置本机 Magpie 网关。",
+  "magpieQuotaUnavailable": "暂时无法读取本机 Magpie 额度。",
+  "magpieQuotaError": "暂时无法读取供应商账号额度。",
+  "magpieQuotaSaveFailed": "Magpie 额度设置保存失败，请重试。",
   "usageGuideTitle": "先了解你的用量统计",
   "usageGuideHistory": "自动汇总本机 Antigravity 可读取的本地历史对话，再持续记录新请求（默认统计本机全部流经流量，也可切换查看当前账号）；已删除或缺失的历史可能无法补齐。",
   "usageGuideScope": "统计仅代表本机已记录的 Token 用量，不是账户账单；天、周、月均按 UTC+8 划分。",
