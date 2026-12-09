@@ -9,15 +9,16 @@ import { createMagpieQuotaReader } from '../magpie-quota.mjs';
 
 const fixedTime = Date.parse('2026-12-09T00:00:00Z');
 const resetsAt = '2026-12-11T00:00:00.000Z';
-const composerModel = 'magpie/codex/direct-model';
+const chatgptModel = 'GPT-6.2-Sol · ChatGPT (Medium)';
 const codex = {
-  provider: 'codex', kind: 'subscription', plan: 'Plus', user: 'private@example.invalid',
-  windows: [{ name: '7 days', used: 28, remaining: 72, resetsAt }],
+  provider: 'codex', name: 'ChatGPT', kind: 'subscription', plan: 'plus', user: 'private@example.invalid',
+  windows: [{ name: '7 days', used: 28, remaining: 72, resetsAt }, { name: '5 hours', used: 10, remaining: 90 }],
 };
 const qoder = {
-  provider: 'qoder', kind: 'subscription', last: true,
+  provider: 'qoder', name: 'Qoder', kind: 'subscription', plan: 'personal_ultra', last: true,
   windows: [{ name: 'Credits', remaining: 72 }, { name: 'SOTA Exclusive Credits', remaining: 0 }],
 };
+const ready = { status: 'ready' };
 
 async function fixture(t, { entries = [codex, qoder], gateway = 'http://localhost:4349/v1', status = 200 } = {}) {
   const home = await mkdtemp(join(tmpdir(), 'pulse-magpie-'));
@@ -44,17 +45,18 @@ test('persisted opt-in alone enables one cached, concurrent-safe loopback GET', 
   const control = createI18n().connectMagpieQuota({ write: input => prefs.set(input) });
   control.sync(await prefs.get());
   assert.equal(control.enabled, false);
-  assert.deepEqual(await read({ enabled: control.enabled, composerModel }), { status: 'off' });
+  assert.deepEqual(await read({ enabled: control.enabled, composerModel: chatgptModel }), { status: 'off' });
   assert.equal(calls.length, 0);
   await assert.rejects(prefs.set({ magpieQuota: 'true' }));
   await control.choose(true);
   await prefs.set({ language: 'en' });
   const enabled = (await new PreferencesStore({ file }).snapshot()).magpieQuota;
   assert.equal(enabled, true);
-  const [result, same] = await Promise.all([read({ enabled, composerModel }), read({ enabled, composerModel })]);
-  assert.deepEqual(result, { status: 'ready', provider: 'codex', plan: 'Plus', error: false,
+  const [result, same] = await Promise.all([read({ enabled, composerModel: chatgptModel }), read({ enabled, composerModel: chatgptModel })]);
+  assert.deepEqual(result, { status: 'ready', provider: 'codex', label: 'ChatGPT', plan: 'plus', error: false,
     windows: { weekly: { available: true, remaining: 0.72, resetsAt } } });
   assert.deepEqual(same, result);
+  assert.ok(!JSON.stringify(result).includes('test-secret') && !JSON.stringify(result).includes('private@'));
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'http://127.0.0.1:4349/v1/magpie/quotas');
   assert.equal(calls[0].options.headers, undefined);
@@ -62,46 +64,69 @@ test('persisted opt-in alone enables one cached, concurrent-safe loopback GET', 
   advance(45000);
   await control.choose(false);
   assert.equal((await new PreferencesStore({ file }).get()).magpieQuota, false);
-  assert.deepEqual(await read({ enabled: control.enabled, composerModel }), { status: 'off' });
+  assert.deepEqual(await read({ enabled: control.enabled, composerModel: chatgptModel }), { status: 'off' });
   assert.equal(calls.length, 1);
-  await read({ enabled, composerModel });
+  await read({ enabled, composerModel: chatgptModel });
   assert.equal(calls.length, 2);
 });
 
-test('gateway recency cannot claim an unqualified, grouped or different selected model', async t => {
+test('the provider comes from the label the host shows, never from gateway recency', async t => {
   const { read } = await fixture(t);
-  for (const model of ['', 'Gemini', 'group/team:high', 'magpie/group/team:high', 'magpie/unknown/model']) {
-    assert.deepEqual(await read({ enabled: true, composerModel: model }), { status: 'ready' });
+  for (const model of ['', 'Gemini 4 Hydrogen (High)', 'GPT-OSS 120B (Medium)', 'sonus-then-m4 · routing group (Max)',
+    'magpie/codex/direct-model', 'codex/direct-model']) {
+    assert.deepEqual(await read({ enabled: true, composerModel: model }), ready, model);
   }
-  const qoderQuota = await read({ enabled: true, composerModel: 'magpie/qoder/model' });
-  assert.equal(qoderQuota.provider, 'qoder');
-  assert.deepEqual(qoderQuota.windows, {});
+  assert.deepEqual(await read({ enabled: true, composerModel: 'Step-5 · Qoder' }), {
+    status: 'ready', provider: 'qoder', label: 'Qoder', plan: 'personal_ultra', error: false, windows: {},
+  });
+  assert.deepEqual((await read({ enabled: true, composerModel: 'gpt-6.2-astra · chatgpt' })).windows,
+    { weekly: { available: true, remaining: 0.72, resetsAt } });
 });
 
-test('multiple accounts, expired windows and account errors never supply a percentage', async t => {
+test('several accounts or a name shared by two providers never supply a percentage', async t => {
   const multiple = await fixture(t, { entries: [{ ...codex, last: true }, { ...codex, error: 'private@example.invalid' }] });
-  assert.deepEqual(await multiple.read({ enabled: true, composerModel }), { status: 'ready', provider: 'codex' });
+  assert.deepEqual(await multiple.read({ enabled: true, composerModel: chatgptModel }), { status: 'ready', provider: 'codex', label: 'ChatGPT' });
+  const collision = await fixture(t, { entries: [codex, { ...codex, provider: 'codex-mirror', name: 'ChatGPT' }] });
+  assert.deepEqual(await collision.read({ enabled: true, composerModel: chatgptModel }), ready);
+});
+
+test('only a verified window name, an unexpired reset and a healthy account supply a percentage', async t => {
   const revoked = await fixture(t, { entries: [{ ...codex, error: 'private@example.invalid' }] });
-  assert.deepEqual(await revoked.read({ enabled: true, composerModel }), {
-    status: 'ready', provider: 'codex', plan: 'Plus', error: true, windows: {},
+  assert.deepEqual(await revoked.read({ enabled: true, composerModel: chatgptModel }), {
+    status: 'ready', provider: 'codex', label: 'ChatGPT', plan: 'plus', error: true, windows: {},
   });
   const expired = await fixture(t);
   expired.advance(Date.parse(resetsAt) - fixedTime);
-  assert.deepEqual((await expired.read({ enabled: true, composerModel })).windows, {});
+  assert.deepEqual((await expired.read({ enabled: true, composerModel: chatgptModel })).windows, {});
+  const duplicated = await fixture(t, { entries: [{ ...codex, windows: [{ name: '7 days', remaining: 72, resetsAt }, { name: '7 days', remaining: 10, resetsAt }] }] });
+  assert.deepEqual((await duplicated.read({ enabled: true, composerModel: chatgptModel })).windows, {});
+  const outOfRange = await fixture(t, { entries: [{ ...codex, windows: [{ name: '7 days', remaining: 7200, resetsAt }] }] });
+  assert.equal((await outOfRange.read({ enabled: true, composerModel: chatgptModel })).windows.weekly.remaining, null);
+});
+
+test('plan labels stay generic and never echo an account identifier', async t => {
+  for (const plan of ['plus', 'prolite', 'personal_ultra', 'ChatGPT Plus']) {
+    const { read } = await fixture(t, { entries: [{ ...codex, plan }] });
+    assert.equal((await read({ enabled: true, composerModel: chatgptModel })).plan, plan);
+  }
+  for (const plan of ['private@example.invalid', 'Plus (beta)', 'pro 1234567890123456789012345', '', 'pro\nplus']) {
+    const { read } = await fixture(t, { entries: [{ ...codex, plan }] });
+    assert.equal((await read({ enabled: true, composerModel: chatgptModel })).plan, null, JSON.stringify(plan));
+  }
 });
 
 test('only an eligible local AGY setup reaches the quota endpoint', async t => {
   const { read, save, calls } = await fixture(t, { gateway: null, status: 503 });
-  assert.deepEqual(await read({ enabled: true, composerModel }), { status: 'unconfigured' });
+  assert.deepEqual(await read({ enabled: true, composerModel: chatgptModel }), { status: 'unconfigured' });
   for (const url of ['https://localhost:4349', 'http://remote.invalid:4349', 'http://name:key@localhost:4349']) {
     await save('.antigravity', { gateway: { enabled: true, url } });
-    assert.deepEqual(await read({ enabled: true, composerModel }), { status: 'unconfigured' });
+    assert.deepEqual(await read({ enabled: true, composerModel: chatgptModel }), { status: 'unconfigured' });
   }
   assert.equal(calls.length, 0);
   await save('.antigravity', {});
-  await save('.gemini/antigravity-cli', { customModelsConfig: { customModels: { [composerModel]: {} } } });
-  assert.deepEqual(await read({ enabled: true, composerModel }), { status: 'unavailable' });
-  assert.deepEqual(await read({ enabled: true, composerModel }), { status: 'unavailable' });
+  await save('.gemini/antigravity-cli', { customModelsConfig: { customModels: { 'magpie/codex/direct-model': {} } } });
+  assert.deepEqual(await read({ enabled: true, composerModel: chatgptModel }), { status: 'unavailable' });
+  assert.deepEqual(await read({ enabled: true, composerModel: chatgptModel }), { status: 'unavailable' });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'http://127.0.0.1:3436/v1/magpie/quotas');
 });

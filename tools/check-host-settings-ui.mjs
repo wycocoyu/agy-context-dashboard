@@ -53,11 +53,14 @@ let mockAccounts = {
   activeLogin: null,
   lastLoginOutcome: null,
 };
+const geminiGroup = { id: 'gemini', name: 'Gemini', windows: { '5h': { available: true, remaining: 0.74 }, weekly: { available: true, remaining: 0.89 } } };
+const claudeGroup = { id: 'claude', name: 'Claude', windows: { '5h': { available: true, remaining: 0.5 }, weekly: { available: true, remaining: 0.6 } } };
+let quotaGroups = [geminiGroup];
 const magpieSnapshot = model => {
   if (prefs.magpieQuota !== true) return { status: 'off' };
   magpieReads++;
-  if (model !== 'codex/model') return { status: 'ready' };
-  return { status: 'ready', provider: 'codex', plan: 'Plus',
+  if (!model.includes('· ChatGPT')) return { status: 'ready' };
+  return { status: 'ready', provider: 'codex', label: 'ChatGPT', plan: 'plus',
     windows: { weekly: { available: true, remaining: 0.72, resetsAt: '2099-01-01T00:00:00Z' } } };
 };
 const snapshot = model => ({
@@ -66,7 +69,7 @@ const snapshot = model => ({
   serverTime: new Date().toISOString(),
   quotaUpdatedAt: new Date().toISOString(),
   preferences: prefs,
-  groups: [{ id: 'gemini', name: 'Gemini', windows: { '5h': { available: true, remaining: 0.74 }, weekly: { available: true, remaining: 0.89 } } }],
+  groups: quotaGroups,
   runningSessions: [
     { id: cid, title: 'Current Running Session', durationSec: 240, stepCount: 6, activity: { kind: 'thinking', detail: 'Analyzing current session' } },
     { id: cidMounted, title: 'Mounted Sidebar Session', durationSec: 180, stepCount: 4, activity: { kind: 'command', detail: 'npm test' } },
@@ -307,13 +310,14 @@ try {
   assert.equal(await magpieToggle.getAttribute('aria-checked'), 'false');
   assert.equal(magpieReads, 0);
   assert.equal(await magpieChip.count(), 0);
-  await model.evaluate(element => { element.textContent = 'codex/model'; });
+  quotaGroups = [geminiGroup, claudeGroup];
+  await model.evaluate(element => { element.textContent = 'GPT-6.2-Sol · ChatGPT (Medium)'; });
   await magpieToggle.click();
   await magpieChip.waitFor({ state: 'visible' });
   assert.equal(prefs.magpieQuota, true);
   assert.ok(magpieReads > 0);
   assert.equal(await magpieChip.innerText(), '72%');
-  assert.ok((await magpieChip.getAttribute('title')).includes('codex · Plus'));
+  assert.ok((await magpieChip.getAttribute('title')).includes('ChatGPT · plus'));
   assert.equal(await magpieChip.evaluate(element => element.previousElementSibling.dataset.card), 'quota');
   assert.equal(await magpieChip.locator('.ring-arc').getAttribute('stroke-dasharray'), '36.191 50.265');
   const gemini = bar.locator('[data-card="quota"]');
@@ -322,10 +326,10 @@ try {
   assert.equal(await magpieChip.innerText(), '28%');
   await bar.locator('[data-quota-bar-mode="remaining"]').click();
   await page.keyboard.press('Escape');
-  await model.evaluate(element => { element.textContent = 'group/other'; });
+  await model.evaluate(element => { element.textContent = 'sonus-then-m4 · routing group (Max)'; });
   assert.equal(await magpieChip.innerText(), '—');
   assert.equal(await magpieChip.locator('.ring-arc').getAttribute('stroke-dasharray'), '2 3');
-  await model.evaluate(element => { element.textContent = 'codex/model'; });
+  await model.evaluate(element => { element.textContent = 'GPT-6.2-Sol · ChatGPT (Medium)'; });
   await page.waitForFunction(() => document.querySelector('#ag-pulse-status-bar')?.shadowRoot?.getElementById('magpie-text')?.textContent === '72%');
   const narrow = await page.evaluate(async () => {
     const composer = document.querySelector('.rounded-composer');
@@ -358,6 +362,8 @@ try {
   }
   await magpieToggle.click();
   await magpieChip.waitFor({ state: 'detached' });
+  quotaGroups = [geminiGroup];
+  await model.evaluate(element => { element.textContent = 'Gemini 4 Hydrogen (High)'; });
   assert.equal(prefs.magpieQuota, false);
 
   // Accounts section (#229): default OFF with zero /api/accounts calls and official Chinese Google policy links; explicit On enables collect/switch/remove

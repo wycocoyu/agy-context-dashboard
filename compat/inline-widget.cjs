@@ -2682,7 +2682,7 @@ module.exports = function installAgPulseInlineWidget() {
     const html=view.arcValue===null?'<span class="dim">—</span>':`<strong>${ringPct(quotaRatio(view.arcValue))}</strong>`;
     if(label._markup!==html){label._markup=html;setMarkup(label,html);}
     const modeWord=quotaBarMode==='used'?t('quotaBarUsed'):t('remaining');
-    const tips=[t('magpieQuota'),selected?.provider,selected?.plan];
+    const tips=[t('magpieQuota'),selected?.label,selected?.plan];
     for(const [key,window] of Object.entries(selected?.windows||{})){
       const value=quotaRatio(language.quotaRemaining(window));
       const name=key==='5h'?'5h':t('weekShort');
