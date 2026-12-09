@@ -6,6 +6,7 @@ const CLI_GATEWAY = 'http://127.0.0.1:3436';
 const WINDOW_KEYS = new Map([['7 days', 'weekly'], ['Total credits', 'credits']]);
 const PROVIDER_ID = /^[a-z][a-z0-9-]{0,31}$/;
 const PLAN_LABEL = /^[a-z][a-z0-9]*(?:[ _.-][a-z0-9]+){0,3}$/i;
+const UNIT_LABEL = /^[a-z][a-z0-9 _-]{0,15}$/i;
 const LABEL_SEPARATOR = '\u00b7';
 const EFFORT_SUFFIX = /\s*\([^()]{1,24}\)$/;
 const EFFORT_TAIL = /^ [a-z0-9][a-z0-9 ._-]{0,23}$/i;
@@ -57,13 +58,21 @@ function projectQuotas(payload) {
       for (const window of entry.windows) {
         const windowKey = WINDOW_KEYS.get(window?.name);
         if (!windowKey) continue;
-        const { remaining, resetsAt } = window;
+        const { remaining, resetsAt, amount, limit, unit } = window;
         const reset = typeof resetsAt === 'string' ? Date.parse(resetsAt) : NaN;
         const available = typeof remaining === 'number' && remaining >= 0 && remaining <= 100;
+        // The gateway reports the spent amount against the pool limit, so what
+        // is left is the difference. Anything that is not a plain credit count
+        // stays out of the UI.
+        const credits = typeof amount === 'number' && Number.isFinite(amount) && amount >= 0
+          && typeof limit === 'number' && Number.isFinite(limit) && limit > 0 && amount <= limit
+          && typeof unit === 'string' && UNIT_LABEL.test(unit)
+          ? { left: limit - amount, limit, unit } : null;
         windows[windowKey] = Object.hasOwn(windows, windowKey) ? null : {
           available,
           remaining: available ? remaining / 100 : null,
           resetsAt: Number.isFinite(reset) ? new Date(reset).toISOString() : null,
+          credits,
         };
       }
     }

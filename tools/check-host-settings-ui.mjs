@@ -60,7 +60,7 @@ const magpieSnapshot = model => {
   if (prefs.magpieQuota !== true) return { status: 'off' };
   magpieReads++;
   if (model.includes('· Qoder')) return { status: 'ready', provider: 'qoder', label: 'Qoder', plan: 'personal_ultra',
-    windows: { credits: { available: true, remaining: 0.458, resetsAt: '2099-01-01T00:00:00Z' } } };
+    windows: { credits: { available: true, remaining: 0.458, resetsAt: '2099-01-01T00:00:00Z', credits: { left: 9430, limit: 20500, unit: 'credits' } } } };
   if (!model.includes('· ChatGPT')) return { status: 'ready' };
   return { status: 'ready', provider: 'codex', label: 'ChatGPT', plan: 'plus',
     windows: { weekly: { available: true, remaining: 0.72, resetsAt: '2099-01-01T00:00:00Z' } } };
@@ -335,6 +335,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#ag-pulse-status-bar')?.shadowRoot?.getElementById('magpie-text')?.textContent === '46%');
   assert.ok((await magpieChip.getAttribute('title')).includes('Qoder · personal_ultra'));
   assert.ok((await magpieChip.getAttribute('title')).includes('Credits'));
+  assert.ok((await magpieChip.getAttribute('title')).includes('9,430 / 20,500 credits'));
   await magpieChip.hover();
   const magpieCard = bar.locator('#magpie-card');
   await magpieCard.waitFor({ state: 'visible' });
@@ -342,11 +343,12 @@ try {
   assert.equal(await magpieCard.locator('#magpie-card-plan').innerText(), 'Qoder · personal_ultra');
   assert.ok((await magpieCard.innerText()).includes('Credits'));
   assert.ok((await magpieCard.innerText()).includes('46%'));
+  assert.ok((await magpieCard.innerText()).includes('9,430 / 20,500 credits'));
   const magpieRow = magpieCard.locator('.magpie-row');
   assert.equal(await magpieRow.evaluate(element => getComputedStyle(element).whiteSpace), 'nowrap');
   const rowBox = await magpieRow.boundingBox();
   assert.ok(rowBox && rowBox.height <= 20, `magpie card row must stay on one line (height ${rowBox?.height})`);
-  assert.equal(await magpieCard.locator('.quota-meta').evaluate(element => element.scrollWidth <= element.clientWidth), true, 'reset time must not be truncated');
+  assert.equal(await magpieCard.locator('.quota-meta').evaluateAll(elements => elements.every(element => element.scrollWidth <= element.clientWidth)), true, 'card meta text must not be truncated');
   await page.mouse.move(2, 2);
   await magpieCard.waitFor({ state: 'hidden' });
   assert.equal(await magpieChip.getAttribute('aria-expanded'), 'false');

@@ -1477,7 +1477,7 @@ module.exports = function installAgPulseInlineWidget() {
     if(!cardName)return;
     const button=root.querySelector(cardName==='live'?'#live-sessions-chip':`[data-card="${cardName}"]`),card=$(cardIdFor(cardName)),rect=button.getBoundingClientRect();
     const bounds=paneBounds(),availW=Math.max(0,bounds.right-bounds.left);
-    const maxW=cardName==='live'?468:cardName==='context'?392:cardName==='magpie'?360:312;
+    const maxW=cardName==='live'?468:cardName==='context'?392:cardName==='magpie'?392:312;
     const width=Math.min(maxW,availW-24);style(card,'width',`${width}px`);
     const roomAbove=rect.top-21,roomBelow=window.innerHeight-rect.bottom-21;
     style(card,'overflow-y','auto');
@@ -2698,13 +2698,15 @@ module.exports = function installAgPulseInlineWidget() {
     const modeWord=quotaBarMode==='used'?t('quotaBarUsed'):t('remaining');
     const windowName=key=>key==='5h'?'5h':key==='credits'?t('creditsLabel'):t('weekShort');
     const resetText=window=>window.resetsAt?`${t('resetTime')} ${language.resetDate(window.resetsAt)}`:'';
+    const creditsText=window=>window.credits?`${count(window.credits.left)} / ${count(window.credits.limit)} ${window.credits.unit}`:'';
     const tips=[t('magpieQuota'),selected?.label,selected?.plan];
     const rows=[];
     for(const [key,window] of Object.entries(selected?.windows||{})){
       const value=quotaRatio(language.quotaRemaining(window));
-      const reset=resetText(window);
-      tips.push(`${windowName(key)} ${modeWord} ${value===null?'—':ringPct(value)}${reset?` · ${reset}`:''}`);
-      rows.push(`<section class="quota-section"><div class="quota-row-top magpie-row"><span class="quota-name">${windowName(key)} ${modeWord}</span>${reset?`<span class="quota-meta">${reset}</span>`:''}<strong>${value===null?'—':ringPct(value)}</strong></div></section>`);
+      const reset=resetText(window),credits=creditsText(window);
+      tips.push(`${windowName(key)} ${modeWord} ${value===null?'—':ringPct(value)}${credits?` · ${credits}`:''}${reset?` · ${reset}`:''}`);
+      const compactReset=window.resetsAt?timer(window.resetsAt):'';
+      rows.push(`<section class="quota-section"><div class="quota-row-top magpie-row"><span class="quota-name">${windowName(key)} ${modeWord}</span>${credits?`<span class="quota-meta">${credits}</span>`:''}${compactReset?`<span class="quota-meta">${compactReset}</span>`:''}<strong>${value===null?'—':ringPct(value)}</strong></div></section>`);
     }
     const unknown=view.arcValue===null?t(selected?.error?'magpieQuotaError':'quotaRingUnknown'):'';
     if(unknown)tips.push(unknown);
