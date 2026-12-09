@@ -3,11 +3,12 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 const CLI_GATEWAY = 'http://127.0.0.1:3436';
-const WINDOW_KEYS = new Map([['7 days', 'weekly']]);
+const WINDOW_KEYS = new Map([['7 days', 'weekly'], ['Total credits', 'credits']]);
 const PROVIDER_ID = /^[a-z][a-z0-9-]{0,31}$/;
 const PLAN_LABEL = /^[a-z][a-z0-9]*(?:[ _.-][a-z0-9]+){0,3}$/i;
 const LABEL_SEPARATOR = '\u00b7';
 const EFFORT_SUFFIX = /\s*\([^()]{1,24}\)$/;
+const EFFORT_TAIL = /^ [a-z0-9][a-z0-9 ._-]{0,23}$/i;
 
 function localGateway(value) {
   if (typeof value !== 'string') return null;
@@ -43,7 +44,10 @@ function projectQuotas(payload) {
     if (typeof provider !== 'string' || !PROVIDER_ID.test(provider)) continue;
     const name = typeof entry.name === 'string' ? entry.name.trim() : '';
     const key = name.toLowerCase();
-    if (name) names.set(key, new Set([...(names.get(key) ?? []), provider]));
+    if (name) {
+      const known = names.get(key);
+      names.set(key, { name: known?.name ?? name, ids: new Set([...(known?.ids ?? []), provider]) });
+    }
     if (providers.has(provider)) {
       providers.set(provider, null);
       continue;
@@ -78,19 +82,33 @@ function providerLabel(composerModel) {
   const index = composerModel.lastIndexOf(LABEL_SEPARATOR);
   if (index < 0) return null;
   const label = composerModel.slice(index + 1).replace(EFFORT_SUFFIX, '').trim();
-  return label && label.length <= 40 ? label : null;
+  return label && label.length <= 64 ? label : null;
+}
+
+// The effort may also follow the name without parentheses ("· Qoder Max"), so
+// the suffix is matched by prefix. Names that disagree on the provider stay
+// unknown.
+function matchProvider(names, suffix) {
+  const key = suffix.toLowerCase();
+  const matched = [...names].filter(([name]) =>
+    key === name || (key.startsWith(name) && EFFORT_TAIL.test(key.slice(name.length))));
+  const ids = new Set(matched.flatMap(([, entry]) => [...entry.ids]));
+  if (ids.size !== 1) return null;
+  const [provider] = ids;
+  const [, { name: label }] = matched.reduce((longest, candidate) =>
+    (candidate[0].length > longest[0].length ? candidate : longest));
+  return { provider, label };
 }
 
 function modelQuota({ providers, names }, composerModel, now) {
-  const label = providerLabel(composerModel);
-  const ids = label ? names.get(label.toLowerCase()) : null;
-  if (!ids || ids.size !== 1) return {};
-  const [provider] = ids;
-  const account = providers.get(provider);
-  if (!account) return { provider, label };
+  const suffix = providerLabel(composerModel);
+  const match = suffix ? matchProvider(names, suffix) : null;
+  if (!match) return {};
+  const account = providers.get(match.provider);
+  if (!account) return match;
   const windows = Object.fromEntries(Object.entries(account.windows).filter(([, window]) =>
     window && (!window.resetsAt || Date.parse(window.resetsAt) > now)));
-  return { provider, label, plan: account.plan, error: account.error, windows };
+  return { ...match, plan: account.plan, error: account.error, windows };
 }
 
 export function createMagpieQuotaReader({ home = homedir(), fetchImpl = fetch, now = Date.now } = {}) {

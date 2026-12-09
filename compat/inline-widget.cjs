@@ -2676,7 +2676,11 @@ module.exports = function installAgPulseInlineWidget() {
       root.querySelector('[data-card=quota]').after(chip);
     }
     const selected=magpieComposerModel===currentComposerModel()?magpie:null;
-    const view=language.quotaRingView(selected,'both');
+    // Magpie windows are not limited to the host's 5h/weekly pair, so paint the
+    // first window that still has a percentage and reuse the shared ring view
+    // for its level.
+    const shown=['5h','weekly','credits'].map(key=>selected?.windows?.[key]).find(window=>language.quotaRemaining(window)!==null)??null;
+    const view=language.quotaRingView({windows:{weekly:shown}},'both');
     paintQuotaArc(chip,$('magpie-ring-arc'),view.arcValue,view.level,view.dot);
     const label=$('magpie-text');
     const html=view.arcValue===null?'<span class="dim">—</span>':`<strong>${ringPct(quotaRatio(view.arcValue))}</strong>`;
@@ -2685,7 +2689,7 @@ module.exports = function installAgPulseInlineWidget() {
     const tips=[t('magpieQuota'),selected?.label,selected?.plan];
     for(const [key,window] of Object.entries(selected?.windows||{})){
       const value=quotaRatio(language.quotaRemaining(window));
-      const name=key==='5h'?'5h':t('weekShort');
+      const name=key==='5h'?'5h':key==='credits'?t('creditsLabel'):t('weekShort');
       const reset=window.resetsAt?` · ${t('resetTime')} ${language.resetDate(window.resetsAt)}`:'';
       tips.push(`${name} ${modeWord} ${value===null?'—':ringPct(value)}${reset}`);
     }

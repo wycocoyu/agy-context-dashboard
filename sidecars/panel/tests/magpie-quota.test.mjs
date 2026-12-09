@@ -16,7 +16,13 @@ const codex = {
 };
 const qoder = {
   provider: 'qoder', name: 'Qoder', kind: 'subscription', plan: 'personal_ultra', last: true,
-  windows: [{ name: 'Credits', remaining: 72 }, { name: 'SOTA Exclusive Credits', remaining: 0 }],
+  windows: [{ name: 'Total credits', used: 54, remaining: 46, resetsAt: '2027-01-01T16:00:00Z' },
+    { name: 'Credits', used: 55.55, remaining: 44.45, resetsAt: '2027-01-01T16:00:00Z' },
+    { name: 'SOTA Exclusive Credits', used: 100, remaining: 0 }],
+};
+const qoderQuota = {
+  status: 'ready', provider: 'qoder', label: 'Qoder', plan: 'personal_ultra', error: false,
+  windows: { credits: { available: true, remaining: 0.46, resetsAt: '2027-01-01T16:00:00.000Z' } },
 };
 const ready = { status: 'ready' };
 
@@ -73,12 +79,12 @@ test('persisted opt-in alone enables one cached, concurrent-safe loopback GET', 
 test('the provider comes from the label the host shows, never from gateway recency', async t => {
   const { read } = await fixture(t);
   for (const model of ['', 'Gemini 4 Hydrogen (High)', 'GPT-OSS 120B (Medium)', 'sonus-then-m4 · routing group (Max)',
-    'magpie/codex/direct-model', 'codex/direct-model']) {
+    'magpie/codex/direct-model', 'codex/direct-model', 'MiniMax-M4 · QoderMax']) {
     assert.deepEqual(await read({ enabled: true, composerModel: model }), ready, model);
   }
-  assert.deepEqual(await read({ enabled: true, composerModel: 'Step-5 · Qoder' }), {
-    status: 'ready', provider: 'qoder', label: 'Qoder', plan: 'personal_ultra', error: false, windows: {},
-  });
+  for (const model of ['Step-5 · Qoder', 'Ultimate · Qoder (High)', 'MiniMax-M4 · Qoder Max']) {
+    assert.deepEqual(await read({ enabled: true, composerModel: model }), qoderQuota, model);
+  }
   assert.deepEqual((await read({ enabled: true, composerModel: 'gpt-6.2-astra · chatgpt' })).windows,
     { weekly: { available: true, remaining: 0.72, resetsAt } });
 });
@@ -88,6 +94,8 @@ test('several accounts or a name shared by two providers never supply a percenta
   assert.deepEqual(await multiple.read({ enabled: true, composerModel: chatgptModel }), { status: 'ready', provider: 'codex', label: 'ChatGPT' });
   const collision = await fixture(t, { entries: [codex, { ...codex, provider: 'codex-mirror', name: 'ChatGPT' }] });
   assert.deepEqual(await collision.read({ enabled: true, composerModel: chatgptModel }), ready);
+  const prefixed = await fixture(t, { entries: [qoder, { ...qoder, provider: 'qoder-max', name: 'Qoder Max' }] });
+  assert.deepEqual(await prefixed.read({ enabled: true, composerModel: 'MiniMax-M4 · Qoder Max' }), ready);
 });
 
 test('only a verified window name, an unexpired reset and a healthy account supply a percentage', async t => {
@@ -102,6 +110,8 @@ test('only a verified window name, an unexpired reset and a healthy account supp
   assert.deepEqual((await duplicated.read({ enabled: true, composerModel: chatgptModel })).windows, {});
   const outOfRange = await fixture(t, { entries: [{ ...codex, windows: [{ name: '7 days', remaining: 7200, resetsAt }] }] });
   assert.equal((await outOfRange.read({ enabled: true, composerModel: chatgptModel })).windows.weekly.remaining, null);
+  const creditsOutOfRange = await fixture(t, { entries: [{ ...qoder, windows: [{ name: 'Total credits', remaining: 4580, resetsAt: '2027-01-01T16:00:00Z' }] }] });
+  assert.equal((await creditsOutOfRange.read({ enabled: true, composerModel: 'MiniMax-M4 · Qoder Max' })).windows.credits.remaining, null);
 });
 
 test('plan labels stay generic and never echo an account identifier', async t => {

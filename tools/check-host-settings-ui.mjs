@@ -59,6 +59,8 @@ let quotaGroups = [geminiGroup];
 const magpieSnapshot = model => {
   if (prefs.magpieQuota !== true) return { status: 'off' };
   magpieReads++;
+  if (model.includes('· Qoder')) return { status: 'ready', provider: 'qoder', label: 'Qoder', plan: 'personal_ultra',
+    windows: { credits: { available: true, remaining: 0.458, resetsAt: '2099-01-01T00:00:00Z' } } };
   if (!model.includes('· ChatGPT')) return { status: 'ready' };
   return { status: 'ready', provider: 'codex', label: 'ChatGPT', plan: 'plus',
     windows: { weekly: { available: true, remaining: 0.72, resetsAt: '2099-01-01T00:00:00Z' } } };
@@ -329,6 +331,10 @@ try {
   await model.evaluate(element => { element.textContent = 'sonus-then-m4 · routing group (Max)'; });
   assert.equal(await magpieChip.innerText(), '—');
   assert.equal(await magpieChip.locator('.ring-arc').getAttribute('stroke-dasharray'), '2 3');
+  await model.evaluate(element => { element.textContent = 'MiniMax-M4 · Qoder Max'; });
+  await page.waitForFunction(() => document.querySelector('#ag-pulse-status-bar')?.shadowRoot?.getElementById('magpie-text')?.textContent === '46%');
+  assert.ok((await magpieChip.getAttribute('title')).includes('Qoder · personal_ultra'));
+  assert.ok((await magpieChip.getAttribute('title')).includes('Credits'));
   await model.evaluate(element => { element.textContent = 'GPT-6.2-Sol · ChatGPT (Medium)'; });
   await page.waitForFunction(() => document.querySelector('#ag-pulse-status-bar')?.shadowRoot?.getElementById('magpie-text')?.textContent === '72%');
   const narrow = await page.evaluate(async () => {
