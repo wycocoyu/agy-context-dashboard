@@ -18,9 +18,12 @@ test('sidebar widget exposes AGY 2.39 customize-menu selectors alongside legacy 
   assert.equal(source.includes('customize-group-by'), true);
   assert.equal(source.includes('group-by-option-project'), true);
   assert.equal(source.includes('customize-archived-only'), true);
+  assert.equal(source.includes('agy-enhancement-toggle-button'), true);
   const api = mountSidebarWidget({ __unitTestOnly: true });
   assert.equal(typeof api.assignRequirements, 'function');
   assert.equal(typeof api.buildVirtualItemsForDims, 'function');
+  assert.equal(api.shouldUseCustomGrouping({ prefs: { sidebarEnabled: false, groupByDimensions: ['status', 'requirement'] }, detectedNativeDim: 'status' }), false);
+  assert.equal(api.shouldUseCustomGrouping({ prefs: { sidebarEnabled: true, groupByDimensions: ['status', 'requirement'] }, detectedNativeDim: 'status' }), true);
 });
 
 test('sidebar preferences persist explicit topics and chunked inbox state atomically', async () => {
@@ -36,6 +39,9 @@ test('sidebar preferences persist explicit topics and chunked inbox state atomic
     assert.deepEqual(saved.groupByDimensions, ['status', 'requirement']);
     assert.equal(saved.explicitTopicsOnly, true);
     assert.equal(saved.requirementOverrides['c-1'].key, 'TOPIC:侧边栏融合');
+    assert.equal(saved.sidebarEnabled, true);
+    assert.equal((await store.set({ sidebarEnabled: false })).sidebarEnabled, false);
+    assert.equal((await store.set({ sidebarEnabled: true })).sidebarEnabled, true);
 
     const settle = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`c-${i}`, { atMs: 1700000000000 + i, updatedMs: 1700000000000 + i }]));
     const patched = await store.patchInboxState({ settle, followUp: { 'c-1': 1700000001000 } });

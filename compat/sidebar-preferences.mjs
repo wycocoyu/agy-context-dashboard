@@ -14,6 +14,7 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   groupByDimensions: null,
   collapsedGroupKeys: [],
   showArchived: false,
+  sidebarEnabled: true,
   inboxEnabled: true,
   inboxEnabledAtMs: 0,
   inboxAutoRetireHours: 24,
@@ -85,6 +86,9 @@ export function normalizePreferences(raw = {}, fallback = DEFAULT_PREFERENCES) {
   const showArchived = typeof raw.showArchived === 'boolean'
     ? raw.showArchived
     : Boolean(base.showArchived);
+  const sidebarEnabled = typeof raw.sidebarEnabled === 'boolean'
+    ? raw.sidebarEnabled
+    : (typeof base.sidebarEnabled === 'boolean' ? base.sidebarEnabled : DEFAULT_PREFERENCES.sidebarEnabled);
   const inboxEnabled = typeof raw.inboxEnabled === 'boolean'
     ? raw.inboxEnabled
     : (typeof base.inboxEnabled === 'boolean' ? base.inboxEnabled : DEFAULT_PREFERENCES.inboxEnabled);
@@ -153,6 +157,7 @@ export function normalizePreferences(raw = {}, fallback = DEFAULT_PREFERENCES) {
     groupByDimensions,
     collapsedGroupKeys,
     showArchived,
+    sidebarEnabled,
     inboxEnabled,
     inboxEnabledAtMs,
     inboxAutoRetireHours,

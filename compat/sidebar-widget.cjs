@@ -1482,6 +1482,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
   }
 
   function shouldUseCustomGrouping({ prefs, detectedNativeDim }) {
+    if (prefs?.sidebarEnabled === false) return false;
     const dims = getEffectiveDimsFromState(prefs, detectedNativeDim);
     if (dims.length === 0) return false;
     if (dims.length === 1 && dims[0] !== 'requirement') {
@@ -1768,6 +1769,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
   const INBOX_TOAST_ID = 'agy-inbox-toast';
   const REVEAL_BTN_ID = 'agy-reveal-sidebar-btn';
   const VIEW_TOGGLE_BTN_ID = 'agy-view-toggle-btn';
+  const ENHANCEMENT_TOGGLE_BTN_ID = 'agy-enhancement-toggle-btn';
   const REVEAL_FLASH_CLASS = 'agy-reveal-flash';
 
   const getI18n = lang => {
@@ -1816,6 +1818,10 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       viewTopics: raw.viewTopics || '话题',
       switchToTopics: raw.switchToTopics || '切换到话题视图',
       switchToInbox: raw.switchToInbox || '切换到收件箱视图',
+      enhancementEnabled: raw.enhancementEnabled || '增强',
+      enhancementNative: raw.enhancementNative || '原生',
+      switchToNative: raw.switchToNative || '关闭侧边栏增强，切换为原生视图',
+      switchToEnhanced: raw.switchToEnhanced || '开启侧边栏增强分组与收件箱',
       revealTooltip: raw.revealTooltip || '在左侧边栏定位当前会话',
       revealLocated: raw.revealLocated || '已定位：',
       revealPinned: raw.revealPinned || '当前会话位于顶部 Pinned 置顶区',
@@ -2245,6 +2251,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       groupByDimensions: null,
       collapsedGroupKeys: [],
       showArchived: false,
+      sidebarEnabled: true,
       inboxEnabled: true,
       inboxEnabledAtMs: 0,
       inboxAutoRetireHours: 24,
@@ -2692,7 +2699,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
   function syncRowInboxControls() {
     const enabled = shouldRenderCustomGrouping() && state.prefs.inboxEnabled !== false && !state.prefs.showArchived;
     const dims = getEffectiveDims();
-    const showTopicPills = !dims.includes('requirement') && !state.prefs.showArchived;
+    const showTopicPills = state.prefs.sidebarEnabled !== false && !dims.includes('requirement') && !state.prefs.showArchived;
     if (!enabled && !showTopicPills) {
       for (const n of document.querySelectorAll('.agy-inbox-controls, .agy-inbox-badge, .agy-topic-pill')) n.remove();
       closeSnoozePopover();
@@ -2892,7 +2899,29 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     });
   }
 
+  function cleanupInjectedMenuState() {
+    document.getElementById(MENU_INBOX_TOGGLE_ID)?.remove();
+    document.getElementById(MENU_INBOX_RETIRE_ID)?.remove();
+    document.getElementById(MENU_OPT_ID)?.remove();
+    for (const wrap of document.querySelectorAll('[data-agy-req-groupby]')) {
+      wrap.removeAttribute('data-agy-req-groupby');
+      wrap.querySelector('span.ml-auto')?.removeAttribute('data-agy-req-label');
+    }
+    for (const radio of document.querySelectorAll('[data-agy-checked], [data-agy-order]')) {
+      radio.removeAttribute('data-agy-checked');
+      radio.removeAttribute('data-agy-order');
+    }
+    for (const box of document.querySelectorAll(`.${MANAGED_GROUP_CLASS}`)) {
+      box.classList.remove(MANAGED_GROUP_CLASS);
+    }
+  }
+
   function syncInboxDisplayMenu(t) {
+    if (state.prefs.sidebarEnabled === false) {
+      document.getElementById(MENU_INBOX_TOGGLE_ID)?.remove();
+      document.getElementById(MENU_INBOX_RETIRE_ID)?.remove();
+      return;
+    }
     const archivedItem = document.querySelector('[data-testid="view-option-archived"], [data-testid="customize-archived-only"]');
     const archivedRow = archivedItem?.closest('[role="menuitemcheckbox"], [role="menuitem"]');
     const menuBox = archivedRow?.parentElement;
@@ -2943,6 +2972,9 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     const seq = state.prefsSeq;
     state.prefs = { ...state.prefs, ...patch };
     syncOfficialMenus();
+    syncEnhancementToggleButton();
+    syncViewToggleButton();
+    syncRevealButton();
     requestReactRefresh();
     requestAnimationFrame(() => syncRowInboxControls());
     try {
@@ -2950,6 +2982,9 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       if (state.prefsSeq === seq && saved && typeof saved === 'object' && !saved.offline) {
         state.prefs = { ...state.prefs, ...saved };
         syncOfficialMenus();
+        syncEnhancementToggleButton();
+        syncViewToggleButton();
+        syncRevealButton();
         requestReactRefresh();
         requestAnimationFrame(() => syncRowInboxControls());
       }
@@ -2966,6 +3001,10 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
   function syncOfficialMenus() {
     refreshDetectedNativeDim();
     const t = getI18n(state.prefs.language);
+    if (state.prefs.sidebarEnabled === false) {
+      cleanupInjectedMenuState();
+      return;
+    }
     syncInboxDisplayMenu(t);
     const dims = getEffectiveDims();
     const customActive = shouldRenderCustomGrouping();
@@ -3722,6 +3761,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       return;
     }
 
+    if (state.prefs.sidebarEnabled === false) return;
     const radio = targetEl?.closest?.('[role="menuitemradio"]');
     if (!radio) return;
     const groupBox = radio.parentElement;
@@ -3989,10 +4029,54 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
 
   const REVEAL_BTN_CLASS = 'agy-button inline-flex items-center justify-center font-medium transition-colors select-none outline-none cursor-pointer h-7 px-2 shrink-0 rounded-lg bg-transparent text-secondary-foreground hover:text-foreground hover:bg-secondary focus-visible:text-foreground focus-visible:bg-secondary text-xs';
 
+  function syncEnhancementToggleButton() {
+    const host = document.querySelector('.agy-layout-vars');
+    const existing = document.getElementById(ENHANCEMENT_TOGGLE_BTN_ID);
+    if (!host) {
+      existing?.remove();
+      return;
+    }
+    const t = getI18n(state.prefs.language);
+    const enabled = state.prefs.sidebarEnabled !== false;
+    const labelText = enabled ? t.enhancementEnabled : t.enhancementNative;
+    const tooltip = enabled ? t.switchToNative : t.switchToEnhanced;
+    if (existing) {
+      if (existing.className !== REVEAL_BTN_CLASS) existing.className = REVEAL_BTN_CLASS;
+      existing.setAttribute('aria-label', tooltip);
+      existing.setAttribute('title', tooltip);
+      existing.setAttribute('data-agy-enhancement-mode', enabled ? 'enhanced' : 'native');
+      const labelNode = existing.querySelector('[data-agy-enhancement-label]');
+      if (labelNode && labelNode.textContent !== labelText) labelNode.textContent = labelText;
+      if (existing.parentElement !== host) host.insertBefore(existing, host.firstChild);
+      return;
+    }
+    const btn = el('button', REVEAL_BTN_CLASS);
+    btn.id = ENHANCEMENT_TOGGLE_BTN_ID;
+    btn.type = 'button';
+    btn.style.webkitAppRegion = 'no-drag';
+    btn.setAttribute('data-testid', 'agy-enhancement-toggle-button');
+    btn.setAttribute('data-agy-enhancement-mode', enabled ? 'enhanced' : 'native');
+    btn.setAttribute('aria-label', tooltip);
+    btn.setAttribute('title', tooltip);
+    const labelSpan = el('span', '', labelText);
+    labelSpan.setAttribute('data-agy-enhancement-label', 'true');
+    btn.appendChild(labelSpan);
+    for (const evName of ['pointerdown', 'mousedown']) {
+      btn.addEventListener(evName, ev => ev.stopPropagation());
+    }
+    btn.addEventListener('click', ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      closeSnoozePopover();
+      void updatePrefs({ sidebarEnabled: state.prefs.sidebarEnabled === false });
+    });
+    host.insertBefore(btn, host.firstChild);
+  }
+
   function syncViewToggleButton() {
     const host = document.querySelector('.agy-layout-vars');
     const existing = document.getElementById(VIEW_TOGGLE_BTN_ID);
-    if (!host) {
+    if (!host || state.prefs.sidebarEnabled === false) {
       existing?.remove();
       return;
     }
@@ -4043,7 +4127,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     const activeId = currentChatId();
     const existing = document.getElementById(REVEAL_BTN_ID);
     const host = document.querySelector('.agy-layout-vars');
-    if (!activeId || !host) {
+    if (!activeId || !host || state.prefs.sidebarEnabled === false) {
       existing?.remove();
       return;
     }
@@ -4095,6 +4179,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
       ensureNativeListPatched();
       syncOfficialMenus();
       syncRowInboxControls();
+      syncEnhancementToggleButton();
       syncViewToggleButton();
       syncRevealButton();
     });
@@ -4105,6 +4190,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     requestReactRefresh();
     requestAnimationFrame(() => {
       syncRowInboxControls();
+      syncEnhancementToggleButton();
       syncViewToggleButton();
       syncRevealButton();
     });
@@ -4123,6 +4209,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
   ensureNativeListPatched();
   syncOfficialMenus();
   syncRowInboxControls();
+  syncEnhancementToggleButton();
   syncViewToggleButton();
   syncRevealButton();
   void pollTree(true);
@@ -4141,6 +4228,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     delete window.__agyProjectSidebarReveal;
     document.getElementById(REVEAL_BTN_ID)?.remove();
     document.getElementById(VIEW_TOGGLE_BTN_ID)?.remove();
+    document.getElementById(ENHANCEMENT_TOGGLE_BTN_ID)?.remove();
     document.getElementById(MENU_OPT_ID)?.remove();
     document.getElementById(MENU_INBOX_TOGGLE_ID)?.remove();
     document.getElementById(MENU_INBOX_RETIRE_ID)?.remove();
