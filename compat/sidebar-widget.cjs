@@ -3399,9 +3399,12 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
         );
       }
 
+      const nativeHeaderActions = (item.headerActions || item.trailingActions)
+        ? h('span', { className: 'agy-native-header-actions ml-1 mr-1 shrink-0 inline-flex items-center', onClick: ev => ev.stopPropagation() }, item.headerActions, item.trailingActions)
+        : null;
       return h(
         'div',
-        { className: 'relative w-full group/header agy-group-header' },
+        { className: `relative w-full group/header agy-group-header${nativeHeaderActions ? ' flex items-center' : ''}` },
         h(
           'button',
           {
@@ -3413,7 +3416,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
               ev.stopPropagation();
               toggleCollapseGroup(item._agyToggleKey);
             },
-            className: `agy-native-req-btn ${item.isCollapsed ? 'is-collapsed ' : ''}flex items-center pr-2.5 py-1.5 rounded-lg select-none cursor-pointer w-full border-none outline-none text-left text-muted-foreground hover:bg-muted hover:text-secondary-foreground ${bgCls}`,
+            className: `agy-native-req-btn ${item.isCollapsed ? 'is-collapsed ' : ''}flex items-center pr-2.5 py-1.5 rounded-lg select-none cursor-pointer ${nativeHeaderActions ? 'flex-1 min-w-0' : 'w-full'} border-none outline-none text-left text-muted-foreground hover:bg-muted hover:text-secondary-foreground ${bgCls}`,
           },
           h(
             'span',
@@ -3424,6 +3427,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
           ),
           rightEl,
         ),
+        nativeHeaderActions,
         markReadBtn,
       );
     }
@@ -3452,9 +3456,12 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
               h('span', null, String(item.count ?? '')),
             )
           : h('span', { className: 'agy-header-right-meta ml-2 shrink-0 text-xs opacity-60 tabular-nums' }, String(item.count ?? '')));
+    const nativeHeaderActions = (item.headerActions || item.trailingActions)
+      ? h('span', { className: 'agy-native-header-actions ml-1 mr-1 shrink-0 inline-flex items-center', onClick: ev => ev.stopPropagation() }, item.headerActions, item.trailingActions)
+      : null;
     return h(
       'div',
-      { className: 'relative w-full group/header agy-group-header' },
+      { className: `relative w-full group/header agy-group-header${nativeHeaderActions ? ' flex items-center' : ''}` },
       h(
         'button',
         {
@@ -3469,7 +3476,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
             ev.stopPropagation();
             toggleCollapseGroup(item._agyToggleKey);
           },
-          className: `agy-native-hdr-btn ${item.isCollapsed ? 'is-collapsed ' : ''}flex items-center pr-2.5 py-1.5 rounded-lg select-none cursor-pointer w-full border-none outline-none text-left text-muted-foreground hover:bg-muted hover:text-secondary-foreground ${bgCls}`,
+          className: `agy-native-hdr-btn ${item.isCollapsed ? 'is-collapsed ' : ''}flex items-center pr-2.5 py-1.5 rounded-lg select-none cursor-pointer ${nativeHeaderActions ? 'flex-1 min-w-0' : 'w-full'} border-none outline-none text-left text-muted-foreground hover:bg-muted hover:text-secondary-foreground ${bgCls}`,
         },
         h(
           'span',
@@ -3484,6 +3491,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
         ),
         topRightEl,
       ),
+      nativeHeaderActions,
       markReadBtn,
     );
   }
@@ -3559,6 +3567,21 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
         outScopedById,
         t,
       });
+      const nativeActionsItem = (mainHdr?.headerActions && mainHdr)
+        || postMainItems.find(it => it?.type === 'section-header' && it.headerActions);
+      const nativeHeaderActions = nativeActionsItem?.headerActions;
+      let nativeTrailingActions = null;
+      if (nativeActionsItem && typeof rawProps.customHeaderRenderer === 'function') {
+        try {
+          const nativeHeaderElement = rawProps.customHeaderRenderer(nativeActionsItem);
+          nativeTrailingActions = nativeHeaderElement?.props?.children?.props?.trailingActions || null;
+        } catch { /* Fall back to headerActions only if the host renderer shape changes. */ }
+      }
+      const firstCustomHeader = virtualItems.find(it => it?._agyKind === 'top-header' || it?._agyKind === 'req-header');
+      if ((nativeHeaderActions || nativeTrailingActions) && firstCustomHeader) {
+        firstCustomHeader.headerActions = nativeHeaderActions;
+        firstCustomHeader.trailingActions = nativeTrailingActions;
+      }
       if (!isHistory) {
         state.inboxMetaById = outMetaById;
         state.scopedById = outScopedById;
