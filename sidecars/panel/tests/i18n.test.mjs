@@ -136,3 +136,14 @@ test('status messages normalize legacy AG Pulse and Antigrative Dashboard names 
     }
   }
 });
+
+test('quota cycle remaining is the share of the 5h/weekly window still ahead and null when unknown or elapsed',()=>{
+  const language=create('en'),now=Date.parse('2026-10-06T08:00:00Z');
+  assert.equal(language.quotaCycleRemaining({resetAt:'2026-10-06T10:30:00Z'},'5h',now),0.5);
+  assert.equal(language.quotaCycleRemaining({resetAt:'2026-10-09T20:00:00Z'},'weekly',now),0.5);
+  assert.equal(language.quotaCycleRemaining({resetTime:'2026-10-06T08:30:00Z'},'5h',now),0.1);
+  assert.equal(language.quotaCycleRemaining({resetAt:'2026-10-07T08:00:00Z'},'5h',now),1);
+  assert.equal(language.quotaCycleRemaining({resetAt:'2026-10-06T07:59:00Z'},'5h',now),null);
+  assert.equal(language.quotaCycleRemaining({},'weekly',now),null);
+  assert.equal(language.quotaCycleRemaining(undefined,'5h',now),null);
+});

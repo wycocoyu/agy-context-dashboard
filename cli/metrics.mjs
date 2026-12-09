@@ -295,6 +295,16 @@ export function percentage(value) {
   return value === null ? '--' : `${Number(value.toFixed(1))}%`;
 }
 
+// Local clock time of the reset: HH:MM today, otherwise MM-DD HH:MM. Falls back to null when unknown or already elapsed.
+export function resetClock(quota, now = Date.now()) {
+  const at = quota.resetTime !== null ? quota.resetTime : quota.resetInSeconds !== null ? now + quota.resetInSeconds * 1000 : null;
+  if (at === null || !Number.isFinite(at) || at <= now) return null;
+  const date = new Date(at), pad = n => String(n).padStart(2, '0');
+  const clock = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const today = new Date(now);
+  return date.toDateString() === today.toDateString() ? clock : `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${clock}`;
+}
+
 export function countdown(quota, now = Date.now()) {
   // Absolute time prevents a replayed reset_in_seconds from looking fresh.
   const seconds = quota.resetTime !== null ? Math.max(0, (quota.resetTime - now) / 1000) : quota.resetInSeconds;

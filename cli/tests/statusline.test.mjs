@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalize, countdown, cleanText, quotaGroupForModel } from '../metrics.mjs';
+import { normalize, countdown, resetClock, cleanText, quotaGroupForModel } from '../metrics.mjs';
 import { render, displayWidth, truncate } from '../render.mjs';
 
 const script = fileURLToPath(new URL('../statusline.mjs', import.meta.url));
@@ -560,4 +560,26 @@ test('statusline accepts >256KB long-session payloads up to 4MB', () => {
   assert.ok(Buffer.byteLength(JSON.stringify(largePayload)) > 256 * 1024);
   const res = run(largePayload, ['--no-color', '--width', '80']);
   assert.equal(res.status, 0);
+});
+
+test('--reset-time exact shows the local clock time of the reset and defaults to the countdown', () => {
+  const now = new Date(2026, 9, 10, 8, 0).getTime();
+  const metrics = normalize({ quota: {
+    'gemini-5h': { remaining_fraction: 0.5, reset_time: new Date(2026, 9, 10, 11, 30).toISOString() },
+    'gemini-weekly': { remaining_fraction: 0.5, reset_time: new Date(2026, 9, 12, 9, 5).toISOString() },
+    'gemini-argon-wtu-weekly': { remaining_fraction: 0.5, reset_time: new Date(2026, 9, 9, 9, 5).toISOString() },
+  } });
+  assert.equal(resetClock(metrics.quotas[0], now), '11:30');
+  assert.equal(resetClock(metrics.quotas[1], now), '10-12 09:05');
+  assert.equal(resetClock(metrics.quotas[2], now), null);
+  assert.equal(resetClock(normalize({ quota: { x: { remaining_fraction: 1 } } }).quotas[0], now), null);
+  const exact = render(metrics, { color: false, width: 150, now, resetTime: 'exact' });
+  assert.match(exact, /↻ 11:30/); assert.match(exact, /↻ 10-12 09:05/); assert.doesNotMatch(exact, /↻ 3h30m/);
+  assert.match(render(metrics, { color: false, width: 150, now }), /↻ 3h30m/);
+});
+
+test('--reset-time validates its value', () => {
+  assert.equal(run(sample, ['--reset-time', 'exact', '--no-color']).status, 0);
+  assert.notEqual(run(sample, ['--reset-time', 'later']).status, 0);
+  assert.notEqual(run(sample, ['--reset-time']).status, 0);
 });

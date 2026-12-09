@@ -116,8 +116,19 @@ try{
  await page.evaluate(()=>{const old=document.querySelector('.rounded-composer'),replacement=old.cloneNode(true);replacement.querySelector('#ag-pulse-status-bar')?.remove();window.savedUsageDialog=document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('usage-dashboard');old.replaceWith(replacement);});
  await page.waitForFunction(()=>savedUsageDialog.isConnected&&savedUsageDialog.matches(':popover-open'));
  assert.equal(await page.locator('#usage-dashboard').evaluate(n=>n===savedUsageDialog&&n.open&&getComputedStyle(n).visibility==='visible'),true);
- const actionGeometry=await page.locator('#usage-dashboard .actions button').evaluateAll(buttons=>buttons.map(b=>{const r=b.getBoundingClientRect(),i=b.firstElementChild.getBoundingClientRect();return {id:b.id,width:r.width,height:r.height,y:r.y,iconWidth:i.width,iconHeight:i.height,offsetX:(i.left+i.width/2)-(r.left+r.width/2),offsetY:(i.top+i.height/2)-(r.top+r.height/2)};}));
- assert.equal(new Set(actionGeometry.map(b=>b.y)).size,1);for(const b of actionGeometry){assert.equal(b.width,32);assert.equal(b.height,32);assert.equal(b.iconHeight,16);if(b.id!=='locale')assert.equal(b.offsetX,0);assert.equal(b.offsetY,0);}
+ const actionGeometry=await page.locator('#usage-dashboard .actions button').evaluateAll(buttons=>buttons.map(b=>{const r=b.getBoundingClientRect(),i=b.firstElementChild.getBoundingClientRect(),children=[...b.children].map(c=>{const cr=c.getBoundingClientRect();return {left:cr.left,right:cr.right,width:cr.width,height:cr.height};});return {id:b.id,left:r.left,right:r.right,width:r.width,height:r.height,clientWidth:b.clientWidth,scrollWidth:b.scrollWidth,y:r.y,iconWidth:i.width,iconHeight:i.height,offsetX:(i.left+i.width/2)-(r.left+r.width/2),offsetY:(i.top+i.height/2)-(r.top+r.height/2),children};}));
+ assert.equal(new Set(actionGeometry.map(b=>Math.round(b.y))).size,1);
+ for(let idx=1;idx<actionGeometry.length;idx++)assert.ok(actionGeometry[idx].left>=actionGeometry[idx-1].right+6,'Header actions must not overlap: '+JSON.stringify(actionGeometry));
+ for(const b of actionGeometry){
+  assert.equal(Math.round(b.height),32);
+  if(b.id==='locale'){
+   assert.ok(b.width>32&&b.scrollWidth<=b.clientWidth+1,'Language picker must size to label without overflow: '+JSON.stringify(b));
+   assert.equal(b.children.length,2);
+   assert.ok(b.children[0].left>=b.left&&b.children[1].right<=b.right+0.5&&b.children[1].left>=b.children[0].right+4,'Language picker caption and chevron must stay inside button with gap: '+JSON.stringify(b));
+  }else{
+   assert.equal(b.width,32);assert.equal(b.iconHeight,16);assert.equal(b.offsetX,0);assert.equal(b.offsetY,0);
+  }
+ }
  // Manual refresh must queue behind an automatic poll, then force a fresh
  // request. An instant success must still leave a visible rotation.
  await page.evaluate(()=>{const original=agPulseHost.getMetrics;window.refreshCalls=[];window.holdAuto=true;agPulseHost.getMetrics=async input=>{refreshCalls.push({force:input.force,usageSync:input.usageSync});if(holdAuto&&!input.force){holdAuto=false;await new Promise(resolve=>window.releaseAuto=resolve);}return original(input);};});
@@ -182,7 +193,15 @@ try{
  await page.screenshot({path:join(repo,'.data/usage/fixture-warm-dark.png')});
  await page.evaluate(()=>{document.documentElement.style.removeProperty('--primary');document.documentElement.style.removeProperty('--background');});await page.waitForTimeout(300);
  await page.locator('#overview-tab').click();await page.locator('#year').click();assert.ok(await page.locator('#year-menu').evaluate(n=>n.getBoundingClientRect().right<=innerWidth));await page.waitForTimeout(180);await page.screenshot({path:join(repo,'.data/usage/fixture-year-light.png')});await page.keyboard.press('Escape');
- await page.setViewportSize({width:430,height:800});await page.waitForTimeout(500);assert.ok(await page.locator('#usage-dashboard').evaluate(n=>n.getBoundingClientRect().right<=innerWidth));await page.screenshot({path:join(repo,'.data/usage/fixture-narrow.png')});
+ await page.setViewportSize({width:430,height:800});await page.waitForTimeout(500);
+ const narrowHeader=await page.locator('#usage-dashboard').evaluate(n=>{
+  const dr=n.getBoundingClientRect(),bs=[...n.firstElementChild.shadowRoot.querySelectorAll('.actions button')].map(b=>{const r=b.getBoundingClientRect();return {id:b.id,left:r.left,right:r.right,top:r.top,width:r.width,height:r.height};});
+  return {dialogRight:dr.right,viewportRight:innerWidth,bs};
+ });
+ assert.ok(narrowHeader.dialogRight<=narrowHeader.viewportRight);
+ for(let idx=1;idx<narrowHeader.bs.length;idx++)assert.ok(narrowHeader.bs[idx].left>=narrowHeader.bs[idx-1].right+6,'Narrow header actions must not overlap: '+JSON.stringify(narrowHeader));
+ assert.ok(narrowHeader.bs.at(-1).right<=narrowHeader.dialogRight,'Narrow header actions must stay inside dialog: '+JSON.stringify(narrowHeader));
+ await page.screenshot({path:join(repo,'.data/usage/fixture-narrow.png')});
  assert.equal(await page.locator('#usage-intro').isVisible(),false,'Normal language/theme changes do not reset acknowledgment');
  await page.keyboard.press('Escape');assert.equal(await page.locator('#usage-dashboard').evaluate(n=>n.open),false);
  await page.waitForFunction(()=>document.getElementById('ag-pulse-status-bar')?.parentElement===document.querySelector('.rounded-composer .actions'));

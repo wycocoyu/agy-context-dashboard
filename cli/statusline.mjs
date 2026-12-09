@@ -15,6 +15,8 @@ Reads the official statusLine JSON from stdin. No network or transcript access.
   --details           Include capacity and current request token counts
   --hide-claude       Hide Claude (3p) quota row
   --show-model        Show active model name on top line (skipped with --details)
+  --reset-time countdown|exact
+                      Show quota resets as a countdown (default) or a local clock time
   --no-color          Disable ANSI (also honors NO_COLOR and TERM=dumb)
   --json              Print only normalized, whitelisted metrics
   --help              Show this help
@@ -28,6 +30,10 @@ function options(args) {
     else if (arg === '--language') {
       const value = args[++i];
       result.language = validateLanguage(value);
+    } else if (arg === '--reset-time') {
+      const value = args[++i];
+      if (value !== 'countdown' && value !== 'exact') throw new Error('Invalid option');
+      result.resetTime = value;
     } else if (arg === '--width') {
       const value = Number(args[++i]);
       if (!Number.isInteger(value) || value < 1 || value > 500) throw new Error('Invalid option');
@@ -88,6 +94,7 @@ try {
       language, width: opts.width || metrics.width, details: opts.details,
       hideClaude: Boolean(opts['hide-claude']),
       showModel: Boolean(opts['show-model']),
+      resetTime: opts.resetTime,
       // Common light-background palette hints; never probe or alter the terminal.
       lightBackground: /(?:^|;)(?:7|15)$/.test(process.env.COLORFGBG || ''),
       color: !opts['no-color'] && !Object.hasOwn(process.env, 'NO_COLOR') && process.env.TERM !== 'dumb',

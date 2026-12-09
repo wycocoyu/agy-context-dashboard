@@ -461,19 +461,49 @@ test('font sync, scope switching and quota window reference render end-to-end in
   const localState = await evalJs(`() => {
     const ud = document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('usage-dashboard');
     const vs = ud.firstElementChild.shadowRoot;
+    const actions = [...vs.querySelectorAll('.actions button')].map(b => {
+      const r = b.getBoundingClientRect();
+      const children = [...b.children].map(c => {
+        const cr = c.getBoundingClientRect();
+        return { left: cr.left, right: cr.right, top: cr.top, bottom: cr.bottom, width: cr.width, height: cr.height };
+      });
+      return {
+        id: b.id,
+        left: r.left,
+        right: r.right,
+        top: r.top,
+        width: Math.round(r.width),
+        height: Math.round(r.height),
+        clientWidth: b.clientWidth,
+        scrollWidth: b.scrollWidth,
+        children,
+      };
+    });
     return {
       font: getComputedStyle(vs.querySelector('.page')).fontFamily,
       subtitle: vs.getElementById('subtitle').textContent,
       total: vs.querySelector('#totals .value').textContent,
       localPressed: vs.querySelector('[data-usage-scope="local"]').getAttribute('aria-pressed'),
-      actionWidths: [...vs.querySelectorAll('.actions button')].map(b => Math.round(b.getBoundingClientRect().width)),
+      actions,
     };
   }`);
   assert.ok(localState.font.includes('Georgia'), 'usage modal inherits Georgia: ' + localState.font);
   assert.ok(localState.subtitle.includes('全部流经统计'));
   assert.equal(localState.total, '33KToken');
   assert.equal(localState.localPressed, 'true');
-  assert.deepEqual(localState.actionWidths, [32, 32, 32]);
+  assert.deepEqual(localState.actions.map(b => b.id), ['locale', 'refresh', 'close']);
+  assert.equal(new Set(localState.actions.map(b => Math.round(b.top))).size, 1, 'header action buttons must align vertically');
+  assert.deepEqual(localState.actions.map(b => b.height), [32, 32, 32]);
+  const [localeBtn, refreshBtn, closeBtn] = localState.actions;
+  assert.ok(localeBtn.width > 32, 'language picker pill must expand to fit its label: ' + JSON.stringify(localeBtn));
+  assert.ok(localeBtn.scrollWidth <= localeBtn.clientWidth + 1, 'language picker label must not overflow button: ' + JSON.stringify(localeBtn));
+  assert.equal(localeBtn.children.length, 2, 'language picker should hold caption and chevron directly');
+  assert.ok(localeBtn.children[0].left >= localeBtn.left && localeBtn.children[1].right <= localeBtn.right + 0.5, 'language picker content must stay inside pill bounds');
+  assert.ok(localeBtn.children[1].left >= localeBtn.children[0].right + 4, 'language picker caption and chevron must have visible gap');
+  assert.ok(localeBtn.right + 6 <= refreshBtn.left, 'language picker must not overlap refresh button: ' + JSON.stringify({ localeBtn, refreshBtn }));
+  assert.equal(refreshBtn.width, 32);
+  assert.equal(closeBtn.width, 32);
+  assert.ok(refreshBtn.right + 6 <= closeBtn.left, 'refresh button must not overlap close button');
 
   // Toggle to Current account: optimistic thumb/pressed flip < 50ms, usageOnly < 250ms even if slowFullPoll=true
   slowFullPoll = true;

@@ -93,7 +93,7 @@ def locked(base):
         lock.unlink()
 
 
-def command(node, script, language=None, platform=None, hide_claude=False, show_model=False):
+def command(node, script, language=None, platform=None, hide_claude=False, show_model=False, reset_time=None):
     platform = platform or os.sys.platform
     values = [str(node), str(script)]
     if language is not None and language not in LANGUAGES:
@@ -105,6 +105,10 @@ def command(node, script, language=None, platform=None, hide_claude=False, show_
         flags.append('--hide-claude')
     if show_model:
         flags.append('--show-model')
+    if reset_time not in (None, 'countdown', 'exact'):
+        raise RuntimeError('Reset time must be one of: countdown, exact.')
+    if reset_time == 'exact':
+        flags.extend(['--reset-time', 'exact'])
     if platform == 'win32':
         if any(any(char in value for char in '\r\n\x00') for value in values):
             raise RuntimeError('Node/home path contains unsupported control characters.')
@@ -146,10 +150,10 @@ def owns(current, state):
             and current['command'] in state.get('commands', [state.get('command')]))
 
 
-def install(source, home, node=None, language=None, hide_claude=False, show_model=False):
+def install(source, home, node=None, language=None, hide_claude=False, show_model=False, reset_time=None):
     node = node_path(node)
     base, settings, root, backup = paths(home)
-    installed_command = command(node, root / 'cli' / 'statusline.mjs', language, hide_claude=hide_claude, show_model=show_model)
+    installed_command = command(node, root / 'cli' / 'statusline.mjs', language, hide_claude=hide_claude, show_model=show_model, reset_time=reset_time)
     with locked(base):
         regular(settings)
         regular(backup)

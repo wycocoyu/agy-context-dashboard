@@ -1,4 +1,4 @@
-import { compact, percentage, countdown, quotaGroupForModel } from './metrics.mjs';
+import { compact, percentage, countdown, resetClock, quotaGroupForModel } from './metrics.mjs';
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const clusters = text => [...segmenter.segment(text)].map(item => item.segment);
@@ -63,7 +63,7 @@ export const labels = {
     working: 'Çalışıyor', tool_use: 'Araç', initializing: 'Başlatılıyor', subagents: 'Alt ajanlar' },
 };
 
-export function render(metrics, { language = 'en', width = metrics.width, color = true, details = false, lightBackground = false, now = Date.now(), hideClaude = false, showModel = false } = {}) {
+export function render(metrics, { language = 'en', width = metrics.width, color = true, details = false, lightBackground = false, now = Date.now(), hideClaude = false, showModel = false, resetTime = 'countdown' } = {}) {
   const l = Object.hasOwn(labels, language) ? labels[language] : labels.en;
   width = Math.max(1, Math.min(500, width));
   const part = (text, code = 39, bold = false, dim = false) => ({ text, code, bold, dim });
@@ -154,7 +154,7 @@ export function render(metrics, { language = 'en', width = metrics.width, color 
       row.push(part(quota.disabled ? l.disabled : percentage(quota.remaining), code, true));
       if (alert) row.push(part(' !', code, true));
       if (bars && quota.remaining !== null) row.push(subtle(' '), ...bar(quota.remaining, code, 5));
-      const reset = quota.disabled ? null : countdown(quota, now);
+      const reset = quota.disabled ? null : resetTime === 'exact' ? resetClock(quota, now) ?? countdown(quota, now) : countdown(quota, now);
       if (resets && reset !== null) row.push(subtle(`  ↻ ${reset}`));
     }
     return row;

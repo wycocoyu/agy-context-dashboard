@@ -43,7 +43,7 @@ let insightsEpoch=0,queuedInsights=false,queuedInsightsForce=false;
 let auditEpoch=0,scopeRequestEpoch=0,didInitialUsageSync=false,didSyncUsageScope=false,usageGuideDismissed=false;
 const PANEL_COMPOSITION_VIEWS=['pie','bar','list','map'];
 const storedPanelCompositionView=localGet('ag-pulse-panel-composition-view');
-let compositionView=PANEL_COMPOSITION_VIEWS.includes(storedPanelCompositionView)?storedPanelCompositionView:'pie',trendMode='total',tokenBaseExpanded=false,stepsDrawerOpen=false,swarmRosterFilter='active',quotaBarMode=localGet('ag-pulse-quota-bar-mode')==='used'?'used':'remaining';
+let compositionView=PANEL_COMPOSITION_VIEWS.includes(storedPanelCompositionView)?storedPanelCompositionView:'pie',trendMode='total',tokenBaseExpanded=false,stepsDrawerOpen=false,swarmRosterFilter='active',quotaBarMode=localGet('ag-pulse-quota-bar-mode')==='used'?'used':'remaining',quotaResetMode=localGet('ag-pulse-quota-reset-mode')==='exact'?'exact':'countdown';
 let panelPieReadoutState={summary:null,byId:new Map(),memberToBucket:new Map(),bucketMembers:new Map()};
 const expandedDrilldownGroups=new Set(['Rules']);
 const expandedDrilldownMore=new Set();
@@ -727,8 +727,15 @@ function groupLabel(value) {
   return language.quotaGroupLabel(value);
 }
 
+// Exact mode shows the reset moment itself; an elapsed or unknown reset keeps the countdown text.
+function resetDisplay(resetAt, now) {
+  const end = Date.parse(resetAt);
+  return quotaResetMode === 'exact' && Number.isFinite(end) && end > now ? language.resetDate(resetAt) : language.countdown(resetAt, now);
+}
+
 function compactResetCountdown(resetAt, now) {
   if (!resetAt) return '';
+  if (quotaResetMode === 'exact') { const exact = resetDisplay(resetAt, now); return exact === '—' ? '' : exact; }
   const raw = language.countdown(resetAt, now);
   if (!raw || raw === '—') return '';
   return /^\d/.test(raw) ? raw.replace(/\s+/g, '') : raw;
@@ -779,6 +786,12 @@ function renderQuota(window, prefix, now = Date.now() + serverOffset) {
   const fill = $(`${prefix}-fill`), track = $(`${prefix}-track`);
   fill.style.width = typeof ratio === 'number' ? `${ratio * 100}%` : '0%';
   fill.style.background = barBg;
+  const cycleLeft = bucket?.disabled || !bucket?.available ? null : language.quotaCycleRemaining(bucket, window, now), paceEl = $(`${prefix}-pace`);
+  if (paceEl) {
+    paceEl.hidden = cycleLeft === null;
+    if (cycleLeft !== null) { paceEl.style.left = `${(quotaBarMode === 'used' ? 1 - cycleLeft : cycleLeft) * 100}%`; track.title = t('paceMarkerTitle', { pct: percent(1 - cycleLeft) }); }
+    else track.removeAttribute('title');
+  }
   const forecastRow = $(`${prefix}-forecast`), forecastMain = $(`${prefix}-forecast-text`), usageHint = $(`${prefix}-usage`);
   const showForecast = Boolean(forecastEnabled && forecast && typeof forecast.timeRemaining === 'number');
   const resetTs = bucket?.available && !bucket?.disabled ? (bucket?.resetAt || bucket?.resetTime || null) : null;
@@ -3593,7 +3606,7 @@ function updateCountdowns() {
   const now = Date.now() + serverOffset;
   for (const [window,prefix] of [['5h','five'],['weekly','week']]) {
     const bucket = group?.windows?.[window];
-    $(`${prefix}-countdown`).textContent = language.countdown(bucket?.resetAt,now);
+    $(`${prefix}-countdown`).textContent = resetDisplay(bucket?.resetAt,now);
     if (bucket?.resetAt && Date.parse(bucket.resetAt) <= now && snapshot?.connection === 'live' && now - lastExpiredRefresh > 30000) {
       lastExpiredRefresh = now; setTimeout(() => refresh(true),0);
     }
@@ -3934,6 +3947,15 @@ for(const button of document.querySelectorAll('[data-quota-bar-mode]')){
     localSet('ag-pulse-quota-bar-mode',quotaBarMode);
     for(const b of document.querySelectorAll('[data-quota-bar-mode]'))setAttr(b,'aria-pressed',String(b.dataset.quotaBarMode===quotaBarMode));
     if(snapshot)render();
+  });
+}
+for(const button of document.querySelectorAll('[data-quota-reset-mode]')){
+  setAttr(button,'aria-pressed',String(button.dataset.quotaResetMode===quotaResetMode));
+  button.addEventListener('click',()=>{
+    quotaResetMode=button.dataset.quotaResetMode==='exact'?'exact':'countdown';
+    localSet('ag-pulse-quota-reset-mode',quotaResetMode);
+    for(const b of document.querySelectorAll('[data-quota-reset-mode]'))setAttr(b,'aria-pressed',String(b.dataset.quotaResetMode===quotaResetMode));
+    if(snapshot){render();updateCountdowns();}
   });
 }
 $('host-i18n-toggle')?.addEventListener('click',()=>void hostUiLocalization.choose(!hostUiLocalization.enabled));

@@ -471,7 +471,7 @@ def restart_active_sidecar():
         return False
 
 
-def _install_locked(panel_only=False, legacy_loader=False, with_cli=False, node=None, language=None, with_launcher=False, remote_bridge_port=None, hide_claude=False, show_model=False):
+def _install_locked(panel_only=False, legacy_loader=False, with_cli=False, node=None, language=None, with_launcher=False, remote_bridge_port=None, hide_claude=False, show_model=False, reset_time=None):
     own_plugin()
     _ensure_clean_canonical_target('install')
     _reject_conflicting_plugins('install')
@@ -568,7 +568,7 @@ def _install_locked(panel_only=False, legacy_loader=False, with_cli=False, node=
     else:
         print('Fully quit and reopen Antigravity to start the plugin runtime. App updates no longer overwrite the inline adapter.')
     if with_cli:
-        cli_lifecycle().install(SOURCE, HOME, node, language, hide_claude=hide_claude, show_model=show_model)
+        cli_lifecycle().install(SOURCE, HOME, node, language, hide_claude=hide_claude, show_model=show_model, reset_time=reset_time)
     else:
         try:
             cli_state = cli_lifecycle().inspect_status(HOME, SOURCE)
@@ -586,12 +586,12 @@ def _install_locked(panel_only=False, legacy_loader=False, with_cli=False, node=
         print('Desktop debug launcher installed:', launcher_result['path'])
 
 
-def install(panel_only=False, legacy_loader=False, with_cli=False, node=None, language=None, with_launcher=False, remote_bridge_port=None, hide_claude=False, show_model=False):
+def install(panel_only=False, legacy_loader=False, with_cli=False, node=None, language=None, with_launcher=False, remote_bridge_port=None, hide_claude=False, show_model=False, reset_time=None):
     _validate_source_outside_plugins()
     return lifecycle_operation(_install_locked)(
         panel_only=panel_only, legacy_loader=legacy_loader, with_cli=with_cli, node=node,
         language=language, with_launcher=with_launcher, remote_bridge_port=remote_bridge_port,
-        hide_claude=hide_claude, show_model=show_model,
+        hide_claude=hide_claude, show_model=show_model, reset_time=reset_time,
     )
 
 
@@ -866,6 +866,14 @@ def status():
         )
     print(json.dumps(payload, indent=2))
 
+def doctor(scope=None, checks=None, as_json=False, strict=False, timeout=60, output=None, quiet=False,
+           no_logs=False, color=None):
+    module = _load_local_module('pulse_doctor', SOURCE / 'compat' / 'doctor.py')
+    return module.doctor_main(platform=sys.platform, home=str(HOME), env=dict(os.environ), source=str(SOURCE),
+                              scope=scope, checks=checks, as_json=as_json, strict=strict, timeout=timeout,
+                              output=output, quiet=quiet, no_logs=no_logs, color=color)
+
+
 def package(output=None):
     version = json_read(SOURCE / 'plugin.json')['version']
     output = Path(output) if output else SOURCE / 'dist' / f'antigrative-dashboard-{version}.zip'
@@ -902,6 +910,7 @@ def main():
     p.add_argument('--language', choices=cli_languages(), help='Override shared desktop language choice when used with --with-cli')
     p.add_argument('--hide-claude', action='store_true', help='Hide the known Claude (3p) quota row when used with --with-cli')
     p.add_argument('--show-model', action='store_true', help='Show the active model name on the top line when used with --with-cli')
+    p.add_argument('--reset-time', choices=('countdown', 'exact'), help='Show quota resets as a countdown (default) or an exact time when used with --with-cli')
     for action in ('enable', 'disable', 'uninstall'): sub.add_parser(action)
     p = sub.add_parser('set-remote-bridge', help='Enable or disable the optional 127.0.0.1 Remote SSH metrics bridge port')
     bg = p.add_mutually_exclusive_group(required=True)
@@ -914,6 +923,16 @@ def main():
     p.add_argument('host', help='Remote SSH host label (or "*") to remove')
     p = sub.add_parser('status')
     p.add_argument('--app-path', type=Path, help='Path to the desktop app resources/app.asar for a custom installation')
+    p = sub.add_parser('doctor', help='Read-only health diagnostics with stable JSON output and exit codes')
+    p.add_argument('--json', action='store_true', dest='as_json', help='Print one schema v1 JSON document and nothing else')
+    p.add_argument('--scope', help='Comma separated scopes (core,desktop,cli,update,ide,release,dev) or all')
+    p.add_argument('--check', action='append', help='Run only these check ids; repeatable and accepts commas')
+    p.add_argument('--strict', action='store_true', help='Make warn rows count as failure for the exit code')
+    p.add_argument('--timeout', type=float, default=60, help='Overall seconds budget (default 60)')
+    p.add_argument('--output', help='Also write the JSON document to this path (the only file doctor writes)')
+    p.add_argument('--quiet', action='store_true', help='Print only fail/warn rows and the summary')
+    p.add_argument('--no-color', action='store_true', help='Disable ANSI foreground colors')
+    p.add_argument('--no-logs', action='store_true', help='Skip the host log readability check entirely')
     p = sub.add_parser('install-launcher', help='Install a desktop launcher shortcut that enables the loopback debug port')
     p.add_argument('--app-path', type=Path, help='Path to the desktop app resources/app.asar for a custom installation')
     sub.add_parser('uninstall-launcher', help='Remove the desktop debug-port launcher shortcut')
@@ -927,6 +946,7 @@ def main():
     p.add_argument('--language', choices=cli_languages(), help='Override shared desktop language choice')
     p.add_argument('--hide-claude', action='store_true', help='Hide the known Claude (3p) quota row')
     p.add_argument('--show-model', action='store_true', help='Show the active model name on the top line (useful on narrow terminals)')
+    p.add_argument('--reset-time', choices=('countdown', 'exact'), help='Show quota resets as a countdown (default) or an exact time')
     for action in ('uninstall-cli', 'status-cli'): sub.add_parser(action)
     p = sub.add_parser('package'); p.add_argument('--output')
     args = parser.parse_args()
@@ -935,7 +955,7 @@ def main():
     try:
         if args.action in ('install-cli', 'uninstall-cli', 'status-cli'):
             cli = cli_lifecycle()
-            if args.action == 'install-cli': cli.install(SOURCE, HOME, args.node, args.language, hide_claude=args.hide_claude, show_model=args.show_model)
+            if args.action == 'install-cli': cli.install(SOURCE, HOME, args.node, args.language, hide_claude=args.hide_claude, show_model=args.show_model, reset_time=args.reset_time)
             elif args.action == 'uninstall-cli': cli.uninstall(HOME)
             else: cli.status(HOME, SOURCE)
             return 0
@@ -943,7 +963,7 @@ def main():
             install(args.panel_only, args.legacy_loader, with_cli=args.with_cli, node=args.node,
                     language=args.language, with_launcher=args.with_launcher,
                     remote_bridge_port=args.remote_bridge_port,
-                    hide_claude=args.hide_claude, show_model=args.show_model)
+                    hide_claude=args.hide_claude, show_model=args.show_model, reset_time=args.reset_time)
         elif args.action == 'set-remote-bridge': set_remote_bridge(None if args.off else args.port)
         elif args.action == 'set-remote-endpoint': set_remote_endpoint(args.host, args.endpoint)
         elif args.action == 'remove-remote-endpoint': remove_remote_endpoint(args.host)
@@ -954,6 +974,10 @@ def main():
         elif args.action == 'disable': disable()
         elif args.action == 'uninstall': uninstall()
         elif args.action == 'status': status()
+        elif args.action == 'doctor':
+            return doctor(scope=args.scope, checks=args.check, as_json=args.as_json, strict=args.strict,
+                          timeout=args.timeout, output=args.output, quiet=args.quiet, no_logs=args.no_logs,
+                          color=False if args.no_color else None)
         elif args.action == 'package': package(args.output)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f'Antigravity Dashboard: {error}', file=sys.stderr)

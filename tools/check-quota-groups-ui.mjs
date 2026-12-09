@@ -59,6 +59,23 @@ try{
   assert.match(await scope.locator(mode==='panel'?'#week-quota-title':'#week-quota-title').textContent(),/Argon/);
   assert.equal(await scope.locator(mode==='panel'?'#panel-quota-pace':'#quota-pace').isVisible(),true);
   assert.equal(await scope.locator('#week-pace-tick').count(),0,'The time-pace tick should not exist');
+  const paceLeft=async id=>parseFloat(await scope.locator(id).evaluate(e=>e.style.left));
+  assert.equal(await scope.locator('#week-pace').isVisible(),true,'The weekly track carries an in-track cycle pace marker');
+  assert.ok(Math.abs(await paceLeft('#week-pace')-100)<1,'A just-reset weekly cycle puts the remaining-mode marker at the right edge');
+  assert.equal(await scope.locator('#week-pace').evaluate(e=>getComputedStyle(e).width),'1.5px','The pace marker is a 1.5px hairline');
+  assert.match(await scope.locator('#week-track').getAttribute('title')||'',/\d/,'The marker explains how much of the cycle has elapsed');
+  if(mode!=='ide'){
+   const countdownBefore=await scope.locator('#week-countdown').textContent();
+   assert.match(countdownBefore,/^\d+d \d+h \d+m$|^\d+h \d+m$/);
+   await scope.locator('[data-quota-reset-mode="exact"]').first().click();
+   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return !/\d+d \d+h/.test(root.getElementById('week-countdown')?.textContent||'');});
+   assert.match(await scope.locator('#week-countdown').textContent(),/^\d\d.\d\d.{1,3}\d\d:\d\d$/,'Exact reset mode shows the reset moment instead of a countdown');
+   await scope.locator('[data-quota-bar-mode="used"]').first().click();
+   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return parseFloat(root.getElementById('week-pace')?.style.left)<1;});
+   await scope.locator('[data-quota-bar-mode="remaining"]').first().click();
+   await scope.locator('[data-quota-reset-mode="countdown"]').first().click();
+   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return /\d+d \d+h|\d+h \d+m/.test(root.getElementById('week-countdown')?.textContent||'');});
+  }
   assert.equal(await scope.locator('#five-projected-fill').count(),0,'The hatched five-hour forecast segment was removed');
   assert.equal(await scope.locator('#week-projected-fill').count(),0,'The hatched weekly forecast segment was removed');
   const [contextBg,quotaAccentBg]=await scope.evaluate(el=>{const host=el.shadowRoot||el,read=v=>{const p=document.createElement('span');p.style.color=`var(${v})`;host.append(p);const c=getComputedStyle(p).color;p.remove();return c;};return [read('--pulse-context-accent'),read('--pulse-quota-accent')];});

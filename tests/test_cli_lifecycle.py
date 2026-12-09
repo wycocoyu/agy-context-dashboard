@@ -254,6 +254,16 @@ class CliLifecycleTests(unittest.TestCase):
         self.assertIsNone(reported['version'])
         self.assertEqual(reported['sourceVersion'], expected)
 
+    def test_command_forwards_reset_time_only_when_exact(self):
+        self.assertEqual(
+            cli.command('/node', '/home/user/test.mjs', None, 'darwin', reset_time='exact'),
+            "/node /home/user/test.mjs --reset-time exact",
+        )
+        self.assertNotIn('--reset-time', cli.command('/node', '/home/user/test.mjs', None, 'darwin', reset_time='countdown'))
+        self.assertNotIn('--reset-time', cli.command('/node', '/home/user/test.mjs', None, 'darwin'))
+        with self.assertRaises(RuntimeError):
+            cli.command('/node', '/home/user/test.mjs', None, 'darwin', reset_time='soon')
+
     def test_install_and_command_forward_hide_claude_and_show_model_flags(self):
         self.assertEqual(
             cli.command('/node path/node', '/home/user/test.mjs', 'zh-CN', 'darwin', hide_claude=True, show_model=True),
