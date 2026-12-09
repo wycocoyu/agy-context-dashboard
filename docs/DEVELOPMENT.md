@@ -33,7 +33,6 @@ python ide/package.py
 
 无 npm / pip 第三方依赖。Node.js 测试涵盖 TPS 加权、思考与 TTFT 分离、缺失计时、请求去重、重叠工具时间、额度边界、重置到期、账户切换、失联及分页。
 Python 测试在临时目录验证安装、启停、卸载、备份恢复、未知修改拒绝和发行包排除规则，不操作用户 App。
-`python -m unittest tests.test_doctor` 单独跑诊断器用例：以注入的 `platform/home/env/run/probe` 构造故障 fixture，断言 schema v1 字段与枚举、36 项注册表、退出码 0/1/2、只读不变量（运行前后目录快照与锁内容零漂移）、探针清理和输出脱敏。
 
 ## 本地实时预览
 

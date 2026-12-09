@@ -140,25 +140,9 @@ Run from the project folder (`python3` on Linux / macOS):
 | Install or update | `python manage.py install` | Deploy or update runtime, keeping settings and history (`--panel-only` for panel only) |
 | Disable / enable | `python manage.py disable` / `enable` | Hide or restore the strip on next poll without restarting the App |
 | Inspect | `python manage.py status` | Check installation, enabled state, `debugPortAvailable`, and conflict diagnostics |
-| Health diagnostics | `python manage.py doctor` | Read-only checks across runtime, installation, sidecar, files, updates, CLI and platform, each with evidence and a fix command |
 | Uninstall | `python manage.py uninstall` | Remove plugin and owned launcher, keeping saved stats and backups (`./uninstall.ps1` supported) |
 
 First install, plugin updates, and uninstall require a full App restart. Manual in-app update check: **Context details → bottom-right Check for updates** (verifies release archive & SHA-256; see [docs/UPDATES.md](docs/UPDATES.md)).
-
-### Health diagnostics (doctor)
-
-`python manage.py doctor` walks the runtime, installation, sidecar, filesystem, update, CLI and platform layers and prints one line per check with its evidence and a runnable fix command. It is read-only end to end: no user data is written, no process is started or stopped, lifecycle locks and backups are only probed non-blockingly (never deleted), only 127.0.0.1 endpoints are contacted, and the output never contains emails, credentials or conversation text.
-
-```sh
-python manage.py doctor                 # human readable, 32 checks by default
-python manage.py doctor --scope all     # add the ide/release/dev scopes, 36 checks
-python manage.py doctor --json          # one schema v1 document for scripts and reports
-python manage.py doctor --strict        # let warn rows count as a failure
-python manage.py doctor --check fs.integration-state,sidecar.http
-python manage.py doctor --output report.json --timeout 20
-```
-
-`--scope` accepts a comma-separated mix of `core,desktop,cli,update,ide,release,dev` or `all`. `--quiet` prints only fail/warn rows plus the summary, `--no-color` (or `NO_COLOR` / `TERM=dumb`) turns off ANSI colors, and `--no-logs` skips the host log readability check. Exit codes: `0` with no failures, `1` when a check fails (with `--strict`, also on warnings), `2` for an unsupported platform, a bad argument, an internal error, or an output write failure. `npm run doctor` runs the same command. A missing tool (such as `lsof` / `netstat`) is recorded as `skip` with a reason instead of a false failure, and an ambiguous multi-instance setup is refused rather than guessed. Field definitions and acceptance criteria: [docs/health-check-diagnostics-requirements.md](docs/health-check-diagnostics-requirements.md).
 
 <details>
 <summary>Remote SSH Window Support (zero-setup by default; expand for optional tunneling)</summary>
@@ -378,25 +362,9 @@ Linux / macOS 将 `python` 换为 `python3`（或运行 `sh install.sh`），无
 | 安装 / 更新 | `python manage.py install` | 部署或更新运行时，保留配置与历史统计（加 `--panel-only` 仅装侧栏） |
 | 停用 / 启用 | `python manage.py disable` / `enable` | 下次轮询隐藏或恢复控件，无需重启 App |
 | 状态诊断 | `python manage.py status` | 检查安装、启用状态、`debugPortAvailable` 与冲突诊断 |
-| 健康检查诊断 | `python manage.py doctor` | 只读排查安装、运行时、文件与更新链路，逐项给出结论、证据与修复命令 |
 | 卸载 | `python manage.py uninstall` | 移除插件及本插件启动器，保留历史统计与备份（支持 `./uninstall.ps1`） |
 
 首次安装、更新插件或卸载需完整重启 App。手动检查更新：点击**上下文详情 → 右下角「检查更新」**（校验官方包与 SHA-256，详见 [docs/UPDATES.md](docs/UPDATES.md)）。
-
-### 健康检查诊断（doctor）
-
-`python manage.py doctor` 逐项排查运行时、安装挂载、sidecar、文件系统、更新链路、CLI 与平台环境，每行给出结论、证据和可直接执行的修复命令。整个过程只读：不写用户数据，不启停进程，不删锁与备份（生命周期锁只做非阻塞探测），只访问 127.0.0.1 回环端口，输出不含邮箱、凭据与会话正文。
-
-```sh
-python manage.py doctor                 # 人类可读，默认 32 项
-python manage.py doctor --scope all     # 追加 ide/release/dev 作用域，共 36 项
-python manage.py doctor --json          # schema v1 单文档，供脚本与上报使用
-python manage.py doctor --strict        # 让 warn 也计入失败
-python manage.py doctor --check fs.integration-state,sidecar.http
-python manage.py doctor --output report.json --timeout 20
-```
-
-`--scope` 接受 `core,desktop,cli,update,ide,release,dev` 的逗号组合或 `all`；`--quiet` 只打印 fail/warn 行与汇总；`--no-color`（或 `NO_COLOR`、`TERM=dumb`）关闭颜色；`--no-logs` 跳过宿主日志可读性检查。退出码：`0` 无失败、`1` 存在 fail（`--strict` 时含 warn）、`2` 平台不支持、参数错误、内部异常或输出写入失败。`npm run doctor` 是同一条命令。工具缺失（如 `lsof`/`netstat` 不可用）记为 `skip` 并附原因，不会误判为失败；多实例并存时拒绝猜测归属。字段与验收口径见 [docs/health-check-diagnostics-requirements.md](docs/health-check-diagnostics-requirements.md)。
 
 <details>
 <summary>Remote SSH 远程窗口支持（默认零配置，展开查看可选隧道转发）</summary>
