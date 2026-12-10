@@ -192,27 +192,19 @@ test('only trusted preference requests can persist supported language settings',
   await request({});assert.ok(connection.calls.some(call=>call.params.expression?.includes('"language":"zh-CN"')));await ui.stop();
 });
 
-test('trusted runtime bindings persist all locales and forward handoff locales without collapsing to English',async t=>{
+test('trusted runtime bindings persist all locales without collapsing to English',async t=>{
   const directory=await mkdtemp(join(tmpdir(),'pulse-runtime-languages-'));
   t.after(()=>rm(directory,{recursive:true,force:true}));
   const {ui,connections}=fixture();t.after(()=>ui.stop());
   const file=join(directory,'preferences.json');ui.preferences=new PreferencesStore({file});
-  const handoffs=[];ui.handoffSpawn=async value=>{handoffs.push(value);return {ok:true};};
   await ui.tick();const connection=connections[0];let id=100;
   const request=(type,input,context=7)=>ui.event(connection,{method:'Runtime.bindingCalled',params:{name:ui.binding,executionContextId:context,payload:JSON.stringify({id:++id,type,input})}});
-  for(const {code} of createI18n().languages){
-    await request('preferences',{language:code});
-    assert.equal((await new PreferencesStore({file}).get()).language,code);
-    await request('handoff-chat',{locale:code});assert.equal(handoffs.at(-1).locale,code);
-  }
+  for(const {code} of createI18n().languages){await request('preferences',{language:code});assert.equal((await new PreferencesStore({file}).get()).language,code);}
   const saved=await ui.preferences.get();
-  for(const language of ['xx','__proto__','fr-FR',null]){
-    await request('preferences',{language});assert.deepEqual(await ui.preferences.get(),saved);
-  }
+  for(const language of ['xx','__proto__','fr-FR',null]){await request('preferences',{language});assert.deepEqual(await ui.preferences.get(),saved);}
   await request('preferences',{language:'en'},9);assert.deepEqual(await ui.preferences.get(),saved);
-  await request('handoff-chat',{locale:'xx'});assert.equal(handoffs.at(-1).locale,'en');
+  for(const key of ['quotaForecast','handoff','handoffSkill']){await request('preferences',{[key]:true});assert.deepEqual(await ui.preferences.get(),saved);}
 });
-
 test('navigation to a remote origin cannot obtain metrics before the next discovery tick', async () => {
   const { ui, state, connections } = fixture(); await ui.tick(); const c = connections[0];
   await ui.event(c, { method: 'Runtime.executionContextsCleared' });

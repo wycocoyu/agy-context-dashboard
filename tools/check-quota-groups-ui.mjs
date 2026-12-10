@@ -16,7 +16,7 @@ const sources=await Promise.all(['i18n.cjs','theme.cjs','inline-widget.cjs'].map
 const extract=s=>s.slice(s.indexOf('module.exports = ')+17).trim().replace(/;$/,'');
 const ideSurface=extract(await readFile(join(repo,'ide/surface.cjs'),'utf8'));
 const bundle=`window.__agPulseI18nFactory=(${extract(sources[0])});window.__agPulseThemeFactory=(${extract(sources[1])});(${extract(sources[2])})();`;
-let prefs={language:'en',languageGuideDismissed:true,quotaForecast:true,revision:1};
+let prefs={language:'en',languageGuideDismissed:true,revision:1};
 const quota=(id,name,value,weeklyOnly=false)=>({id,name,windows:Object.fromEntries(['5h','weekly'].map(key=>[key,weeklyOnly&&key==='5h'?{available:false}:{available:true,remaining:value,resetAt:new Date(Date.now()+(key==='weekly'?604800000:3600000)).toISOString()}]))});
 let groups,model;const reset=()=>{groups=[quota('gemini','Gemini',.8),quota('gemini-argon-wtu','Gemini 4 Argon',.2,true),quota('3p','Claude / GPT',.6)];model='Gemini 4 Argon';};reset();
 const sample=()=>({connection:'live',groups,quotaUpdatedAt:new Date().toISOString(),preferences:prefs,
@@ -57,7 +57,7 @@ try{
   await balance.filter({hasText:'20.0%'}).waitFor();
   assert.equal(await five.isVisible(),false,'A weekly-only group has no invented five-hour card');
   assert.match(await scope.locator(mode==='panel'?'#week-quota-title':'#week-quota-title').textContent(),/Argon/);
-  assert.equal(await scope.locator(mode==='panel'?'#panel-quota-pace':'#quota-pace').isVisible(),true);
+  assert.equal(await scope.locator(mode==='panel'?'#panel-quota-pace':'#quota-pace').count(),0,'predictive pace badge must be removed outside beta');
   assert.equal(await scope.locator('#week-pace-tick').count(),0,'The time-pace tick should not exist');
   const paceLeft=async id=>parseFloat(await scope.locator(id).evaluate(e=>e.style.left));
   assert.equal(await scope.locator('#week-pace').isVisible(),true,'The weekly track carries an in-track cycle pace marker');
@@ -114,7 +114,7 @@ try{
   groups.at(-1).windows.weekly={...groups.at(-1).windows.weekly,disabled:true,remaining:1};await refresh();
   await balance.filter({hasText:'Quota unavailable'}).waitFor();
   assert.equal(await scope.locator('#week-track').getAttribute('aria-valuenow'),null);
-  assert.equal(await scope.locator(mode==='panel'?'#panel-quota-pace':'#quota-pace').isVisible(),false);
+  assert.equal(await scope.locator(mode==='panel'?'#panel-quota-pace':'#quota-pace').count(),0,'predictive pace badge must remain absent');
   assert.equal(await scope.locator('#week-projected-fill').count(),0);
   assert.equal(await scope.locator('#week-forecast').isVisible(),false);
   assert.equal(await five.isVisible(),false);

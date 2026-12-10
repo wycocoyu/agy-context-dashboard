@@ -5,12 +5,14 @@ on:
     paths-ignore:
       - 'README.md'
       - 'README.en.md'
+      - 'README.zh-CN.md'
       - 'ide/README.md'
   pull_request:
     branches: [main]
     paths-ignore:
       - 'README.md'
       - 'README.en.md'
+      - 'README.zh-CN.md'
       - 'ide/README.md'
   workflow_dispatch:
 permissions:

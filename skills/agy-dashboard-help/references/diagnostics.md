@@ -18,7 +18,7 @@ If `node` is not in `PATH`, use the runtime command configured in `<pluginRoot>/
 | `hostVersion`, `inlineIntegration` | Live sidecar state from `integration-state.json` (`state`, `reason`, `message`, `launchConfigured`, `windows`) |
 | `conflictingPluginDirectories` | Other plugin folders in `.gemini/config/plugins/` claiming `antigravity-pulse` |
 | `preferencesError` | Present only if `preferences.json` is malformed or unreadable |
-| `handoffSkillActive`, `helpSkillActive` | Whether the bundled skills are currently enabled |
+| `helpSkillActive` | Whether the bundled help skill is currently enabled |
 
 ## Common cases
 

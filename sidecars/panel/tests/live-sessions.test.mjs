@@ -161,24 +161,16 @@ test('runtime bridge passes includeLiveSessions explicitly and inline widget exp
   assert.ok(storeSrc.includes('conversationTitle'), 'store snapshot must expose conversationTitle for session identity bar');
 });
 
-test('PreferencesStore persists liveSessions and quotaForecast boolean toggles independently', async t => {
+test('PreferencesStore persists liveSessions independently and rejects deprecated experiment toggles', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'ag-pulse-live-pref-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const store = new PreferencesStore({ file: join(dir, 'preferences.json') });
   assert.equal((await store.get()).liveSessions, undefined);
-  assert.equal((await store.get()).quotaForecast, undefined);
-  await store.set({ liveSessions: false, quotaForecast: true });
-  let saved = await store.get();
-  assert.equal(saved.liveSessions, false);
-  assert.equal(saved.quotaForecast, true);
-  await store.set({ liveSessions: true, quotaForecast: false });
-  saved = await store.get();
-  assert.equal(saved.liveSessions, true);
-  assert.equal(saved.quotaForecast, false);
+  await store.set({ liveSessions: false }); assert.equal((await store.get()).liveSessions, false);
+  await store.set({ liveSessions: true }); assert.equal((await store.get()).liveSessions, true);
   await assert.rejects(store.set({ liveSessions: 'off' }));
-  await assert.rejects(store.set({ quotaForecast: 'on' }));
+  await assert.rejects(store.set({ quotaForecast: true }));
 });
-
 test('LIVE_TAIL_PROJECTION survives oversized write_file argumentsJson and extracts checklist, blockers, and background processes (issue #211)', () => {
   const hugeContent = 'x'.repeat(24 * 1024);
   const rawResponse = JSON.stringify({

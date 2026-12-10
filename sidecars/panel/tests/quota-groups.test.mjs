@@ -90,43 +90,6 @@ test('disabled and unknown quota never become spendable balances; exhausted rema
  for(const remaining of [null,undefined,'1',NaN,-1,2])assert.equal(ui.quotaRemaining({available:true,remaining}),null);
 });
 
-test('quotaForecast and groupQuotaPace estimate depletion, pace deltas and warm-up across languages',()=>{
- const now=Date.UTC(2026,10,15,8,0,0),weekMs=604800000,fiveMs=18000000;
- for(const locale of ['en','zh-CN','zh-TW']){
-  const ui=createI18n(locale);
-  const overspeed={available:true,remaining:.638,resetAt:new Date(now+Math.round(weekMs*.702)).toISOString()};
-  const fast=ui.quotaForecast(overspeed,'weekly',now);
-  assert.equal(fast.pace,'fast');assert.ok(Math.abs(fast.paceDelta-(-.064))<1e-3);
-  assert.equal(fast.forecastReady,true);assert.equal(fast.willExhaust,true);
-  assert.equal(fast.projectedUsed,1);assert.equal(fast.projectedRemaining,0);assert.ok(fast.exhaustInMs>0);
-  assert.equal(fast.outlook,'exhaust');
-  assert.ok(Math.abs(fast.earlyByMs-(Math.round(weekMs*.702)-fast.exhaustInMs))<1000,'earlyByMs is the gap between depletion and reset');
-  const comfy={available:true,remaining:.734,resetAt:new Date(now+Math.round(fiveMs*.4)).toISOString()};
-  const slow=ui.quotaForecast(comfy,'5h',now);
-  assert.equal(slow.pace,'slow');assert.equal(slow.forecastReady,true);assert.equal(slow.willExhaust,false);
-  assert.ok(Math.abs(slow.projectedUsed-.266/.6)<1e-3);assert.ok(Math.abs(slow.projectedRemaining-(1-.266/.6))<1e-3);
-  assert.equal(slow.outlook,'ok');assert.equal(slow.earlyByMs,null);
-  const linear={available:true,remaining:.5,resetAt:new Date(now+Math.round(fiveMs*.5)).toISOString()};
-  const steady=ui.quotaForecast(linear,'5h',now);
-  assert.equal(steady.pace,'steady');assert.ok(Math.abs(steady.projectedUsed-1)<1e-3);assert.equal(steady.willExhaust,false);
-  assert.equal(steady.outlook,'tight','Reaching about zero exactly at reset is tight, not comfortable');
-  const warmup={available:true,remaining:.99,resetAt:new Date(now+weekMs-120000).toISOString()};
-  const warm=ui.quotaForecast(warmup,'weekly',now);
-  assert.equal(warm.warmingUp,true);assert.equal(warm.forecastReady,false);assert.equal(warm.outlook,null);
-  const idle={available:true,remaining:1,resetAt:new Date(now+fiveMs).toISOString()};
-  assert.equal(ui.quotaForecast(idle,'5h',now).pace,'idle');assert.equal(ui.quotaForecast(idle,'5h',now).outlook,'idle');
-  assert.equal(ui.quotaForecast({available:true,remaining:.4,resetAt:new Date(now-1000).toISOString()},'5h',now),null);
-  assert.equal(ui.quotaForecast({available:true,disabled:true,remaining:.4,resetAt:new Date(now+1000).toISOString()},'5h',now),null);
-  const pace=ui.groupQuotaPace({id:'gemini',name:'Gemini',windows:{'5h':comfy,weekly:overspeed}},now);
-  assert.equal(pace.pace,'exhaust');assert.equal(pace.window,'weekly');
-  assert.equal(pace.label,ui.t('outlookExhaust'));
-  assert.equal(ui.groupQuotaPace({id:'gemini',name:'Gemini',windows:{'5h':comfy}},now).pace,'ok');
-  assert.equal(ui.groupQuotaPace({id:'gemini',name:'Gemini',windows:{'5h':linear,weekly:warmup}},now).pace,'tight');
-  assert.equal(ui.groupQuotaPace({id:'gemini',name:'Gemini',windows:{weekly:warmup}},now),null,'A window still warming up has no conclusion yet');
-  assert.equal(ui.groupQuotaPace({id:'gemini',name:'Gemini',windows:{'5h':idle}},now).pace,'idle');
- }
-});
-
 test('2.34.0 Neon and Orchestrator placeholders classify to the expected quota family',async()=>{
  const {quotaModelFamily}=await import('../usage.mjs');
  const ui=createI18n('en');
@@ -139,32 +102,6 @@ test('2.34.0 Neon and Orchestrator placeholders classify to the expected quota f
  assert.equal(ui.chooseQuotaGroup(groups,'MODEL_PLACEHOLDER_M405').id,'3p');
  assert.equal(quotaModelFamily('MODEL_PLACEHOLDER_M681'),'gemini-argon');
  assert.equal(ui.quotaGroupKind({id:'neon',name:'Gemini 4 Neon'}),'gemini');
-});
-
-test('dailyWorkHours derives automatically from today active conversation duration and scales weekly forecast',async()=>{
- const {computeActiveDurationMs,deriveDailyWorkHours}=await import('../usage.mjs');
- const ui=createI18n('zh-CN');
- const now=Date.UTC(2026,10,26,9,45,0),weekMs=604800000,hourMs=3600000,minMs=60000;
- const base=Date.UTC(2026,10,26,1,0,0);
- const ms=computeActiveDurationMs([base,base+10*minMs,base+20*minMs,base+30*minMs,base+150*minMs,base+165*minMs,base+180*minMs,base+195*minMs]);
- assert.equal(ms,75*minMs);
- assert.equal(deriveDailyWorkHours(ms).dailyWorkHours,1.3);
- assert.equal(deriveDailyWorkHours(0,[4*hourMs,6*hourMs]).dailyWorkHours,5);
- assert.equal(deriveDailyWorkHours(0,[]).dailyWorkHours,null);
- const early={available:true,remaining:.935,resetAt:new Date(now+weekMs-Math.round(1.65*hourMs)).toISOString()};
- const f24=ui.quotaForecast(early,'weekly',now,{dailyWorkHours:24});
- const f8=ui.quotaForecast(early,'weekly',now,{dailyWorkHours:8});
- assert.equal(f24.dailyWorkHours,24);assert.equal(f8.dailyWorkHours,8);
- assert.equal(f24.willExhaust,true);assert.equal(f8.willExhaust,true);
- assert.ok(f8.exhaustInMs>f24.exhaustInMs*2.9&&f8.exhaustInMs<f24.exhaustInMs*3.1,'8h/day stretches active depletion into ~3x wall-clock time');
- const moderate={available:true,remaining:.98,resetAt:new Date(now+weekMs-Math.round(1.65*hourMs)).toISOString()};
- assert.equal(ui.quotaForecast(moderate,'weekly',now,{dailyWorkHours:24}).willExhaust,true);
- const mod8=ui.quotaForecast(moderate,'weekly',now,{dailyWorkHours:8});
- assert.equal(mod8.willExhaust,false);assert.equal(mod8.outlook,'ok');
- const f15=ui.quotaForecast(early,'weekly',now,{dailyWorkHours:1.5});
- assert.equal(f15.dailyWorkHours,1.5);assert.equal(f15.willExhaust,false);
- const five={available:true,remaining:.7,resetAt:new Date(now+2*hourMs).toISOString()};
- assert.deepEqual(ui.quotaForecast(five,'5h',now,{dailyWorkHours:8}),ui.quotaForecast(five,'5h',now,{dailyWorkHours:24}));
 });
 
 test('pools with neither quota window are hidden, but an all-empty list is kept',()=>{

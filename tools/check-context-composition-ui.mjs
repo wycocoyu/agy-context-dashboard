@@ -74,7 +74,6 @@ window.testTokenBaseBroken=false;
 window.testTokenBaseFetched=false;
 window.testContextFractionOverride=null;
 window.testRequests=[];
-window.testHandoffPrompts=[];
 const samples=${JSON.stringify({ [cidA]: sampleA, [cidB]: sampleB })};
 const tokenBase=${JSON.stringify(tokenBase)};
 const attach=(comp)=>{
@@ -93,25 +92,6 @@ const windows={'5h':{remaining:0.874,available:true,resetAt:new Date(Date.now()+
 window.agPulseHost={
   getPreferences:async()=>window.testPrefs,
   setPreferences:async input=>(window.testPrefs={...window.testPrefs,...input,revision:window.testPrefs.revision+1}),
-  handoffModels:async()=>({
-    ok:true,
-    defaultModelId:'MODEL_PLACEHOLDER_M532',
-    currentModelId:'MODEL_PLACEHOLDER_M532',
-    models:[
-      {id:'MODEL_PLACEHOLDER_M532',label:'Gemini 4 Neon (High)',tag:'New'},
-      {id:'MODEL_PLACEHOLDER_M535',label:'Gemini 4 Neon (XHigh)',tag:'New'},
-      {id:'MODEL_PLACEHOLDER_M438',label:'Gemini 4 Carbon (Low)',tag:'New'},
-      {id:'MODEL_PLACEHOLDER_M437',label:'Gemini 4 Carbon (Medium)',tag:'New'},
-      {id:'MODEL_PLACEHOLDER_M427',label:'Gemini 4 Carbon (High)',tag:'New'},
-      {id:'MODEL_PLACEHOLDER_M538',label:'Claude Opus 5.5',tag:'Paid Pro',disabled:true},
-    ],
-  }),
-  handoffChat:async input=>{
-    window.testHandoffPrompts.push(input);
-    const seq=window.testHandoffPrompts.length;
-    const newCid='33333333-3333-4333-8333-33333333333'+seq;
-    return {ok:true,conversationId:newCid,url:'conversation://'+newCid,modelId:input?.model||'MODEL_PLACEHOLDER_M532',modelLabel:input?.model==='MODEL_PLACEHOLDER_M427'?'Gemini 4 Carbon (High)':'Gemini 4 Neon (High)'};
-  },
   getMetrics:async(input={})=>{
     window.testRequests.push({conversationId:input.conversationId||null,contextDetail:input.contextDetail===true});
     if(input.contextDetail===true&&!window.testTokenBaseBroken)window.testTokenBaseFetched=true;
@@ -489,136 +469,15 @@ try {
   await page.keyboard.press('Escape');
   await inlinePopover.waitFor({ state: 'hidden' });
 
-  // 7c. Handoff and bundled agy-handoff skill both default off (opt-in); enabling Handoff shows button & opens goal + model popover (#214)
-  await page.locator('#ag-pulse-status-bar').locator('[data-card="context"]').click();
-  const handoffBtn = page.locator('#ag-pulse-status-bar').locator('#context-handoff-btn');
-  assert.equal(await handoffBtn.isVisible(), false, 'inline handoff button must default hidden (opt-in)');
-  await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-toggle').click();
-  assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-handoff-choice="false"]').getAttribute('aria-pressed'), 'true', 'handoff must default to off (opt-in)');
-  assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-handoff-skill-choice="false"]').getAttribute('aria-pressed'), 'true', 'bundled agy-handoff skill must default to disabled (0-skill install)');
-  await page.locator('#ag-pulse-status-bar').locator('[data-handoff-choice="true"]').click();
-  await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-close').click();
-  await page.locator('#ag-pulse-status-bar').locator('[data-card="context"]').click();
-  await handoffBtn.waitFor({ state: 'visible' });
-  await handoffBtn.click();
-  const handoffPop = page.locator('#ag-pulse-status-bar').locator('#handoff-popover');
-  await handoffPop.waitFor({ state: 'visible' });
-  assert.equal(await page.evaluate(() => window.testHandoffPrompts.length), 0, 'opening goal popover must not spawn before Send click');
-  const hpBox = await handoffPop.boundingBox();
-  const barRect = await page.locator('#ag-pulse-status-bar').locator('.bar').boundingBox();
-  assert.ok(hpBox && barRect && hpBox.y + hpBox.height <= barRect.y + 1, 'handoff goal popover must stay above bar without covering it');
-  await page.waitForFunction(() => (document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('handoff-model-menu')?.querySelectorAll('button.handoff-model-option')?.length || 0) === 2);
-  // Blank input + clicking Send defaults goal to 继续 and renders Open/Copy actions without touching current editor
-  await page.locator('#ag-pulse-status-bar').locator('#handoff-send-btn').click();
-  await page.waitForFunction(() => window.testHandoffPrompts.length === 1);
-  const firstCall = await page.evaluate(() => window.testHandoffPrompts[0]);
-  assert.equal(firstCall.conversationId, cidA);
-  assert.equal(firstCall.goal, '继续');
-  assert.equal(firstCall.model, 'MODEL_PLACEHOLDER_M532');
-  assert.equal(firstCall.locale, 'zh-CN');
-  await page.locator('#ag-pulse-status-bar').locator('#handoff-open-btn').waitFor({ state: 'visible' });
-  await page.locator('#ag-pulse-status-bar').locator('#handoff-copy-link-btn').waitFor({ state: 'visible' });
-  const editorAfterSpawn = await page.evaluate(() => document.querySelector('[contenteditable="true"]')?.textContent || '');
-  assert.equal(editorAfterSpawn, '', 'direct new-session handoff must never inject text into current composer');
-  // Verify "Open session" clicks the inner React Router <a href="/c/<cid>"> rather than the dead outer [data-cascade-id] div
-  await page.evaluate(() => {
-    window.testNavClicks = [];
-    const newCid = '33333333-3333-4333-8333-333333333331';
-    const row = document.createElement('div');
-    row.setAttribute('data-testid', 'conversation-row-sidebar');
-    row.setAttribute('data-cascade-id', newCid);
-    row.addEventListener('click', e => { if (e.target === row) window.testNavClicks.push('outer-div'); });
-    const link = document.createElement('a');
-    link.setAttribute('href', `/c/${newCid}`);
-    link.textContent = 'Spawned Session';
-    link.addEventListener('click', e => { e.preventDefault(); window.testNavClicks.push(`anchor:${newCid}`); });
-    row.append(link);
-    document.body.append(row);
-  });
-  await page.locator('#ag-pulse-status-bar').locator('#handoff-open-btn').click();
-  await handoffPop.waitFor({ state: 'hidden' });
-  const navClicks = await page.evaluate(() => window.testNavClicks);
-  assert.deepEqual(navClicks, ['anchor:33333333-3333-4333-8333-333333333331'], 'Open session must click inner <a href="/c/<cid>"> instead of outer data-cascade-id div');
-  // Re-open handoff popover for 2-level cascading model picker check
-  await page.locator('#ag-pulse-status-bar').locator('[data-card="context"]').click();
-  await handoffBtn.click();
-  await handoffPop.waitFor({ state: 'visible' });
-  // Open 2-level cascading model menu (never native <select>), hover Gemini 4 Carbon -> pick High in submenu + custom goal + Enter
-  assert.equal(await page.evaluate(() => Boolean(document.getElementById('ag-pulse-status-bar').shadowRoot.querySelector('#handoff-popover select'))), false, 'handoff model picker must use custom menu instead of native select');
-  await page.locator('#ag-pulse-status-bar').locator('#handoff-model-trigger').click();
-  const modelMenu = page.locator('#ag-pulse-status-bar').locator('#handoff-model-menu');
-  await modelMenu.waitFor({ state: 'visible' });
-  const menuTopLayer = await page.evaluate(() => {
-    const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
-    const menu = sr.getElementById('handoff-model-menu');
-    const r = menu.getBoundingClientRect();
-    const hit = sr.elementFromPoint(r.left + 12, r.top + 12);
-    const opusHidden = !sr.querySelector('#handoff-model-menu [data-family-key="claude opus 5.5"]');
-    return { popoverOpen: menu.matches(':popover-open'), unoccluded: Boolean(hit && (hit === menu || menu.contains(hit))), opusHidden };
-  });
-  assert.deepEqual(menuTopLayer, { popoverOpen: true, unoccluded: true, opusHidden: true }, 'custom cascading model menu must stack in Top Layer and hide disabled Paid Pro models');
-  await modelMenu.locator('[data-family-key="gemini 4 carbon"]').hover();
-  const modelSubmenu = page.locator('#ag-pulse-status-bar').locator('#handoff-model-submenu');
-  await modelSubmenu.waitFor({ state: 'visible' });
-  const submenuTiers = await page.evaluate(() => {
-    const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
-    const sub = sr.getElementById('handoff-model-submenu');
-    const r = sub.getBoundingClientRect();
-    const hit = sr.elementFromPoint(r.left + 12, r.top + 12);
-    return {
-      popoverOpen: sub.matches(':popover-open'),
-      unoccluded: Boolean(hit && (hit === sub || sub.contains(hit))),
-      tiers: [...sub.querySelectorAll('.handoff-model-opt-label')].map(n => n.textContent),
-    };
-  });
-  assert.deepEqual(submenuTiers, { popoverOpen: true, unoccluded: true, tiers: ['Low', 'Medium', 'High'] }, 'thinking effort submenu must be ordered Low -> Medium -> High and unoccluded');
-  await modelSubmenu.locator('[data-model-id="MODEL_PLACEHOLDER_M427"]').click();
-  await modelMenu.waitFor({ state: 'hidden' });
-  await modelSubmenu.waitFor({ state: 'hidden' });
-  const goalInput = page.locator('#ag-pulse-status-bar').locator('#handoff-goal-input');
-  await goalInput.fill('只验证 /Users/alice/repo 发布清单 token=sk-secret1234567890');
-  await goalInput.press('Enter');
-  await page.waitForFunction(() => window.testHandoffPrompts.length === 2);
-  const secondCall = await page.evaluate(() => window.testHandoffPrompts[1]);
-  assert.equal(secondCall.model, 'MODEL_PLACEHOLDER_M427');
-  assert.equal(secondCall.goal, '只验证 ~/repo 发布清单 token=[REDACTED]');
-  await page.locator('#ag-pulse-status-bar').locator('#handoff-pop-close').click();
-  await handoffPop.waitFor({ state: 'hidden' });
-
-  // 7d. Bundled agy-handoff skill defaults off (opt-in) and is decoupled from the Handoff button; disabling handoff hides the button (#214)
+  // 7c. Issue #275: experimental handoff/waterline UI is absent outside beta.
+  assert.equal(await page.locator('#ag-pulse-status-bar').locator('#context-handoff-btn').count(), 0);
+  assert.equal(await page.locator('#ag-pulse-status-bar').locator('#handoff-popover').count(), 0);
+  assert.equal(await page.locator('#ag-pulse-status-bar').locator('#context-waterline-tip').count(), 0);
   await page.locator('#ag-pulse-status-bar').locator('[data-card="context"]').click();
   await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-toggle').click();
-  assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-handoff-skill-choice="false"]').getAttribute('aria-pressed'), 'true', 'bundled agy-handoff skill must default to disabled (0-skill install)');
-  await page.locator('#ag-pulse-status-bar').locator('[data-handoff-skill-choice="true"]').click();
-  await page.locator('#ag-pulse-status-bar').locator('[data-handoff-skill-choice="false"]').click();
-  await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-close').click();
-  await page.locator('#ag-pulse-status-bar').locator('[data-card="context"]').click();
-  assert.equal(await handoffBtn.isVisible(), true, 'inline handoff button must keep working standalone when bundled skill is disabled');
-  await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-toggle').click();
-  await page.locator('#ag-pulse-status-bar').locator('[data-handoff-choice="false"]').click();
-  await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-close').click();
-  await page.locator('#ag-pulse-status-bar').locator('[data-card="context"]').click();
-  assert.equal(await handoffBtn.isVisible(), false, 'disabling handoff must hide inline handoff button');
-  await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-toggle').click();
-  await page.locator('#ag-pulse-status-bar').locator('[data-handoff-choice="true"]').click();
-  await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-close').click();
-
-  // 7e. 80% waterline bubble appears when >=80% and its Settings shortcut opens & highlights handoff row
-  await page.evaluate(() => { window.testContextFractionOverride = 0.85; });
-  const wlTip = page.locator('#ag-pulse-status-bar').locator('#context-waterline-tip');
-  await wlTip.waitFor({ state: 'visible', timeout: 5000 });
-  await page.locator('#ag-pulse-status-bar').locator('#waterline-settings-btn').click();
-  await wlTip.waitFor({ state: 'hidden' });
-  const highlighted = await page.evaluate(() => {
-    const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
-    return {
-      settingsOpen: sr.getElementById('pulse-settings-dialog')?.getAttribute('data-open'),
-      highlighted: sr.querySelector('[data-setting-key="handoff"]')?.getAttribute('data-highlighted'),
-      skillHighlighted: sr.querySelector('[data-setting-key="handoffSkill"]')?.getAttribute('data-highlighted'),
-    };
-  });
-  assert.deepEqual(highlighted, { settingsOpen: 'true', highlighted: 'true', skillHighlighted: 'true' });
-  await page.evaluate(() => { window.testContextFractionOverride = null; });
+  assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-handoff-choice]').count(), 0);
+  assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-handoff-skill-choice]').count(), 0);
+  assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-quota-forecast-choice]').count(), 0);
   await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-close').click();
 
   // 8. Composition segment colors stay distinct per category in both themes (#196)

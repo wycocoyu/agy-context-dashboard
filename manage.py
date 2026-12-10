@@ -45,6 +45,42 @@ DIST_FILES = ('plugin.json', 'assets', 'sidecars', 'compat', 'skills', 'cli', 'i
               'uninstall.ps1', 'install.sh', 'uninstall.sh', 'README.md', 'LICENSE', 'CHANGELOG.md', 'COMPATIBILITY.md', 'docs', 'package.json',
               '.gitignore', '.gitattributes', '.github', 'tests', 'tools', 'GITHUB_RELEASE.md', 'README.en.md')
 IGNORED = {'__pycache__', '.data', 'node_modules', '.git', 'dist', 'data', 'history-v1', 'usage-v1', 'sdk'}
+INSTALL_PRESERVED = {'.data', 'node_modules', 'data', 'history-v1', 'usage-v1', 'sdk'}
+
+
+def _is_preserved_runtime_entry(name):
+    return name in INSTALL_PRESERVED or name.endswith('.log')
+
+
+def _prune_removed_runtime_dir(target):
+    keep = False
+    for entry in list(target.iterdir()):
+        if _is_preserved_runtime_entry(entry.name):
+            keep = True
+        elif entry.is_symlink() or not entry.is_dir():
+            entry.unlink()
+        elif _prune_removed_runtime_dir(entry):
+            keep = True
+    if not keep:
+        target.rmdir()
+    return keep
+
+
+def _prune_stale_runtime_dir(source, target):
+    if not target.is_dir() or target.is_symlink():
+        return
+    for entry in list(target.iterdir()):
+        name = entry.name
+        if _is_preserved_runtime_entry(name):
+            continue
+        src_entry = source / name
+        if not src_entry.exists():
+            if entry.is_symlink() or not entry.is_dir():
+                entry.unlink()
+            else:
+                _prune_removed_runtime_dir(entry)
+        elif entry.is_dir() and not entry.is_symlink() and src_entry.is_dir():
+            _prune_stale_runtime_dir(src_entry, entry)
 
 
 MIXED_SOURCE_MARKERS = ('manage.py', '.git', 'install.ps1', 'install.sh')
@@ -498,22 +534,10 @@ def _install_locked(panel_only=False, legacy_loader=False, with_cli=False, node=
             continue
         if source.is_dir():
             shutil.copytree(source, target, dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns('__pycache__', '*.pyc', '*.log', '.data', 'node_modules', 'data', 'history-v1', 'sdk'))
+                            ignore=shutil.ignore_patterns('__pycache__', '*.pyc', '*.log', '.data', 'node_modules', 'data', 'history-v1', 'usage-v1', 'sdk'))
+            _prune_stale_runtime_dir(source, target)
         else:
             shutil.copy2(source, target)
-    prefs_file = SETTINGS.parent / 'preferences.json'
-    handoff_skill_enabled = json_read(prefs_file).get('handoffSkill') is True
-    skill_dir = PLUGIN / 'skills' / 'agy-handoff'
-    active_skill = skill_dir / 'SKILL.md'
-    disabled_skill = skill_dir / 'SKILL.md.disabled'
-    if skill_dir.is_dir():
-        if handoff_skill_enabled:
-            if disabled_skill.exists():
-                disabled_skill.unlink(missing_ok=True)
-        elif active_skill.is_file():
-            if disabled_skill.exists():
-                disabled_skill.unlink(missing_ok=True)
-            active_skill.replace(disabled_skill)
     source_sidecar = SOURCE / 'sidecars' / 'panel' / 'sidecar.json'
     sidecar_result = {'patched': False, 'warning': None}
     if installed_sidecar.is_file() and (not source_sidecar.exists() or source_sidecar.resolve() != installed_sidecar.resolve()):

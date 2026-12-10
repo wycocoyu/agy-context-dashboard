@@ -4,6 +4,8 @@
 
 Thank you for your interest in contributing to **AGY Context Dashboard**! Bug reports, feature ideas, documentation improvements, and pull requests are all warmly welcomed.
 
+> **Agent 贡献者 / Agent contributors**：请先阅读 [AGENTS.md](AGENTS.md) 获取面向 Agent 的构建、测试、分支与安全规则 · Start with [AGENTS.md](AGENTS.md) for agent-facing build, test, branch, and safety rules.
+
 ---
 
 ## 分支规范 · Branch Workflow（重要 / Important）

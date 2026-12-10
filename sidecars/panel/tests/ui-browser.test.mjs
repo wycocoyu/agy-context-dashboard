@@ -505,6 +505,44 @@ test('font sync, scope switching and quota window reference render end-to-end in
   assert.equal(closeBtn.width, 32);
   assert.ok(refreshBtn.right + 6 <= closeBtn.left, 'refresh button must not overlap close button');
 
+  // Verify SVG chevron optical centering, in-place 180deg rotation without vertical jump, and scrollbar-free desktop menu
+  const chevronCheck = await evalJs(`async () => {
+    const ud = document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('usage-dashboard');
+    const vs = ud.firstElementChild.shadowRoot;
+    const btn = vs.getElementById('locale');
+    const chev = btn.querySelector('[data-language-chevron]');
+    const measure = () => {
+      const br = btn.getBoundingClientRect(), cr = chev.getBoundingClientRect();
+      return {
+        tag: chev.tagName.toLowerCase(),
+        w: Math.round(cr.width),
+        h: Math.round(cr.height),
+        offsetY: (cr.top + cr.height / 2) - (br.top + br.height / 2),
+        centerY: cr.top + cr.height / 2,
+        inlineTransform: chev.style.transform,
+      };
+    };
+    const closed = measure();
+    btn.click();
+    await new Promise(r => setTimeout(r, 220));
+    const menu = ud.querySelector('[data-language-menu]');
+    const open = measure();
+    const menuBox = { open: menu.matches(':popover-open'), scrollHeight: menu.scrollHeight, clientHeight: menu.clientHeight };
+    btn.click();
+    await new Promise(r => setTimeout(r, 220));
+    const afterClose = measure();
+    return { closed, open, afterClose, menuBox };
+  }`);
+  assert.equal(chevronCheck.closed.tag, 'svg', 'language picker arrow must be an SVG chevron');
+  assert.equal(chevronCheck.closed.w, 12);
+  assert.equal(chevronCheck.closed.h, 12);
+  assert.ok(Math.abs(chevronCheck.closed.offsetY) <= 1.5, 'closed chevron must be vertically centered: ' + JSON.stringify(chevronCheck.closed));
+  assert.equal(chevronCheck.open.inlineTransform, 'rotate(180deg)');
+  assert.ok(Math.abs(chevronCheck.open.centerY - chevronCheck.closed.centerY) <= 0.5, 'rotating chevron must not shift vertically: ' + JSON.stringify(chevronCheck));
+  assert.equal(chevronCheck.afterClose.inlineTransform, 'rotate(0deg)');
+  assert.equal(chevronCheck.menuBox.open, true);
+  assert.ok(chevronCheck.menuBox.scrollHeight <= chevronCheck.menuBox.clientHeight + 1, '12-language desktop menu should fit without unnecessary scrollbar: ' + JSON.stringify(chevronCheck.menuBox));
+
   // Toggle to Current account: optimistic thumb/pressed flip < 50ms, usageOnly < 250ms even if slowFullPoll=true
   slowFullPoll = true;
   const switchStart = Date.now();

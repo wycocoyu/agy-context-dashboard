@@ -116,7 +116,7 @@ try{
  await page.evaluate(()=>{const old=document.querySelector('.rounded-composer'),replacement=old.cloneNode(true);replacement.querySelector('#ag-pulse-status-bar')?.remove();window.savedUsageDialog=document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('usage-dashboard');old.replaceWith(replacement);});
  await page.waitForFunction(()=>savedUsageDialog.isConnected&&savedUsageDialog.matches(':popover-open'));
  assert.equal(await page.locator('#usage-dashboard').evaluate(n=>n===savedUsageDialog&&n.open&&getComputedStyle(n).visibility==='visible'),true);
- const actionGeometry=await page.locator('#usage-dashboard .actions button').evaluateAll(buttons=>buttons.map(b=>{const r=b.getBoundingClientRect(),i=b.firstElementChild.getBoundingClientRect(),children=[...b.children].map(c=>{const cr=c.getBoundingClientRect();return {left:cr.left,right:cr.right,width:cr.width,height:cr.height};});return {id:b.id,left:r.left,right:r.right,width:r.width,height:r.height,clientWidth:b.clientWidth,scrollWidth:b.scrollWidth,y:r.y,iconWidth:i.width,iconHeight:i.height,offsetX:(i.left+i.width/2)-(r.left+r.width/2),offsetY:(i.top+i.height/2)-(r.top+r.height/2),children};}));
+ const actionGeometry=await page.locator('#usage-dashboard .actions button').evaluateAll(buttons=>buttons.map(b=>{const r=b.getBoundingClientRect(),i=b.firstElementChild.getBoundingClientRect(),chev=b.querySelector('[data-language-chevron]'),cr=chev?.getBoundingClientRect()||null,children=[...b.children].map(c=>{const bcr=c.getBoundingClientRect();return {left:bcr.left,right:bcr.right,width:bcr.width,height:bcr.height};});return {id:b.id,left:r.left,right:r.right,width:r.width,height:r.height,clientWidth:b.clientWidth,scrollWidth:b.scrollWidth,y:r.y,iconWidth:i.width,iconHeight:i.height,offsetX:(i.left+i.width/2)-(r.left+r.width/2),offsetY:(i.top+i.height/2)-(r.top+r.height/2),chevronTag:chev?.tagName?.toLowerCase()||null,chevronWidth:cr?Math.round(cr.width):0,chevronHeight:cr?Math.round(cr.height):0,chevronOffsetY:cr?(cr.top+cr.height/2)-(r.top+r.height/2):null,children};}));
  assert.equal(new Set(actionGeometry.map(b=>Math.round(b.y))).size,1);
  for(let idx=1;idx<actionGeometry.length;idx++)assert.ok(actionGeometry[idx].left>=actionGeometry[idx-1].right+6,'Header actions must not overlap: '+JSON.stringify(actionGeometry));
  for(const b of actionGeometry){
@@ -124,6 +124,7 @@ try{
   if(b.id==='locale'){
    assert.ok(b.width>32&&b.scrollWidth<=b.clientWidth+1,'Language picker must size to label without overflow: '+JSON.stringify(b));
    assert.equal(b.children.length,2);
+   assert.equal(b.chevronTag,'svg');assert.equal(b.chevronWidth,12);assert.equal(b.chevronHeight,12);assert.ok(Math.abs(b.chevronOffsetY)<=1.5,'Language picker chevron must stay vertically centered: '+JSON.stringify(b));
    assert.ok(b.children[0].left>=b.left&&b.children[1].right<=b.right+0.5&&b.children[1].left>=b.children[0].right+4,'Language picker caption and chevron must stay inside button with gap: '+JSON.stringify(b));
   }else{
    assert.equal(b.width,32);assert.equal(b.iconHeight,16);assert.equal(b.offsetX,0);assert.equal(b.offsetY,0);

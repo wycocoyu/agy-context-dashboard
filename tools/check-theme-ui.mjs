@@ -17,7 +17,7 @@ const id='11111111-1111-1111-1111-111111111111';
 let previewHostTheme={};
 const sample=()=>({ connection:'live',theme:previewHostTheme,quotaUpdatedAt:new Date().toISOString(), groups:['gemini','3p'].map((id,index)=>({id,name:index?'Claude / GPT':'Gemini',windows:{'5h':{available:true,remaining:index?.417:.834,resetAt:new Date(Date.now()+3600000).toISOString()},weekly:{available:true,remaining:index?.308:.617,resetAt:new Date(Date.now()+86400000).toISOString()}}})), speed:trajectoryMetrics({trajectory:{cascadeId:id,generatorMetadata:[{chatModel:{modelDisplayName:'Gemini 3.8 Flash High',chatStartMetadata:{contextWindowMetadata:{estimatedTokensUsed:112000,maxContextTokens:256000}},usage:{inputTokens:2236,cacheReadTokens:102505,responseOutputTokens:5230,outputTokens:7259,thinkingOutputTokens:2029,apiProvider:'API_PROVIDER_GOOGLE_GEMINI'},streamingDuration:'50s'}}]}}) });
 const staticFiles={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css','/format.mjs':'format.mjs'};
-let previewPreferences={language:null,languageGuideDismissed:true,quotaForecast:true,revision:0};
+let previewPreferences={language:null,languageGuideDismissed:true,revision:0};
 const fixtureCss=`body[data-theme=light]{background:#f6f7f9;color:#505867}body[data-theme=light] .rounded-composer{background:#fff;border-color:#cdd3dc}body[data-theme=light] button{color:#4e5969}body[data-theme=light] .send{background:#e7ebf2}body[data-theme=dark]{background:#111;color:#aaa}body[data-theme=dark] .rounded-composer{background:#202020;border-color:#303030}body[data-theme=dark] button{color:#bbb}body[data-theme=dark] .send{background:#303030}`;
 const server=createServer(async(req,res)=>{
   try {
@@ -209,13 +209,9 @@ async function checkHoverQuotaRefresh(page,host,chip){
     await page.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await spinner.locator('svg').evaluate(e=>getComputedStyle(e).animationName),'none');
     assert.equal(await spinner.getAttribute('aria-busy'),'true');
-    const paceBusy=await host.locator('#quota-pace').boundingBox();
     release();
     await page.waitForFunction(()=>{const el=document.getElementById('ag-pulse-status-bar')?.shadowRoot?.getElementById('quota-spinner');return el?.getAttribute('aria-busy')==='false'&&el?.hidden===true;});
     assert.equal(quotaHits,1);
-    assert.equal(await host.locator('#quota-pace').isVisible(),true);
-    const paceIdle=await host.locator('#quota-pace').boundingBox();
-    assert.ok(paceBusy&&paceIdle&&Math.abs(paceBusy.x-paceIdle.x)<0.5&&Math.abs(paceBusy.width-paceIdle.width)<0.5,'#quota-pace must stay pinned without shifting when spinner hides');
     assert.equal(await host.locator('#five-reset,#week-reset').count(),0);
     assert.match(await host.locator('#week-countdown').textContent(),/^\d+d \d+h \d+m$|^\d+h \d+m$/);
     assert.ok((await host.locator('#five-forecast-text').textContent()).trim().length>0);

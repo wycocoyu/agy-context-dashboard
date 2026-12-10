@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.29 — 2026-12-10
+
+- **Language picker SVG chevron rotation & dropdown polish (`compat/{i18n.cjs,usage-ui.cjs}`, `sidecars/panel/tests/ui-browser.test.mjs`, `tools/check-usage-ui.mjs`, [#282](https://github.com/wycocoyu/agy-context-dashboard/pull/282))**: Replaced the Unicode `⌄` / `⌃` caret and `✓` mark in `mountLanguagePicker` with zero-HTML-sink `createElementNS` SVGs (`12×12` chevron with centered `0deg ↔ 180deg` rotation and `prefers-reduced-motion` support, `13×13` accent checkmark), fitted all 12 languages without an unnecessary desktop scrollbar (`maxHeight: 432px`, `32px` item height), added `color-scheme` and theme-aware scrollbar colors, and limited focus rings to `:focus-visible`.
+- **Installer prunes stale runtime files while preserving private data (`manage.py`, `tests/test_lifecycle.py`, [#283](https://github.com/wycocoyu/agy-context-dashboard/pull/283))**: Updated `manage.py install` to remove stale files and directories deleted from the source tree (such as retired skills or scripts from older/beta installs) while preserving `.data`, `node_modules`, `data`, `history-v1`, `usage-v1`, `sdk`, and `*.log` without traversing symlinks.
+- **Beta-only experiment cleanup ([#275](https://github.com/wycocoyu/agy-context-dashboard/issues/275), [#281](https://github.com/wycocoyu/agy-context-dashboard/pull/281))**: Removed the quota-exhaustion forecast, Handoff to New Session (Beta), and bundled `agy-handoff` skill from stable `dev`/`main` surfaces. The deprecated `quotaForecast`, `handoff`, and `handoffSkill` preference keys are rejected on writes; stale values in existing preference files are ignored and dropped on the next successful write. Reset countdowns, Left/Used quota mode, and the in-track cycle pace marker remain unchanged.
+- **Repository agent guide & CI docs filter (`AGENTS.md`, `CONTRIBUTING.md`, `.github/workflows/{ci,host-resources}.yml`, [#279](https://github.com/wycocoyu/agy-context-dashboard/pull/279))**: Added a concise Chinese agent-facing repository guide and skipped CI verification for `README.zh-CN.md`-only changes.
+
 ## 1.0.28 — 2026-12-09
 
 - **Includes the unpublished `v1.0.27` tag**: that tag did not produce a public release because the Windows verification job failed while running `tests/test_doctor.py`, the suite for the read-only health diagnostics CLI from [#215](https://github.com/wycocoyu/agy-context-dashboard/pull/215). The diagnostics feature is deferred to a follow-up release, so this release ships everything else that was queued for 1.0.27.

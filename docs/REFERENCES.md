@@ -49,7 +49,7 @@ ASAR 注入式看板：主进程钩子 + 预加载桥接 + 渲染层面板，自
 
 ### AGI-is-going-to-arrive/Antigravity-Context-Window-Monitor
 
-MIT 协议，同时支持 Antigravity App（Zero-CDP 原生 Sidecar `AUX_PANE` / `SIDEBAR` 与可选 CDP 输入框环）与 Antigravity IDE（VSIX）。功能聚焦上下文构成与多代理归因：在上下文构成卡片内直接提供 **Copy `/context` Report** 与 **Copy Handoff Prompt** 一键复制按钮、Top 5 最大占用项折叠列表、双水位线（`Compaction` + `200k`）、Orchestrator `Planner → Executor` 角色归因与 `5h` + `Weekly` 消耗速率预测。**可借鉴上下文卡片内一键复制报告/交接提示词的按钮设计与 Top 5 占用项呈现**；同时保持本仓轻量化定位，不照搬重型设置面板。
+MIT 协议，同时支持 Antigravity App（Zero-CDP 原生 Sidecar `AUX_PANE` / `SIDEBAR` 与可选 CDP 输入框环）与 Antigravity IDE（VSIX）。功能聚焦上下文构成与多代理归因：在上下文构成卡片内直接提供 **Copy `/context` Report** 一键复制按钮、Top 5 最大占用项折叠列表、双水位线（`Compaction` + `200k`）与 Orchestrator `Planner → Executor` 角色归因。**可借鉴上下文卡片内一键复制报告的按钮设计与 Top 5 占用项呈现**；同时保持本仓轻量化定位，不照搬重型设置面板。
 
 ### n2ns/antigravity-panel
 

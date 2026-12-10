@@ -29,7 +29,6 @@ async function entryFixture(host,url,selection=false){
     'metrics.mjs':{trajectoryMetrics:()=>null},
     'composition.mjs':{compositionMetrics:()=>null},
     'audit.mjs':{SessionAuditService:class{async getAudit(){return {};}dispose(){}}},
-    'handoff.mjs':{listHandoffModels:async()=>({ok:true,models:[],defaultModelId:'',currentModelId:''}),spawnHandoffConversation:async()=>({ok:false,error:'fixture'})},
     'insights.mjs':{InsightsScanner:class{async overview(){return {};}dispose(){}}},
     'sdk.mjs':{loadSidecarSdk:async()=>({SidecarApp:App,Response:FakeResponse})},
     'runtime-ui.mjs':{RuntimeUi:Ui,makeRendererSource:()=>''},

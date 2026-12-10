@@ -1,4 +1,4 @@
-import { percent, rate, count, smallCount, elapsed, countdown, resetDate, apportionContextCells, adjustCompositionWidths, extractTopContextItems, buildContextReport, compositionDrilldownItems, buildHandoffSkillPrompt } from './format.mjs';
+import { percent, rate, count, smallCount, elapsed, countdown, resetDate, apportionContextCells, adjustCompositionWidths, extractTopContextItems, buildContextReport, compositionDrilldownItems } from './format.mjs';
 import { createI18n } from './i18n.js';
 import { createTheme } from './theme.js';
 function initPanel(){
@@ -58,7 +58,6 @@ const host = window.sidecar;
 if (!host) document.body.classList.add('standalone');
 const transportFetch=(url,init)=>(host?.fetch?host.fetch.bind(host):fetch)(url,init);
 let usageDashboard=null;
-let handoffPref=null,handoffSkillPref=null;
 let serverPreferencesState=null,pendingHostPreferences=null,hostBridgeWriteInFlight=0;
 const BRIDGE_PANEL_THEMES=['host','tokyo-night','catppuccin','nord','warm-paper','matcha'];
 const BRIDGE_WALLPAPER_PRESETS=['aurora','dawn','nebula','paper-grain'];
@@ -94,8 +93,6 @@ const extractBridgeablePreferences=(raw)=>{
     out.barColors=colors;
   }
   if(['local','account'].includes(raw.usageScope))out.usageScope=raw.usageScope;
-  if(typeof raw.handoff==='boolean')out.handoff=raw.handoff;
-  if(typeof raw.handoffSkill==='boolean')out.handoffSkill=raw.handoffSkill;
   if(raw.languageGuideDismissed===true)out.languageGuideDismissed=true;
   if(raw.usageGuideDismissed===true)out.usageGuideDismissed=true;
   return out;
@@ -104,10 +101,6 @@ const syncUsageGuide=value=>{
   if(value?.usageGuideDismissed===true){
     usageGuideDismissed=true;
     usageDashboard?.syncGuideDismissed();
-  }
-  if(value&&typeof value==='object'){
-    handoffPref?.sync(value);
-    handoffSkillPref?.sync(value);
   }
 };
 let flushPendingHostPreferences=()=>{};
@@ -149,12 +142,6 @@ themeController?.setPanelTheme?.(panelThemePref.value);
 themeController?.setBarColors?.(barColorsPref.colors);
 const usageScope=language.connectUsageScope({initial:localGet('ag-pulse-usage-scope'),cache:value=>localSet('ag-pulse-usage-scope',value),write:preferenceRequest,
   changed:()=>{usageDashboard?.renderIfVisible?.();}});
-const storedHandoffPref=localGet('ag-pulse-handoff');
-handoffPref=language.connectHandoff({initial:storedHandoffPref==='false'?false:storedHandoffPref==='true'?true:null,cache:value=>localSet('ag-pulse-handoff',value?'true':'false'),write:preferenceRequest,
-  changed:()=>{syncHandoffVisibility();}});
-const storedHandoffSkillPref=localGet('ag-pulse-handoff-skill');
-handoffSkillPref=language.connectHandoffSkill({initial:storedHandoffSkillPref==='false'?false:storedHandoffSkillPref==='true'?true:null,cache:value=>localSet('ag-pulse-handoff-skill',value?'true':'false'),write:preferenceRequest,
-  changed:()=>{syncHandoffVisibility();}});
 const applyFullPreferencesSnapshot=snap=>{
   if(!snap||typeof snap!=='object'||snap.error)return;
   serverPreferencesState=snap;
@@ -465,7 +452,6 @@ function localize(){
     hostI18nToggle.dataset.saveFailed=String(hostUiLocalization.error);
   }
   usageDashboard?.renderIfVisible?.();
-  syncHandoffVisibility();
   renderAppearancePopover();
   renderSessionContextBar();
 }
@@ -780,8 +766,6 @@ function renderQuota(window, prefix, now = Date.now() + serverOffset) {
   const remaining = language.quotaRemaining(bucket);
   const ratio = typeof remaining === 'number' ? (quotaBarMode === 'used' ? Math.max(0, Math.min(1, 1 - remaining)) : remaining) : null;
   $(`${prefix}-balance`).textContent = bucket?.disabled?t('unavailableQuota'):percent(ratio);
-  const forecastEnabled = snapshot?.preferences?.quotaForecast === true;
-  const forecast = forecastEnabled ? language.quotaForecast(bucket, window, now, { dailyWorkHours: snapshot?.usage?.dailyWorkHours }) : null;
   const barBg = remaining !== null && remaining < .05 ? 'var(--pulse-danger)' : '';
   const fill = $(`${prefix}-fill`), track = $(`${prefix}-track`);
   fill.style.width = typeof ratio === 'number' ? `${ratio * 100}%` : '0%';
@@ -793,27 +777,18 @@ function renderQuota(window, prefix, now = Date.now() + serverOffset) {
     else track.removeAttribute('title');
   }
   const forecastRow = $(`${prefix}-forecast`), forecastMain = $(`${prefix}-forecast-text`), usageHint = $(`${prefix}-usage`);
-  const showForecast = Boolean(forecastEnabled && forecast && typeof forecast.timeRemaining === 'number');
   const resetTs = bucket?.available && !bucket?.disabled ? (bucket?.resetAt || bucket?.resetTime || null) : null;
   const resetAt = resetTs ? language.resetDate(resetTs) : '';
   const resetIn = resetTs ? language.countdown(resetTs, now) : '';
-  const resetLine = !forecastEnabled && resetIn && resetIn !== '—' ? (resetIn === t('waiting') ? resetIn : (resetAt && resetAt !== '—' ? t('quotaResetSummary', { in: resetIn, at: resetAt }) : resetIn)) : '';
-  const showLine = showForecast || Boolean(resetLine);
+  const resetLine = resetIn && resetIn !== '—' ? (resetIn === t('waiting') ? resetIn : (resetAt && resetAt !== '—' ? t('quotaResetSummary', { in: resetIn, at: resetAt }) : resetIn)) : '';
+  const showLine = Boolean(resetLine);
   const winUsage = group?.id && !bucket?.disabled && bucket?.available ? snapshot?.usage?.quotaWindows?.[`${group.id}:${window}`] : null;
   const showUsage = Boolean(winUsage && typeof winUsage.observedTokens === 'number' && winUsage.observedTokens > 0);
   if (forecastRow) {
     hidden(`${prefix}-forecast`, !showLine && !showUsage);
     if (forecastMain) {
       forecastMain.hidden = !showLine;
-      if (showForecast) {
-        if (forecast.willExhaust) {
-          forecastMain.textContent = t('forecastDepletes', { eta: language.shortEta(forecast.exhaustInMs), early: language.shortEta(forecast.earlyByMs) });
-          forecastMain.setAttribute('data-alert', 'true');
-        } else {
-          forecastMain.removeAttribute('data-alert');
-          forecastMain.textContent = forecast.warmingUp ? t('forecastWarming', { pct: percent(forecast.used) }) : t('forecastLeft', { pct: percent(forecast.projectedRemaining) });
-        }
-      } else if (resetLine) {
+      if (resetLine) {
         forecastMain.removeAttribute('data-alert');
         forecastMain.textContent = resetLine;
       } else {
@@ -821,8 +796,7 @@ function renderQuota(window, prefix, now = Date.now() + serverOffset) {
         forecastMain.textContent = '';
       }
     }
-    if (showForecast) forecastRow.title = forecast.dailyWorkHours < 24 ? t('forecastBasisWork', { remaining: percent(forecast.remaining), time: percent(forecast.timeRemaining), hours: forecast.dailyWorkHours }) : t('forecastBasis', { remaining: percent(forecast.remaining), time: percent(forecast.timeRemaining) });
-    else if (resetAt && resetAt !== '—') forecastRow.title = `${t('resetTime')}: ${resetAt}`;
+    if (resetAt && resetAt !== '—') forecastRow.title = `${t('resetTime')}: ${resetAt}`;
     else forecastRow.removeAttribute('title');
   }
   if (typeof remaining === 'number') { track.setAttribute('aria-valuenow', String(remaining * 100)); track.setAttribute('aria-valuemin','0'); track.setAttribute('aria-valuemax','100'); }
@@ -2954,18 +2928,6 @@ function render() {
   if (panelSpot) {
     text('panel-group-name', group ? groupLabel(group) : '—');
     hidden('panel-active-group', !group);
-    const forecastEnabled = snapshot?.preferences?.quotaForecast === true;
-    const pace = forecastEnabled && group ? language.groupQuotaPace(group, now, { dailyWorkHours: snapshot?.usage?.dailyWorkHours }) : null;
-    const badge = $('panel-quota-pace');
-    if (badge) {
-      hidden('panel-quota-pace', !pace);
-      if (pace) {
-        text('panel-quota-pace-text', pace.label);
-        badge.dataset.pace = pace.pace;
-        if (pace.critical) badge.dataset.critical = 'true'; else badge.removeAttribute('data-critical');
-        badge.title = pace.title;
-      }
-    }
   }
   const visibleQuotaWindows=language.quotaWindows(group),isArgon=language.quotaGroupKind(group)==='gemini-argon';
   for(const [key,prefix]of[['5h','five'],['weekly','week']]){
@@ -3725,48 +3687,6 @@ $('comp-copy-report')?.addEventListener('click',async()=>{
   clearTimeout(compCopyTimer);
   compCopyTimer=setTimeout(()=>{if($('comp-copy-report'))$('comp-copy-report').textContent=t('compositionCopyReport');},1600);
 });
-let handoffSkillTimer=null;
-function currentHandoffSkillPrompt(){
-  const cid=activeConversationId()||snapshot?.speed?.conversationId||null;
-  const model=snapshot?.speed?.context?.model||snapshot?.speed?.model||'';
-  return buildHandoffSkillPrompt({conversationId:cid||'',goal:t('handoffDefaultGoal'),model,locale:language.language});
-}
-function syncHandoffVisibility(){
-  const enabled=handoffPref?.enabled===true;
-  hidden('comp-handoff-btn',!enabled);
-  const btn=$('comp-handoff-btn');
-  if(btn)setAttr(btn,'title',t('handoffTitle'));
-}
-$('comp-handoff-btn')?.addEventListener('click',async()=>{
-  const btn=$('comp-handoff-btn');
-  const labelEl=$('comp-handoff-btn-text')||btn;
-  if(!btn)return;
-  const cid=activeConversationId()||snapshot?.speed?.conversationId||null;
-  const model=snapshot?.speed?.context?.model||snapshot?.speed?.model||'';
-  let launched=false;
-  try{
-    const res=await fetch('/api/handoff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({conversationId:cid,goal:t('handoffDefaultGoal'),model,locale:language.language})});
-    if(res.ok){
-      const data=await res.json().catch(()=>null);
-      if(data?.ok&&data.conversationId){
-        launched=true;
-        labelEl.textContent=`${t('handoffSkillSent')} · ${String(data.conversationId).slice(0,8)}`;
-      }
-    }
-  }catch{}
-  if(!launched){
-    const prompt=currentHandoffSkillPrompt();
-    if(!prompt)return;
-    let copied=false;
-    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(prompt);copied=true;}}catch{}
-    if(!copied){
-      try{const ta=document.createElement('textarea');ta.value=prompt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();copied=document.execCommand('copy');ta.remove();}catch{}
-    }
-    labelEl.textContent=t(copied?'handoffSkillCopied':'compositionCopyFailed');
-  }
-  clearTimeout(handoffSkillTimer);
-  handoffSkillTimer=setTimeout(()=>{handoffSkillTimer=null;const el=$('comp-handoff-btn-text')||$('comp-handoff-btn');if(el)el.textContent=t('handoffButton');},2600);
-});
 $('trend-mode-total')?.addEventListener('click',()=>{trendMode='total';renderContextComposition(snapshot?.speed?.contextComposition||null);});
 $('trend-mode-delta')?.addEventListener('click',()=>{trendMode='delta';renderContextComposition(snapshot?.speed?.contextComposition||null);});
 $('token-base-toggle')?.addEventListener('click',()=>{tokenBaseExpanded=!tokenBaseExpanded;renderTokenBaseDrilldown(snapshot?.speed?.contextComposition?.customization);});
@@ -3967,7 +3887,7 @@ window.addEventListener('pagehide',()=>{
   window.removeEventListener('resize',syncStickyHeadHeight);
   document.removeEventListener('visibilitychange',onVisibilityChange);
   stickyObserver?.disconnect();stickyObserver=null;
-  preferences.dispose();speedStyle.dispose();hostUiLocalization.dispose();usageScope.dispose();panelThemePref.dispose();panelWallpaperPref.dispose();handoffPref?.dispose?.();handoffSkillPref?.dispose?.();usageDashboard?.dispose();languagePicker.close(false);
+  preferences.dispose();speedStyle.dispose();hostUiLocalization.dispose();usageScope.dispose();panelThemePref.dispose();panelWallpaperPref.dispose();usageDashboard?.dispose();languagePicker.close(false);
 });
 window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MODULES = [f'compat/{name}' for name in ['runtime-ui.mjs', 'platform.mjs', 'preferences.mjs',
     'sidecar-owner.mjs', 'host-theme.mjs', 'remote-ssh.mjs', 'i18n.cjs', 'theme.cjs',
     'inline-widget.cjs', 'usage-ui.cjs', 'host-i18n.cjs', 'host-i18n-dict.json']]
-MODULES += [f'sidecars/panel/{name}.mjs' for name in ['collection-state', 'background-statistics', 'background-worker', 'disk-statistics', 'usage-disk-worker', 'client', 'trajectory-json', 'trajectory-reader', 'discovery', 'store', 'history', 'quota-snapshots', 'request-logs', 'live-sessions', 'metrics', 'rate-quality', 'context', 'composition', 'pricing', 'audit', 'handoff', 'transcript', 'usage', 'local-conversations', 'delegation', 'swarm', 'task-usage', 'delegated-usage']]
+MODULES += [f'sidecars/panel/{name}.mjs' for name in ['collection-state', 'background-statistics', 'background-worker', 'disk-statistics', 'usage-disk-worker', 'client', 'trajectory-json', 'trajectory-reader', 'discovery', 'store', 'history', 'quota-snapshots', 'request-logs', 'live-sessions', 'metrics', 'rate-quality', 'context', 'composition', 'pricing', 'audit', 'transcript', 'usage', 'local-conversations', 'delegation', 'swarm', 'task-usage', 'delegated-usage']]
 MODULES += [f'ide/{name}' for name in ['extension.cjs', 'host.cjs', 'main.mjs', 'client.mjs',
     'discovery.mjs', 'runtime.mjs', 'webview-targets.mjs', 'surface.cjs', 'launch.mjs', 'manage.py']]
 

@@ -7,7 +7,6 @@ import { MetricsStore } from './store.mjs';
 import { DesktopUsage, usageRecords, createUsageModelNormalizer } from './usage.mjs';
 import { buildConvLookup, convHashFor, enrichRequestRow, queryRowsInMemory, mergeSparseRequestRow } from './request-logs.mjs';
 import { SessionAuditService } from './audit.mjs';
-import { listHandoffModels, spawnHandoffConversation } from './handoff.mjs';
 import { InsightsScanner } from './insights.mjs';
 import { trajectoryMetrics } from './metrics.mjs';
 import { compositionMetrics } from './composition.mjs';
@@ -16,7 +15,6 @@ import { RuntimeUi, makeRendererSource } from '../../compat/runtime-ui.mjs';
 import { agentExecutables, isRemoteHeadlessHost, platformPaths } from '../../compat/platform.mjs';
 import { inspectHostArchive, inspectDesktopLaunch, ensureDesktopLaunchConfig } from '../../compat/launch-config.mjs';
 import { PreferencesStore } from '../../compat/preferences.mjs';
-import createI18n from '../../compat/i18n.cjs';
 import { SidecarOwner } from '../../compat/sidecar-owner.mjs';
 import { readHostTheme } from '../../compat/host-theme.mjs';
 import { readHostOrchestrator } from '../../compat/host-orchestrator.mjs';
@@ -37,7 +35,6 @@ import {
   normalizeRendererTrajectory,
 } from '../../compat/remote-ssh.mjs';
 
-const { isLanguage } = createI18n();
 const HERE = dirname(fileURLToPath(import.meta.url));
 // The host starts this sidecar in sidecars/panel. Windows holds the process's
 // current directory open; release that handle before an update renames sidecars.
@@ -502,8 +499,6 @@ const integration = new RuntimeUi({
   onPreferencesSaved: saved => { syncAccountSwitcherState(saved); },
   updater,
   sessionAudit,
-  handoffModels: input => listHandoffModels({ client: store.client, conversationId: input?.conversationId || null }),
-  handoffSpawn: async input => spawnHandoffConversation({ client: store.client, sourceConversationId: input?.sourceConversationId || null, goal: input?.goal || '', model: input?.model || '', locale: input?.locale || 'en', useSkill: (await preferences.get().catch(() => ({}))).handoffSkill === true }),
   accounts: handleAccountRequest,
   owner:ownership?.token,owns:()=>ownership?ownership.isOwner():true,
   source: rendererSource(),
@@ -562,7 +557,6 @@ const relaunchHost = async reason => {
 if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
   const { SidecarApp, Response } = await loadSidecarSdk();
   if(!await ownership.claim())process.exit(0);
-  void preferences.syncBundledHandoffSkill?.().catch(() => {});
   if (!isRemoteHeadlessHost({ server: store.client?.server, hasLocalHostApp: Boolean(resolveHostResources()) })) {
     void syncLaunchConfig(true).catch(() => {});
   }
@@ -574,19 +568,6 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
   app.api('/theme.css',()=>new Response(themeCss(),{contentType:'text/css'}),'GET');
   app.api('/api/metrics', data => metrics({ conversationId: data.conversationId || null, force: data.force === true || data.force === '1', quotaRefresh: data.quotaRefresh === true || data.quotaRefresh === '1', ...(data.contextDetail === true || data.contextDetail === '1' ? { contextDetail: true } : {}), ...(data.includeLiveSessions === true || data.includeLiveSessions === '1' ? { includeLiveSessions: true } : {}), ...(data.usageSync === true || data.usageSync === '1' ? { usageSync: true } : {}), ...(data.usageOnly === true || data.usageOnly === '1' ? { usageOnly: true } : {}), ...(data.usageScope === 'local' || data.usageScope === 'account' ? { usageScope: data.usageScope } : {}) }), 'GET');
   app.api('/api/session-audit', data => sessionAudit({ conversationId: data.conversationId || null, force: data.force === true || data.force === '1' }), 'GET');
-  app.api('/api/handoff-models', data => listHandoffModels({ client: store.client, conversationId: data.conversationId || null }), 'GET');
-  app.api('/api/handoff', async data => {
-    if (ownership && !await ownership.isOwner()) return new Response(JSON.stringify({ ok: false, error: 'Sidecar ownership changed' }), { status: 403, contentType: 'application/json' });
-    const useSkill = (await preferences.get().catch(() => ({}))).handoffSkill === true;
-    return await spawnHandoffConversation({
-      client: store.client,
-      sourceConversationId: data?.conversationId || null,
-      goal: typeof data?.goal === 'string' ? data.goal : '',
-      model: typeof data?.model === 'string' ? data.model : '',
-      locale: isLanguage(data?.locale) ? data.locale : 'en',
-      useSkill,
-    });
-  }, 'POST');
   app.api('/api/insights', data => sessionInsights({ force: data.force === true || data.force === '1', status: data.status, sort: data.sort, query: data.query, date: data.date }), 'GET');
   app.api('/api/request-logs', data => requestLogs({ scope: data.scope, conversationId: data.conversationId || null, model: data.model || '', role: data.role || 'all', page: data.page, pageSize: data.pageSize, force: data.force === true || data.force === '1' }), 'GET');
   app.api('/api/integration', () => integration.health, 'GET');
@@ -653,30 +634,6 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
         return;
       }
       res.writeHead(405);res.end();return;
-    }
-    if (url.pathname === '/api/handoff') {
-      const sameOrigin = req.headers.origin === `http://${host}`;
-      if (req.headers.origin && !sameOrigin) { res.writeHead(403); res.end(); return; }
-      res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      if (req.method === 'POST' && sameOrigin && String(req.headers['content-type']).startsWith('application/json')) {
-        let body = '';
-        try {
-          for await (const chunk of req) { body += chunk; if (body.length > 8192) throw new Error('Payload too large'); }
-          const data = JSON.parse(body || '{}');
-          const useSkill = (await preferences.get().catch(() => ({}))).handoffSkill === true;
-          const result = await spawnHandoffConversation({
-            client: store.client,
-            sourceConversationId: data?.conversationId || null,
-            goal: typeof data?.goal === 'string' ? data.goal : '',
-            model: typeof data?.model === 'string' ? data.model : '',
-            locale: isLanguage(data?.locale) ? data.locale : 'en',
-            useSkill,
-          });
-          res.end(JSON.stringify(result));
-        } catch { res.writeHead(400); res.end(JSON.stringify({ ok: false, error: 'Invalid handoff request' })); }
-        return;
-      }
-      res.writeHead(405); res.end(); return;
     }
     if (url.pathname === '/api/relaunch-debug') {
       const sameOrigin = req.headers.origin === `http://${host}`;
@@ -747,15 +704,6 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
       if (req.headers.origin && req.headers.origin !== `http://${host}`) { res.writeHead(403); res.end(); return; }
       try { res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); const scopeParam = url.searchParams.get('usageScope'); res.end(JSON.stringify(await metrics({ conversationId: url.searchParams.get('conversationId'), force: url.searchParams.get('force') === '1', quotaRefresh: url.searchParams.get('quotaRefresh') === '1', ...(url.searchParams.get('contextDetail') === '1' ? { contextDetail: true } : {}), ...(url.searchParams.get('includeLiveSessions') === '1' ? { includeLiveSessions: true } : {}), ...(url.searchParams.get('usageSync') === '1' ? { usageSync: true } : {}), ...(url.searchParams.get('usageOnly') === '1' ? { usageOnly: true } : {}), ...(scopeParam === 'local' || scopeParam === 'account' ? { usageScope: scopeParam } : {}) }))); }
       catch { res.writeHead(500); res.end('{"error":"数据暂时不可用"}'); }
-      return;
-    }
-    if (url.pathname === '/api/handoff-models') {
-      if (req.headers.origin && req.headers.origin !== `http://${host}`) { res.writeHead(403); res.end(); return; }
-      try {
-        const result = await listHandoffModels({ client: store.client, conversationId: url.searchParams.get('conversationId') || null });
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify(result));
-      } catch { res.writeHead(500); res.end(JSON.stringify({ ok: false, models: [] })); }
       return;
     }
     if (url.pathname === '/api/session-audit') {

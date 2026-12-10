@@ -196,24 +196,6 @@ module.exports = function installAgPulseInlineWidget() {
     cache:value=>localSet('ag-pulse-live-sessions',value?'true':'false'),
     write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onLiveSessionsChanged?.();hostSettings?.sync();},
   });
-  const storedQuotaForecast=localGet('ag-pulse-quota-forecast');
-  const quotaForecast=language.connectQuotaForecast({
-    initial:storedQuotaForecast==='true'?true:storedQuotaForecast==='false'?false:null,
-    cache:value=>localSet('ag-pulse-quota-forecast',value?'true':'false'),
-    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onQuotaForecastChanged?.();hostSettings?.sync();},
-  });
-  const storedHandoff=localGet('ag-pulse-handoff');
-  const handoff=language.connectHandoff({
-    initial:storedHandoff==='false'?false:storedHandoff==='true'?true:null,
-    cache:value=>localSet('ag-pulse-handoff',value?'true':'false'),
-    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onHandoffChanged?.();hostSettings?.sync();},
-  });
-  const storedHandoffSkill=localGet('ag-pulse-handoff-skill');
-  const handoffSkill=language.connectHandoffSkill({
-    initial:storedHandoffSkill==='false'?false:storedHandoffSkill==='true'?true:null,
-    cache:value=>localSet('ag-pulse-handoff-skill',value?'true':'false'),
-    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onHandoffChanged?.();hostSettings?.sync();},
-  });
   const storedAccountSwitcher=localGet('ag-pulse-account-switcher');
   const accountSwitcher=language.connectAccountSwitcher({
     initial:storedAccountSwitcher==='true'?true:storedAccountSwitcher==='false'?false:null,
@@ -235,7 +217,7 @@ module.exports = function installAgPulseInlineWidget() {
     if(!disposed&&epoch===hostI18nEpoch&&hostUiLocalization.enabled)hostI18n.setEnabled(true);
   }
   if(hostUiLocalization.enabled)void syncHostUiLocalizationState();
-  function syncGuide(value){if(value&&typeof value==='object'&&!value.error){latestHostPrefs=Number.isInteger(value.revision)?value:(latestHostPrefs?{...latestHostPrefs,...value}:value);}speedStyle.sync(value);usageScope.sync(value);quotaDisplay.sync(value);hostUiLocalization.sync(value);inlineCacheHit.sync(value);cacheChipMode.sync(value);barColorsPref.sync(value);themeModePref.sync(value);panelThemePref.sync(value);panelWallpaperPref.sync(value);cacheHitTone.sync(value);cacheHitTiers.sync(value);barPrefs.sync(value);stripMode.sync(value);barPlacement.sync(value);barVisualStyle.sync(value);barGithub.sync(value);turnFooter.sync(value);sidebarDashboard.sync(value);quotaFetch.sync(value);liveSessions.sync(value);quotaForecast.sync(value);handoff.sync(value);handoffSkill.sync(value);accountSwitcher.sync(value);if(value?.languageGuideDismissed===true)guideDismissed=true;if(value?.usageGuideDismissed===true){usageGuideDismissed=true;for(const inst of instances)inst.syncUsageGuide();}hostSettings?.sync();}
+  function syncGuide(value){if(value&&typeof value==='object'&&!value.error){latestHostPrefs=Number.isInteger(value.revision)?value:(latestHostPrefs?{...latestHostPrefs,...value}:value);}speedStyle.sync(value);usageScope.sync(value);quotaDisplay.sync(value);hostUiLocalization.sync(value);inlineCacheHit.sync(value);cacheChipMode.sync(value);barColorsPref.sync(value);themeModePref.sync(value);panelThemePref.sync(value);panelWallpaperPref.sync(value);cacheHitTone.sync(value);cacheHitTiers.sync(value);barPrefs.sync(value);stripMode.sync(value);barPlacement.sync(value);barVisualStyle.sync(value);barGithub.sync(value);turnFooter.sync(value);sidebarDashboard.sync(value);quotaFetch.sync(value);liveSessions.sync(value);accountSwitcher.sync(value);if(value?.languageGuideDismissed===true)guideDismissed=true;if(value?.usageGuideDismissed===true){usageGuideDismissed=true;for(const inst of instances)inst.syncUsageGuide();}hostSettings?.sync();}
   window.__agPulseOnPreferences=value=>{if(!disposed&&value&&!value.error){syncGuide(value);preferences.sync(value);hostSettings?.sync();}};
   const preferences=language.connectPreferences({
     read:async()=>{const value=await window.agPulseHost.getPreferences();syncGuide(value);return value;},
@@ -243,7 +225,7 @@ module.exports = function installAgPulseInlineWidget() {
     cache:value=>localSet('ag-pulse-language',value),changed:()=>{for(const inst of instances)inst.onLocaleChanged();hostSettings?.sync();},
   });
   hostSettings=typeof window.__agPulseHostSettingsFactory==='function'?window.__agPulseHostSettingsFactory({
-    language,theme,preferences,barPrefs,barColorsPref,themeModePref,panelThemePref,panelWallpaperPref,cacheHitTone,cacheHitTiers,inlineCacheHit,cacheChipMode,quotaDisplay,speedStyle,hostUiLocalization,stripMode,barPlacement,barVisualStyle,barGithub,turnFooter,sidebarDashboard,quotaFetch,liveSessions,quotaForecast,handoff,handoffSkill,accountSwitcher,
+    language,theme,preferences,barPrefs,barColorsPref,themeModePref,panelThemePref,panelWallpaperPref,cacheHitTone,cacheHitTiers,inlineCacheHit,cacheChipMode,quotaDisplay,speedStyle,hostUiLocalization,stripMode,barPlacement,barVisualStyle,barGithub,turnFooter,sidebarDashboard,quotaFetch,liveSessions,accountSwitcher,
     accounts:typeof window.agPulseHost?.accounts==='function'?input=>window.agPulseHost.accounts(input):null,
     onNavigateConversation:cid=>navigateConversationById(cid),
     getHostPreferences:()=>latestHostPrefs,
@@ -710,7 +692,7 @@ module.exports = function installAgPulseInlineWidget() {
     for(const e of root.querySelectorAll('[data-i18n-aria][title]:not([data-card])'))attribute(e,'title',t(e.dataset.i18nAria));
     cardLanguagePicker?.update();settingsLanguagePicker?.update();
     for(const button of root.querySelectorAll('[data-language-picker]')){attribute(button,'aria-label',t(button.id==='settings-language-picker'?'dashboardLanguage':'language'));attribute(button,'data-save-failed',preferences.error);attribute(button,'title',preferences.error?t('languageSaveFailed'):button.getAttribute('aria-label'));}
-    const saveErrorText=preferences.error?t('languageSaveFailed'):hostUiLocalization.error?t('hostUiLocalizationSaveFailed'):themeModePref.error?t('themeModeSaveFailed'):barColorsPref.error?t('barColorsSaveFailed'):cacheHitTone.error?t('cacheHitToneSaveFailed'):cacheHitTiers.error?t('cacheHitTiersSaveFailed'):cacheChipMode.error?t('cacheChipModeSaveFailed'):barPrefs.error?t('barSaveFailed'):stripMode.error?t('stripModeSaveFailed'):barPlacement.error?t('barPlacementSaveFailed'):barVisualStyle.error?t('barVisualStyleSaveFailed'):barGithub.error?t('barGithubSaveFailed'):turnFooter.error?t('turnFooterSaveFailed'):sidebarDashboard.error?t('sidebarDashboardSaveFailed'):quotaFetch.error?t('quotaFetchSaveFailed'):liveSessions.error?t('liveSessionsSaveFailed'):quotaForecast.error?t('quotaForecastSaveFailed'):handoff.error?t('handoffSaveFailed'):handoffSkill.error?t('handoffSkillSaveFailed'):accountSwitcher.error?t('accountSwitcherSaveFailed'):'';
+    const saveErrorText=preferences.error?t('languageSaveFailed'):hostUiLocalization.error?t('hostUiLocalizationSaveFailed'):themeModePref.error?t('themeModeSaveFailed'):barColorsPref.error?t('barColorsSaveFailed'):cacheHitTone.error?t('cacheHitToneSaveFailed'):cacheHitTiers.error?t('cacheHitTiersSaveFailed'):cacheChipMode.error?t('cacheChipModeSaveFailed'):barPrefs.error?t('barSaveFailed'):stripMode.error?t('stripModeSaveFailed'):barPlacement.error?t('barPlacementSaveFailed'):barVisualStyle.error?t('barVisualStyleSaveFailed'):barGithub.error?t('barGithubSaveFailed'):turnFooter.error?t('turnFooterSaveFailed'):sidebarDashboard.error?t('sidebarDashboardSaveFailed'):quotaFetch.error?t('quotaFetchSaveFailed'):liveSessions.error?t('liveSessionsSaveFailed'):accountSwitcher.error?t('accountSwitcherSaveFailed'):'';
     text('language-save-note',saveErrorText);
     text('settings-save-note',saveErrorText);
     const toggleBtn=$('strip-toggle');
@@ -754,9 +736,6 @@ module.exports = function installAgPulseInlineWidget() {
     const curColors=barColorsPref.colors;
     for(const button of root.querySelectorAll('[data-bar-color-default]')){const slot=button.dataset.barColorDefault,active=!curColors[slot];attribute(button,'aria-pressed',active);attribute(button,'data-save-failed',barColorsPref.error);attribute(button,'title',barColorsPref.error?t('barColorsSaveFailed'):null);}
     for(const button of root.querySelectorAll('[data-bar-color-preset]')){const slot=button.dataset.barColorSlot,hex=button.dataset.barColorPreset,active=curColors[slot]===hex;attribute(button,'aria-pressed',active);attribute(button,'data-save-failed',barColorsPref.error&&active);}
-    const hpInput=$('handoff-goal-input');if(hpInput){attribute(hpInput,'placeholder',t('handoffGoalPlaceholder'));attribute(hpInput,'aria-label',t('handoffGoalPlaceholder'));}
-    const hpClose=$('handoff-pop-close');if(hpClose){attribute(hpClose,'aria-label',t('handoffCloseLabel'));attribute(hpClose,'title',t('handoffCloseLabel'));}
-    if(handoffModelMenuOpen){renderHandoffModelMenuRows();const subHead=$('handoff-model-submenu')?.querySelector('.handoff-model-menu-head');if(subHead&&handoffSubmenuGroup)subHead.textContent=handoffSubmenuGroup.isEffortGroup?t('handoffThinkingEffort'):t('handoffModelVariant');}
     text('usage-today-label',t('usageToday'));text('usage-month-label',t('usageMonth'));
     text('usage-open-label',t('usageOverviewTitle'));updateMenu?.localize();
     const liveHideBtn=$('live-settings-btn');if(liveHideBtn)attribute(liveHideBtn,'title',t('liveSessionsHideTip'));
@@ -1341,7 +1320,6 @@ module.exports = function installAgPulseInlineWidget() {
     if(cardName==='live')liveNavNotice=null;
     cardLanguagePicker?.close(false);
     if(force)hideTurnPopover();
-    if(force)closeHandoffPopover();
     hideCompDrilldownPopover();
     hideCardGithubPop?.();
     clearTimeout(openTimer);openTimer=null;
@@ -1356,11 +1334,9 @@ module.exports = function installAgPulseInlineWidget() {
     if(disposed||instDisposed||parked||!node?.isConnected||changingCards||usageDashboard?.isOpen||node.dataset.layout==='blocked')return;
     for(const other of instances){if(other.node!==node)other.hide();other.closeSettings?.({restoreFocus:false});}
     if(settingsOpen)closeSettingsModal({restoreFocus:false});
-    closeHandoffPopover();
     hideTurnPopover();
     hideCompDrilldownPopover();
     hideCardGithubPop?.();
-    const wlTip=$('context-waterline-tip');if(wlTip)cardVisibility(wlTip,false);
     clearTimeout(hoverTimer);hoverTimer=null;
     clearTimeout(openTimer);openTimer=null;
     if(cardName!==name){cardLanguagePicker?.close(false);cardSide=null;}
@@ -1460,7 +1436,6 @@ module.exports = function installAgPulseInlineWidget() {
   function position(){
     positionGuide();
     positionSettings();
-    positionHandoffPopover();
     positionTurnPopover();
     updateMenu?.position?.();
     usageDashboard?.position?.();
@@ -1552,7 +1527,6 @@ module.exports = function installAgPulseInlineWidget() {
     usageDashboard?.dispose();usageDashboard=null;updateMenu?.dispose();updateMenu=null;themeController=null;
     cardLanguagePicker?.dispose();cardLanguagePicker=null;settingsLanguagePicker?.dispose();settingsLanguagePicker=null;
     if(settingsOpen)closeSettingsModal({restoreFocus:false});
-    closeHandoffPopover();
     clearTimeout(settingsHighlightTimer);settingsHighlightTimer=0;
     remoteSessionNote=languageRow=settingsDialog=settingsTrigger=saveNote=null;settingsOpen=false;lastBarLayoutSig='';lastFooterHost='context';lastSettingsSig='';draggingChipId=null;
     node?.remove();node=null;root=null;
@@ -1652,12 +1626,7 @@ module.exports = function installAgPulseInlineWidget() {
       .footnote{font-size:12px;color:var(--pulse-subtle);line-height:1.5;margin:8px 0 0}.footnote[hidden]{display:none}
       .track{height:4px;border-radius:999px;background:var(--pulse-track);margin:8px 0 0;overflow:hidden}.track i{height:100%;display:block;border-radius:999px;background:var(--pulse-accent);width:0}#context-fill{background:var(--pulse-context-accent,var(--pulse-accent))}
       .quota-spotlight-head{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}.quota-spotlight-head[hidden]{display:none}.spot-dot{width:6px;height:6px;border-radius:50%;background:var(--pulse-quota-accent,var(--pulse-accent));flex:none}.spot-name{font-size:12px;font-weight:600;color:var(--pulse-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .pace-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:500;line-height:15px;white-space:nowrap;color:var(--pulse-label);background:var(--pulse-control);font-variant-numeric:tabular-nums}.pace-badge[hidden]{display:none}.pace-dot{width:5px;height:5px;border-radius:50%;background:var(--pulse-muted);flex:none}
-      .pace-badge[data-pace=exhaust]{color:var(--pulse-warning);background:color-mix(in srgb,var(--pulse-warning) 14%,transparent)}.pace-badge[data-pace=exhaust] .pace-dot,.pace-badge[data-pace=tight] .pace-dot{background:var(--pulse-warning)}
-      .pace-badge[data-critical=true]{color:var(--pulse-danger);background:color-mix(in srgb,var(--pulse-danger) 14%,transparent)}.pace-badge[data-critical=true] .pace-dot{background:var(--pulse-danger)}
-      .pace-badge[data-pace=ok] .pace-dot{background:var(--pulse-success)}
       .quota-section .quota-track{position:relative;height:5px;overflow:hidden}.quota-track .track-pace{position:absolute;top:0;bottom:0;width:1.5px;margin-left:-.75px;background:var(--pulse-emphasis,#fff);opacity:.9;pointer-events:none}.quota-track .track-pace[hidden]{display:none}.quota-reset-row{display:flex;justify-content:flex-end;margin-top:7px}.quota-track .track-actual{border-radius:999px;background:var(--pulse-quota-accent,var(--pulse-accent))}
-      .quota-forecast{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;font-size:11px;line-height:14px;color:var(--pulse-muted);font-variant-numeric:tabular-nums}.quota-forecast[hidden]{display:none}.forecast-main{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.forecast-main[hidden]{display:none}.forecast-main[data-alert=true]{color:var(--pulse-label);font-weight:500}
       .usage-hint{flex:none;margin-left:auto;font-size:10.5px;line-height:13px;color:var(--pulse-subtle);border-bottom:1px dashed var(--pulse-border);white-space:nowrap;cursor:help}.usage-hint[hidden]{display:none}
       .quota-siblings{display:flex;flex-direction:column;gap:2px;margin-top:7px;padding-top:6px;border-top:1px solid var(--pulse-separator)}.quota-siblings[hidden]{display:none}
       .quota-sibling{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:5px 6px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--pulse-label);font-size:11px;line-height:15px;text-align:left;transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease}.quota-sibling:hover,.quota-sibling:focus-visible{background:var(--pulse-hover);border-color:var(--pulse-border);color:var(--pulse-foreground)}
@@ -1745,7 +1714,7 @@ module.exports = function installAgPulseInlineWidget() {
       #usage-entry{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:9px;margin-top:10px;border-top:1px solid var(--pulse-separator)}#usage-entry[hidden]{display:none}
       .usage-summary{display:flex;align-items:baseline;gap:10px;min-width:0;flex:1 1 auto}.usage-summary>div{min-width:0}.usage-label{font-size:11px;line-height:1.25;color:var(--pulse-muted);white-space:nowrap}.usage-val{display:flex;align-items:baseline;gap:2px;white-space:nowrap;line-height:1.3}.usage-summary strong{font-size:13px;font-weight:600;color:var(--pulse-foreground);font-variant-numeric:tabular-nums}.usage-unit{font-size:11px;color:var(--pulse-muted)}
       #open-usage{display:inline-flex;align-items:center;gap:4px;flex:none;padding:4px 6px;border:0;border-radius:5px;background:transparent;color:var(--pulse-accent);font:inherit;font-size:11px;font-weight:550;white-space:nowrap;transition:background-color 120ms ease,transform 120ms ease}#open-usage:hover{background:var(--pulse-hover)}#open-usage:active{transform:scale(.98)}#open-usage svg{width:12px;height:12px;flex:none}
-      .heading.context-hero{padding-bottom:6px;margin-bottom:6px;border-bottom:0}.context-hero-row{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;min-width:0}.context-hero-meta{display:inline-flex;align-items:baseline;justify-content:flex-end;flex-wrap:wrap;gap:4px 6px;min-width:0;max-width:100%;margin-left:auto}.context-remaining{font-size:11px;color:var(--pulse-muted);font-variant-numeric:tabular-nums;white-space:nowrap}.context-remaining[hidden]{display:none}.context-submeta-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;margin-top:6px;min-width:0}.context-submeta-row + .track{margin-top:8px}.context-submeta-row[hidden]{display:none}.context-rounds-pill,.context-compact-btn,.context-handoff-btn,.context-compaction-pill,.context-bloat-pill{padding:3px 7px;border-radius:6px;background:var(--pulse-control);font-size:10.5px;line-height:15px;color:var(--pulse-label);font-variant-numeric:tabular-nums;white-space:nowrap}.context-rounds-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;font-size:11px;line-height:15px;background:var(--pulse-background);border:1px solid var(--pulse-border);color:var(--pulse-foreground);font-weight:500;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease}.context-compact-btn,.context-handoff-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;font-weight:500;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease,opacity 140ms ease}.context-handoff-btn{color:var(--pulse-accent);border-color:color-mix(in srgb,var(--pulse-accent) 30%,transparent);background:color-mix(in srgb,var(--pulse-accent) 10%,transparent)}.context-handoff-btn:hover:not(:disabled){background:color-mix(in srgb,var(--pulse-accent) 18%,transparent);border-color:color-mix(in srgb,var(--pulse-accent) 48%,transparent);color:var(--pulse-accent)}.context-handoff-btn[hidden]{display:none}.context-rounds-pill:hover{background:var(--pulse-hover)}.context-compact-btn:hover:not(:disabled){background:var(--pulse-hover);color:var(--pulse-foreground);border-color:var(--pulse-border)}.context-compact-btn:disabled{opacity:.55;cursor:default}.context-compact-btn[data-compacting=true]{color:var(--pulse-accent);background:color-mix(in srgb,var(--pulse-accent) 10%,var(--pulse-control));border-color:color-mix(in srgb,var(--pulse-accent) 32%,transparent)}.context-compact-btn[hidden]{display:none}.context-rounds-pill[aria-expanded=true]{border-color:var(--pulse-border);background:var(--pulse-control)}.context-rounds-pill:disabled{border-color:transparent;background:var(--pulse-control);cursor:default}.rounds-pill-chevron{width:10px;height:10px;stroke-width:1.6;color:var(--pulse-muted);transition:transform 150ms ease,color 150ms ease}.context-rounds-pill[aria-expanded=true] .rounds-pill-chevron{transform:rotate(180deg);color:var(--pulse-foreground)}.context-rounds-pill:disabled .rounds-pill-chevron{display:none}.context-bloat-pill{color:var(--pulse-warning);background:color-mix(in srgb,var(--pulse-warning) 14%,transparent);font-weight:600}.context-bloat-pill[data-critical=true]{color:var(--pulse-danger);background:color-mix(in srgb,var(--pulse-danger) 14%,transparent)}.context-rounds-pill[hidden],.context-compaction-pill[hidden],.context-bloat-pill[hidden]{display:none}#context-summary{font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}#context-tokens{font-size:11px;color:var(--pulse-muted);font-variant-numeric:tabular-nums;white-space:nowrap}@media(prefers-reduced-motion:no-preference){#context-ring[data-compacting=true]{animation:speed-dot-breathe 1.4s ease-in-out infinite}}
+      .heading.context-hero{padding-bottom:6px;margin-bottom:6px;border-bottom:0}.context-hero-row{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;min-width:0}.context-hero-meta{display:inline-flex;align-items:baseline;justify-content:flex-end;flex-wrap:wrap;gap:4px 6px;min-width:0;max-width:100%;margin-left:auto}.context-remaining{font-size:11px;color:var(--pulse-muted);font-variant-numeric:tabular-nums;white-space:nowrap}.context-remaining[hidden]{display:none}.context-submeta-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;margin-top:6px;min-width:0}.context-submeta-row + .track{margin-top:8px}.context-submeta-row[hidden]{display:none}.context-rounds-pill,.context-compact-btn,.context-compaction-pill,.context-bloat-pill{padding:3px 7px;border-radius:6px;background:var(--pulse-control);font-size:10.5px;line-height:15px;color:var(--pulse-label);font-variant-numeric:tabular-nums;white-space:nowrap}.context-rounds-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;font-size:11px;line-height:15px;background:var(--pulse-background);border:1px solid var(--pulse-border);color:var(--pulse-foreground);font-weight:500;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease}.context-compact-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;font-weight:500;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease,opacity 140ms ease}.context-rounds-pill:hover{background:var(--pulse-hover)}.context-compact-btn:hover:not(:disabled){background:var(--pulse-hover);color:var(--pulse-foreground);border-color:var(--pulse-border)}.context-compact-btn:disabled{opacity:.55;cursor:default}.context-compact-btn[data-compacting=true]{color:var(--pulse-accent);background:color-mix(in srgb,var(--pulse-accent) 10%,var(--pulse-control));border-color:color-mix(in srgb,var(--pulse-accent) 32%,transparent)}.context-compact-btn[hidden]{display:none}.context-rounds-pill[aria-expanded=true]{border-color:var(--pulse-border);background:var(--pulse-control)}.context-rounds-pill:disabled{border-color:transparent;background:var(--pulse-control);cursor:default}.rounds-pill-chevron{width:10px;height:10px;stroke-width:1.6;color:var(--pulse-muted);transition:transform 150ms ease,color 150ms ease}.context-rounds-pill[aria-expanded=true] .rounds-pill-chevron{transform:rotate(180deg);color:var(--pulse-foreground)}.context-rounds-pill:disabled .rounds-pill-chevron{display:none}.context-bloat-pill{color:var(--pulse-warning);background:color-mix(in srgb,var(--pulse-warning) 14%,transparent);font-weight:600}.context-bloat-pill[data-critical=true]{color:var(--pulse-danger);background:color-mix(in srgb,var(--pulse-danger) 14%,transparent)}.context-rounds-pill[hidden],.context-compaction-pill[hidden],.context-bloat-pill[hidden]{display:none}#context-summary{font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}#context-tokens{font-size:11px;color:var(--pulse-muted);font-variant-numeric:tabular-nums;white-space:nowrap}@media(prefers-reduced-motion:no-preference){#context-ring[data-compacting=true]{animation:speed-dot-breathe 1.4s ease-in-out infinite}}
       .steps-drawer{margin-top:7px;padding:7px 8px;border:1px solid var(--pulse-separator);border-radius:7px;background:var(--pulse-background);display:grid;gap:6px;font-size:10px}.steps-drawer[hidden]{display:none}.steps-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--pulse-label);font-weight:600;font-variant-numeric:tabular-nums}.steps-drawer-sub{font-weight:400;color:var(--pulse-muted)}.steps-bar{display:flex;gap:1px;height:5px;border-radius:999px;overflow:hidden;background:var(--pulse-track)}.steps-bar i{display:block;height:100%;min-width:0}.steps-chips{display:flex;flex-wrap:wrap;gap:4px}.steps-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;background:var(--pulse-control);color:var(--pulse-label);font-variant-numeric:tabular-nums}.steps-chip strong{color:var(--pulse-foreground);font-weight:600}.steps-dot{width:6px;height:6px;border-radius:50%;flex:none}.steps-seg-tool{background:var(--pulse-muted)}.steps-seg-planner{background:var(--pulse-accent)}.steps-seg-user{background:var(--pulse-success)}.steps-seg-compaction{background:var(--pulse-warning)}.steps-seg-other{background:color-mix(in srgb,var(--pulse-ring) 65%,transparent)}
       .breakdown-details{margin-top:8px;padding-top:7px;border-top:1px solid var(--pulse-separator);font-size:11px;min-width:0}.breakdown-details[hidden]{display:none}.breakdown-details>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;color:var(--pulse-label);font-weight:500;list-style:none;min-width:0}.breakdown-details>summary>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.breakdown-details>summary::-webkit-details-marker{display:none}.breakdown-meta{font-variant-numeric:tabular-nums;color:var(--pulse-muted);font-weight:500;font-size:10px;white-space:nowrap;flex:0 0 auto}.breakdown-body{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:7px;font-variant-numeric:tabular-nums;min-width:0}.breakdown-chips{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.breakdown-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:5px;background:var(--pulse-control);color:var(--pulse-label);font-size:10px}.breakdown-chip strong{color:var(--pulse-foreground);font-weight:600}.breakdown-section{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;min-width:0}.breakdown-head{font-size:10px;color:var(--pulse-muted);font-weight:600}.breakdown-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;line-height:1.35;min-width:0}.breakdown-row-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--pulse-label)}.breakdown-row-val{flex:0 0 auto;color:var(--pulse-foreground);white-space:nowrap;font-variant-numeric:tabular-nums}.breakdown-row-warn{color:var(--pulse-warning);font-weight:550}.breakdown-row-warn[data-critical=true]{color:var(--pulse-danger)}.mini-pill-btn{justify-self:start;padding:2px 8px;border:1px solid var(--pulse-separator);border-radius:4px;background:var(--pulse-control);color:var(--pulse-label);font-size:10px;line-height:14px;white-space:nowrap;max-width:100%;cursor:pointer}.mini-pill-btn:hover{background:var(--pulse-hover);color:var(--pulse-foreground)}.segmented-options{display:inline-flex;gap:2px;padding:2px;border-radius:6px;background:var(--pulse-control);flex:none}.segmented-button{border:0;background:none;font:inherit;font-size:11px;padding:2px 7px;margin:0;border-radius:4px;color:var(--pulse-muted);line-height:16px;cursor:pointer;white-space:nowrap;transition:background-color 140ms ease,color 140ms ease}.segmented-button:hover{color:var(--pulse-hover-text);background:var(--pulse-hover)}.segmented-button[aria-pressed=true]{color:var(--pulse-foreground);background:var(--pulse-hover);box-shadow:0 1px 2px var(--pulse-shadow)}.roster-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 6px;margin-bottom:2px;min-width:0}.roster-filter .segmented-button{font-size:10px;line-height:14px;padding:2px 6px}.roster-list{display:grid;gap:6px;max-height:210px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--pulse-border) transparent;padding-right:2px;min-width:0}.roster-item{display:grid;gap:2px;padding-bottom:5px;border-bottom:1px solid var(--pulse-separator);min-width:0}.roster-item:last-child{border-bottom:0;padding-bottom:0}.roster-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;line-height:15px;min-width:0}.roster-left{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1 1 auto}.roster-dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--pulse-success)}.roster-item.is-ended .roster-dot{background:var(--pulse-dot);opacity:.75}.roster-name{font-weight:600;color:var(--pulse-foreground);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.roster-item.is-ended .roster-name{color:var(--pulse-label);font-weight:500}.roster-ws{font-size:9px;line-height:12px;padding:0 4px;border-radius:3px;background:var(--pulse-control);color:var(--pulse-muted);flex:none;white-space:nowrap}.roster-tok{font-weight:600;color:var(--pulse-foreground);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}.roster-item.is-ended .roster-tok{color:var(--pulse-label);font-weight:500}.roster-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-left:11px;font-size:10px;line-height:13px;color:var(--pulse-muted);font-variant-numeric:tabular-nums;min-width:0}.roster-model{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.roster-req{flex:none;white-space:nowrap}.roster-bar{height:2px;margin-left:11px;margin-top:2px;border-radius:999px;background:var(--pulse-track);overflow:hidden}.roster-bar>i{display:block;height:100%;border-radius:999px;background:var(--pulse-accent)}
       .context-composition{margin-top:8px}.context-composition[hidden]{display:none}.composition-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;font-weight:500;color:var(--pulse-label)}.composition-title-wrap{display:inline-flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap}.composition-title-wrap .tag{font-weight:400;font-size:10px;color:var(--pulse-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1775,44 +1744,12 @@ module.exports = function installAgPulseInlineWidget() {
       .comp-pop-list{display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--pulse-border) transparent;padding-right:2px}.comp-pop-list::-webkit-scrollbar{width:5px}.comp-pop-list::-webkit-scrollbar-track{background:transparent}.comp-pop-list::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--pulse-border) 82%,transparent);border-radius:999px}
       .comp-pop-row{position:relative;flex:0 0 auto;min-height:22px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 6px;border-radius:5px;background:color-mix(in srgb,var(--pulse-control) 48%,transparent);overflow:hidden;min-width:0}.comp-pop-fill{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--pulse-accent) 13%,transparent);pointer-events:none}
       .comp-pop-name{position:relative;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--pulse-foreground)}.comp-pop-val{position:relative;flex:none;white-space:nowrap;color:var(--pulse-label);font-weight:550;font-size:10.5px}
-      .waterline-tip{position:fixed;inset:auto;margin:0;z-index:2147483010;display:inline-flex;align-items:center;gap:7px;padding:6px 8px 6px 10px;border-radius:10px;background:var(--pulse-card);border:1px solid var(--pulse-border);box-shadow:0 8px 24px var(--pulse-shadow);color:var(--pulse-foreground);font-size:11px;line-height:1.3;white-space:nowrap}.waterline-tip::backdrop{background:transparent;pointer-events:none}.waterline-tip[hidden]{display:none}
-      .waterline-text{display:inline-flex;align-items:center;gap:6px;color:var(--pulse-foreground);font-weight:550;font-variant-numeric:tabular-nums}.waterline-text::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--pulse-warning);flex:none}
-      .waterline-act{padding:3px 8px;border:1px solid var(--pulse-border);border-radius:6px;background:var(--pulse-background);color:var(--pulse-foreground);font:inherit;font-size:10.5px;font-weight:500;cursor:pointer;transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease}.waterline-act:hover{background:var(--pulse-hover);border-color:color-mix(in srgb,var(--pulse-accent) 45%,var(--pulse-border))}
-      .waterline-act.is-handoff{color:var(--pulse-accent);border-color:color-mix(in srgb,var(--pulse-accent) 32%,transparent);background:color-mix(in srgb,var(--pulse-accent) 10%,transparent);font-weight:550}.waterline-act.is-handoff:hover{background:color-mix(in srgb,var(--pulse-accent) 18%,transparent);border-color:color-mix(in srgb,var(--pulse-accent) 48%,transparent)}
-      .waterline-act.is-muted{color:var(--pulse-muted);border-color:transparent;background:transparent;padding:3px 6px}.waterline-act.is-muted:hover{color:var(--pulse-foreground);background:var(--pulse-hover);border-color:transparent}
-      .waterline-close{border:0;background:transparent;color:var(--pulse-muted);width:20px;height:20px;padding:0;border-radius:5px;font-size:13px;line-height:1;display:inline-grid;place-items:center;cursor:pointer}.waterline-close:hover{background:var(--pulse-hover);color:var(--pulse-foreground)}
-      .handoff-popover{position:fixed;inset:auto;margin:0;z-index:2147483030;width:min(344px,calc(100vw - 24px));display:flex;flex-direction:column;gap:9px;padding:12px 13px;border-radius:12px;background:var(--pulse-card);border:1px solid var(--pulse-border);box-shadow:0 8px 26px var(--pulse-shadow);color:var(--pulse-foreground);font-size:11.5px;line-height:1.35}.handoff-popover::backdrop{background:transparent;pointer-events:none}.handoff-popover[hidden]{display:none}
-      .handoff-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.handoff-pop-title-wrap{display:inline-flex;align-items:center;gap:5px;min-width:0}.handoff-pop-title{font-weight:600;font-size:12.5px;color:var(--pulse-foreground)}.beta-badge{display:inline-flex;align-items:center;padding:0 4.5px;border-radius:999px;font-size:9px;font-weight:600;line-height:14px;letter-spacing:.02em;color:var(--pulse-accent);background:color-mix(in srgb,var(--pulse-accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--pulse-accent) 28%,transparent);flex:none}
-      .handoff-pop-input{width:100%;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--pulse-border);background:var(--pulse-background);color:var(--pulse-foreground);font:inherit;font-size:12px;outline:none;transition:border-color 140ms ease}.handoff-pop-input:focus{border-color:color-mix(in srgb,var(--pulse-accent) 72%,var(--pulse-border))}
-      .handoff-pop-model-row{display:flex;align-items:center;gap:8px}.handoff-pop-model-lbl{flex:none;font-size:11px;color:var(--pulse-muted);white-space:nowrap}
-      .handoff-model-trigger{flex:1 1 auto;min-width:0;height:28px;padding:0 8px 0 10px;display:inline-flex;align-items:center;justify-content:space-between;gap:8px;border-radius:8px;border:1px solid var(--pulse-border);background:var(--pulse-background);color:var(--pulse-foreground);font:inherit;font-size:11.5px;text-align:left;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease}.handoff-model-trigger:hover,.handoff-model-trigger[aria-expanded=true]{background:var(--pulse-hover);border-color:color-mix(in srgb,var(--pulse-accent) 45%,var(--pulse-border))}.handoff-model-trigger:focus-visible{outline:2px solid color-mix(in srgb,var(--pulse-accent) 65%,transparent);outline-offset:1px}.handoff-model-trigger:disabled{opacity:.55;cursor:wait}
-      .handoff-model-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .handoff-model-chevron{width:12px;height:12px;flex:none;fill:none;stroke:var(--pulse-muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform 160ms cubic-bezier(.23,1,.32,1)}.handoff-model-trigger[aria-expanded=true] .handoff-model-chevron{transform:rotate(180deg)}
-      .handoff-model-menu{position:fixed;inset:auto;margin:0;z-index:2147483060;min-width:268px;max-width:min(340px,calc(100vw - 16px));padding:5px;max-height:280px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--pulse-border);border-radius:12px;background:var(--pulse-menu,var(--pulse-card));color:var(--pulse-foreground);box-shadow:0 10px 28px var(--pulse-shadow);scrollbar-width:thin;scrollbar-color:var(--pulse-border) transparent}.handoff-model-menu::backdrop,.handoff-model-submenu::backdrop{background:transparent;pointer-events:none}.handoff-model-menu[hidden],.handoff-model-submenu[hidden]{display:none}
-      .handoff-model-submenu{position:fixed;inset:auto;margin:0;z-index:2147483070;min-width:160px;max-width:min(230px,calc(100vw - 16px));padding:5px;max-height:240px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--pulse-border);border-radius:12px;background:var(--pulse-menu,var(--pulse-card));color:var(--pulse-foreground);box-shadow:0 10px 28px var(--pulse-shadow);scrollbar-width:thin;scrollbar-color:var(--pulse-border) transparent}
-      .handoff-model-menu::-webkit-scrollbar,.handoff-model-submenu::-webkit-scrollbar{width:6px;height:6px}.handoff-model-menu::-webkit-scrollbar-track,.handoff-model-submenu::-webkit-scrollbar-track{background:transparent}.handoff-model-menu::-webkit-scrollbar-thumb,.handoff-model-submenu::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--pulse-border) 82%,transparent);border-radius:999px}
-      .handoff-model-menu-head{padding:4px 8px 5px;font-size:11px;font-weight:550;color:var(--pulse-muted);user-select:none}
-      .handoff-model-option{width:100%;border:0;border-radius:8px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:transparent;color:var(--pulse-foreground);font:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer;transition:background-color 110ms ease}.handoff-model-option:hover:not(:disabled),.handoff-model-option:focus-visible:not(:disabled),.handoff-model-option.is-sub-open{background:var(--pulse-hover);outline:none}.handoff-model-option:disabled{opacity:.42;cursor:not-allowed}
-      .handoff-model-opt-main{display:inline-flex;align-items:center;gap:7px;min-width:0;flex:1 1 auto}
-      .handoff-model-icon{width:14px;height:14px;flex:none;display:inline-grid;place-items:center}.handoff-model-icon svg{width:13px;height:13px;display:block}
-      .handoff-model-opt-label{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .handoff-model-opt-tier{color:var(--pulse-muted);font-weight:400;font-size:11.5px;white-space:nowrap;flex:none}
-      .handoff-model-opt-tag{padding:1px 6px;border-radius:999px;background:var(--pulse-control);color:var(--pulse-muted);font-size:10px;font-weight:500;line-height:14px;white-space:nowrap;flex:none}
-      .handoff-model-opt-right{display:inline-flex;align-items:center;gap:4px;flex:none;margin-left:auto}
-      .handoff-model-check{width:12px;height:12px;flex:none;fill:none;stroke:var(--pulse-foreground);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:0}.handoff-model-option[aria-selected=true] .handoff-model-check{opacity:1}
-      .handoff-model-arrow{width:11px;height:11px;flex:none;fill:none;stroke:var(--pulse-muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-      .handoff-pop-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:1px}
-      .handoff-pop-quick{padding:4px 10px;border-radius:7px;border:1px solid var(--pulse-border);background:var(--pulse-control);color:var(--pulse-label);font:inherit;font-size:11px;cursor:pointer;transition:background-color 120ms ease,border-color 120ms ease}.handoff-pop-quick:hover{background:var(--pulse-hover);color:var(--pulse-foreground);border-color:color-mix(in srgb,var(--pulse-accent) 45%,var(--pulse-border))}
-      .handoff-pop-send{padding:5px 13px;border-radius:7px;border:1px solid color-mix(in srgb,var(--pulse-accent) 55%,var(--pulse-border));background:color-mix(in srgb,var(--pulse-accent) 16%,var(--pulse-control));color:var(--pulse-foreground);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;transition:background-color 120ms ease,border-color 120ms ease}.handoff-pop-send:hover{background:color-mix(in srgb,var(--pulse-accent) 26%,var(--pulse-control));border-color:var(--pulse-accent)}.handoff-pop-send:disabled,.handoff-pop-quick:disabled{opacity:.55;cursor:wait}
-      .handoff-pop-note{margin:0;font-size:10.5px;line-height:1.4;color:var(--pulse-muted)}
-      .handoff-pop-result{display:flex;flex-direction:column;gap:7px;padding-top:8px;border-top:1px solid var(--pulse-separator)}.handoff-pop-result[hidden]{display:none}
-      .handoff-pop-status{font-size:11px;font-weight:550;color:var(--pulse-success);word-break:break-word}.handoff-pop-status.is-error{color:var(--pulse-warning)}
-      .handoff-pop-result-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
       .context-cache-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--pulse-separator);font-size:11px;color:var(--pulse-muted)}.context-cache-row[hidden]{display:none}.context-cache-row strong{font-size:11px;font-weight:600;color:var(--pulse-foreground);font-variant-numeric:tabular-nums}
       .context-trend-section{margin-top:8px;padding-top:8px;border-top:1px solid var(--pulse-separator)}.context-trend-section[hidden]{display:none}.context-trend-section .composition-head{margin-top:0}
       #context-trend-svg{display:block;width:100%;height:36px;margin-top:6px}.trend-line{fill:none;stroke:var(--pulse-accent);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.trend-marker{stroke:var(--pulse-warning);stroke-width:1;stroke-dasharray:2 2}.trend-marker-hit{stroke:transparent;stroke-width:6}
       .heading.quota-hero{margin-bottom:0}.quota-actions{display:flex;align-items:center;gap:6px}
       .quota-details{margin-top:7px}.quota-section+.quota-section{margin-top:8px;padding-top:8px;border-top:1px solid var(--pulse-separator)}.quota-section[hidden]+.quota-section{margin-top:0;padding-top:0;border-top:0}
+      .quota-forecast{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;font-size:11px;line-height:14px;color:var(--pulse-muted);font-variant-numeric:tabular-nums}.quota-forecast[hidden]{display:none}.forecast-main{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.forecast-main[hidden]{display:none}
       .quota-row-top{display:flex;align-items:baseline;gap:6px;font-size:11px}.quota-name{display:inline-flex;align-items:center;gap:5px;color:var(--pulse-label);margin-right:auto;min-width:0}.quota-meta{display:inline-flex;align-items:baseline;gap:4px;font-size:11px;color:var(--pulse-muted);font-variant-numeric:tabular-nums;white-space:nowrap}.quota-row-top strong{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;flex:none}.quota-track{margin:6px 0 0}.quota-section .footnote{margin-top:5px}.quota-error{color:var(--pulse-warning);margin-top:7px}
       .card-language,.quota-display-row{position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--pulse-separator);font-size:11px;color:var(--pulse-muted)}
       .card-footer-actions{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex:0 1 auto;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
@@ -1915,14 +1852,14 @@ module.exports = function installAgPulseInlineWidget() {
       <details class="breakdown-details" id="orchestrator-breakdown" hidden><summary><span id="orch-phase-label"></span><strong class="breakdown-meta" id="orch-phase-meta"></strong></summary><div class="breakdown-body" id="orch-phase-body"></div></details>
       <details class="breakdown-details" id="orchestration-breakdown" hidden><summary><span id="orch-summary-label"></span><strong class="breakdown-meta" id="orch-summary-meta"></strong></summary><div class="breakdown-body" id="orch-body"></div></details>
     </section><section class="card quota-card" id="quota-card" role="region" data-i18n-aria="quotaRingTitle" hidden>
-      <div class="heading quota-hero"><div class="quota-spotlight-head" id="active-quota-group"><i class="spot-dot" id="spot-dot" aria-hidden="true"></i><strong class="spot-name" id="active-group-name">—</strong></div><div class="quota-actions"><span class="refresh quota-spinner" id="quota-spinner" role="status" data-i18n-aria="refreshing" aria-label="Refreshing…" aria-busy="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.8 6a5.1 5.1 0 1 0 .1 4M12.8 2.5V6H9.2"/></svg></span><div class="composition-toggle" id="quota-bar-mode-toggle" role="group" data-i18n-aria="quotaBarMode"><button type="button" class="composition-toggle-btn" data-quota-bar-mode="remaining" data-i18n="quotaBarRemaining">${t('quotaBarRemaining')}</button><button type="button" class="composition-toggle-btn" data-quota-bar-mode="used" data-i18n="quotaBarUsed">${t('quotaBarUsed')}</button></div><span class="pace-badge" id="quota-pace" hidden><i class="pace-dot" aria-hidden="true"></i><span id="quota-pace-text"></span></span></div></div>
+      <div class="heading quota-hero"><div class="quota-spotlight-head" id="active-quota-group"><i class="spot-dot" id="spot-dot" aria-hidden="true"></i><strong class="spot-name" id="active-group-name">—</strong></div><div class="quota-actions"><span class="refresh quota-spinner" id="quota-spinner" role="status" data-i18n-aria="refreshing" aria-label="Refreshing…" aria-busy="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.8 6a5.1 5.1 0 1 0 .1 4M12.8 2.5V6H9.2"/></svg></span><div class="composition-toggle" id="quota-bar-mode-toggle" role="group" data-i18n-aria="quotaBarMode"><button type="button" class="composition-toggle-btn" data-quota-bar-mode="remaining" data-i18n="quotaBarRemaining">${t('quotaBarRemaining')}</button><button type="button" class="composition-toggle-btn" data-quota-bar-mode="used" data-i18n="quotaBarUsed">${t('quotaBarUsed')}</button></div></div></div>
       <div class="quota-details">${['five','week'].map(name=>`<section class="quota-section" id="${name}-quota-section" data-i18n-aria="${name}" aria-label="${t(name)}"><div class="quota-row-top"><span class="quota-name">${svg(name)}<span id="${name}-quota-title" data-i18n="${name}">${t(name)}</span></span><span class="quota-meta"><span class="reset" id="${name}-countdown">—</span></span><strong id="${name}-balance">—</strong></div><div class="track quota-track" role="progressbar" data-i18n-aria="${name}" id="${name}-track"><i class="track-actual" id="${name}-fill"></i><span class="track-pace" id="${name}-pace" hidden></span></div><div class="quota-forecast" id="${name}-forecast" hidden><span class="forecast-main" id="${name}-forecast-text"></span><span class="usage-hint" id="${name}-usage" hidden></span></div><p class="footnote" id="${name}-note" hidden></p></section>`).join('')}</div><div class="quota-reset-row"><div class="composition-toggle" id="quota-reset-mode-toggle" role="group" data-i18n-aria="quotaResetMode"><button type="button" class="composition-toggle-btn" data-quota-reset-mode="countdown" data-i18n="quotaResetRelative">${t('quotaResetRelative')}</button><button type="button" class="composition-toggle-btn" data-quota-reset-mode="exact" data-i18n="quotaResetExact">${t('quotaResetExact')}</button></div></div>
       <p class="footnote quota-error" id="quota-error" hidden></p>
       <div class="quota-siblings" id="quota-siblings" hidden></div>
     </section><section class="card context-card" id="context-card" role="region" data-i18n-aria="context" hidden>
       <div class="heading context-hero"><span class="hero-label">${svg('context')}<span data-i18n="context">Context window</span><span class="tag" id="remote-connected-tag" hidden></span></span><span class="tag" id="context-model">—</span></div>
       <div class="context-hero-row"><strong id="context-summary">—</strong><span class="context-hero-meta"><span id="context-tokens">—</span><span class="context-remaining" id="context-remaining" hidden></span></span></div>
-      <div class="context-submeta-row" id="context-submeta-row" hidden><button type="button" class="tag context-rounds-pill" id="context-rounds-pill" aria-expanded="false" aria-controls="context-steps-drawer" hidden><span id="context-rounds-pill-text"></span><svg class="rounds-pill-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg></button><button type="button" class="tag context-compact-btn" id="context-compact-btn" hidden><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2.75 6 5.25 8.5 2.75M3.5 9.25 6 6.75 8.5 9.25"/></svg><span id="context-compact-btn-text"></span></button><button type="button" class="tag context-handoff-btn" id="context-handoff-btn" hidden><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5V7a2.5 2.5 0 0 1 2.5-2.5h4.5M7.25 2.25 9.5 4.5 7.25 6.75"/></svg><span id="context-handoff-btn-text"></span><span class="beta-badge">Beta</span></button><span class="tag context-compaction-pill" id="context-compaction-pill" hidden></span><span class="tag context-bloat-pill" id="context-bloat-pill" hidden></span></div>
+      <div class="context-submeta-row" id="context-submeta-row" hidden><button type="button" class="tag context-rounds-pill" id="context-rounds-pill" aria-expanded="false" aria-controls="context-steps-drawer" hidden><span id="context-rounds-pill-text"></span><svg class="rounds-pill-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg></button><button type="button" class="tag context-compact-btn" id="context-compact-btn" hidden><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2.75 6 5.25 8.5 2.75M3.5 9.25 6 6.75 8.5 9.25"/></svg><span id="context-compact-btn-text"></span></button><span class="tag context-compaction-pill" id="context-compaction-pill" hidden></span><span class="tag context-bloat-pill" id="context-bloat-pill" hidden></span></div>
       <div class="steps-drawer" id="context-steps-drawer" hidden></div>
       <div class="track" role="progressbar" data-i18n-aria="context" id="context-track"><i id="context-fill"></i></div>
       <section class="context-composition" id="context-composition" hidden><div class="composition-head"><span class="composition-title-wrap"><span data-i18n="compositionTitle">Context composition</span><span class="tag" id="composition-source"></span></span><span class="composition-head-actions"><div class="composition-toggle" role="group" data-i18n-aria="compositionViewToggle"><button type="button" class="composition-toggle-btn" data-composition-view="pie" data-i18n="compositionViewPie">Pie</button><button type="button" class="composition-toggle-btn" data-composition-view="bar" data-i18n="compositionViewBar">Bar</button><button type="button" class="composition-toggle-btn" data-composition-view="list" data-i18n="compositionViewList">List</button></div></span></div><div class="composition-value-row"><div class="composition-toggle" id="composition-value-toggle" role="group" data-i18n-aria="compositionValueToggle" title=""><button type="button" class="composition-toggle-btn" data-composition-value-mode="pct" data-i18n="compositionValuePct">Percent</button><button type="button" class="composition-toggle-btn" data-composition-value-mode="tokens" data-i18n="compositionValueTokens">Tokens</button><button type="button" class="composition-toggle-btn" data-composition-value-mode="both" data-i18n="compositionValueBoth">Both</button></div></div><div class="composition-meter" id="composition-meter" aria-hidden="true" hidden></div><div class="composition-pie-stage" id="composition-pie"><div class="composition-pie-box"><svg class="composition-pie-svg" id="composition-pie-svg" viewBox="0 0 140 140" role="img" data-i18n-aria="compositionTitle"></svg><div class="composition-pie-readout" id="composition-pie-readout"></div></div></div><div class="composition-list" id="composition-list" hidden></div><div class="composition-legend" id="composition-legend"></div></section>
@@ -1933,47 +1870,6 @@ module.exports = function installAgPulseInlineWidget() {
       <div class="live-card-head"><span class="live-card-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8.5h3l2-5 3 9 2-4h3"/></svg><span data-i18n="liveSessionsTitle">${t('liveSessionsTitle')}</span><button type="button" class="live-pin-btn" id="live-pin-btn" aria-pressed="false">${t('liveSessionsPin')}</button></span><span class="live-head-right"><button type="button" class="live-settings-btn" id="live-settings-btn" data-i18n="liveSessionsHideBtn" title="${t('liveSessionsHideTip')}">${t('liveSessionsHideBtn')}</button><span class="live-card-count" id="live-card-count"></span></span></div>
       <div class="live-list" id="live-sessions-list"></div>
     </section><div class="comp-drilldown-popover" id="composition-drilldown-popover" role="tooltip" hidden></div>`);
-    const mkWlEl=(tag,cls,id)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(id)el.id=id;return el;};
-    const wlTip=mkWlEl('div','waterline-tip','context-waterline-tip');wlTip.setAttribute('role','status');wlTip.hidden=true;
-    const wlText=mkWlEl('span','waterline-text','waterline-tip-text');
-    const wlCompact=mkWlEl('button','waterline-act','waterline-compact-btn');wlCompact.type='button';wlCompact.dataset.i18n='contextCompactBtn';wlCompact.textContent=t('contextCompactBtn');
-    const wlHandoff=mkWlEl('button','waterline-act is-handoff','waterline-handoff-btn');wlHandoff.type='button';wlHandoff.dataset.i18n='handoffButton';wlHandoff.textContent=t('handoffButton');
-    const wlSettings=mkWlEl('button','waterline-act is-muted','waterline-settings-btn');wlSettings.type='button';wlSettings.dataset.i18n='waterlineSettingsBtn';wlSettings.textContent=t('waterlineSettingsBtn');
-    const wlClose=mkWlEl('button','waterline-close','waterline-close-btn');wlClose.type='button';wlClose.textContent='×';
-    wlTip.append(wlText,wlCompact,wlHandoff,wlSettings,wlClose);root.append(wlTip);
-    const hpPop=mkWlEl('div','handoff-popover','handoff-popover');hpPop.setAttribute('role','dialog');hpPop.setAttribute('aria-modal','false');hpPop.hidden=true;
-    const hpHead=mkWlEl('div','handoff-pop-head');
-    const hpTitleWrap=mkWlEl('span','handoff-pop-title-wrap');
-    const hpTitle=mkWlEl('span','handoff-pop-title','handoff-pop-title');hpTitle.dataset.i18n='handoffGoalTitle';hpTitle.textContent=t('handoffGoalTitle');
-    const hpBeta=mkWlEl('span','beta-badge');hpBeta.textContent='Beta';
-    hpTitleWrap.append(hpTitle,hpBeta);
-    const hpClose=mkWlEl('button','waterline-close','handoff-pop-close');hpClose.type='button';hpClose.textContent='×';
-    hpHead.append(hpTitleWrap,hpClose);
-    const hpInput=mkWlEl('input','handoff-pop-input','handoff-goal-input');hpInput.type='text';hpInput.autocomplete='off';hpInput.placeholder=t('handoffGoalPlaceholder');hpInput.setAttribute('aria-label',t('handoffGoalPlaceholder'));
-    const hpModelRow=mkWlEl('div','handoff-pop-model-row','handoff-model-row');
-    const hpModelLbl=mkWlEl('span','handoff-pop-model-lbl','handoff-model-label');hpModelLbl.dataset.i18n='handoffModelLabel';hpModelLbl.textContent=t('handoffModelLabel');
-    const hpModelTrigger=mkWlEl('button','handoff-model-trigger','handoff-model-trigger');hpModelTrigger.type='button';hpModelTrigger.setAttribute('aria-haspopup','listbox');hpModelTrigger.setAttribute('aria-controls','handoff-model-menu');hpModelTrigger.setAttribute('aria-expanded','false');
-    const hpModelValue=mkWlEl('span','handoff-model-value','handoff-model-value');
-    const hpModelChev=document.createElementNS('http://www.w3.org/2000/svg','svg');hpModelChev.setAttribute('class','handoff-model-chevron');hpModelChev.setAttribute('viewBox','0 0 16 16');hpModelChev.setAttribute('aria-hidden','true');
-    const hpModelChevPath=document.createElementNS('http://www.w3.org/2000/svg','path');hpModelChevPath.setAttribute('d','m4 6 4 4 4-4');hpModelChev.append(hpModelChevPath);
-    hpModelTrigger.append(hpModelValue,hpModelChev);
-    hpModelRow.append(hpModelLbl,hpModelTrigger);
-    const hpModelMenu=mkWlEl('div','handoff-model-menu','handoff-model-menu');hpModelMenu.setAttribute('role','listbox');hpModelMenu.hidden=true;
-    const hpModelSubmenu=mkWlEl('div','handoff-model-submenu','handoff-model-submenu');hpModelSubmenu.setAttribute('role','listbox');hpModelSubmenu.hidden=true;
-    const hpActs=mkWlEl('div','handoff-pop-actions');
-    const hpQuick=mkWlEl('button','handoff-pop-quick','handoff-quick-continue');hpQuick.type='button';hpQuick.dataset.i18n='handoffDefaultGoal';hpQuick.textContent=t('handoffDefaultGoal');
-    const hpSend=mkWlEl('button','handoff-pop-send','handoff-send-btn');hpSend.type='button';hpSend.dataset.i18n='handoffSendBtn';hpSend.textContent=t('handoffSendBtn');
-    hpActs.append(hpQuick,hpSend);
-    const hpNote=mkWlEl('p','handoff-pop-note','handoff-pop-note');hpNote.dataset.i18n='handoffGoalNote';hpNote.textContent=t('handoffGoalNote');
-    const hpRes=mkWlEl('div','handoff-pop-result','handoff-pop-result');hpRes.hidden=true;
-    const hpStatus=mkWlEl('div','handoff-pop-status','handoff-pop-status');
-    const hpResActs=mkWlEl('div','handoff-pop-result-acts','handoff-pop-result-acts');
-    const hpOpenBtn=mkWlEl('button','handoff-pop-send','handoff-open-btn');hpOpenBtn.type='button';hpOpenBtn.dataset.i18n='handoffOpenNew';hpOpenBtn.textContent=t('handoffOpenNew');hpOpenBtn.hidden=true;
-    const hpCopyLinkBtn=mkWlEl('button','handoff-pop-quick','handoff-copy-link-btn');hpCopyLinkBtn.type='button';hpCopyLinkBtn.dataset.i18n='handoffCopyLink';hpCopyLinkBtn.textContent=t('handoffCopyLink');hpCopyLinkBtn.hidden=true;
-    const hpCopyFallbackBtn=mkWlEl('button','handoff-pop-quick','handoff-copy-fallback-btn');hpCopyFallbackBtn.type='button';hpCopyFallbackBtn.dataset.i18n='handoffCopyFallback';hpCopyFallbackBtn.textContent=t('handoffCopyFallback');hpCopyFallbackBtn.hidden=true;
-    hpResActs.append(hpOpenBtn,hpCopyLinkBtn,hpCopyFallbackBtn);
-    hpRes.append(hpStatus,hpResActs);
-    hpPop.append(hpHead,hpInput,hpModelRow,hpActs,hpNote,hpRes);root.append(hpPop,hpModelMenu,hpModelSubmenu);
     if(targetPlacement==='topbar'){
       if(targetAnchor)targetParent.insertBefore(node,targetAnchor);
       else targetParent.append(node);
@@ -2055,8 +1951,6 @@ module.exports = function installAgPulseInlineWidget() {
       void barPlacement.choose('inline');
       void barVisualStyle.choose('pill');
       void barGithub.choose(true);
-      void handoff.choose(false);
-      void handoffSkill.choose(false);
       void accountSwitcher.choose(false);
     });
     const guide=document.createElement('section');guide.className='language-guide';guide.id='language-guide';guide.hidden=true;guide.setAttribute('role','region');guide.setAttribute('aria-label','Language / 語言 / 语言');
@@ -2077,10 +1971,6 @@ module.exports = function installAgPulseInlineWidget() {
     if(typeof cardGithubPop.showPopover==='function')cardGithubPop.setAttribute('popover','manual');
     const compDrillPop=$('composition-drilldown-popover');
     if(typeof compDrillPop?.showPopover==='function')compDrillPop.setAttribute('popover','manual');
-    if(typeof wlTip.showPopover==='function')wlTip.setAttribute('popover','manual');
-    if(typeof hpPop.showPopover==='function')hpPop.setAttribute('popover','manual');
-    if(typeof hpModelMenu.showPopover==='function')hpModelMenu.setAttribute('popover','manual');
-    if(typeof hpModelSubmenu.showPopover==='function')hpModelSubmenu.setAttribute('popover','manual');
     themeController=theme.attach(node,{embedded:true,onChange:()=>{if(!disposed&&!instDisposed){if(settingsOpen)renderSettingsModal();scheduleLayout();}}});
     themeController.setThemeMode?.(themeModePref.value);
     themeController.setBarColors?.(barColorsPref.colors);
@@ -2126,44 +2016,6 @@ module.exports = function installAgPulseInlineWidget() {
     for(const button of root.querySelectorAll('[data-quota-reset-mode]'))button.addEventListener('click',()=>setQuotaResetMode(button.dataset.quotaResetMode));
     $('context-rounds-pill')?.addEventListener('click',()=>{if(data?.speed?.stepBreakdown){stepsDrawerOpen=!stepsDrawerOpen;render();position();}});
     $('context-compact-btn')?.addEventListener('click',()=>triggerCompact());
-    $('context-handoff-btn')?.addEventListener('click',()=>openHandoffPopover());
-    $('waterline-compact-btn')?.addEventListener('click',()=>{dismissWaterlineTip();void triggerCompact();});
-    $('waterline-handoff-btn')?.addEventListener('click',()=>{dismissWaterlineTip();openHandoffPopover();});
-    $('waterline-settings-btn')?.addEventListener('click',e=>{dismissWaterlineTip();openSettingsModal(e.currentTarget,{focusSetting:['handoff','handoffSkill']});});
-    $('waterline-close-btn')?.addEventListener('click',()=>dismissWaterlineTip());
-    $('handoff-pop-close')?.addEventListener('click',()=>closeHandoffPopover());
-    $('handoff-popover')?.addEventListener('pointerdown',e=>{const path=e.composedPath();if(!path.includes($('handoff-model-trigger'))&&!path.includes($('handoff-model-menu'))&&!path.includes($('handoff-model-submenu')))closeHandoffModelMenu(false);});
-    $('handoff-model-trigger')?.addEventListener('click',()=>{if(handoffModelMenuOpen)closeHandoffModelMenu(true);else openHandoffModelMenu();});
-    $('handoff-model-trigger')?.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();openHandoffModelMenu(e.key==='End'?'end':'start');}else if(e.key==='Escape'&&handoffModelMenuOpen){e.stopPropagation();closeHandoffModelMenu(true);}});
-    $('handoff-model-submenu')?.addEventListener('pointerenter',()=>{clearTimeout(handoffSubmenuHideTimer);handoffSubmenuHideTimer=null;});
-    $('handoff-model-submenu')?.addEventListener('pointerleave',()=>scheduleCloseHandoffSubmenu());
-    $('handoff-model-menu')?.addEventListener('keydown',e=>{
-      const opts=[...($('handoff-model-menu')?.querySelectorAll('button.handoff-model-option:not(:disabled)')||[])];if(!opts.length)return;
-      const idx=opts.indexOf(root?.activeElement);
-      if(e.key==='ArrowDown'){e.preventDefault();opts[(idx+1+opts.length)%opts.length]?.focus({preventScroll:true});}
-      else if(e.key==='ArrowUp'){e.preventDefault();opts[(idx-1+opts.length)%opts.length]?.focus({preventScroll:true});}
-      else if(e.key==='Home'){e.preventDefault();opts[0]?.focus({preventScroll:true});}
-      else if(e.key==='End'){e.preventDefault();opts[opts.length-1]?.focus({preventScroll:true});}
-      else if(e.key==='ArrowRight'){const cur=opts[idx];if(cur?.dataset.familyKey){const grp=handoffModelGroups.find(g=>g.key===cur.dataset.familyKey);if(grp&&grp.variants.length>1){e.preventDefault();openHandoffModelSubmenu(grp,cur,true);}}}
-      else if(e.key==='Escape'){e.stopPropagation();closeHandoffModelMenu(true);}
-      else if(e.key==='Tab'){closeHandoffModelMenu(false);}
-    });
-    $('handoff-model-submenu')?.addEventListener('keydown',e=>{
-      const opts=[...($('handoff-model-submenu')?.querySelectorAll('button.handoff-model-option:not(:disabled)')||[])];if(!opts.length)return;
-      const idx=opts.indexOf(root?.activeElement);
-      if(e.key==='ArrowDown'){e.preventDefault();opts[(idx+1+opts.length)%opts.length]?.focus({preventScroll:true});}
-      else if(e.key==='ArrowUp'){e.preventDefault();opts[(idx-1+opts.length)%opts.length]?.focus({preventScroll:true});}
-      else if(e.key==='Home'){e.preventDefault();opts[0]?.focus({preventScroll:true});}
-      else if(e.key==='End'){e.preventDefault();opts[opts.length-1]?.focus({preventScroll:true});}
-      else if(e.key==='ArrowLeft'||e.key==='Escape'){e.preventDefault();e.stopPropagation();const anchor=handoffSubmenuAnchor;closeHandoffModelSubmenu();if(anchor?.isConnected)try{anchor.focus({preventScroll:true});}catch{}}
-      else if(e.key==='Tab'){closeHandoffModelMenu(false);}
-    });
-    $('handoff-quick-continue')?.addEventListener('click',()=>void submitInlineHandoffGoal(t('handoffDefaultGoal')));
-    $('handoff-send-btn')?.addEventListener('click',()=>void submitInlineHandoffGoal($('handoff-goal-input')?.value||''));
-    $('handoff-open-btn')?.addEventListener('click',()=>openSpawnedConversation());
-    $('handoff-copy-link-btn')?.addEventListener('click',()=>void copySpawnedHandoffLink());
-    $('handoff-copy-fallback-btn')?.addEventListener('click',()=>void copyFallbackHandoffPrompt());
-    $('handoff-goal-input')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();void submitInlineHandoffGoal(e.currentTarget.value||'');}else if(e.key==='Escape'){e.stopPropagation();if(handoffModelMenuOpen)closeHandoffModelMenu(false);else closeHandoffPopover();}});
     for(const d of root.querySelectorAll('.breakdown-details'))d.addEventListener('toggle',()=>{if(!disposed)position();});
     const cacheHitRow=document.createElement('div');cacheHitRow.className='quota-display-row';cacheHitRow.id='cache-inline-hit-row';
     setMarkup(cacheHitRow,'<span data-i18n="cacheChipMode"></span><div class="language-options" role="group" data-i18n-aria="cacheChipMode"><button type="button" class="language-button" id="cache-card-hit-off" data-cache-chip-mode="tokens" data-inline-cache-hit-choice="false" data-i18n="cacheChipModeTokens"></button><button type="button" class="language-button" id="cache-card-hit-on" data-cache-chip-mode="both" data-inline-cache-hit-choice="true" data-i18n="cacheChipModeBoth"></button><button type="button" class="language-button" id="cache-card-hit-only" data-cache-chip-mode="hit" data-i18n="cacheChipModeHit"></button></div>');
@@ -2299,7 +2151,7 @@ module.exports = function installAgPulseInlineWidget() {
     const order=barPrefs.order,hiddenSet=new Set(barPrefs.hidden),ctxMode=barPrefs.contextChipMode;
     const activeScheme=node?.dataset.pulseTheme==='light'?'light':'dark';
     const colors=barColorsPref.colors;
-    const sig=JSON.stringify([language.language,order,barPrefs.hidden,ctxMode,barPrefs.error,themeModePref.value,themeModePref.error,activeScheme,colors,barColorsPref.error,cacheHitTone.value,cacheHitTone.error,cacheHitTiers.enabled,cacheHitTiers.error,inlineCacheHit.enabled,inlineCacheHit.error,cacheChipMode.value,cacheChipMode.error,quotaDisplay.value,quotaDisplay.error,quotaFetch.enabled,quotaFetch.error,liveSessions.enabled,liveSessions.error,quotaForecast.enabled,quotaForecast.error,handoff.enabled,handoff.error,handoffSkill.enabled,handoffSkill.error,accountSwitcher.enabled,accountSwitcher.error,speedStyle.style,speedStyle.error,hostUiLocalization.enabled,hostUiLocalization.error,barPlacement.placement,barPlacement.error,barVisualStyle.style,barVisualStyle.error,barGithub.enabled,barGithub.error,turnFooter.enabled,turnFooter.error,preferences.error]);
+    const sig=JSON.stringify([language.language,order,barPrefs.hidden,ctxMode,barPrefs.error,themeModePref.value,themeModePref.error,activeScheme,colors,barColorsPref.error,cacheHitTone.value,cacheHitTone.error,cacheHitTiers.enabled,cacheHitTiers.error,inlineCacheHit.enabled,inlineCacheHit.error,cacheChipMode.value,cacheChipMode.error,quotaDisplay.value,quotaDisplay.error,quotaFetch.enabled,quotaFetch.error,liveSessions.enabled,liveSessions.error,accountSwitcher.enabled,accountSwitcher.error,speedStyle.style,speedStyle.error,hostUiLocalization.enabled,hostUiLocalization.error,barPlacement.placement,barPlacement.error,barVisualStyle.style,barVisualStyle.error,barGithub.enabled,barGithub.error,turnFooter.enabled,turnFooter.error,preferences.error]);
     if(lastSettingsSig===sig)return;
     lastSettingsSig=sig;
     const restoreLanguageFocus=root.activeElement===$('settings-language-picker')||settingsLanguagePicker?.isOpen();
@@ -2462,18 +2314,6 @@ module.exports = function installAgPulseInlineWidget() {
       {label:t('liveSessionsOff'),attrs:{'data-live-sessions-choice':'false'},active:!liveSessions.enabled,onClick:()=>void liveSessions.choose(false)},
       {label:t('liveSessionsOn'),attrs:{'data-live-sessions-choice':'true'},active:liveSessions.enabled,onClick:()=>void liveSessions.choose(true)},
     ]),null,'liveSessions');
-    addKv(t('quotaForecastToggle'),segGroup('quotaForecastToggle',[
-      {label:t('quotaForecastOff'),attrs:{'data-quota-forecast-choice':'false'},active:!quotaForecast.enabled,onClick:()=>void quotaForecast.choose(false)},
-      {label:t('quotaForecastOn'),attrs:{'data-quota-forecast-choice':'true'},active:quotaForecast.enabled,onClick:()=>void quotaForecast.choose(true)},
-    ]),null,'quotaForecast');
-    addKv(t('handoffToggle'),segGroup('handoffToggle',[
-      {label:t('handoffOff'),attrs:{'data-handoff-choice':'false'},active:!handoff.enabled,onClick:()=>void handoff.choose(false)},
-      {label:t('handoffOn'),attrs:{'data-handoff-choice':'true'},active:handoff.enabled,onClick:()=>void handoff.choose(true)},
-    ]),null,'handoff');
-    addKv(t('handoffSkillToggle'),segGroup('handoffSkillToggle',[
-      {label:t('handoffSkillOff'),attrs:{'data-handoff-skill-choice':'false'},active:!handoffSkill.enabled,onClick:()=>void handoffSkill.choose(false)},
-      {label:t('handoffSkillOn'),attrs:{'data-handoff-skill-choice':'true'},active:handoffSkill.enabled,onClick:()=>void handoffSkill.choose(true)},
-    ]),null,'handoffSkill');
     addKv(t('accountSwitcherToggle'),segGroup('accountSwitcherToggle',[
       {label:t('accountSwitcherOff'),attrs:{'data-account-switcher-modal-choice':'false'},active:!accountSwitcher.enabled,onClick:()=>void accountSwitcher.choose(false)},
       {label:t('accountSwitcherOn'),attrs:{'data-account-switcher-modal-choice':'true'},active:accountSwitcher.enabled,onClick:()=>void accountSwitcher.choose(true)},
@@ -2811,15 +2651,7 @@ module.exports = function installAgPulseInlineWidget() {
       text('context-compact-btn-text',isCompacting?t('contextCompacting'):t('contextCompactBtn'));
       attribute(compactBtn,'title',isCompacting?t('contextCompacting'):t('contextCompactBtnTitle'));
     }
-    updateWaterlineTip(context,hasCapacity,isCompacting,Boolean(speed&&/RUNNING/i.test(String(speed.status||''))));
-    const handoffBtn=$('context-handoff-btn');
-    const canHandoff=handoff.enabled&&Boolean(speed&&(roundCount!==null||speed.context));
-    if(handoffBtn){
-      hidden(handoffBtn,!canHandoff);
-      if(!handoffSkillTimer)text('context-handoff-btn-text',t('handoffButton'));
-      attribute(handoffBtn,'title',t('handoffTitle'));
-    }
-    hidden($('context-submeta-row'),roundCount===null&&!canCompact&&!canHandoff&&!(compactions!==null&&compactions>0)&&!hasBloat);
+    hidden($('context-submeta-row'),roundCount===null&&!canCompact&&!(compactions!==null&&compactions>0)&&!hasBloat);
     if(stepsDrawer){
       const showDrawer=canExpandSteps&&stepsDrawerOpen;
       hidden(stepsDrawer,!showDrawer);
@@ -3228,19 +3060,6 @@ module.exports = function installAgPulseInlineWidget() {
     const nextQuotaSig=JSON.stringify([data.quotaUpdatedAt||null,groups]);
     if(nextQuotaSig!==quotaSigCache){quotaSigCache=nextQuotaSig;quotaObservedAt=Date.now();}
     const paceNow=quotaObservedAt||Date.now();
-    const forecastOpts={dailyWorkHours:data.usage?.dailyWorkHours};
-    const forecastEnabled=quotaForecast.enabled;
-    const pace=forecastEnabled&&group?language.groupQuotaPace(group,paceNow,forecastOpts):null;
-    const paceBadge=$('quota-pace');
-    if(paceBadge){
-      hidden(paceBadge,!pace);
-      if(pace){
-        text('quota-pace-text',pace.label);
-        attribute(paceBadge,'data-pace',pace.pace);
-        attribute(paceBadge,'data-critical',pace.critical?'true':null);
-        attribute(paceBadge,'title',pace.title);
-      }
-    }
     const quotaError=language.errorMessage(data.error);
     for(const [window,name]of[['5h','five'],['weekly','week']]){
       hidden($(`${name}-quota-section`),!visibleQuotaWindows.includes(window));
@@ -3249,7 +3068,6 @@ module.exports = function installAgPulseInlineWidget() {
       const b=group?.windows?.[window],remaining=language.quotaRemaining(b);
       const ratio=remaining!==null?(quotaBarMode==='used'?Math.max(0,Math.min(1,1-remaining)):remaining):null;
       const balance=b?.disabled?t('unavailableQuota'):pct(ratio);
-      const forecast=forecastEnabled?language.quotaForecast(b,window,paceNow,forecastOpts):null;
       const barBg=remaining!==null&&remaining<.05?'var(--pulse-danger)':'';
       text(name,balance);text(`${name}-balance`,balance);
       style($(`${name}-fill`),'width',ratio!==null?`${ratio*100}%`:'0%');style($(`${name}-fill`),'background',barBg);
@@ -3260,27 +3078,18 @@ module.exports = function installAgPulseInlineWidget() {
         else attribute($(`${name}-track`),'title',null);
       }
       const forecastEl=$(`${name}-forecast`),fTextEl=$(`${name}-forecast-text`),usageEl=$(`${name}-usage`);
-      const showF=Boolean(forecastEnabled&&forecast&&typeof forecast.timeRemaining==='number');
       const resetTs=b?.available&&!b?.disabled?(b?.resetAt||b?.resetTime||null):null;
       const resetAt=resetTs?date(resetTs):'';
       const resetIn=resetTs?countdownText(resetTs):'';
-      const resetLine=!forecastEnabled&&resetIn&&resetIn!=='—'?(resetIn===t('waiting')?resetIn:(resetAt&&resetAt!=='—'?t('quotaResetSummary',{in:resetIn,at:resetAt}):resetIn)):'';
-      const showLine=showF||Boolean(resetLine);
+      const resetLine=resetIn&&resetIn!=='—'?(resetIn===t('waiting')?resetIn:(resetAt&&resetAt!=='—'?t('quotaResetSummary',{in:resetIn,at:resetAt}):resetIn)):'';
+      const showLine=Boolean(resetLine);
       const winUsage=group?.id&&!b?.disabled&&b?.available?data.usage?.quotaWindows?.[`${group.id}:${window}`]:null;
       const showUsage=Boolean(winUsage&&typeof winUsage.observedTokens==='number'&&winUsage.observedTokens>0);
       if(forecastEl){
         hidden(forecastEl,!showLine&&!showUsage);
         if(fTextEl){
           hidden(fTextEl,!showLine);
-          if(showF){
-            if(forecast.willExhaust){
-              text(`${name}-forecast-text`,t('forecastDepletes',{eta:language.shortEta(forecast.exhaustInMs),early:language.shortEta(forecast.earlyByMs)}));
-              attribute(fTextEl,'data-alert','true');
-            }else{
-              attribute(fTextEl,'data-alert',null);
-              text(`${name}-forecast-text`,forecast.warmingUp?t('forecastWarming',{pct:pct(forecast.used)}):t('forecastLeft',{pct:pct(forecast.projectedRemaining)}));
-            }
-          }else if(resetLine){
+          if(resetLine){
             attribute(fTextEl,'data-alert',null);
             text(`${name}-forecast-text`,resetLine);
           }else{
@@ -3288,7 +3097,7 @@ module.exports = function installAgPulseInlineWidget() {
             text(`${name}-forecast-text`,'');
           }
         }
-        attribute(forecastEl,'title',showF?(forecast.dailyWorkHours<24?t('forecastBasisWork',{remaining:pct(forecast.remaining),time:pct(forecast.timeRemaining),hours:forecast.dailyWorkHours}):t('forecastBasis',{remaining:pct(forecast.remaining),time:pct(forecast.timeRemaining)})):(resetAt&&resetAt!=='—'?`${t('resetTime')}: ${resetAt}`:null));
+        attribute(forecastEl,'title',resetAt&&resetAt!=='—'?`${t('resetTime')}: ${resetAt}`:null);
       }
       attribute($(`${name}-track`),'aria-valuenow',remaining!==null?remaining*100:null);attribute($(`${name}-track`),'aria-valuemin','0');attribute($(`${name}-track`),'aria-valuemax','100');
       const isFirstWindow=window===visibleQuotaWindows[0];
@@ -4030,390 +3839,6 @@ module.exports = function installAgPulseInlineWidget() {
       render();
     }).catch(()=>{});
   }
-  let handoffSkillTimer=null,handoffDispatching=false,handoffPopoverOpen=false,handoffModelMenuOpen=false,handoffSelectedModelId='',handoffModelOptions=[],handoffModelGroups=[],handoffSubmenuGroup=null,handoffSubmenuAnchor=null,handoffSubmenuHideTimer=null,handoffLastResult=null,handoffModelReqEpoch=0;
-  const waterlineDismissedCids=new Set();
-  const EFFORT_ORDER={low:1,medium:2,high:3,xhigh:4,'extra high':4,max:5};
-  function normalizeTierName(raw){
-    const s=String(raw||'').trim();
-    if(!s)return '';
-    if(/^xhigh$/i.test(s))return 'Extra High';
-    return s;
-  }
-  function parseModelGroupItem(item){
-    const m=/^(.+?)\s*\(([^()]+)\)\s*$/.exec(String(item.label||'').trim());
-    if(!m)return {base:String(item.label||'').trim(),tier:'',displayTier:'',effortRank:0};
-    const base=m[1].trim(),rawTier=m[2].trim(),displayTier=normalizeTierName(rawTier);
-    const effortRank=EFFORT_ORDER[rawTier.toLowerCase()]||EFFORT_ORDER[displayTier.toLowerCase()]||0;
-    return {base,tier:rawTier,displayTier,effortRank};
-  }
-  function makeModelFamilyIcon(baseName){
-    const span=document.createElement('span');span.className='handoff-model-icon';span.setAttribute('aria-hidden','true');
-    const lower=String(baseName||'').toLowerCase();
-    if(lower.startsWith('gemini')){
-      const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 16 16');
-      const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M8 1.4 9.7 6.3 14.6 8 9.7 9.7 8 14.6 6.3 9.7 1.4 8 6.3 6.3Z');p.setAttribute('fill','var(--pulse-accent)');p.setAttribute('stroke','none');
-      s.append(p);span.append(s);
-    }else if(lower.startsWith('claude')){
-      const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 16 16');
-      const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M8 2v12M2 8h12M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4');p.setAttribute('stroke','#d97757');p.setAttribute('stroke-width','1.5');p.setAttribute('stroke-linecap','round');
-      s.append(p);span.append(s);
-    }
-    return span;
-  }
-  function makeCheckSvg(){
-    const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','handoff-model-check');s.setAttribute('viewBox','0 0 16 16');s.setAttribute('aria-hidden','true');
-    const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','m3.5 8.5 3 3 6-6.5');s.append(p);return s;
-  }
-  function makeRightArrowSvg(){
-    const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','handoff-model-arrow');s.setAttribute('viewBox','0 0 16 16');s.setAttribute('aria-hidden','true');
-    const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','m6 4 4 4-4 4');s.append(p);return s;
-  }
-  function closeHandoffModelSubmenu(){
-    clearTimeout(handoffSubmenuHideTimer);handoffSubmenuHideTimer=null;
-    const sub=$('handoff-model-submenu');
-    if(sub)cardVisibility(sub,false);
-    if(handoffSubmenuAnchor)handoffSubmenuAnchor.classList.remove('is-sub-open');
-    handoffSubmenuGroup=null;handoffSubmenuAnchor=null;
-  }
-  function scheduleCloseHandoffSubmenu(){
-    clearTimeout(handoffSubmenuHideTimer);
-    handoffSubmenuHideTimer=setTimeout(()=>{
-      handoffSubmenuHideTimer=null;
-      const sub=$('handoff-model-submenu');
-      if(sub?.matches?.(':hover')||handoffSubmenuAnchor?.matches?.(':hover'))return;
-      closeHandoffModelSubmenu();
-    },150);
-  }
-  function positionHandoffModelSubmenu(){
-    const sub=$('handoff-model-submenu'),menu=$('handoff-model-menu');
-    if(!sub||sub.hidden||!menu||!handoffSubmenuAnchor?.isConnected)return;
-    const mRect=menu.getBoundingClientRect(),aRect=handoffSubmenuAnchor.getBoundingClientRect(),sRect=sub.getBoundingClientRect();
-    const vw=window.innerWidth||800,vh=window.innerHeight||600;
-    const roomRight=vw-mRect.right-10,roomLeft=mRect.left-10;
-    const openRight=sRect.width<=roomRight||roomRight>=roomLeft;
-    const left=openRight?Math.min(vw-sRect.width-8,mRect.right+6):Math.max(8,mRect.left-sRect.width-6);
-    const top=Math.max(8,Math.min(aRect.top-6,vh-sRect.height-8));
-    style(sub,'left',`${Math.round(left)}px`);style(sub,'top',`${Math.round(top)}px`);
-  }
-  function openHandoffModelSubmenu(group,anchorBtn,focusActive=false){
-    const sub=$('handoff-model-submenu');
-    if(!sub||!group||group.variants.length<=1||!handoffModelMenuOpen)return;
-    clearTimeout(handoffSubmenuHideTimer);handoffSubmenuHideTimer=null;
-    if(handoffSubmenuAnchor&&handoffSubmenuAnchor!==anchorBtn)handoffSubmenuAnchor.classList.remove('is-sub-open');
-    handoffSubmenuGroup=group;handoffSubmenuAnchor=anchorBtn;
-    anchorBtn.classList.add('is-sub-open');
-    const head=document.createElement('div');head.className='handoff-model-menu-head';
-    head.textContent=group.isEffortGroup?t('handoffThinkingEffort'):t('handoffModelVariant');
-    const items=group.variants.map(v=>{
-      const btn=document.createElement('button');btn.type='button';btn.className='handoff-model-option';btn.setAttribute('role','option');btn.dataset.modelId=v.id;btn.tabIndex=-1;
-      if(v.disabled)btn.disabled=true;
-      const selected=v.id===handoffSelectedModelId;
-      attribute(btn,'aria-selected',String(selected));
-      const lbl=document.createElement('span');lbl.className='handoff-model-opt-label';lbl.textContent=v.displayTier||v.label;
-      btn.append(lbl,makeCheckSvg());
-      btn.addEventListener('click',()=>{if(v.disabled)return;selectHandoffModel(v.id);closeHandoffModelMenu(true);});
-      return btn;
-    });
-    sub.replaceChildren(head,...items);
-    if(sub.hasAttribute('popover')&&sub.matches(':popover-open'))sub.hidePopover();
-    cardVisibility(sub,true);
-    positionHandoffModelSubmenu();
-    if(focusActive){
-      const target=sub.querySelector('[aria-selected="true"]:not(:disabled)')||sub.querySelector('button.handoff-model-option:not(:disabled)');
-      if(target)try{target.focus({preventScroll:true});}catch{}
-    }
-  }
-  function closeHandoffModelMenu(restoreFocus=false){
-    closeHandoffModelSubmenu();
-    const menu=$('handoff-model-menu'),trigger=$('handoff-model-trigger');
-    handoffModelMenuOpen=false;
-    if(menu)cardVisibility(menu,false);
-    if(trigger){
-      attribute(trigger,'aria-expanded','false');
-      if(restoreFocus&&trigger.isConnected&&handoffPopoverOpen)try{trigger.focus({preventScroll:true});}catch{}
-    }
-  }
-  function positionHandoffModelMenu(){
-    const menu=$('handoff-model-menu'),trigger=$('handoff-model-trigger');
-    if(!menu||menu.hidden||!trigger?.isConnected)return;
-    const rect=trigger.getBoundingClientRect();
-    const width=Math.max(rect.width,272);
-    style(menu,'width',`${Math.round(width)}px`);
-    const mRect=menu.getBoundingClientRect();
-    const vw=window.innerWidth||800,vh=window.innerHeight||600;
-    const left=Math.max(8,Math.min(rect.left,vw-mRect.width-8));
-    const roomBelow=vh-rect.bottom-10,roomAbove=rect.top-10;
-    const openBelow=mRect.height<=roomBelow||roomBelow>=roomAbove;
-    const top=openBelow?Math.min(vh-mRect.height-8,rect.bottom+4):Math.max(8,rect.top-mRect.height-4);
-    style(menu,'left',`${Math.round(left)}px`);style(menu,'top',`${Math.round(top)}px`);
-    if(handoffSubmenuGroup)positionHandoffModelSubmenu();
-  }
-  function renderHandoffModelMenuRows(){
-    const menu=$('handoff-model-menu');
-    if(!menu)return;
-    const head=document.createElement('div');head.className='handoff-model-menu-head';head.textContent=t('handoffModelLabel');
-    const rows=handoffModelGroups.map(grp=>{
-      const btn=document.createElement('button');btn.type='button';btn.className='handoff-model-option';btn.setAttribute('role','option');btn.dataset.familyKey=grp.key;btn.tabIndex=-1;
-      const activeVariant=grp.variants.find(v=>v.id===handoffSelectedModelId)||null;
-      const defaultVariant=activeVariant||grp.defaultVariant||grp.variants[0];
-      const hasMulti=grp.variants.length>1;
-      if(grp.allDisabled)btn.disabled=true;
-      if(!hasMulti)btn.dataset.modelId=defaultVariant.id;
-      attribute(btn,'aria-selected',String(Boolean(activeVariant)));
-      const main=document.createElement('span');main.className='handoff-model-opt-main';
-      main.append(makeModelFamilyIcon(grp.base));
-      const lbl=document.createElement('span');lbl.className='handoff-model-opt-label';lbl.textContent=grp.base;
-      main.append(lbl);
-      if(defaultVariant?.displayTier){
-        const tier=document.createElement('span');tier.className='handoff-model-opt-tier';tier.textContent=defaultVariant.displayTier;
-        main.append(tier);
-      }
-      if(grp.tag){
-        const tag=document.createElement('span');tag.className='handoff-model-opt-tag';tag.textContent=grp.tag;
-        main.append(tag);
-      }
-      const right=document.createElement('span');right.className='handoff-model-opt-right';
-      right.append(makeCheckSvg());
-      if(hasMulti&&!grp.allDisabled)right.append(makeRightArrowSvg());
-      btn.append(main,right);
-      if(hasMulti&&!grp.allDisabled){
-        btn.addEventListener('pointerenter',()=>openHandoffModelSubmenu(grp,btn,false));
-        btn.addEventListener('pointerleave',()=>scheduleCloseHandoffSubmenu());
-        btn.addEventListener('click',()=>openHandoffModelSubmenu(grp,btn,true));
-      }else if(!grp.allDisabled){
-        btn.addEventListener('pointerenter',()=>closeHandoffModelSubmenu());
-        btn.addEventListener('click',()=>{selectHandoffModel(defaultVariant.id);closeHandoffModelMenu(true);});
-      }
-      return btn;
-    });
-    menu.replaceChildren(head,...rows);
-  }
-  function selectHandoffModel(id){
-    handoffSelectedModelId=typeof id==='string'?id:'';
-    const match=handoffModelOptions.find(opt=>opt.id===handoffSelectedModelId)||null;
-    const curLabel=String(data?.speed?.context?.model||data?.speed?.model||currentComposerModel()||'').trim();
-    if(match){
-      const parsed=parseModelGroupItem(match);
-      text('handoff-model-value',parsed.displayTier?`${parsed.base} · ${parsed.displayTier}`:match.label);
-    }else{
-      text('handoff-model-value',curLabel?`${t('handoffModelCurrent')} (${curLabel})`:t('handoffModelCurrent'));
-    }
-    renderHandoffModelMenuRows();
-  }
-  function openHandoffModelMenu(focusEdge='selected'){
-    const menu=$('handoff-model-menu'),trigger=$('handoff-model-trigger');
-    if(!menu||!trigger||!handoffPopoverOpen||!handoffModelGroups.length)return;
-    closeHandoffModelSubmenu();
-    renderHandoffModelMenuRows();
-    handoffModelMenuOpen=true;
-    attribute(trigger,'aria-expanded','true');
-    if(menu.hasAttribute('popover')&&menu.matches(':popover-open'))menu.hidePopover();
-    cardVisibility(menu,true);
-    positionHandoffModelMenu();
-    const enabled=[...menu.querySelectorAll('button.handoff-model-option:not(:disabled)')];
-    const target=focusEdge==='end'?enabled.at(-1):focusEdge==='start'?enabled[0]:(menu.querySelector('button.handoff-model-option[aria-selected="true"]:not(:disabled)')||enabled[0]);
-    if(target)try{target.focus({preventScroll:true});}catch{}
-  }
-  function closeHandoffPopover(){
-    closeHandoffModelMenu(false);
-    const pop=$('handoff-popover');
-    handoffPopoverOpen=false;
-    if(pop)cardVisibility(pop,false);
-  }
-  function populateHandoffModels(models=[],selectedId=''){
-    const curLabel=String(data?.speed?.context?.model||data?.speed?.model||currentComposerModel()||'').trim();
-    const rawList=Array.isArray(models)?models.filter(m=>m&&typeof m.id==='string'&&m.id&&typeof m.label==='string'&&m.label):[];
-    const enabledList=rawList.filter(m=>!m.disabled);
-    const list=enabledList.length?enabledList:rawList;
-    handoffModelOptions=list;
-    const groupMap=new Map();
-    for(const item of list){
-      const parsed=parseModelGroupItem(item);
-      const key=parsed.base.toLowerCase();
-      let grp=groupMap.get(key);
-      if(!grp){grp={key,base:parsed.base,tag:item.tag||'',variants:[],isEffortGroup:false,allDisabled:true,defaultVariant:null};groupMap.set(key,grp);}
-      if(!grp.tag&&item.tag)grp.tag=item.tag;
-      const variant={...item,base:parsed.base,tier:parsed.tier,displayTier:parsed.displayTier,effortRank:parsed.effortRank};
-      grp.variants.push(variant);
-      if(!variant.disabled)grp.allDisabled=false;
-      if(!grp.defaultVariant&&!variant.disabled)grp.defaultVariant=variant;
-    }
-    handoffModelGroups=[...groupMap.values()].map(grp=>{
-      const allEffort=grp.variants.length>1&&grp.variants.every(v=>v.effortRank>0);
-      if(allEffort)grp.variants.sort((a,b)=>a.effortRank-b.effortRank);
-      grp.isEffortGroup=allEffort;
-      if(!grp.defaultVariant)grp.defaultVariant=grp.variants[0]||null;
-      return grp;
-    });
-    if(!handoffModelGroups.length){
-      const fallbackLabel=curLabel?`${t('handoffModelCurrent')} (${curLabel})`:t('handoffModelCurrent');
-      handoffModelGroups=[{key:'_current',base:fallbackLabel,tag:'',variants:[{id:'',label:fallbackLabel,displayTier:'',effortRank:0}],isEffortGroup:false,allDisabled:false,defaultVariant:{id:'',label:fallbackLabel,displayTier:'',effortRank:0}}];
-    }
-    let matchedValue='';
-    for(const item of list){
-      if(!matchedValue&&!item.disabled&&curLabel&&item.label.toLowerCase()===curLabel.toLowerCase())matchedValue=item.id;
-    }
-    if(!matchedValue&&selectedId&&list.some(m=>m.id===selectedId&&!m.disabled))matchedValue=selectedId;
-    if(!matchedValue){
-      const firstEnabled=list.find(m=>!m.disabled);
-      if(firstEnabled)matchedValue=firstEnabled.id;
-    }
-    selectHandoffModel(matchedValue);
-  }
-  function renderHandoffResult(res=null){
-    handoffLastResult=res;
-    const box=$('handoff-pop-result'),status=$('handoff-pop-status'),openBtn=$('handoff-open-btn'),copyLinkBtn=$('handoff-copy-link-btn'),copyFbBtn=$('handoff-copy-fallback-btn');
-    if(!box||!status)return;
-    if(!res){hidden(box,true);return;}
-    hidden(box,false);
-    if(res.ok&&res.conversationId){
-      status.classList.remove('is-error');
-      const shortId=String(res.conversationId).slice(0,8);
-      const modelPart=res.modelLabel?` · ${res.modelLabel}`:'';
-      status.textContent=`${t('handoffCreated')} (${shortId}${modelPart})`;
-      if(openBtn)hidden(openBtn,false);
-      if(copyLinkBtn){copyLinkBtn.textContent=t('handoffCopyLink');hidden(copyLinkBtn,false);}
-      if(copyFbBtn)hidden(copyFbBtn,true);
-    }else{
-      status.classList.add('is-error');
-      status.textContent=res.error?`${t('handoffFailed')}: ${res.error}`:t('handoffFailed');
-      if(openBtn)hidden(openBtn,true);
-      if(copyLinkBtn)hidden(copyLinkBtn,true);
-      if(copyFbBtn){copyFbBtn.textContent=t('handoffCopyFallback');hidden(copyFbBtn,false);}
-    }
-    positionHandoffPopover();
-  }
-  function openSpawnedConversation(){
-    const cid=handoffLastResult?.conversationId;
-    if(!cid)return;
-    const lower=String(cid).toLowerCase();
-    closeHandoffPopover();
-    hide({force:true});
-    if(navigateConversationById(lower)!=='unreachable')return;
-    void copyTextHelper(`conversation://${cid}`);
-  }
-  async function copySpawnedHandoffLink(){
-    const url=handoffLastResult?.url||(handoffLastResult?.conversationId?`conversation://${handoffLastResult.conversationId}`:'');
-    if(!url)return;
-    const copied=await copyTextHelper(url);
-    const btn=$('handoff-copy-link-btn');
-    if(btn&&copied)btn.textContent=t('handoffCopiedLink');
-  }
-  async function copyFallbackHandoffPrompt(){
-    const prompt=handoffLastResult?.fallbackPrompt||buildInlineHandoffSkillPrompt($('handoff-goal-input')?.value||'');
-    if(!prompt)return;
-    const copied=await copyTextHelper(prompt);
-    const btn=$('handoff-copy-fallback-btn');
-    if(btn&&copied)btn.textContent=t('compositionCopied');
-  }
-  function positionHandoffPopover(){
-    const pop=$('handoff-popover');
-    if(!pop||pop.hidden||!node?.isConnected)return;
-    const anchor=root?.querySelector('.bar')||node;
-    const rect=anchor.getBoundingClientRect(),pRect=pop.getBoundingClientRect();
-    const bounds=paneBounds();
-    const vw=window.innerWidth||800,vh=window.innerHeight||600;
-    const minLeft=Math.max(8,bounds.left+8),maxRight=Math.min(vw-8,bounds.right-8);
-    const left=Math.max(minLeft,Math.min(rect.right-pRect.width,maxRight-pRect.width));
-    const top=rect.top-pRect.height-8>=8?rect.top-pRect.height-8:Math.min(vh-pRect.height-8,rect.bottom+8);
-    style(pop,'left',`${Math.round(left)}px`);style(pop,'top',`${Math.round(top)}px`);
-    if(handoffModelMenuOpen)positionHandoffModelMenu();
-  }
-  function openHandoffPopover(){
-    if(!handoff.enabled||handoffDispatching)return;
-    const pop=$('handoff-popover');if(!pop)return;
-    for(const other of instances){if(other.node!==node){other.hide({force:true});other.closeSettings?.({restoreFocus:false});other.closeHandoffPopover?.();}}
-    if(settingsOpen)closeSettingsModal({restoreFocus:false});
-    hide({force:true});
-    const wl=$('context-waterline-tip');if(wl)cardVisibility(wl,false);
-    handoffPopoverOpen=true;
-    localize();
-    const input=$('handoff-goal-input');
-    if(input)input.value='';
-    renderHandoffResult(null);
-    populateHandoffModels([],'');
-    cardVisibility(pop,true);
-    positionHandoffPopover();
-    if(input)try{input.focus({preventScroll:true});}catch{}
-    if(typeof window.agPulseHost?.handoffModels==='function'){
-      const ticket=++handoffModelReqEpoch;
-      const cid=conversationId()||data?.speed?.conversationId||null;
-      void window.agPulseHost.handoffModels({conversationId:cid}).then(res=>{
-        if(disposed||instDisposed||!handoffPopoverOpen||ticket!==handoffModelReqEpoch)return;
-        if(res?.ok&&Array.isArray(res.models)&&res.models.length){
-          populateHandoffModels(res.models,res.currentModelId||res.defaultModelId||'');
-          positionHandoffPopover();
-        }
-      }).catch(()=>{});
-    }
-  }
-  function dismissWaterlineTip(){
-    const cid=conversationId()||data?.speed?.conversationId||'_default';
-    waterlineDismissedCids.add(cid);
-    const tip=$('context-waterline-tip');if(tip)cardVisibility(tip,false);
-  }
-  function updateWaterlineTip(context,hasCapacity,isCompacting,isRunningTurn){
-    const tip=$('context-waterline-tip');if(!tip)return;
-    const cid=conversationId()||data?.speed?.conversationId||'_default';
-    const ctxChip=root?.querySelector('[data-card="context"]');
-    const blocked=Boolean(!handoff.enabled||cardName||settingsOpen||handoffPopoverOpen||usageDashboard?.isOpen||isCompacting||isRunningTurn||!node?.isConnected||parked||!ctxChip||ctxChip.hidden);
-    const high=Boolean(hasCapacity&&context&&context.usedFraction>=0.80);
-    if(blocked||!high||waterlineDismissedCids.has(cid)){cardVisibility(tip,false);return;}
-    const pctNum=Math.round(context.usedFraction*100);
-    text('waterline-tip-text',t('waterlineTip',{pct:pctNum}));
-    const wlHandoffBtn=$('waterline-handoff-btn');
-    if(wlHandoffBtn)hidden(wlHandoffBtn,false);
-    const wlSettingsBtn=$('waterline-settings-btn');
-    if(wlSettingsBtn)attribute(wlSettingsBtn,'title',t('waterlineSettingsTip'));
-    const wlCloseBtn=$('waterline-close-btn');
-    if(wlCloseBtn){attribute(wlCloseBtn,'aria-label',t('waterlineDismiss'));attribute(wlCloseBtn,'title',t('waterlineDismiss'));}
-    cardVisibility(tip,true);
-    const rect=ctxChip.getBoundingClientRect(),tRect=tip.getBoundingClientRect();
-    const vw=window.innerWidth||800,vh=window.innerHeight||600;
-    const left=Math.max(8,Math.min(rect.left+rect.width/2-tRect.width/2,vw-tRect.width-8));
-    const top=rect.top-tRect.height-8>=8?rect.top-tRect.height-8:Math.min(vh-tRect.height-8,rect.bottom+8);
-    style(tip,'left',`${Math.round(left)}px`);style(tip,'top',`${Math.round(top)}px`);
-  }
-  function redactInlineHandoffText(value){
-    return String(value||'')
-      .replace(/\b(?:sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9_]{16,}|AIza[0-9A-Za-z_-]{20,}|xox[baprs]-[A-Za-z0-9-]{12,})\b/g,'[REDACTED]')
-      .replace(/(\b(?:api[_-]?key|token|secret|password|passwd|authorization)\s*[:=]\s*["']?)[^\s"';,&]{6,}/gi,'$1[REDACTED]')
-      .replace(/(?:\/Users\/[^/\s"']+|\/home\/[^/\s"']+|[A-Za-z]:\\Users\\[^\\\s"']+)/g,'~');
-  }
-  function buildInlineHandoffSkillPrompt(goal=''){
-    const isTw=language.language==='zh-TW',isZh=language.language==='zh-CN'||isTw;
-    const pick=(cn,en,tw)=>isTw&&tw?tw:(isZh?cn:en);
-    const sep=isZh?'：':': ';
-    const rawGoal=redactInlineHandoffText(String(goal||'').replace(/[\r\n]+/g,' ').trim()).slice(0,320);
-    const cleanGoal=rawGoal||t('handoffDefaultGoal');
-    const cid=conversationId()||data?.speed?.conversationId||'';
-    const model=String(data?.speed?.context?.model||data?.speed?.model||currentComposerModel()||'').replace(/[\r\n]+/g,' ').trim().slice(0,80);
-    const useSkill=handoffSkill.enabled===true;
-    const header=useSkill
-      ?pick('[会话移交 · agy-handoff]','[Session Handoff · agy-handoff]','[工作階段移交 · agy-handoff]')
-      :pick('[会话移交]','[Session Handoff]','[工作階段移交]');
-    const blocks=[
-      header,
-      `${pick('交接目的','Handoff goal','交接目的')}${sep}${cleanGoal}`,
-      [
-        `${pick('接手要求','Takeover steps','接手要求')}${isZh?'：':':'}`,
-        ...(useSkill?[`- ${pick('加载内置 agy-handoff Skill 承接上一会话','Use the bundled agy-handoff skill in incoming takeover mode','載入內建 agy-handoff Skill 承接上一個工作階段')}`]:[]),
-        `- ${pick('先核对当前目录的实时 Git、分支与文件状态（信已拍板决策与死胡同，重验运行态）','Verify live git, branch, and workspace state first (trust settled decisions and ruled-out dead ends, re-verify live runtime claims)','先核對目前目錄的即時 Git、分支與檔案狀態（信已拍板決策與死胡同，重驗執行態）')}`,
-        `- ${pick('优先读原会话 transcript.jsonl 的最新摘要或尾部 20–30 行，仅遇截断字段时按行查 transcript_full.jsonl，不整文件读入','Read bounded context from transcript.jsonl (latest summary or last 20–30 lines) and consult transcript_full.jsonl only for specific truncated_fields lines — never load the whole file','優先讀原工作階段 transcript.jsonl 的最近摘要或尾部 20–30 行，僅遇截斷欄位時按行查 transcript_full.jsonl，不整檔讀入')}`,
-        `- ${pick('按交接目的聚焦提取未完成事项，只引路径或 Commit SHA 不大段抄正文，不重复已完成工作','Focus on the handoff goal, cite paths or commit SHAs without copying large bodies, and skip completed work','按交接目的聚焦提取未完成事項，只引路徑或 Commit SHA 不大段抄正文，不重複已完成工作')}`,
-        `- ${pick('随后直接围绕交接目的继续推进','Proceed directly with the handoff goal above','隨後直接圍繞交接目的繼續推進')}`,
-      ].join('\n'),
-    ];
-    const meta=[];
-    if(model)meta.push(`- ${pick('当前模型','Current model','目前模型')}${sep}${model}`);
-    if(cid){
-      meta.push(`- ${pick('原会话 ID','Source session ID','原工作階段 ID')}${sep}${cid}`);
-      meta.push(`- ${pick('会话链接','Session link','工作階段連結')}${sep}conversation://${cid}`);
-      meta.push(`- ${pick('对话记录','Transcript','對話紀錄')}${sep}~/.gemini/antigravity/brain/${cid}/.system_generated/logs/transcript.jsonl`);
-    }
-    if(meta.length)blocks.push([`${pick('上下文信息','Context info','上下文資訊')}${isZh?'：':':'}`,...meta].join('\n'));
-    return blocks.join('\n\n');
-  }
   async function copyTextHelper(str){
     let copied=false;
     try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(str);copied=true;}}catch{}
@@ -4421,51 +3846,6 @@ module.exports = function installAgPulseInlineWidget() {
       try{const ta=document.createElement('textarea');ta.value=str;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();copied=document.execCommand('copy');ta.remove();}catch{}
     }
     return copied;
-  }
-  async function submitInlineHandoffGoal(goal=''){
-    await triggerInlineHandoffSkill(goal);
-  }
-  async function triggerInlineHandoffSkill(goal=''){
-    if(!handoff.enabled||handoffDispatching)return;
-    const rawGoal=redactInlineHandoffText(String(goal||'').replace(/[\r\n]+/g,' ').trim()).slice(0,320);
-    const cleanGoal=rawGoal||t('handoffDefaultGoal');
-    const cid=conversationId()||data?.speed?.conversationId||null;
-    const selectedModel=handoffSelectedModelId||String(data?.speed?.context?.model||data?.speed?.model||currentComposerModel()||'').trim();
-    closeHandoffModelMenu(false);
-    const wl=$('context-waterline-tip');if(wl)cardVisibility(wl,false);
-    const sendBtn=$('handoff-send-btn'),quickBtn=$('handoff-quick-continue'),modelTrigger=$('handoff-model-trigger');
-    handoffDispatching=true;
-    if(sendBtn){sendBtn.disabled=true;sendBtn.textContent=t('handoffSending');}
-    if(quickBtn)quickBtn.disabled=true;
-    if(modelTrigger)modelTrigger.disabled=true;
-    try{
-      if(typeof window.agPulseHost?.handoffChat==='function'){
-        const res=await window.agPulseHost.handoffChat({
-          conversationId:cid,
-          goal:cleanGoal,
-          model:selectedModel,
-          locale:language.language,
-        }).catch(err=>({ok:false,error:err?.message||'spawn-failed'}));
-        if(res?.ok&&res.conversationId){
-          renderHandoffResult(res);
-          return;
-        }
-        renderHandoffResult({
-          ok:false,
-          error:res?.error||'',
-          fallbackPrompt:res?.fallbackPrompt||buildInlineHandoffSkillPrompt(cleanGoal),
-        });
-        return;
-      }
-      const prompt=buildInlineHandoffSkillPrompt(cleanGoal);
-      await copyTextHelper(prompt);
-      renderHandoffResult({ok:false,error:'',fallbackPrompt:prompt});
-    }finally{
-      handoffDispatching=false;
-      if(sendBtn){sendBtn.disabled=false;sendBtn.textContent=t('handoffSendBtn');}
-      if(quickBtn)quickBtn.disabled=false;
-      if(modelTrigger)modelTrigger.disabled=false;
-    }
   }
   async function triggerCompact(){
     const editor=composer?.editor;
@@ -4567,7 +3947,6 @@ module.exports = function installAgPulseInlineWidget() {
     mountTo,park,dispose,hide,fit,tick,position,updateGuide,stopDensityMotion,
     get isSettingsOpen(){return settingsOpen;},
     closeSettings:closeSettingsModal,
-    closeHandoffPopover,
     setPrimary(flag,id){
       const changed=isPrimary!==flag;
       isPrimary=flag;
@@ -4587,8 +3966,6 @@ module.exports = function installAgPulseInlineWidget() {
     onBarPrefsChanged(){if(root){densityProbe=null;applyBarLayout();localize();if(settingsOpen)renderSettingsModal();render();fit();tick();position();}},
     onQuotaFetchChanged(){this.onBarPrefsChanged();if(quotaFetch.enabled)refresh(true,false,true);else refresh(false,false,false);},
     onLiveSessionsChanged(){if(!liveSessions.enabled){livePinned=false;if(cardName==='live')hide({force:true});}if(settingsOpen)renderSettingsModal();renderLiveSessions();fit();if(liveSessions.enabled)refresh(false,false,false);},
-    onQuotaForecastChanged(){if(settingsOpen)renderSettingsModal();render();},
-    onHandoffChanged(){if(root){if(!handoff.enabled||!handoffSkill.enabled)closeHandoffPopover();localize();if(settingsOpen)renderSettingsModal();render();fit();}},
     onQuotaBarModeChanged(){if(root){for(const b of root.querySelectorAll('[data-quota-bar-mode]'))attribute(b,'aria-pressed',b.dataset.quotaBarMode===quotaBarMode);}render();},
     onQuotaResetModeChanged(){if(root){for(const b of root.querySelectorAll('[data-quota-reset-mode]'))attribute(b,'aria-pressed',b.dataset.quotaResetMode===quotaResetMode);}render();tick();},
     onStripModeChanged(){if(root){if(stripMode.mode==='minimal'&&cardName&&cardName!=='context')hide();localize();densityProbe=null;if(!parked&&composer){fit();position();}}},
@@ -4665,7 +4042,7 @@ module.exports = function installAgPulseInlineWidget() {
   const scheduleTurnFooters=()=>{if(turnFooterTimer)return;turnFooterTimer=setTimeout(()=>{turnFooterTimer=0;if(!disposed)for(const inst of instances)if(inst.isPrimary)inst.syncTurnFooters?.();},200);};
   const isInsideActiveEditor=target=>target instanceof Node&&instances.some(inst=>!inst.parked&&inst.composer?.editor&&target!==inst.composer.editor&&inst.composer.editor.contains(target));
   const observer=new MutationObserver(records=>{if(records.some(record=>!isOwnNode(record.target)&&!isInsideActiveEditor(record.target))){scheduleLayout();if(turnFooter.enabled)scheduleTurnFooters();}});observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','hidden','inert','data-cascade-id','data-testid','data-tooltip-id','aria-label','role','contenteditable']});
-  const onKey=e=>{if(e.key==='Escape')for(const inst of instances){inst.hide({force:true});if(inst.isSettingsOpen)inst.closeSettings?.();inst.closeHandoffPopover?.();}}, onPointer=e=>{const path=e.composedPath();if(path.some(n=>n instanceof Element&&n.closest?.('[data-ag-pulse-turn-footer]')))return;for(const inst of instances)if(inst.node&&!path.includes(inst.node)){inst.hide();inst.hideTurnPopover?.();inst.closeSettings?.({restoreFocus:false});inst.closeHandoffPopover?.();}};
+  const onKey=e=>{if(e.key==='Escape')for(const inst of instances){inst.hide({force:true});if(inst.isSettingsOpen)inst.closeSettings?.();}}, onPointer=e=>{const path=e.composedPath();if(path.some(n=>n instanceof Element&&n.closest?.('[data-ag-pulse-turn-footer]')))return;for(const inst of instances)if(inst.node&&!path.includes(inst.node)){inst.hide();inst.hideTurnPopover?.();inst.closeSettings?.({restoreFocus:false});}};
   const onFocus=e=>{if(!instances.length||!e.composedPath().some(isOwnNode))scheduleLayout();};
   const onMotionChange=()=>{for(const inst of instances)inst.stopDensityMotion();};
   document.addEventListener('keydown',onKey);document.addEventListener('pointerdown',onPointer);document.addEventListener('focusin',onFocus);
@@ -4681,7 +4058,7 @@ module.exports = function installAgPulseInlineWidget() {
   const timerId=setInterval(()=>{mount();if(!instances.length)pollHostPrefs();for(const inst of instances)inst.poll();},1000);
   window.__agPulseDispose=()=>{
     disposed=true;hostI18nEpoch++;
-    clearInterval(timerId);clearTimeout(turnFooterTimer);if(layoutFrame!==null)cancelAnimationFrame(layoutFrame);observer.disconnect();preferences.dispose();hostUiLocalization.dispose();inlineCacheHit.dispose();cacheChipMode.dispose();barColorsPref.dispose();themeModePref.dispose();cacheHitTone.dispose();barPrefs.dispose();stripMode.dispose();barPlacement.dispose();barGithub.dispose();turnFooter.dispose();sidebarDashboard.dispose();quotaFetch.dispose();liveSessions.dispose();quotaForecast.dispose();handoff.dispose();handoffSkill.dispose();accountSwitcher.dispose();hostI18n?.dispose();hostSettings?.dispose();delete window.__agPulseOnPreferences;
+    clearInterval(timerId);clearTimeout(turnFooterTimer);if(layoutFrame!==null)cancelAnimationFrame(layoutFrame);observer.disconnect();preferences.dispose();hostUiLocalization.dispose();inlineCacheHit.dispose();cacheChipMode.dispose();barColorsPref.dispose();themeModePref.dispose();cacheHitTone.dispose();barPrefs.dispose();stripMode.dispose();barPlacement.dispose();barGithub.dispose();turnFooter.dispose();sidebarDashboard.dispose();quotaFetch.dispose();liveSessions.dispose();accountSwitcher.dispose();hostI18n?.dispose();hostSettings?.dispose();delete window.__agPulseOnPreferences;
     for(const el of document.querySelectorAll('[data-ag-pulse-turn-footer]'))el.remove();
     document.getElementById('ag-pulse-turn-footer-style')?.remove();
     for(const inst of instances.splice(0))inst.dispose();

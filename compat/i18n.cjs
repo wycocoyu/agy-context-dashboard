@@ -24,7 +24,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       compositionTitle:'Context composition',compositionCustomization:'Prompt config',compositionCustomizationValue:'Config {tokens}',compositionUser:'User messages',compositionThinking:'Assistant thinking',compositionReply:'Assistant replies',compositionAssistant:'Assistant (thinking + replies)',compositionTool:'Tool results',compositionSystem:'System text',compositionOther:'Other context',compositionRemaining:'Remaining space',compositionSourceSteps:'per-step usage buckets',compositionSourceTranscript:'logged text estimate',compositionSourceHybrid:'steps + logged text',compositionSourceHost:'host 8-category breakdown',compositionBasis:'Dynamic segments are estimates scaled to the host-reported used tokens ({source}); the config total is exact from the host token base.',
       compositionSystemPrompt:'System prompt',compositionMcpTools:'MCP tools',compositionSubagents:'Subagents',compositionSubagentNotifications:'Subagent notifications',compositionSkills:'Skills',compositionPlugins:'Plugins',compositionRules:'Rules',compositionSystemTools:'System tools',compositionTools:'Tools',compositionChatMessages:'Chat messages',compositionCompactionSummary:'Compaction summary',
       compositionDrilldownCount:'{n} items',compositionDrilldownHint:'Hover to inspect items',
-      handoffButton:'Handoff',handoffTitle:'Launch a new same-directory session with goal & model selection',handoffGoalTitle:'Handoff to new session',handoffGoalPlaceholder:'Enter goal (leave blank for Continue)',handoffDefaultGoal:'Continue',handoffModelLabel:'Model',handoffModelCurrent:'Current model',handoffThinkingEffort:'Thinking effort',handoffModelVariant:'Variant',handoffSendBtn:'Send to new session',handoffSending:'Creating session…',handoffCreated:'Sent to new same-directory session',handoffOpenNew:'Open session',handoffCopyLink:'Copy link',handoffCopiedLink:'Link copied',handoffCopyFallback:'Copy prompt',handoffFailed:'Could not launch new session',handoffGoalNote:'Directly creates and messages a new session in the same directory without touching the current chat.',handoffCloseLabel:'Close',handoffSkillSent:'Sent to new session',handoffSkillCopied:'Handoff prompt copied · Paste & send',waterlineTip:'Context {pct}% · Consider',waterlineDismiss:'Dismiss for this session',waterlineSettingsBtn:'Settings',waterlineSettingsTip:'Open Settings to disable Handoff & 80% context tips',
+
       compositionViewList:'List',compositionViewBar:'Bar',compositionViewPie:'Pie',compositionViewMap:'Map',compositionConfigGroup:'Other & config ({n})',compositionViewToggle:'Composition view',compositionValueToggle:'Switch composition values: percent / tokens / both',compositionValuePct:'Percent',compositionValueTokens:'Tokens',compositionValueBoth:'Both',compositionTopItems:'Top items',compositionCopyReport:'Copy /context',compositionCopied:'Copied',compositionCopyFailed:'Copy failed',compositionGroupRules:'Rules',compositionGroupSkills:'Skills',compositionGroupSubagents:'Subagents',compositionGroupMcpTools:'MCP tools',compositionExactTag:'exact',compositionEstimateTag:'estimate',compositionWindowShare:'{pct}% of window',avgCacheHitRate:'Avg cache hit rate',
       tokenBaseDrilldown:'Rules & skills config',tokenBaseCustomBudget:'Total config budget',tokenBaseSkillsToolsBudget:'Skills & MCP budget',tokenBaseRulesBudget:'Rules budget',tokenBaseTruncatedShort:'{n} truncated',tokenBaseTruncatedTitle:'{n} config entries exceeded budget and were truncated/demoted by AGY',tokenBaseEmpty:'No loaded config entries reported.',drilldownShowMore:'Show {n} more',drilldownShowLess:'Show less',
       trendTitle:'Context trend',trendBasis:'Per-request input tokens (uncached + cache read + cache write); dashed lines mark compaction/checkpoint events.',trendSample:'{n} requests',trendCompaction:'Compaction',trendCheckpoint:'Checkpoint',trendModeToggle:'Trend mode',trendModeTotal:'Total',trendModeDelta:'Delta',trendReclaimed:'-{tokens} reclaimed',trendRef200k:'200K ref',trendRef200kTitle:'200K long-context reference guide (informational only; not an official compaction threshold)',
@@ -44,7 +44,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       strip:'Antigravity Dashboard statistics',session:'Session statistics',cache:'Cache hit',cacheTitle:'Token usage',five:'Five-hour quota',week:'Weekly quota',weekShort:'Wk',
       modelTime:'Model time',toolTime:'Tool time',ttft:'Session P50 TTFT',ttftShort:'TTFT (P50 / Last)',ttftBasis:'TTFT (time to first streamed token; some 3p models may buffer thinking) · Session P50: {p50} · Latest: {latest}',latestSpeed:'Latest decode',latestSpeedTip:'Streaming decode speed of the latest qualified request (total output including thinking ÷ streaming time; excludes < 1s or < 30 output token short windows).',shortSpeedTip:'Short sample ({tokens} tok / {dur}), excluded from decode avg & peak (< 1s or < 30 output tokens).',bufferedSpeedTip:'Buffered burst ({tokens} tok flushed in {dur}), excluded from decode avg & peak.',latestTipE2e:' · E2E {e2e} tok/s',latestTipPrev:' · Prior qualified {prev} tok/s',shortSublineRef:'{tokens} tok · {dur} · prior {prev} tok/s',shortSubline:'{tokens} tok · {dur} · excluded',bufferedSublineE2e:'{tokens} tok · {dur} · E2E {e2e} tok/s',sessionAvg:'Session decode',e2eSpeed:'E2E speed',e2eShort:'E2E',e2eBasis:'End-to-end effective speed: total output tokens ÷ (TTFT + streaming time) across qualified requests.',peakSpeed:'Peak decode',peakBasis:'Peak streaming decode speed across qualified requests (excludes < 1s or < 30 output token bursts).',basisShortResponse:'Response only',basisShortAll:'Output + thinking',sessionTps:'Session decode TPS',latest:'Last request',tokens:'Response / thinking',remaining:'remaining',
       resetIn:'Resets in',resetTime:'Reset time (UTC+8)',group:'Quota group',selectGroup:'Select quota group',refresh:'Refresh quota',refreshStats:'Refresh statistics',refreshing:'Refreshing…',
-      speedStyle:'Speed card style',styleMinimal:'Minimal',styleBolt:'Lightning',styleSaveFailed:'Style could not be saved. Try again.',outlookOk:'Comfortable',outlookTight:'Tight',outlookExhaust:'Runs out early',paceIdle:'Unused',forecastLeft:'~{pct} left at reset',forecastDepletes:'Runs out in ~{eta}, {early} before reset',forecastWarming:'Used {pct} · warming up',forecastBasis:'{remaining} quota left · {time} of the window left · linear projection from this window\'s average usage',forecastBasisWork:'{remaining} quota left · {time} of the window left · projected from today\'s active conversation time ({hours}h)',
+      speedStyle:'Speed card style',styleMinimal:'Minimal',styleBolt:'Lightning',styleSaveFailed:'Style could not be saved. Try again.',
       waiting:'Waiting for refresh',connecting:'Connecting to Antigravity…',waitingApp:'Waiting for Antigravity',waitingModel:'Waiting for a model request',waitingRequest:'No requests yet',
       hover:'Hover over the strip for details',autoConnect:'Open the app to connect automatically',loadingQuota:'Loading quota…',unavailableQuota:'Quota unavailable',
       live:'Connected to Antigravity Dashboard',stale:'Showing last available quota',offline:'Antigravity Dashboard is offline',
@@ -82,8 +82,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       turnFooter:'Per-turn reply footer',turnFooterOn:'On',turnFooterOff:'Off',turnFooterSaveFailed:'Reply footer setting could not be saved. Try again.',turnFooterIn:'In',turnFooterOut:'Out',turnFooterCache:'Cache',turnFooterSpeed:'Avg',turnFooterDuration:'Took',turnPopTitle:'Turn {n}',turnPopDuration:'Duration',turnPopModel:'Model',turnPopTool:'Tools',turnPopOther:'Other',turnPopModelCallsLabel:'Model calls',turnPopToolCallsLabel:'Tool calls',turnPopCountUnit:'{n}',turnPopInput:'Input',turnPopNewLabel:'New',turnPopCacheWriteLabel:'Cache write',turnPopCacheHitLabel:'Cached',turnPopOutput:'Output',turnPopReplyLabel:'Reply',turnPopThinkingLabel:'Thinking',turnPopStatusError:'Error',turnPopStatusCancelled:'Interrupted',
       quotaFetch:'Quota data collection',quotaFetchHint:'Stop polling account quota RPCs in the background when off',quotaFetchOn:'Enable fetch',quotaFetchOff:'Disable fetch',quotaFetchDisabled:'Quota collection off',quotaFetchSaveFailed:'Quota collection setting could not be saved. Try again.',
       workspaceTabDashboard:'Dashboard',workspaceTabSettings:'Settings',sidebarDashboard:'Sidebar dashboard',sidebarDashboardHint:'Show live dashboard tabs inside the left agy dashboard page',sidebarDashboardOn:'Unified',sidebarDashboardOff:'Settings only',sidebarDashboardSaveFailed:'Sidebar dashboard setting could not be saved. Try again.',
-      liveSessionsTitle:'Live running sessions',liveSessionsCount:'{n} running',liveSessionsBadge:'{n} live',liveSessionsBlocked:'{n} waiting',liveSessionsPin:'Pin',liveSessionsPinned:'Pinned',liveSessionsHere:'Current',liveSessionsDetail:'Details',liveSessionsJump:'Open chat',liveSessionsJumpTip:'Click to jump to this conversation',liveSessionsDetailTip:'Inspect token & context breakdown in Dashboard',liveSessionsCopyIdTip:'Click to copy full Conversation ID',liveSessionsIdLabel:'ID: {id}',liveSessionsIdCopied:'Copied',liveSessionsJumpCopied:'Cannot switch directly here — copied conversation link',liveSessionsJumpUnavailable:'Cannot switch directly in this window',liveSessionsStep:'Step {done}/{total}',liveSessionsEmpty:'No sessions running right now',liveActCommand:'Running command',liveActThinking:'Thinking',liveActStatus:'Updating status',liveActTool:'Running tool',liveActRunning:'Running',liveActWaiting:'Waiting for you',liveBlockerQuestion:'Question',liveBlockerApproval:'Needs approval',liveBgDaemon:'Daemon',liveBgCommand:'BG cmd',liveBgSchedule:'Timer',liveSubRunning:'Running',liveSubDone:'Done',liveSessionsToggle:'Live running sessions',liveSessionsOn:'On',liveSessionsOff:'Off',liveSessionsSaveFailed:'Live sessions setting could not be saved. Try again.',liveSessionsHideBtn:'Hide / Settings',liveSessionsHideTip:'Open Settings and highlight Live running sessions to hide or disable',quotaForecastToggle:'Quota depletion forecast',quotaForecastOn:'On',quotaForecastOff:'Off',quotaForecastSaveFailed:'Quota forecast setting could not be saved. Try again.',quotaResetSummary:'Resets in {in} · {at}',quotaBarMode:'Quota bar mode',quotaBarRemaining:'Left',quotaBarUsed:'Used',quotaResetMode:'Reset time display',quotaResetRelative:'Countdown',quotaResetExact:'Exact time',paceMarkerTitle:'Time marker: {pct} of this cycle has elapsed',
-      handoffToggle:'Handoff to new session (Beta)',handoffHint:'Off by default. Show Handoff button beside Compact & 80% context waterline tip',handoffOn:'On',handoffOff:'Off',handoffSaveFailed:'Handoff setting could not be saved. Try again.',handoffSkillToggle:'Bundled agy-handoff skill',handoffSkillHint:'Disabled by default (0 tokens). Handoff works standalone; enable to register SKILL.md for manual exports.',handoffSkillOn:'Enabled',handoffSkillOff:'Disabled',handoffSkillSaveFailed:'Handoff skill setting could not be saved. Try again.',
+      liveSessionsTitle:'Live running sessions',liveSessionsCount:'{n} running',liveSessionsBadge:'{n} live',liveSessionsBlocked:'{n} waiting',liveSessionsPin:'Pin',liveSessionsPinned:'Pinned',liveSessionsHere:'Current',liveSessionsDetail:'Details',liveSessionsJump:'Open chat',liveSessionsJumpTip:'Click to jump to this conversation',liveSessionsDetailTip:'Inspect token & context breakdown in Dashboard',liveSessionsCopyIdTip:'Click to copy full Conversation ID',liveSessionsIdLabel:'ID: {id}',liveSessionsIdCopied:'Copied',liveSessionsJumpCopied:'Cannot switch directly here — copied conversation link',liveSessionsJumpUnavailable:'Cannot switch directly in this window',liveSessionsStep:'Step {done}/{total}',liveSessionsEmpty:'No sessions running right now',liveActCommand:'Running command',liveActThinking:'Thinking',liveActStatus:'Updating status',liveActTool:'Running tool',liveActRunning:'Running',liveActWaiting:'Waiting for you',liveBlockerQuestion:'Question',liveBlockerApproval:'Needs approval',liveBgDaemon:'Daemon',liveBgCommand:'BG cmd',liveBgSchedule:'Timer',liveSubRunning:'Running',liveSubDone:'Done',liveSessionsToggle:'Live running sessions',liveSessionsOn:'On',liveSessionsOff:'Off',liveSessionsSaveFailed:'Live sessions setting could not be saved. Try again.',liveSessionsHideBtn:'Hide / Settings',liveSessionsHideTip:'Open Settings and highlight Live running sessions to hide or disable',quotaResetSummary:'Resets in {in} · {at}',quotaBarMode:'Quota bar mode',quotaBarRemaining:'Left',quotaBarUsed:'Used',quotaResetMode:'Reset time display',quotaResetRelative:'Countdown',quotaResetExact:'Exact time',paceMarkerTitle:'Time marker: {pct} of this cycle has elapsed',
+
       settingsSectionAccounts:'Accounts (Local Manual Switch)',accountsExperimentalBadge:'Experimental',accountsExperimentalTip:'Experimental feature: manual local keychain switch only; re-authorize if sign-in resets after host upgrades.',accountSwitcherToggle:'Account switcher (Experimental)',accountSwitcherOff:'Off',accountSwitcherOn:'On',accountSwitcherSaveFailed:'Account switcher setting could not be saved. Try again.',accountsDisabledNote:'Off by default (while disabled, the account module stays unmounted: zero OS keychain access, zero ~/.gemini or CLI scanning, and zero multi-account quota snapshot collection). Review the official Google Terms above and switch to "On" only for compliant personal/work manual separation.',accountsPolicyGoogleLabel:'Google Terms of Service ↗',accountsPolicyGoogleUrl:'https://policies.google.com/terms?hl=en',accountsPolicyAgyLabel:'Antigravity Additional Terms ↗',accountsPolicyAgyUrl:'https://antigravity.google/terms/',accountsComplianceNote:'Experimental · Manual switching for personal/work separation. Stored locally with OS keychain + AES-256-GCM; zero auto-rotation and zero background Google requests.',accountsRefresh:'Refresh',accountsAdd:'+ Add account',accountsImportBtn:'Import local',accountsImportTitle:'Import local credentials',accountsImportHint:'Reads local Antigravity token files directly on this machine and encrypts new entries into the local vault. Never modifies source files or OS keychain.',accountsImportNativeBtn:'Scan ~/.gemini',accountsImportBrowseBtn:'Browse file…',accountsImportBrowsing:'Choosing…',accountsImportScanBtn:'Preview',accountsImportPathPlaceholder:'Paste local JSON credential file path (supports ~/…)',accountsImportIdleHint:'Nothing is scanned or imported automatically. Choose a local JSON file or click "Scan ~/.gemini" to preview.',accountsImportScanning:'Scanning local credentials…',accountsImportNoneFound:'No readable Antigravity credentials found at {path}.',accountsImportFoundSummary:'Found {total} account(s) in {path} ({fresh} new).',accountsImportAllNew:'Import new ({n})',accountsImportOne:'Import',accountsImportAlreadySaved:'Saved',accountsImportNeedsReauth:'Needs sign-in',accountsImportDone:'Imported {imported} account(s) into encrypted local vault.',accountsImportDoneSkipped:'Imported {imported} new account(s), skipped {skipped} existing.',accountsImportNothingNew:'All detected accounts are already in your list.',accountsImportClose:'Close',accountsAddedDate:'Added {date}',accountsSwitchToCheckQuota:'Switch to this account to check quota',accountsQuota5hLabel:'{group} 5h',accountsQuotaWeekLabel:'{group} weekly',accountsQuotaRemaining:'{pct} left',accountsQuotaJustNow:'Just now',accountsQuotaLiveAge:'Live · {age}',accountsQuotaCachedAge:'Last snapshot · {age}',accountsRefreshQuotaTip:'Refresh quota for the active account',accountsStaleBadge:'Old token',accountsStaleTitle:'Backup token is older than 14 days or legacy format; if switching opens sign-in, click Re-auth.',accountsExpiredBadge:'Expired',accountsReauthBtn:'Re-auth',accountsCollectCurrent:'Collect current',accountsUncollectedHint:'Detected active login ({label}) not in list yet.',accountsStashedHint:'An uncollected login ({label}) was safely backed up before switching.',accountsStashedMultiHint:'Backed up uncollected login {label} (+{extra} more) before switching.',accountsGatewayHint:'Enterprise Gateway is enabled in ~/.gemini/config/config.json — Antigravity prioritizes the gateway over personal OAuth sign-ins.',accountsLoginInvalidPaste:'Paste the sign-in code shown on the auth page, or the full callback URL matching this sign-in state.',accountsReauthRequiredError:'This account credential has expired. Click Re-auth to sign in again.',accountsRestoreStashed:'Restore to list',accountsEmpty:'No saved accounts yet. Collect the current login or add another account.',accountsLoading:'Loading local accounts…',accountsUnsupported:'OS keychain backend is unavailable on this host.',accountsActiveBadge:'In use',accountsSwitch:'Switch',accountsSwitching:'Switching…',accountsRemove:'Remove',accountsRemoveConfirm:'Confirm remove',accountsRemoveTitle:'Deletes local copy only; does not sign out Antigravity.',accountsCancel:'Cancel',accountsQuotaCached:'Cached {five} 5h · {week} wk',accountsQuotaNoSnap:'No cached quota snapshot yet',accountsRestartTitle:'Credential switched — restart Antigravity to apply.',accountsSwitchIncomplete:'Previous switch did not finish cleanly; switch again or restart to verify.',accountsRelaunchBtn:'Relaunch Antigravity',accountsRelaunching:'Relaunching…',accountsRelaunchSent:'Relaunch scheduled — wait for Antigravity to reopen.',accountsRelaunchFailed:'Automatic relaunch unavailable; please quit and reopen Antigravity manually.',accountsLoginTitle:'Official Google sign-in (via local agy CLI)',accountsLoginHint:'1. Open the official link and finish sign-in. 2. Copy the callback URL or code and paste below.',accountsLoginOpen:'Open auth link',accountsLoginCopy:'Copy link',accountsLoginCopied:'Copied',accountsLoginPlaceholder:'Paste callback URL or authorization code…',accountsLoginSubmit:'Complete sign-in',accountsLoginSubmitting:'Verifying…',accountsLoginCancelRestore:'Cancel & restore',accountsCliFallbackTitle:'Add account via native Antigravity sign-in',accountsCliFallbackHint:'Local agy CLI was not found. Sign in with the target account in Antigravity or terminal, then click "Collect current" above.',accountsActionFailed:'Account action failed. Try again.',
     },
     'zh-CN':{
@@ -108,7 +108,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       compositionTitle:'上下文构成',compositionCustomization:'规则与配置',compositionCustomizationValue:'配置 {tokens}',compositionUser:'用户消息',compositionThinking:'助手思考',compositionReply:'助手回复',compositionAssistant:'助手（思考+回复）',compositionTool:'工具结果',compositionSystem:'系统文本',compositionOther:'其他上下文',compositionRemaining:'剩余空间',compositionSourceSteps:'步级用量桶',compositionSourceTranscript:'日志文本估算',compositionSourceHybrid:'步级桶 + 日志估算',compositionSourceHost:'宿主 8 分类精确口径',compositionBasis:'动态分段为估算值，按宿主报告的已用 Token 归一（来源：{source}）；规则与配置为宿主 token 基数精确值。',
       compositionSystemPrompt:'系统提示词',compositionMcpTools:'MCP 工具',compositionSubagents:'子代理',compositionSubagentNotifications:'子代理通知',compositionSkills:'技能',compositionPlugins:'插件',compositionRules:'规则',compositionSystemTools:'系统工具',compositionTools:'内置工具',compositionChatMessages:'对话消息',compositionCompactionSummary:'压缩摘要',
       compositionDrilldownCount:'{n} 项',compositionDrilldownHint:'悬停查看明细',
-      handoffButton:'移交新会话',handoffTitle:'输入目的与模型，直接发送到同目录新会话',handoffGoalTitle:'移交新会话',handoffGoalPlaceholder:'输入交接目的、留空默认为 继续',handoffDefaultGoal:'继续',handoffModelLabel:'目标模型',handoffModelCurrent:'跟随当前模型',handoffThinkingEffort:'思考深度',handoffModelVariant:'模式',handoffSendBtn:'发送到新会话',handoffSending:'正在创建新会话…',handoffCreated:'已发送到同目录新会话',handoffOpenNew:'打开新会话',handoffCopyLink:'复制链接',handoffCopiedLink:'已复制链接',handoffCopyFallback:'复制交接指令',handoffFailed:'创建新会话失败',handoffGoalNote:'直接创建同目录新会话并发送交接提示，不打扰当前会话。',handoffCloseLabel:'关闭',handoffSkillSent:'已发往新会话',handoffSkillCopied:'已复制移交指令 · 粘贴发送',waterlineTip:'上下文已达 {pct}% · 建议',waterlineDismiss:'本会话不再提示',waterlineSettingsBtn:'设置',waterlineSettingsTip:'前往设置关闭移交入口与 80% 上下文提示',
+
       compositionViewList:'清单',compositionViewBar:'条形',compositionViewPie:'饼图',compositionViewMap:'网格',compositionConfigGroup:'配置与系统 ({n}项)',compositionViewToggle:'构成视图',compositionValueToggle:'切换构成数值：百分比 / Token / 两者',compositionValuePct:'百分比',compositionValueTokens:'Token',compositionValueBoth:'两者',compositionTopItems:'Top 占用项',compositionCopyReport:'复制 /context',compositionCopied:'已复制',compositionCopyFailed:'复制失败',compositionGroupRules:'规则',compositionGroupSkills:'技能',compositionGroupSubagents:'子代理',compositionGroupMcpTools:'MCP 工具',compositionExactTag:'精确',compositionEstimateTag:'估算',compositionWindowShare:'占窗口 {pct}%',avgCacheHitRate:'平均缓存命中率',
       tokenBaseDrilldown:'规则与技能配置',tokenBaseCustomBudget:'配置总预算',tokenBaseSkillsToolsBudget:'技能与工具预算',tokenBaseRulesBudget:'规则预算',tokenBaseTruncatedShort:'截断 {n} 项',tokenBaseTruncatedTitle:'已有 {n} 项规则或技能超预算被 AGY 静默降级/截断',tokenBaseEmpty:'暂无规则与技能配置明细。',drilldownShowMore:'展开其余 {n} 项',drilldownShowLess:'收起',
       trendTitle:'上下文趋势',trendBasis:'逐请求输入 Token（未缓存 + 缓存读 + 写）；虚线标记压缩/检查点事件。',trendSample:'{n} 次请求',trendCompaction:'压缩',trendCheckpoint:'检查点',trendModeToggle:'趋势口径',trendModeTotal:'总计',trendModeDelta:'增量',trendReclaimed:'回收 {tokens}',trendRef200k:'200K 参考',trendRef200kTitle:'200K 长上下文参考线（仅作量级参考，非官方压缩触发阈值）',
@@ -128,7 +128,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       strip:'Antigravity Dashboard 会话与额度状态条',session:'会话统计',cache:'缓存命中',cacheTitle:'Token 用量',five:'5h 额度',week:'周额度',weekShort:'周',
       modelTime:'模型调用用时',toolTime:'工具调用用时',ttft:'首字延迟 P50 (TTFT)',ttftShort:'首字 (P50 / 最新)',ttftBasis:'首字延迟 TTFT（到首个流式输出，部分第三方模型可能含思考缓冲）· 会话 P50：{p50} · 最新：{latest}',latestSpeed:'最新解码',latestSpeedTip:'最近一条合格请求的纯流式解码速度（总输出含思考 ÷ 流式时长；已隔离 < 1s 或 < 30 输出 Token 的短窗口样本）。',shortSpeedTip:'短样本（{tokens} tok / {dur}），因不足 1s 或 30 输出 Token 未计入均速与峰值。',bufferedSpeedTip:'缓冲突发（{tokens} tok 在 {dur} 内集中刷出），已从均速与峰值排除。',latestTipE2e:' · 本次端到端 {e2e} tok/s',latestTipPrev:' · 同模型上次合格 {prev} tok/s',shortSublineRef:'{tokens} tok · {dur} · 上次 {prev} tok/s',shortSubline:'{tokens} tok · {dur} · 未计入均速',bufferedSublineE2e:'{tokens} tok · {dur} · 端到端 {e2e} tok/s',sessionAvg:'会话解码',e2eSpeed:'端到端速率',e2eShort:'端到端',e2eBasis:'端到端有效速率：合格请求总输出 Token ÷（首字延迟 + 流式时长），反映计入等待后的综合效率。',peakSpeed:'解码峰值',peakBasis:'合格样本中的纯流式解码峰值（已隔离 < 1s 或 < 30 输出 Token 的短窗口突发）。',basisShortResponse:'仅正文输出',basisShortAll:'总输出（含思考）',sessionTps:'会话解码速率（TPS）',latest:'最近一次请求',tokens:'正文 / 思考输出',remaining:'剩余',
       resetIn:'重置倒计时',resetTime:'重置时间（北京时间）',group:'额度组',selectGroup:'选择额度组',refresh:'刷新额度',refreshStats:'刷新统计',refreshing:'正在刷新…',
-      speedStyle:'速度卡样式',styleMinimal:'简约',styleBolt:'闪电',styleSaveFailed:'样式设置暂时无法保存，请重试。',outlookOk:'额度充裕',outlookTight:'额度偏紧',outlookExhaust:'重置前耗尽',paceIdle:'暂未消耗',forecastLeft:'预计重置时剩 ~{pct}',forecastDepletes:'预计 {eta} 后耗尽、比重置早 {early}',forecastWarming:'已耗 {pct} · 采样预热中',forecastBasis:'剩余额度 {remaining} · 剩余时间 {time} · 按本窗口平均消耗线性推算',forecastBasisWork:'剩余额度 {remaining} · 剩余时间 {time} · 按当日总对话时长（{hours}h）推算',
+      speedStyle:'速度卡样式',styleMinimal:'简约',styleBolt:'闪电',styleSaveFailed:'样式设置暂时无法保存，请重试。',
       waiting:'等待刷新',connecting:'连接 Antigravity…',waitingApp:'等待 Antigravity',waitingModel:'等待模型生成',waitingRequest:'尚无请求',hover:'悬停状态条，查看详细统计',autoConnect:'打开应用后自动连接',loadingQuota:'读取额度…',unavailableQuota:'额度暂不可用',
       live:'已连接 Antigravity Dashboard',stale:'显示上次成功读取的额度',offline:'Antigravity Dashboard 暂未连接',
       responseBasis:'纯流式解码速度：正文 Token ÷ 流式时长（缺少总输出计数）；会话 TPS 按总时长加权。',allBasis:'纯流式解码速度：总输出 Token（含思考）÷ 流式时长；会话 TPS 按合格样本总时长加权。',
@@ -163,8 +163,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       turnFooter:'回复末尾统计条',turnFooterOn:'开启',turnFooterOff:'关闭',turnFooterSaveFailed:'统计条设置暂时无法保存，请重试。',turnFooterIn:'输入',turnFooterOut:'输出',turnFooterCache:'缓存',turnFooterSpeed:'均速',turnFooterDuration:'耗时',turnPopTitle:'第 {n} 轮',turnPopDuration:'总耗时',turnPopModel:'模型',turnPopTool:'工具',turnPopOther:'其他',turnPopModelCallsLabel:'模型调用',turnPopToolCallsLabel:'工具调用',turnPopCountUnit:'{n} 次',turnPopInput:'输入',turnPopNewLabel:'新输入',turnPopCacheWriteLabel:'写缓存',turnPopCacheHitLabel:'缓存命中',turnPopOutput:'输出',turnPopReplyLabel:'正文',turnPopThinkingLabel:'思考',turnPopStatusError:'异常',turnPopStatusCancelled:'已中断',
       quotaFetch:'额度数据抓取',quotaFetchHint:'关闭后底层不再抓取额度数据，仅保留其他指标',quotaFetchOn:'开启抓取',quotaFetchOff:'关闭抓取',quotaFetchDisabled:'已关闭额度抓取',quotaFetchSaveFailed:'额度抓取设置暂时无法保存，请重试。',
       workspaceTabDashboard:'数据看板',workspaceTabSettings:'偏好设置',sidebarDashboard:'左侧入口整合看板',sidebarDashboardHint:'在左侧 agy 仪表盘内嵌完整数据看板（右侧插件栏仍保留）',sidebarDashboardOn:'看板+设置',sidebarDashboardOff:'仅设置',sidebarDashboardSaveFailed:'左侧看板设置暂时无法保存，请重试。',
-      liveSessionsTitle:'实时运行会话',liveSessionsCount:'{n} 个会话运行中',liveSessionsBadge:'{n} 运行中',liveSessionsBlocked:'{n} 待确认',liveSessionsPin:'固定',liveSessionsPinned:'已固定',liveSessionsHere:'本会话',liveSessionsDetail:'明细',liveSessionsJump:'跳转对话',liveSessionsJumpTip:'点击跳转到对应对话',liveSessionsDetailTip:'在仪表盘查看此会话的 Token 与上下文明细',liveSessionsCopyIdTip:'点击复制完整 Conversation ID',liveSessionsIdLabel:'会话 ID：{id}',liveSessionsIdCopied:'已复制',liveSessionsJumpCopied:'当前窗口无法直跳，已复制会话链接',liveSessionsJumpUnavailable:'当前窗口暂不支持直跳此对话',liveSessionsStep:'步骤 {done}/{total}',liveSessionsEmpty:'当前暂无运行中的会话',liveActCommand:'执行命令',liveActThinking:'推理中',liveActStatus:'更新状态',liveActTool:'调用工具',liveActRunning:'运行中',liveActWaiting:'等待你处理',liveBlockerQuestion:'问答待答',liveBlockerApproval:'等待确认',liveBgDaemon:'后台常驻',liveBgCommand:'后台命令',liveBgSchedule:'定时任务',liveSubRunning:'运行中',liveSubDone:'已完成',liveSessionsToggle:'实时运行会话',liveSessionsOn:'开启',liveSessionsOff:'关闭',liveSessionsSaveFailed:'实时会话设置暂时无法保存，请重试。',liveSessionsHideBtn:'隐藏 / 设置',liveSessionsHideTip:'打开设置并高亮「实时运行会话」开关，一键隐藏',quotaForecastToggle:'额度耗尽预测',quotaForecastOn:'开启',quotaForecastOff:'关闭',quotaForecastSaveFailed:'额度预测设置暂时无法保存，请重试。',quotaResetSummary:'{in} 后重置 · {at}',quotaBarMode:'额度条形模式',quotaBarRemaining:'剩余',quotaBarUsed:'已用',quotaResetMode:'重置时间显示',quotaResetRelative:'倒计时',quotaResetExact:'具体时间',paceMarkerTitle:'时间基准线：本周期已过 {pct}',
-      handoffToggle:'移交新会话 (Beta)',handoffHint:'默认关闭，开启后在「压缩」旁与侧边面板展示移交入口，并在上下文 ≥80% 时显示轻量气泡提示',handoffOn:'开启',handoffOff:'关闭',handoffSaveFailed:'移交新会话设置暂时无法保存，请重试。',handoffSkillToggle:'内置 agy-handoff Skill',handoffSkillHint:'默认停用（0 上下文占用），移交按钮可独立使用，开启后向 AGY 注册内置 SKILL.md',handoffSkillOn:'启用',handoffSkillOff:'停用',handoffSkillSaveFailed:'内置 Handoff Skill 设置暂时无法保存，请重试。',
+      liveSessionsTitle:'实时运行会话',liveSessionsCount:'{n} 个会话运行中',liveSessionsBadge:'{n} 运行中',liveSessionsBlocked:'{n} 待确认',liveSessionsPin:'固定',liveSessionsPinned:'已固定',liveSessionsHere:'本会话',liveSessionsDetail:'明细',liveSessionsJump:'跳转对话',liveSessionsJumpTip:'点击跳转到对应对话',liveSessionsDetailTip:'在仪表盘查看此会话的 Token 与上下文明细',liveSessionsCopyIdTip:'点击复制完整 Conversation ID',liveSessionsIdLabel:'会话 ID：{id}',liveSessionsIdCopied:'已复制',liveSessionsJumpCopied:'当前窗口无法直跳，已复制会话链接',liveSessionsJumpUnavailable:'当前窗口暂不支持直跳此对话',liveSessionsStep:'步骤 {done}/{total}',liveSessionsEmpty:'当前暂无运行中的会话',liveActCommand:'执行命令',liveActThinking:'推理中',liveActStatus:'更新状态',liveActTool:'调用工具',liveActRunning:'运行中',liveActWaiting:'等待你处理',liveBlockerQuestion:'问答待答',liveBlockerApproval:'等待确认',liveBgDaemon:'后台常驻',liveBgCommand:'后台命令',liveBgSchedule:'定时任务',liveSubRunning:'运行中',liveSubDone:'已完成',liveSessionsToggle:'实时运行会话',liveSessionsOn:'开启',liveSessionsOff:'关闭',liveSessionsSaveFailed:'实时会话设置暂时无法保存，请重试。',liveSessionsHideBtn:'隐藏 / 设置',liveSessionsHideTip:'打开设置并高亮「实时运行会话」开关，一键隐藏',quotaResetSummary:'{in} 后重置 · {at}',quotaBarMode:'额度条形模式',quotaBarRemaining:'剩余',quotaBarUsed:'已用',quotaResetMode:'重置时间显示',quotaResetRelative:'倒计时',quotaResetExact:'具体时间',paceMarkerTitle:'时间基准线：本周期已过 {pct}',
+
       settingsSectionAccounts:'账号管理（本地手动切换）',accountsExperimentalBadge:'实验功能版',accountsExperimentalTip:'实验功能版：仅在本机系统钥匙串与加密保险库之间手动切换，宿主大版本更新后若失效请重新授权。',accountSwitcherToggle:'账号管理（实验）',accountSwitcherOff:'关闭',accountSwitcherOn:'开启',accountSwitcherSaveFailed:'账号管理开关暂时无法保存，请重试。',accountsDisabledNote:'默认关闭（关闭期间底层不挂载账号模块：绝不读取系统钥匙串、不扫描 ~/.gemini 与本机凭据文件、不采集多账号额度快照）。请先查阅上方 Google 官方服务条款，确认仅用于个人/工作账号合规本地手动切换后再点击右上角「开启」。',accountsPolicyGoogleLabel:'Google 服务条款（中文） ↗',accountsPolicyGoogleUrl:'https://policies.google.com/terms?hl=zh-CN',accountsPolicyAgyLabel:'Antigravity 附加服务条款 ↗',accountsPolicyAgyUrl:'https://antigravity.google/terms/',accountsComplianceNote:'实验功能版 · 仅用于个人/工作账号本地手动切换：采用系统钥匙串 + AES-256-GCM 加密保存、不自动轮询切号、不向 Google 发额外网络请求。',accountsRefresh:'刷新',accountsAdd:'+ 添加账号',accountsImportBtn:'导入本机',accountsImportTitle:'导入本机已授权账号',accountsImportHint:'在本地直接解析原生凭据或本地 JSON 文件并加密存入保险库，绝不改动源文件或当前系统登录。',accountsImportNativeBtn:'扫描 ~/.gemini',accountsImportBrowseBtn:'选择文件…',accountsImportBrowsing:'选择中…',accountsImportScanBtn:'识别预览',accountsImportPathPlaceholder:'输入或粘贴本地凭据 JSON 文件路径（支持 ~/…）',accountsImportIdleHint:'不会自动扫描或导入任何凭据。请点击「选择文件…」/「扫描 ~/.gemini」或粘贴路径后点「识别预览」。',accountsImportScanning:'正在扫描本地凭据…',accountsImportNoneFound:'在 {path} 未识别到可用的 Antigravity 凭据。',accountsImportFoundSummary:'在 {path} 识别到 {total} 个账号（{fresh} 个未收录）。',accountsImportAllNew:'导入新账号 ({n})',accountsImportOne:'导入',accountsImportAlreadySaved:'已收录',accountsImportNeedsReauth:'需重登',accountsImportDone:'已加密导入 {imported} 个账号到本地保险库。',accountsImportDoneSkipped:'已导入 {imported} 个新账号，跳过 {skipped} 个已收录。',accountsImportNothingNew:'识别到的账号均已在列表中。',accountsImportClose:'收起',accountsAddedDate:'{date}添加',accountsSwitchToCheckQuota:'切到这个号后才能查额度',accountsQuota5hLabel:'{group} 5 小时',accountsQuotaWeekLabel:'{group} 每周',accountsQuotaRemaining:'剩余 {pct}',accountsQuotaJustNow:'刚刚',accountsQuotaLiveAge:'实时 · {age}',accountsQuotaCachedAge:'上次快照 · {age}',accountsRefreshQuotaTip:'仅刷新当前在用账号额度',accountsStaleBadge:'旧授权',accountsStaleTitle:'该备份凭据超过 14 天或为旧格式，若切号重启后跳回登录页请点「重新授权」。',accountsExpiredBadge:'已失效',accountsReauthBtn:'重新授权',accountsCollectCurrent:'收录当前账号',accountsUncollectedHint:'检测到当前系统已登录 {label}，尚未收录到本地列表。',accountsStashedHint:'上次切换前已自动备份未收录账号 {label}，可随时恢复。',accountsStashedMultiHint:'上次切换前已自动备份未收录账号 {label}（另有 {extra} 个备份），可随时逐一恢复。',accountsGatewayHint:'检测到 ~/.gemini/config/config.json 已启用 Enterprise Gateway，Antigravity 将优先走网关而非个人 OAuth 登录。',accountsLoginInvalidPaste:'请粘贴授权页面显示的授权码，或与本次登录 state 匹配的完整回调地址。',accountsReauthRequiredError:'该账号凭据已过期，请先点击「重新授权」完成登录。',accountsRestoreStashed:'恢复到列表',accountsEmpty:'暂未收录账号。点击「收录当前账号」或「添加账号」开始管理。',accountsLoading:'正在读取本地账号状态…',accountsUnsupported:'当前环境暂不可访问系统钥匙串，无法启用多账号切换。',accountsActiveBadge:'当前在用',accountsSwitch:'切换',accountsSwitching:'切换中…',accountsRemove:'移除',accountsRemoveConfirm:'确认移除',accountsRemoveTitle:'仅移除插件本地记录，不会退出当前系统登录。',accountsCancel:'取消',accountsQuotaCached:'上次快照 5h {five} · 周 {week}',accountsQuotaNoSnap:'暂无本地额度快照（切换使用后自动记录）',accountsRestartTitle:'系统凭据已切换，重启 Antigravity 后生效。',accountsSwitchIncomplete:'检测到上次切换未完整收尾，请重新切换或重启确认。',accountsRelaunchBtn:'一键重启 Antigravity',accountsRelaunching:'正在重启…',accountsRelaunchSent:'已发起重启，请稍候等待 Antigravity 重新打开。',accountsRelaunchFailed:'自动重启未能触发，请手动完全退出并重开 Antigravity。',accountsLoginTitle:'官方 Google 授权登录（调用本机 agy CLI）',accountsLoginHint:'1. 打开下方官方链接完成登录。2. 复制回调地址或授权码粘贴到输入框提交。',accountsLoginOpen:'打开授权页',accountsLoginCopy:'复制链接',accountsLoginCopied:'已复制',accountsLoginPlaceholder:'粘贴回调 URL 或授权码…',accountsLoginSubmit:'完成登录',accountsLoginSubmitting:'验证中…',accountsLoginCancelRestore:'取消并恢复原账号',accountsCliFallbackTitle:'通过原生登录收录新账号',accountsCliFallbackHint:'未检测到本机 agy CLI：请在 Antigravity 或终端内正常切换登录目标账号，再回到此处点击「收录当前账号」。',accountsActionFailed:'账号操作失败，请重试。',
     },
     'zh-TW':{
@@ -189,7 +189,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       compositionTitle:'上下文構成',compositionCustomization:'規則與設定',compositionCustomizationValue:'設定 {tokens}',compositionUser:'使用者訊息',compositionThinking:'助手思考',compositionReply:'助手回覆',compositionAssistant:'助手（思考+回覆）',compositionTool:'工具結果',compositionSystem:'系統文字',compositionOther:'其他上下文',compositionRemaining:'剩餘空間',compositionSourceSteps:'步級用量桶',compositionSourceTranscript:'日誌文字估算',compositionSourceHybrid:'步級桶 + 日誌估算',compositionSourceHost:'宿主 8 分類精確口徑',compositionBasis:'動態分段為估算值，按宿主回報的已用 Token 歸一（來源：{source}）；規則與設定為宿主 token 基數精確值。',
       compositionSystemPrompt:'系統提示詞',compositionMcpTools:'MCP 工具',compositionSubagents:'子代理',compositionSubagentNotifications:'子代理通知',compositionSkills:'技能',compositionPlugins:'外掛',compositionRules:'規則',compositionSystemTools:'系統工具',compositionTools:'內建工具',compositionChatMessages:'對話訊息',compositionCompactionSummary:'壓縮摘要',
       compositionDrilldownCount:'{n} 項',compositionDrilldownHint:'懸停檢視明細',
-      handoffButton:'移交新工作階段',handoffTitle:'輸入目的與模型，直接送到同目錄新工作階段',handoffGoalTitle:'移交新工作階段',handoffGoalPlaceholder:'輸入交接目的、留空預設為 繼續',handoffDefaultGoal:'繼續',handoffModelLabel:'目標模型',handoffModelCurrent:'跟隨目前模型',handoffThinkingEffort:'思考深度',handoffModelVariant:'模式',handoffSendBtn:'送到新工作階段',handoffSending:'正在建立新工作階段…',handoffCreated:'已送到同目錄新工作階段',handoffOpenNew:'開啟新工作階段',handoffCopyLink:'複製連結',handoffCopiedLink:'已複製連結',handoffCopyFallback:'複製交接指令',handoffFailed:'建立新工作階段失敗',handoffGoalNote:'直接建立同目錄新工作階段並送出交接提示，不打擾目前對話。',handoffCloseLabel:'關閉',handoffSkillSent:'已送往新工作階段',handoffSkillCopied:'已複製移交指令 · 貼上送出',waterlineTip:'上下文已達 {pct}% · 建議',waterlineDismiss:'本工作階段不再提示',waterlineSettingsBtn:'設定',waterlineSettingsTip:'前往設定關閉移交入口與 80% 上下文提示',
+
       compositionViewList:'清單',compositionViewBar:'條形',compositionViewPie:'圓餅圖',compositionViewMap:'網格',compositionConfigGroup:'設定與系統 ({n}項)',compositionViewToggle:'構成檢視',compositionValueToggle:'切換構成數值：百分比 / Token / 兩者',compositionValuePct:'百分比',compositionValueTokens:'Token',compositionValueBoth:'兩者',compositionTopItems:'Top 佔用項',compositionCopyReport:'複製 /context',compositionCopied:'已複製',compositionCopyFailed:'複製失敗',compositionGroupRules:'規則',compositionGroupSkills:'技能',compositionGroupSubagents:'子代理',compositionGroupMcpTools:'MCP 工具',compositionExactTag:'精確',compositionEstimateTag:'估算',compositionWindowShare:'佔視窗 {pct}%',avgCacheHitRate:'平均快取命中率',
       tokenBaseDrilldown:'規則與技能設定',tokenBaseCustomBudget:'設定總預算',tokenBaseSkillsToolsBudget:'技能與工具預算',tokenBaseRulesBudget:'規則預算',tokenBaseTruncatedShort:'截斷 {n} 項',tokenBaseTruncatedTitle:'已有 {n} 項規則或技能超預算被 AGY 靜默降級/截斷',tokenBaseEmpty:'暫無規則與技能設定明細。',drilldownShowMore:'展開其餘 {n} 項',drilldownShowLess:'收合',
       trendTitle:'上下文趨勢',trendBasis:'逐請求輸入 Token（未快取 + 快取讀 + 寫）；虛線標記壓縮/檢查點事件。',trendSample:'{n} 次請求',trendCompaction:'壓縮',trendCheckpoint:'檢查點',trendModeToggle:'趨勢口徑',trendModeTotal:'總計',trendModeDelta:'增量',trendReclaimed:'回收 {tokens}',trendRef200k:'200K 參考',trendRef200kTitle:'200K 長上下文參考線（僅作量級參考，非官方壓縮觸發門檻）',
@@ -209,7 +209,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       strip:'Antigravity Dashboard 對話與配額狀態列',session:'工作階段統計',cache:'快取命中',cacheTitle:'Token 用量',five:'5 小時配額',week:'每週配額',weekShort:'週',
       modelTime:'模型呼叫耗時',toolTime:'工具呼叫耗時',ttft:'首字延遲 P50 (TTFT)',ttftShort:'首字 (P50 / 最新)',ttftBasis:'首字延遲 TTFT（至首個串流輸出，部分第三方模型可能含思考緩衝）· 階段 P50：{p50} · 最新：{latest}',latestSpeed:'最新解碼',latestSpeedTip:'最近一筆合格請求的純串流解碼速度（總輸出含思考 ÷ 串流耗時；已隔離 < 1s 或 < 30 輸出 Token 的短視窗樣本）。',shortSpeedTip:'短樣本（{tokens} tok / {dur}），因不足 1s 或 30 輸出 Token 未計入均速與峰值。',bufferedSpeedTip:'緩衝突發（{tokens} tok 於 {dur} 內集中刷出），已從均速與峰值排除。',latestTipE2e:' · 本次端對端 {e2e} tok/s',latestTipPrev:' · 同模型上次合格 {prev} tok/s',shortSublineRef:'{tokens} tok · {dur} · 上次 {prev} tok/s',shortSubline:'{tokens} tok · {dur} · 未計入均速',bufferedSublineE2e:'{tokens} tok · {dur} · 端對端 {e2e} tok/s',sessionAvg:'階段解碼',e2eSpeed:'端對端速率',e2eShort:'端對端',e2eBasis:'端對端有效速率：合格請求總輸出 Token ÷（首字延遲 + 串流耗時），反映計入等待後的綜合效率。',peakSpeed:'解碼峰值',peakBasis:'合格樣本中的純串流解碼峰值（已隔離 < 1s 或 < 30 輸出 Token 的短視窗突發）。',basisShortResponse:'僅回覆輸出',basisShortAll:'總輸出（含思考）',sessionTps:'連線階段解碼速率 (TPS)',latest:'最近一次請求',tokens:'回覆內文 / 思考輸出',remaining:'剩餘',
       resetIn:'重設倒數',resetTime:'重設時間 (UTC+8)',group:'配額群組',selectGroup:'選取配額群組',refresh:'重新整理配額',refreshStats:'重新整理統計',refreshing:'正在重新整理…',
-      speedStyle:'速度卡樣式',styleMinimal:'簡約',styleBolt:'閃電',styleSaveFailed:'樣式設定暫時無法儲存，請重試。',outlookOk:'配額充裕',outlookTight:'配額偏緊',outlookExhaust:'重設前耗盡',paceIdle:'暫未消耗',forecastLeft:'預計重設時剩 ~{pct}',forecastDepletes:'預計 {eta} 後耗盡、比重設早 {early}',forecastWarming:'已耗 {pct} · 取樣預熱中',forecastBasis:'剩餘配額 {remaining} · 剩餘時間 {time} · 依本週期平均消耗線性推算',forecastBasisWork:'剩餘配額 {remaining} · 剩餘時間 {time} · 依當日總對話時長（{hours}h）推算',
+      speedStyle:'速度卡樣式',styleMinimal:'簡約',styleBolt:'閃電',styleSaveFailed:'樣式設定暫時無法儲存，請重試。',
       waiting:'等待重新整理',connecting:'連線至 Antigravity…',waitingApp:'等待 Antigravity',waitingModel:'等待模型生成',waitingRequest:'尚無請求',hover:'將游標移至狀態列可檢視詳細統計',autoConnect:'開啟應用程式後將自動連線',loadingQuota:'讀取配額中…',unavailableQuota:'配額暫時無法取得',
       live:'已連線至 Antigravity Dashboard',stale:'顯示前次成功讀取的配額',offline:'Antigravity Dashboard 尚未連線',
       responseBasis:'純串流解碼速度：回覆 Token ÷ 串流耗時（缺少總輸出計數）；階段 TPS 依總時長加權。',allBasis:'純串流解碼速度：總輸出 Token（含思考）÷ 串流耗時；階段 TPS 依合格樣本總時長加權。',
@@ -244,8 +244,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       turnFooter:'回覆末尾統計列',turnFooterOn:'開啟',turnFooterOff:'關閉',turnFooterSaveFailed:'統計列設定暫時無法儲存，請再試一次。',turnFooterIn:'輸入',turnFooterOut:'輸出',turnFooterCache:'快取',turnFooterSpeed:'均速',turnFooterDuration:'耗時',turnPopTitle:'第 {n} 輪',turnPopDuration:'總耗時',turnPopModel:'模型',turnPopTool:'工具',turnPopOther:'其他',turnPopModelCallsLabel:'模型呼叫',turnPopToolCallsLabel:'工具呼叫',turnPopCountUnit:'{n} 次',turnPopInput:'輸入',turnPopNewLabel:'新輸入',turnPopCacheWriteLabel:'寫快取',turnPopCacheHitLabel:'快取命中',turnPopOutput:'輸出',turnPopReplyLabel:'正文',turnPopThinkingLabel:'思考',turnPopStatusError:'異常',turnPopStatusCancelled:'已中斷',
       quotaFetch:'配額資料抓取',quotaFetchHint:'關閉後底層不再抓取配額資料，僅保留其他指標',quotaFetchOn:'開啟抓取',quotaFetchOff:'關閉抓取',quotaFetchDisabled:'已關閉配額抓取',quotaFetchSaveFailed:'配額抓取設定暫時無法儲存，請再試一次。',
       workspaceTabDashboard:'數據看板',workspaceTabSettings:'偏好設定',sidebarDashboard:'左側入口整合看板',sidebarDashboardHint:'在左側 agy 儀表板內嵌完整數據看板（右側外掛欄仍保留）',sidebarDashboardOn:'看板+設定',sidebarDashboardOff:'僅設定',sidebarDashboardSaveFailed:'左側看板設定暫時無法儲存，請再試一次。',
-      liveSessionsTitle:'即時執行工作階段',liveSessionsCount:'{n} 個工作階段執行中',liveSessionsBadge:'{n} 執行中',liveSessionsBlocked:'{n} 待確認',liveSessionsPin:'固定',liveSessionsPinned:'已固定',liveSessionsHere:'本工作階段',liveSessionsDetail:'明細',liveSessionsJump:'跳轉對話',liveSessionsJumpTip:'點擊跳轉到對應對話',liveSessionsDetailTip:'在儀表板檢視此工作階段的 Token 與上下文明細',liveSessionsCopyIdTip:'點擊複製完整 Conversation ID',liveSessionsIdLabel:'會話 ID：{id}',liveSessionsIdCopied:'已複製',liveSessionsJumpCopied:'目前視窗無法直跳，已複製工作階段連結',liveSessionsJumpUnavailable:'目前視窗暫不支援直跳此對話',liveSessionsStep:'步驟 {done}/{total}',liveSessionsEmpty:'目前暫無執行中的工作階段',liveActCommand:'執行指令',liveActThinking:'推理中',liveActStatus:'更新狀態',liveActTool:'呼叫工具',liveActRunning:'執行中',liveActWaiting:'等待你處理',liveBlockerQuestion:'問答待答',liveBlockerApproval:'等待確認',liveBgDaemon:'背景常駐',liveBgCommand:'背景指令',liveBgSchedule:'排程任務',liveSubRunning:'執行中',liveSubDone:'已完成',liveSessionsToggle:'即時執行工作階段',liveSessionsOn:'開啟',liveSessionsOff:'關閉',liveSessionsSaveFailed:'即時工作階段設定暫時無法儲存，請重試。',liveSessionsHideBtn:'隱藏 / 設定',liveSessionsHideTip:'開啟設定並高亮「即時執行工作階段」開關，一鍵隱藏',quotaForecastToggle:'配額耗盡預測',quotaForecastOn:'開啟',quotaForecastOff:'關閉',quotaForecastSaveFailed:'配額預測設定暫時無法儲存，請重試。',quotaResetSummary:'{in} 後重設 · {at}',quotaBarMode:'配額條形模式',quotaBarRemaining:'剩餘',quotaBarUsed:'已用',quotaResetMode:'重設時間顯示',quotaResetRelative:'倒數計時',quotaResetExact:'具體時間',paceMarkerTitle:'時間基準線：本週期已過 {pct}',
-      handoffToggle:'移交新工作階段 (Beta)',handoffHint:'預設關閉，開啟後在「壓縮」旁與側邊面板顯示移交入口，並於上下文 ≥80% 時顯示輕量氣泡提示',handoffOn:'開啟',handoffOff:'關閉',handoffSaveFailed:'移交新工作階段設定暫時無法儲存，請重試。',handoffSkillToggle:'內建 agy-handoff Skill',handoffSkillHint:'預設停用（0 上下文佔用），移交按鈕可獨立使用，開啟後向 AGY 註冊內建 SKILL.md',handoffSkillOn:'啟用',handoffSkillOff:'停用',handoffSkillSaveFailed:'內建 Handoff Skill 設定暫時無法儲存，請重試。',
+      liveSessionsTitle:'即時執行工作階段',liveSessionsCount:'{n} 個工作階段執行中',liveSessionsBadge:'{n} 執行中',liveSessionsBlocked:'{n} 待確認',liveSessionsPin:'固定',liveSessionsPinned:'已固定',liveSessionsHere:'本工作階段',liveSessionsDetail:'明細',liveSessionsJump:'跳轉對話',liveSessionsJumpTip:'點擊跳轉到對應對話',liveSessionsDetailTip:'在儀表板檢視此工作階段的 Token 與上下文明細',liveSessionsCopyIdTip:'點擊複製完整 Conversation ID',liveSessionsIdLabel:'會話 ID：{id}',liveSessionsIdCopied:'已複製',liveSessionsJumpCopied:'目前視窗無法直跳，已複製工作階段連結',liveSessionsJumpUnavailable:'目前視窗暫不支援直跳此對話',liveSessionsStep:'步驟 {done}/{total}',liveSessionsEmpty:'目前暫無執行中的工作階段',liveActCommand:'執行指令',liveActThinking:'推理中',liveActStatus:'更新狀態',liveActTool:'呼叫工具',liveActRunning:'執行中',liveActWaiting:'等待你處理',liveBlockerQuestion:'問答待答',liveBlockerApproval:'等待確認',liveBgDaemon:'背景常駐',liveBgCommand:'背景指令',liveBgSchedule:'排程任務',liveSubRunning:'執行中',liveSubDone:'已完成',liveSessionsToggle:'即時執行工作階段',liveSessionsOn:'開啟',liveSessionsOff:'關閉',liveSessionsSaveFailed:'即時工作階段設定暫時無法儲存，請重試。',liveSessionsHideBtn:'隱藏 / 設定',liveSessionsHideTip:'開啟設定並高亮「即時執行工作階段」開關，一鍵隱藏',quotaResetSummary:'{in} 後重設 · {at}',quotaBarMode:'配額條形模式',quotaBarRemaining:'剩餘',quotaBarUsed:'已用',quotaResetMode:'重設時間顯示',quotaResetRelative:'倒數計時',quotaResetExact:'具體時間',paceMarkerTitle:'時間基準線：本週期已過 {pct}',
+
       settingsSectionAccounts:'帳號管理（本機手動切換）',accountsExperimentalBadge:'實驗功能版',accountsExperimentalTip:'實驗功能版：僅在本機系統鑰匙圈與加密保險庫之間手動切換，宿主大版本更新後若失效請重新授權。',accountSwitcherToggle:'帳號管理（實驗）',accountSwitcherOff:'關閉',accountSwitcherOn:'開啟',accountSwitcherSaveFailed:'帳號管理開關暫時無法儲存，請重試。',accountsDisabledNote:'預設關閉（關閉期間底層不掛載帳號模組：絕不讀取系統鑰匙圈、不掃描 ~/.gemini 與本機憑證檔案、不採集多帳號配額快照）。請先查閱上方 Google 官方服務條款，確認僅用於個人/工作帳號合規本機手動切換後再點擊右上角「開啟」。',accountsPolicyGoogleLabel:'Google 服務條款（中文） ↗',accountsPolicyGoogleUrl:'https://policies.google.com/terms?hl=zh-TW',accountsPolicyAgyLabel:'Antigravity 附加服務條款 ↗',accountsPolicyAgyUrl:'https://antigravity.google/terms/',accountsComplianceNote:'實驗功能版 · 僅用於個人/工作帳號本機手動切換：採用系統鑰匙圈 + AES-256-GCM 加密儲存、不自動輪詢切號、不向 Google 發送額外網路請求。',accountsRefresh:'重新整理',accountsAdd:'+ 新增帳號',accountsImportBtn:'匯入本機',accountsImportTitle:'匯入本機已授權帳號',accountsImportHint:'在本機直接解析原生憑證或本機 JSON 檔案並加密存入保險庫，絕不更動來源檔案或目前系統登入。',accountsImportNativeBtn:'掃描 ~/.gemini',accountsImportBrowseBtn:'選擇檔案…',accountsImportBrowsing:'選擇中…',accountsImportScanBtn:'辨識預覽',accountsImportPathPlaceholder:'輸入或貼上本機憑證 JSON 檔案路徑（支援 ~/…）',accountsImportIdleHint:'不會自動掃描或匯入任何憑證。請點擊「選擇檔案…」/「掃描 ~/.gemini」或貼上路徑後點「辨識預覽」。',accountsImportScanning:'正在掃描本機憑證…',accountsImportNoneFound:'在 {path} 未辨識到可用的 Antigravity 憑證。',accountsImportFoundSummary:'在 {path} 辨識到 {total} 個帳號（{fresh} 個未收錄）。',accountsImportAllNew:'匯入新帳號 ({n})',accountsImportOne:'匯入',accountsImportAlreadySaved:'已收錄',accountsImportNeedsReauth:'需重登',accountsImportDone:'已加密匯入 {imported} 個帳號至本機保險庫。',accountsImportDoneSkipped:'已匯入 {imported} 個新帳號，略過 {skipped} 個已收錄。',accountsImportNothingNew:'辨識到的帳號均已在清單中。',accountsImportClose:'收合',accountsAddedDate:'{date}新增',accountsSwitchToCheckQuota:'切到此帳號後才能查詢配額',accountsQuota5hLabel:'{group} 5 小時',accountsQuotaWeekLabel:'{group} 每週',accountsQuotaRemaining:'剩餘 {pct}',accountsQuotaJustNow:'剛剛',accountsQuotaLiveAge:'即時 · {age}',accountsQuotaCachedAge:'上次快照 · {age}',accountsRefreshQuotaTip:'僅重新整理目前使用中帳號配額',accountsStaleBadge:'舊授權',accountsStaleTitle:'此備份憑證超過 14 天或為舊格式，若切號重啟後跳回登入頁請點「重新授權」。',accountsExpiredBadge:'已失效',accountsReauthBtn:'重新授權',accountsCollectCurrent:'收錄目前帳號',accountsUncollectedHint:'偵測到目前系統已登入 {label}，尚未收錄至本機清單。',accountsStashedHint:'上次切換前已自動備份未收錄帳號 {label}，可隨時復原。',accountsStashedMultiHint:'上次切換前已自動備份未收錄帳號 {label}（另有 {extra} 個備份），可隨時逐一復原。',accountsGatewayHint:'偵測到 ~/.gemini/config/config.json 已啟用 Enterprise Gateway，Antigravity 將優先使用閘道而非個人 OAuth 登入。',accountsLoginInvalidPaste:'請貼上授權頁面顯示的授權碼，或與本次登入 state 相符的完整回呼網址。',accountsReauthRequiredError:'此帳號憑證已過期，請先點擊「重新授權」完成登入。',accountsRestoreStashed:'復原至清單',accountsEmpty:'尚未收錄帳號。點擊「收錄目前帳號」或「新增帳號」開始管理。',accountsLoading:'正在讀取本機帳號狀態…',accountsUnsupported:'目前環境暫無法存取系統鑰匙圈，無法啟用多帳號切換。',accountsActiveBadge:'目前使用中',accountsSwitch:'切換',accountsSwitching:'切換中…',accountsRemove:'移除',accountsRemoveConfirm:'確認移除',accountsRemoveTitle:'僅移除外掛本機記錄，不會登出目前系統登入。',accountsCancel:'取消',accountsQuotaCached:'上次快照 5h {five} · 週 {week}',accountsQuotaNoSnap:'暫無本機配額快照（切換使用後自動記錄）',accountsRestartTitle:'系統憑證已切換，重新啟動 Antigravity 後生效。',accountsSwitchIncomplete:'偵測到上次切換未完整結束，請重新切換或重啟確認。',accountsRelaunchBtn:'一鍵重啟 Antigravity',accountsRelaunching:'正在重啟…',accountsRelaunchSent:'已發起重啟，請稍候等待 Antigravity 重新開啟。',accountsRelaunchFailed:'自動重啟未能觸發，請手動完全結束並重開 Antigravity。',accountsLoginTitle:'官方 Google 授權登入（呼叫本機 agy CLI）',accountsLoginHint:'1. 開啟下方官方連結完成登入。2. 複製回呼網址或授權碼貼上至輸入框送出。',accountsLoginOpen:'開啟授權頁',accountsLoginCopy:'複製連結',accountsLoginCopied:'已複製',accountsLoginPlaceholder:'貼上回呼 URL 或授權碼…',accountsLoginSubmit:'完成登入',accountsLoginSubmitting:'驗證中…',accountsLoginCancelRestore:'取消並復原原帳號',accountsCliFallbackTitle:'透過原生登入收錄新帳號',accountsCliFallbackHint:'未偵測到本機 agy CLI：請在 Antigravity 或終端機內正常切換登入目標帳號，再回到此處點擊「收錄目前帳號」。',accountsActionFailed:'帳號操作失敗，請再試一次。',
     },
   };
@@ -384,31 +384,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "compositionCompactionSummary": "Komprimierungszusammenfassung",
       "compositionDrilldownCount": "{n} Einträge",
       "compositionDrilldownHint": "Zum Prüfen der Einträge mit der Maus darüberfahren",
-      "handoffButton": "Übergeben",
-      "handoffTitle": "Neue Sitzung im selben Verzeichnis mit Ziel- und Modellauswahl starten",
-      "handoffGoalTitle": "An neue Sitzung übergeben",
-      "handoffGoalPlaceholder": "Ziel eingeben (für Fortsetzen leer lassen)",
-      "handoffDefaultGoal": "Fortsetzen",
-      "handoffModelLabel": "Modell",
-      "handoffModelCurrent": "Aktuelles Modell",
-      "handoffThinkingEffort": "Denkaufwand",
-      "handoffModelVariant": "Variante",
-      "handoffSendBtn": "An neue Sitzung senden",
-      "handoffSending": "Sitzung wird erstellt…",
-      "handoffCreated": "An neue Sitzung im selben Verzeichnis gesendet",
-      "handoffOpenNew": "Sitzung öffnen",
-      "handoffCopyLink": "Link kopieren",
-      "handoffCopiedLink": "Link kopiert",
-      "handoffCopyFallback": "Prompt kopieren",
-      "handoffFailed": "Neue Sitzung konnte nicht gestartet werden",
-      "handoffGoalNote": "Erstellt direkt eine neue Sitzung im selben Verzeichnis und sendet ihr eine Nachricht, ohne den aktuellen Chat zu verändern.",
-      "handoffCloseLabel": "Schließen",
-      "handoffSkillSent": "An neue Sitzung gesendet",
-      "handoffSkillCopied": "Übergabe-Prompt kopiert · Einfügen & senden",
-      "waterlineTip": "Kontext {pct}% · Erwäge",
-      "waterlineDismiss": "Für diese Sitzung ausblenden",
-      "waterlineSettingsBtn": "Einstellungen",
-      "waterlineSettingsTip": "Einstellungen öffnen, um die Übergabe und Hinweise bei 80% Kontextbelegung zu deaktivieren",
       "compositionViewList": "Liste",
       "compositionViewBar": "Balken",
       "compositionViewPie": "Kreis",
@@ -652,15 +627,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Minimalistisch",
       "styleBolt": "Blitz",
       "styleSaveFailed": "Stil konnte nicht gespeichert werden. Versuche es erneut.",
-      "outlookOk": "Ausreichend",
-      "outlookTight": "Knapp",
-      "outlookExhaust": "Vorzeitig aufgebraucht",
-      "paceIdle": "Ungenutzt",
-      "forecastLeft": "~{pct} bei Rücksetzung übrig",
-      "forecastDepletes": "In ~{eta} aufgebraucht, {early} vor Rücksetzung",
-      "forecastWarming": "{pct} verbraucht · noch in der Anlaufphase",
-      "forecastBasis": "{remaining} Kontingent übrig · {time} im Zeitfenster verbleibend · lineare Hochrechnung aus dem durchschnittlichen Verbrauch dieses Zeitfensters",
-      "forecastBasisWork": "{remaining} Kontingent übrig · {time} im Zeitfenster verbleibend · Hochrechnung aus der heutigen aktiven Unterhaltungszeit ({hours}h)",
       "waiting": "Warten auf Aktualisierung",
       "connecting": "Verbindung zu Antigravity wird hergestellt…",
       "waitingApp": "Warten auf Antigravity",
@@ -1013,10 +979,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "Einstellung der Live-Sitzungen konnte nicht gespeichert werden. Versuche es erneut.",
       "liveSessionsHideBtn": "Ausblenden / Einstellungen",
       "liveSessionsHideTip": "Einstellungen öffnen und „Aktuell laufende Sitzungen“ hervorheben, um die Anzeige auszublenden oder zu deaktivieren",
-      "quotaForecastToggle": "Prognose der Kontingenterschöpfung",
-      "quotaForecastOn": "An",
-      "quotaForecastOff": "Aus",
-      "quotaForecastSaveFailed": "Einstellung der Kontingentprognose konnte nicht gespeichert werden. Versuche es erneut.",
       "quotaResetSummary": "Rücksetzung in {in} · {at}",
       "quotaBarMode": "Kontingentleistenmodus",
       "quotaBarRemaining": "Übrig",
@@ -1025,16 +987,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetRelative": "Countdown",
       "quotaResetExact": "Genaue Zeit",
       "paceMarkerTitle": "Zeitmarke: {pct} dieses Zyklus sind vergangen",
-      "handoffToggle": "Übergabe an neue Sitzung (Beta)",
-      "handoffHint": "Standardmäßig ausgeschaltet. Zeigt die Schaltfläche „Übergeben“ neben „Komprimieren“ sowie den Hinweis bei 80% Kontextbelegung",
-      "handoffOn": "An",
-      "handoffOff": "Aus",
-      "handoffSaveFailed": "Übergabeeinstellung konnte nicht gespeichert werden. Versuche es erneut.",
-      "handoffSkillToggle": "Mitgelieferter Skill agy-handoff",
-      "handoffSkillHint": "Standardmäßig deaktiviert (0 Tokens). Die Übergabe funktioniert eigenständig. Aktiviere den Skill, um SKILL.md für manuelle Exporte zu registrieren.",
-      "handoffSkillOn": "Aktiviert",
-      "handoffSkillOff": "Deaktiviert",
-      "handoffSkillSaveFailed": "Einstellung des Übergabe-Skills konnte nicht gespeichert werden. Versuche es erneut.",
       "settingsSectionAccounts": "Konten (lokaler manueller Wechsel)",
       "accountsExperimentalBadge": "Experimentell",
       "accountsExperimentalTip": "Experimentelle Funktion: nur manueller Wechsel im lokalen Schlüsselbund. Erneut autorisieren, falls die Anmeldung nach Host-Upgrades zurückgesetzt wird.",
@@ -1503,31 +1455,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "compositionCompactionSummary": "Resumen de compactación",
       "compositionDrilldownCount": "{n} elementos",
       "compositionDrilldownHint": "Pasa el cursor para inspeccionar los elementos",
-      "handoffButton": "Relevo",
-      "handoffTitle": "Inicia una nueva sesión en el mismo directorio con selección de objetivo y modelo",
-      "handoffGoalTitle": "Relevo a una nueva sesión",
-      "handoffGoalPlaceholder": "Introduce el objetivo (déjalo en blanco para Continuar)",
-      "handoffDefaultGoal": "Continuar",
-      "handoffModelLabel": "Modelo",
-      "handoffModelCurrent": "Modelo actual",
-      "handoffThinkingEffort": "Esfuerzo de razonamiento",
-      "handoffModelVariant": "Variante",
-      "handoffSendBtn": "Enviar a la nueva sesión",
-      "handoffSending": "Creando sesión…",
-      "handoffCreated": "Enviado a la nueva sesión del mismo directorio",
-      "handoffOpenNew": "Abrir sesión",
-      "handoffCopyLink": "Copiar enlace",
-      "handoffCopiedLink": "Enlace copiado",
-      "handoffCopyFallback": "Copiar prompt",
-      "handoffFailed": "No se pudo iniciar la nueva sesión",
-      "handoffGoalNote": "Crea directamente una nueva sesión en el mismo directorio y le envía un mensaje sin tocar el chat actual.",
-      "handoffCloseLabel": "Cerrar",
-      "handoffSkillSent": "Enviado a la nueva sesión",
-      "handoffSkillCopied": "Prompt de relevo copiado · Pega y envía",
-      "waterlineTip": "Contexto {pct}% · Considera",
-      "waterlineDismiss": "Ocultar en esta sesión",
-      "waterlineSettingsBtn": "Ajustes",
-      "waterlineSettingsTip": "Abre Ajustes para desactivar el Relevo y los avisos de contexto al 80%",
       "compositionViewList": "Lista",
       "compositionViewBar": "Barras",
       "compositionViewPie": "Circular",
@@ -1771,15 +1698,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Minimalista",
       "styleBolt": "Rayo",
       "styleSaveFailed": "No se pudo guardar el estilo. Inténtalo de nuevo.",
-      "outlookOk": "Holgado",
-      "outlookTight": "Ajustado",
-      "outlookExhaust": "Se agota pronto",
-      "paceIdle": "Sin usar",
-      "forecastLeft": "~{pct} restante al reiniciar",
-      "forecastDepletes": "Se agota en ~{eta}, {early} antes del reinicio",
-      "forecastWarming": "{pct} usado · calentando",
-      "forecastBasis": "Quedan {remaining} de cuota · quedan {time} de la ventana · proyección lineal a partir del uso medio de esta ventana",
-      "forecastBasisWork": "Quedan {remaining} de cuota · quedan {time} de la ventana · proyectado a partir del tiempo de conversación activo de hoy ({hours} h)",
       "waiting": "Esperando la actualización",
       "connecting": "Conectando con Antigravity…",
       "waitingApp": "Esperando a Antigravity",
@@ -2132,10 +2050,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "No se pudo guardar el ajuste de sesiones en vivo. Inténtalo de nuevo.",
       "liveSessionsHideBtn": "Ocultar / Ajustes",
       "liveSessionsHideTip": "Abre Ajustes y busca Sesiones en ejecución en vivo para ocultarlas o desactivarlas",
-      "quotaForecastToggle": "Pronóstico de agotamiento de la cuota",
-      "quotaForecastOn": "Activado",
-      "quotaForecastOff": "Desactivado",
-      "quotaForecastSaveFailed": "No se pudo guardar el ajuste del pronóstico de cuota. Inténtalo de nuevo.",
       "quotaResetSummary": "Se reinicia en {in} · {at}",
       "quotaBarMode": "Modo de la barra de cuota",
       "quotaBarRemaining": "Restante",
@@ -2144,16 +2058,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetRelative": "Cuenta atrás",
       "quotaResetExact": "Hora exacta",
       "paceMarkerTitle": "Marca de tiempo: ha transcurrido {pct} de este ciclo",
-      "handoffToggle": "Relevo a una nueva sesión (Beta)",
-      "handoffHint": "Desactivado por defecto. Muestra el botón Relevo junto a Compactar y el aviso de contexto al 80%",
-      "handoffOn": "Activado",
-      "handoffOff": "Desactivado",
-      "handoffSaveFailed": "No se pudo guardar el ajuste de Relevo. Inténtalo de nuevo.",
-      "handoffSkillToggle": "Skill agy-handoff incluida",
-      "handoffSkillHint": "Desactivada por defecto (0 tokens). El Relevo funciona de forma independiente; actívala para registrar SKILL.md para exportaciones manuales.",
-      "handoffSkillOn": "Activada",
-      "handoffSkillOff": "Desactivada",
-      "handoffSkillSaveFailed": "No se pudo guardar el ajuste de la skill de Relevo. Inténtalo de nuevo.",
       "settingsSectionAccounts": "Cuentas (cambio manual local)",
       "accountsExperimentalBadge": "Experimental",
       "accountsExperimentalTip": "Función experimental: solo cambio manual del llavero local; vuelve a autorizar si el inicio de sesión se reinicia tras actualizar el host.",
@@ -2497,31 +2401,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "compositionCompactionSummary": "Résumé de compactage",
       "compositionDrilldownCount": "{n} éléments",
       "compositionDrilldownHint": "Survoler pour examiner les éléments",
-      "handoffButton": "Passer le relais",
-      "handoffTitle": "Lancer une nouvelle session dans le même dossier en choisissant l’objectif et le modèle",
-      "handoffGoalTitle": "Passer le relais à une nouvelle session",
-      "handoffGoalPlaceholder": "Saisir un objectif (laisser vide pour Continuer)",
-      "handoffDefaultGoal": "Continuer",
-      "handoffModelLabel": "Modèle",
-      "handoffModelCurrent": "Modèle actuel",
-      "handoffThinkingEffort": "Effort de raisonnement",
-      "handoffModelVariant": "Variante",
-      "handoffSendBtn": "Envoyer à une nouvelle session",
-      "handoffSending": "Création de la session…",
-      "handoffCreated": "Envoyé à une nouvelle session dans le même dossier",
-      "handoffOpenNew": "Ouvrir la session",
-      "handoffCopyLink": "Copier le lien",
-      "handoffCopiedLink": "Lien copié",
-      "handoffCopyFallback": "Copier les instructions",
-      "handoffFailed": "Impossible de lancer une nouvelle session",
-      "handoffGoalNote": "Crée directement une nouvelle session dans le même dossier et lui envoie un message, sans toucher à la conversation actuelle.",
-      "handoffCloseLabel": "Fermer",
-      "handoffSkillSent": "Envoyé à une nouvelle session",
-      "handoffSkillCopied": "Instructions de relais copiées · Collez-les et envoyez-les",
-      "waterlineTip": "Contexte à {pct}% · Pensez à",
-      "waterlineDismiss": "Masquer pour cette session",
-      "waterlineSettingsBtn": "Paramètres",
-      "waterlineSettingsTip": "Ouvrir les paramètres pour désactiver le relais et les conseils à 80% de contexte",
       "compositionViewList": "Liste",
       "compositionViewBar": "Barres",
       "compositionViewPie": "Secteurs",
@@ -2765,15 +2644,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Minimaliste",
       "styleBolt": "Éclair",
       "styleSaveFailed": "Impossible d’enregistrer le style. Réessayez.",
-      "outlookOk": "Confortable",
-      "outlookTight": "Serré",
-      "outlookExhaust": "Épuisement anticipé",
-      "paceIdle": "Inutilisé",
-      "forecastLeft": "~{pct} restants à la réinitialisation",
-      "forecastDepletes": "Épuisement dans ~{eta}, {early} avant la réinitialisation",
-      "forecastWarming": "{pct} utilisés · estimation en cours",
-      "forecastBasis": "{remaining} de quota restant · {time} restants dans la fenêtre · projection linéaire d’après la consommation moyenne de cette fenêtre",
-      "forecastBasisWork": "{remaining} de quota restant · {time} restants dans la fenêtre · projection d’après le temps de conversation actif d’aujourd’hui ({hours}h)",
       "waiting": "En attente d’actualisation",
       "connecting": "Connexion à Antigravity…",
       "waitingApp": "En attente d’Antigravity",
@@ -3126,10 +2996,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "Impossible d’enregistrer le réglage des sessions en direct. Réessayez.",
       "liveSessionsHideBtn": "Masquer / Paramètres",
       "liveSessionsHideTip": "Ouvrir les paramètres et mettre en évidence les sessions en cours en direct pour les masquer ou les désactiver",
-      "quotaForecastToggle": "Prévision d’épuisement du quota",
-      "quotaForecastOn": "Activée",
-      "quotaForecastOff": "Désactivée",
-      "quotaForecastSaveFailed": "Impossible d’enregistrer le réglage de prévision du quota. Réessayez.",
       "quotaResetSummary": "Réinitialisation dans {in} · {at}",
       "quotaBarMode": "Mode de la barre de quota",
       "quotaBarRemaining": "Restant",
@@ -3138,16 +3004,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetRelative": "Compte à rebours",
       "quotaResetExact": "Heure exacte",
       "paceMarkerTitle": "Repère temporel : {pct} de ce cycle est écoulé",
-      "handoffToggle": "Relais vers une nouvelle session (bêta)",
-      "handoffHint": "Désactivé par défaut. Afficher le bouton de relais à côté de Compacter et le conseil au seuil de 80% de contexte",
-      "handoffOn": "Activé",
-      "handoffOff": "Désactivé",
-      "handoffSaveFailed": "Impossible d’enregistrer le réglage du relais. Réessayez.",
-      "handoffSkillToggle": "Compétence agy-handoff fournie",
-      "handoffSkillHint": "Désactivée par défaut (0 token). Le relais fonctionne de manière autonome. Activez cette option pour enregistrer SKILL.md en vue d’exports manuels.",
-      "handoffSkillOn": "Activée",
-      "handoffSkillOff": "Désactivée",
-      "handoffSkillSaveFailed": "Impossible d’enregistrer le réglage de la compétence de relais. Réessayez.",
       "settingsSectionAccounts": "Comptes (changement manuel local)",
       "accountsExperimentalBadge": "Expérimental",
       "accountsExperimentalTip": "Fonctionnalité expérimentale : changement manuel du trousseau local uniquement. Autorisez à nouveau l’accès si la connexion est réinitialisée après une mise à niveau de l’hôte.",
@@ -3491,31 +3347,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "compositionCompactionSummary": "圧縮時の要約",
       "compositionDrilldownCount": "{n} 件",
       "compositionDrilldownHint": "カーソルを合わせて項目を確認",
-      "handoffButton": "引き継ぎ",
-      "handoffTitle": "目標とモデルを選択して、同じディレクトリに新しいセッションを開始",
-      "handoffGoalTitle": "新しいセッションに引き継ぐ",
-      "handoffGoalPlaceholder": "目標を入力（空欄の場合は「続行」）",
-      "handoffDefaultGoal": "続行",
-      "handoffModelLabel": "モデル",
-      "handoffModelCurrent": "現在のモデル",
-      "handoffThinkingEffort": "思考の深さ",
-      "handoffModelVariant": "バリアント",
-      "handoffSendBtn": "新しいセッションに送信",
-      "handoffSending": "セッションを作成中…",
-      "handoffCreated": "同じディレクトリの新しいセッションに送信しました",
-      "handoffOpenNew": "セッションを開く",
-      "handoffCopyLink": "リンクをコピー",
-      "handoffCopiedLink": "リンクをコピーしました",
-      "handoffCopyFallback": "プロンプトをコピー",
-      "handoffFailed": "新しいセッションを開始できませんでした",
-      "handoffGoalNote": "現在のチャットを変更せず、同じディレクトリに新しいセッションを直接作成してメッセージを送信します。",
-      "handoffCloseLabel": "閉じる",
-      "handoffSkillSent": "新しいセッションに送信しました",
-      "handoffSkillCopied": "引き継ぎプロンプトをコピーしました・貼り付けて送信してください",
-      "waterlineTip": "コンテキスト {pct}%・ご検討ください",
-      "waterlineDismiss": "このセッションでは表示しない",
-      "waterlineSettingsBtn": "設定",
-      "waterlineSettingsTip": "設定を開いて、引き継ぎとコンテキスト 80% 到達時のヒントを無効にする",
       "compositionViewList": "一覧",
       "compositionViewBar": "棒グラフ",
       "compositionViewPie": "円グラフ",
@@ -3759,15 +3590,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "ミニマル",
       "styleBolt": "稲妻",
       "styleSaveFailed": "スタイルを保存できませんでした。再試行してください。",
-      "outlookOk": "余裕あり",
-      "outlookTight": "余裕わずか",
-      "outlookExhaust": "早期に使い切る見込み",
-      "paceIdle": "未使用",
-      "forecastLeft": "リセット時に約 {pct} 残る見込み",
-      "forecastDepletes": "約 {eta} 後に使い切る見込み、リセットの {early} 前",
-      "forecastWarming": "{pct} 使用済み・予測を準備中",
-      "forecastBasis": "利用枠の残り {remaining}・対象期間の残り {time}・この期間の平均使用量に基づく線形予測",
-      "forecastBasisWork": "利用枠の残り {remaining}・対象期間の残り {time}・本日の会話の稼働時間（{hours} 時間）に基づく予測",
       "waiting": "更新待ち",
       "connecting": "Antigravity に接続中…",
       "waitingApp": "Antigravity を待機中",
@@ -4120,10 +3942,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "実行中セッションの表示設定を保存できませんでした。再試行してください。",
       "liveSessionsHideBtn": "非表示 / 設定",
       "liveSessionsHideTip": "設定を開き、「実行中のセッション」の項目を強調表示して、非表示または無効にする",
-      "quotaForecastToggle": "利用枠を使い切る時期の予測",
-      "quotaForecastOn": "オン",
-      "quotaForecastOff": "オフ",
-      "quotaForecastSaveFailed": "利用枠の予測設定を保存できませんでした。再試行してください。",
       "quotaResetSummary": "リセットまで {in}・{at}",
       "quotaBarMode": "利用枠バーの表示モード",
       "quotaBarRemaining": "残量",
@@ -4132,16 +3950,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetRelative": "カウントダウン",
       "quotaResetExact": "正確な時刻",
       "paceMarkerTitle": "時間マーカー：このサイクルの {pct} が経過",
-      "handoffToggle": "新しいセッションへの引き継ぎ（ベータ）",
-      "handoffHint": "既定ではオフです。圧縮ボタンの横に引き継ぎボタンを表示し、コンテキスト 80% 到達時にヒントを表示します",
-      "handoffOn": "オン",
-      "handoffOff": "オフ",
-      "handoffSaveFailed": "引き継ぎの設定を保存できませんでした。再試行してください。",
-      "handoffSkillToggle": "同梱の agy-handoff スキル",
-      "handoffSkillHint": "既定では無効です（0 トークン）。引き継ぎ機能は単独で動作します。有効にすると、手動エクスポート用の SKILL.md を登録します。",
-      "handoffSkillOn": "有効",
-      "handoffSkillOff": "無効",
-      "handoffSkillSaveFailed": "引き継ぎスキルの設定を保存できませんでした。再試行してください。",
       "settingsSectionAccounts": "アカウント（ローカルで手動切り替え）",
       "accountsExperimentalBadge": "試験的機能",
       "accountsExperimentalTip": "試験的機能：ローカルのキーチェーンを手動で切り替える機能のみです。ホストの更新後にログイン状態がリセットされた場合は、再認証してください。",
@@ -4485,31 +4293,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "compositionCompactionSummary": "압축 요약",
       "compositionDrilldownCount": "{n}개 항목",
       "compositionDrilldownHint": "마우스를 올려 항목 확인",
-      "handoffButton": "인계",
-      "handoffTitle": "목표와 모델을 선택하여 같은 디렉터리에 새 세션 시작",
-      "handoffGoalTitle": "새 세션으로 인계",
-      "handoffGoalPlaceholder": "목표 입력(비워 두면 계속 진행)",
-      "handoffDefaultGoal": "계속 진행",
-      "handoffModelLabel": "모델",
-      "handoffModelCurrent": "현재 모델",
-      "handoffThinkingEffort": "사고 수준",
-      "handoffModelVariant": "변형",
-      "handoffSendBtn": "새 세션으로 보내기",
-      "handoffSending": "세션 생성 중…",
-      "handoffCreated": "같은 디렉터리의 새 세션으로 전송됨",
-      "handoffOpenNew": "세션 열기",
-      "handoffCopyLink": "링크 복사",
-      "handoffCopiedLink": "링크 복사됨",
-      "handoffCopyFallback": "프롬프트 복사",
-      "handoffFailed": "새 세션을 시작하지 못했습니다",
-      "handoffGoalNote": "현재 채팅을 변경하지 않고 같은 디렉터리에 새 세션을 직접 만들고 메시지를 보냅니다.",
-      "handoffCloseLabel": "닫기",
-      "handoffSkillSent": "새 세션으로 전송됨",
-      "handoffSkillCopied": "인계 프롬프트 복사됨 · 붙여넣고 보내세요",
-      "waterlineTip": "컨텍스트 {pct}% · 다음을 고려하세요",
-      "waterlineDismiss": "이 세션에서 숨기기",
-      "waterlineSettingsBtn": "설정",
-      "waterlineSettingsTip": "설정을 열어 인계 및 컨텍스트 80% 알림 끄기",
       "compositionViewList": "목록",
       "compositionViewBar": "막대",
       "compositionViewPie": "원형",
@@ -4753,15 +4536,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "미니멀",
       "styleBolt": "번개",
       "styleSaveFailed": "스타일을 저장하지 못했습니다. 다시 시도하세요.",
-      "outlookOk": "여유 있음",
-      "outlookTight": "빠듯함",
-      "outlookExhaust": "조기 소진 예상",
-      "paceIdle": "미사용",
-      "forecastLeft": "초기화 시 약 {pct} 남음",
-      "forecastDepletes": "약 {eta} 후 소진, 초기화보다 {early} 빠름",
-      "forecastWarming": "{pct} 사용됨 · 예측 준비 중",
-      "forecastBasis": "할당량 {remaining} 남음 · 할당 기간 {time} 남음 · 이번 기간의 평균 사용량을 바탕으로 한 선형 예측",
-      "forecastBasisWork": "할당량 {remaining} 남음 · 할당 기간 {time} 남음 · 오늘의 활성 대화 시간({hours}시간)을 바탕으로 한 예측",
       "waiting": "새로고침 대기 중",
       "connecting": "Antigravity에 연결 중…",
       "waitingApp": "Antigravity 대기 중",
@@ -5114,10 +4888,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "실시간 세션 설정을 저장하지 못했습니다. 다시 시도하세요.",
       "liveSessionsHideBtn": "숨기기 / 설정",
       "liveSessionsHideTip": "설정을 열고 현재 실행 중인 세션 항목을 강조 표시하여 숨기거나 끄기",
-      "quotaForecastToggle": "할당량 소진 예측",
-      "quotaForecastOn": "켬",
-      "quotaForecastOff": "끔",
-      "quotaForecastSaveFailed": "할당량 예측 설정을 저장하지 못했습니다. 다시 시도하세요.",
       "quotaResetSummary": "{in} 후 초기화 · {at}",
       "quotaBarMode": "할당량 바 모드",
       "quotaBarRemaining": "남음",
@@ -5126,16 +4896,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetRelative": "카운트다운",
       "quotaResetExact": "정확한 시각",
       "paceMarkerTitle": "시간 표시선: 이 주기의 {pct} 경과",
-      "handoffToggle": "새 세션으로 인계(베타)",
-      "handoffHint": "기본적으로 꺼져 있습니다. 압축 옆에 인계 버튼을 표시하고 컨텍스트 80% 도달 알림을 표시합니다",
-      "handoffOn": "켬",
-      "handoffOff": "끔",
-      "handoffSaveFailed": "인계 설정을 저장하지 못했습니다. 다시 시도하세요.",
-      "handoffSkillToggle": "내장 agy-handoff 스킬",
-      "handoffSkillHint": "기본적으로 비활성화되어 있습니다(0토큰). 인계는 독립적으로 작동합니다. 수동 내보내기용 SKILL.md를 등록하려면 활성화하세요.",
-      "handoffSkillOn": "활성화됨",
-      "handoffSkillOff": "비활성화됨",
-      "handoffSkillSaveFailed": "인계 스킬 설정을 저장하지 못했습니다. 다시 시도하세요.",
       "settingsSectionAccounts": "계정(로컬 수동 전환)",
       "accountsExperimentalBadge": "실험적 기능",
       "accountsExperimentalTip": "실험적 기능: 로컬 키체인을 수동으로 전환하는 기능만 제공합니다. 호스트 업그레이드 후 로그인이 초기화되면 다시 인증하세요.",
@@ -5479,31 +5239,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "compositionCompactionSummary": "Resumo da compactação",
       "compositionDrilldownCount": "{n} itens",
       "compositionDrilldownHint": "Passe o cursor para ver os itens",
-      "handoffButton": "Transferir",
-      "handoffTitle": "Abra uma nova sessão na mesma pasta e escolha o objetivo e o modelo",
-      "handoffGoalTitle": "Transferir para uma nova sessão",
-      "handoffGoalPlaceholder": "Informe o objetivo (deixe em branco para usar Continuar)",
-      "handoffDefaultGoal": "Continuar",
-      "handoffModelLabel": "Modelo",
-      "handoffModelCurrent": "Modelo atual",
-      "handoffThinkingEffort": "Esforço de raciocínio",
-      "handoffModelVariant": "Variante",
-      "handoffSendBtn": "Enviar para uma nova sessão",
-      "handoffSending": "Criando sessão…",
-      "handoffCreated": "Enviado para uma nova sessão na mesma pasta",
-      "handoffOpenNew": "Abrir sessão",
-      "handoffCopyLink": "Copiar link",
-      "handoffCopiedLink": "Link copiado",
-      "handoffCopyFallback": "Copiar prompt",
-      "handoffFailed": "Não foi possível iniciar uma nova sessão",
-      "handoffGoalNote": "Cria uma sessão na mesma pasta e envia uma mensagem a ela, mantendo a conversa atual intacta.",
-      "handoffCloseLabel": "Fechar",
-      "handoffSkillSent": "Enviado para a nova sessão",
-      "handoffSkillCopied": "Prompt de transferência copiado · Cole e envie",
-      "waterlineTip": "Contexto em {pct}% · Considere",
-      "waterlineDismiss": "Dispensar nesta sessão",
-      "waterlineSettingsBtn": "Configurações",
-      "waterlineSettingsTip": "Abra as Configurações para desativar a transferência e o aviso de 80% do contexto",
       "compositionViewList": "Lista",
       "compositionViewBar": "Barras",
       "compositionViewPie": "Pizza",
@@ -5747,15 +5482,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Minimalista",
       "styleBolt": "Raio",
       "styleSaveFailed": "Não foi possível salvar o estilo. Tente novamente.",
-      "outlookOk": "Com folga",
-      "outlookTight": "Com pouca folga",
-      "outlookExhaust": "Esgota antes da renovação",
-      "paceIdle": "Sem uso",
-      "forecastLeft": "~{pct} restantes na renovação",
-      "forecastDepletes": "Esgota em ~{eta}, {early} antes da renovação",
-      "forecastWarming": "{pct} da cota em uso · Coletando dados",
-      "forecastBasis": "Cota restante: {remaining} · Tempo restante: {time} · Projeção linear pela média de uso desta janela",
-      "forecastBasisWork": "Cota restante: {remaining} · Tempo restante: {time} · Projeção pelo tempo de conversa ativa de hoje ({hours} h)",
       "waiting": "Aguardando atualização",
       "connecting": "Conectando ao Antigravity…",
       "waitingApp": "Aguardando o Antigravity",
@@ -6108,10 +5834,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "Não foi possível salvar a configuração de sessões em andamento. Tente novamente.",
       "liveSessionsHideBtn": "Ocultar / Configurações",
       "liveSessionsHideTip": "Abra as Configurações com a opção Sessões em andamento em destaque para ocultá-la ou desativá-la",
-      "quotaForecastToggle": "Previsão de esgotamento da cota",
-      "quotaForecastOn": "Ativado",
-      "quotaForecastOff": "Desativado",
-      "quotaForecastSaveFailed": "Não foi possível salvar a configuração de previsão da cota. Tente novamente.",
       "quotaResetSummary": "Renova em {in} · {at}",
       "quotaBarMode": "Modo da barra de cota",
       "quotaBarRemaining": "Restante",
@@ -6120,16 +5842,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetRelative": "Contagem regressiva",
       "quotaResetExact": "Hora exata",
       "paceMarkerTitle": "Marcador de tempo: {pct} deste ciclo já passou",
-      "handoffToggle": "Transferir para uma nova sessão (beta)",
-      "handoffHint": "Desativado por padrão. Mostra o botão Transferir ao lado de Compactar e o aviso de 80% do contexto.",
-      "handoffOn": "Ativado",
-      "handoffOff": "Desativado",
-      "handoffSaveFailed": "Não foi possível salvar a configuração de transferência. Tente novamente.",
-      "handoffSkillToggle": "Habilidade incluída agy-handoff",
-      "handoffSkillHint": "Desativada por padrão (0 tokens). A transferência funciona por conta própria. Ative a habilidade para registrar SKILL.md e permitir exportações manuais.",
-      "handoffSkillOn": "Ativada",
-      "handoffSkillOff": "Desativada",
-      "handoffSkillSaveFailed": "Não foi possível salvar a configuração da habilidade de transferência. Tente novamente.",
       "settingsSectionAccounts": "Contas (troca manual local)",
       "accountsExperimentalBadge": "Experimental",
       "accountsExperimentalTip": "Recurso experimental. Permite apenas a troca manual de credenciais no chaveiro local. Autorize novamente se uma atualização do aplicativo encerrar a sessão.",
@@ -6473,31 +6185,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "compositionCompactionSummary": "Сводка сжатия",
       "compositionDrilldownCount": "элементов: {n}",
       "compositionDrilldownHint": "Наведите курсор, чтобы изучить элементы",
-      "handoffButton": "Передача",
-      "handoffTitle": "Запустить новую сессию в том же каталоге с выбором цели и модели",
-      "handoffGoalTitle": "Передача в новую сессию",
-      "handoffGoalPlaceholder": "Введите цель (оставьте пустым для «Продолжить»)",
-      "handoffDefaultGoal": "Продолжить",
-      "handoffModelLabel": "Модель",
-      "handoffModelCurrent": "Текущая модель",
-      "handoffThinkingEffort": "Усилие размышлений",
-      "handoffModelVariant": "Вариант",
-      "handoffSendBtn": "Отправить в новую сессию",
-      "handoffSending": "Создание сессии…",
-      "handoffCreated": "Отправлено в новую сессию в том же каталоге",
-      "handoffOpenNew": "Открыть сессию",
-      "handoffCopyLink": "Скопировать ссылку",
-      "handoffCopiedLink": "Ссылка скопирована",
-      "handoffCopyFallback": "Скопировать промпт",
-      "handoffFailed": "Не удалось запустить новую сессию",
-      "handoffGoalNote": "Напрямую создаёт новую сессию в том же каталоге и отправляет в неё сообщение, не затрагивая текущий чат.",
-      "handoffCloseLabel": "Закрыть",
-      "handoffSkillSent": "Отправлено в новую сессию",
-      "handoffSkillCopied": "Промпт передачи скопирован · вставьте и отправьте",
-      "waterlineTip": "Контекст {pct}% · рассмотрите",
-      "waterlineDismiss": "Скрыть на эту сессию",
-      "waterlineSettingsBtn": "Настройки",
-      "waterlineSettingsTip": "Откройте настройки, чтобы отключить подсказки о передаче и о 80% контекста",
       "compositionViewList": "Список",
       "compositionViewBar": "Полосы",
       "compositionViewPie": "Круговая",
@@ -6741,15 +6428,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Минимальный",
       "styleBolt": "Молния",
       "styleSaveFailed": "Не удалось сохранить стиль. Попробуйте ещё раз.",
-      "outlookOk": "С запасом",
-      "outlookTight": "Впритык",
-      "outlookExhaust": "Закончится раньше",
-      "paceIdle": "Не используется",
-      "forecastLeft": "~{pct} останется к сбросу",
-      "forecastDepletes": "Закончится примерно через {eta}, на {early} раньше сброса",
-      "forecastWarming": "Использовано {pct} · накопление данных",
-      "forecastBasis": "Осталось квоты {remaining} · до конца окна {time} · линейный прогноз по среднему расходу в этом окне",
-      "forecastBasisWork": "Осталось квоты {remaining} · до конца окна {time} · прогноз по активному времени бесед за сегодня ({hours} ч)",
       "waiting": "Ожидание обновления",
       "connecting": "Подключение к Antigravity…",
       "waitingApp": "Ожидание Antigravity",
@@ -7102,10 +6780,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "Не удалось сохранить настройку сессий в работе. Попробуйте ещё раз.",
       "liveSessionsHideBtn": "Скрыть / настройки",
       "liveSessionsHideTip": "Откройте настройки и выделите «Сессии в работе», чтобы скрыть или отключить",
-      "quotaForecastToggle": "Прогноз исчерпания квоты",
-      "quotaForecastOn": "Вкл.",
-      "quotaForecastOff": "Выкл.",
-      "quotaForecastSaveFailed": "Не удалось сохранить настройку прогноза квоты. Попробуйте ещё раз.",
       "quotaResetSummary": "Сброс через {in} · {at}",
       "quotaBarMode": "Режим полосы квоты",
       "quotaBarRemaining": "Осталось",
@@ -7114,16 +6788,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetRelative": "Обратный отсчёт",
       "quotaResetExact": "Точное время",
       "paceMarkerTitle": "Метка времени: прошло {pct} этого цикла",
-      "handoffToggle": "Передача в новую сессию (бета)",
-      "handoffHint": "По умолчанию выключено. Показывать кнопку передачи рядом с кнопкой сжатия и подсказкой о 80% контекста",
-      "handoffOn": "Вкл.",
-      "handoffOff": "Выкл.",
-      "handoffSaveFailed": "Не удалось сохранить настройку передачи. Попробуйте ещё раз.",
-      "handoffSkillToggle": "Встроенный навык agy-handoff",
-      "handoffSkillHint": "По умолчанию отключено (0 токенов). Передача работает самостоятельно; включите, чтобы зарегистрировать SKILL.md для ручного экспорта.",
-      "handoffSkillOn": "Включено",
-      "handoffSkillOff": "Отключено",
-      "handoffSkillSaveFailed": "Не удалось сохранить настройку навыка передачи. Попробуйте ещё раз.",
       "settingsSectionAccounts": "Аккаунты (локальное ручное переключение)",
       "accountsExperimentalBadge": "Экспериментально",
       "accountsExperimentalTip": "Экспериментальная функция: только ручное локальное переключение в связке ключей; если после обновления хоста вход сбросится, авторизуйтесь заново.",
@@ -7467,31 +7131,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "compositionCompactionSummary": "Sıkıştırma özeti",
       "compositionDrilldownCount": "{n} öğe",
       "compositionDrilldownHint": "Öğeleri incelemek için üzerine gelin",
-      "handoffButton": "Devret",
-      "handoffTitle": "Hedef ve model seçimiyle aynı dizinde yeni oturum başlat",
-      "handoffGoalTitle": "Yeni oturuma devret",
-      "handoffGoalPlaceholder": "Hedef girin (Devam et için boş bırakın)",
-      "handoffDefaultGoal": "Devam et",
-      "handoffModelLabel": "Model",
-      "handoffModelCurrent": "Mevcut model",
-      "handoffThinkingEffort": "Düşünme düzeyi",
-      "handoffModelVariant": "Varyant",
-      "handoffSendBtn": "Yeni oturuma gönder",
-      "handoffSending": "Oturum oluşturuluyor…",
-      "handoffCreated": "Aynı dizindeki yeni oturuma gönderildi",
-      "handoffOpenNew": "Oturumu aç",
-      "handoffCopyLink": "Bağlantıyı kopyala",
-      "handoffCopiedLink": "Bağlantı kopyalandı",
-      "handoffCopyFallback": "İstemi kopyala",
-      "handoffFailed": "Yeni oturum başlatılamadı",
-      "handoffGoalNote": "Mevcut sohbete dokunmadan aynı dizinde doğrudan yeni bir oturum oluşturur ve mesaj gönderir.",
-      "handoffCloseLabel": "Kapat",
-      "handoffSkillSent": "Yeni oturuma gönderildi",
-      "handoffSkillCopied": "Devir istemi kopyalandı · Yapıştır ve gönder",
-      "waterlineTip": "Bağlam %{pct} · Öneri",
-      "waterlineDismiss": "Bu oturum için kapat",
-      "waterlineSettingsBtn": "Ayarlar",
-      "waterlineSettingsTip": "Devir ve %80 bağlam ipuçlarını kapatmak için Ayarlar'ı açın",
       "compositionViewList": "Liste",
       "compositionViewBar": "Çubuk",
       "compositionViewPie": "Pasta",
@@ -7735,15 +7374,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Minimal",
       "styleBolt": "Şimşek",
       "styleSaveFailed": "Stil kaydedilemedi. Tekrar deneyin.",
-      "outlookOk": "Rahat",
-      "outlookTight": "Sıkışık",
-      "outlookExhaust": "Erken biter",
-      "paceIdle": "Kullanılmadı",
-      "forecastLeft": "sıfırlamada ~{pct} kalır",
-      "forecastDepletes": "~{eta} içinde biter, sıfırlamadan {early} önce",
-      "forecastWarming": "{pct} kullanıldı · ısınıyor",
-      "forecastBasis": "{remaining} kota kaldı · pencereden {time} kaldı · bu pencerenin ortalama kullanımına göre doğrusal tahmin",
-      "forecastBasisWork": "{remaining} kota kaldı · pencereden {time} kaldı · bugünkü aktif sohbet süresine ({hours} sa) göre tahmin",
       "waiting": "Yenileme bekleniyor",
       "connecting": "Antigravity'ye bağlanılıyor…",
       "waitingApp": "Antigravity bekleniyor",
@@ -8096,10 +7726,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "Canlı oturumlar ayarı kaydedilemedi. Tekrar deneyin.",
       "liveSessionsHideBtn": "Gizle / Ayarlar",
       "liveSessionsHideTip": "Ayarlar'ı açın ve gizlemek/kapatmak için Canlı çalışan oturumları vurgulayın",
-      "quotaForecastToggle": "Kota tükenme tahmini",
-      "quotaForecastOn": "Açık",
-      "quotaForecastOff": "Kapalı",
-      "quotaForecastSaveFailed": "Kota tahmini ayarı kaydedilemedi. Tekrar deneyin.",
       "quotaResetSummary": "Sıfırlanma: {in} · {at}",
       "quotaBarMode": "Kota çubuğu modu",
       "quotaBarRemaining": "Kalan",
@@ -8108,16 +7734,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetRelative": "Geri sayım",
       "quotaResetExact": "Tam saat",
       "paceMarkerTitle": "Zaman işareti: bu döngünün {pct} kısmı geçti",
-      "handoffToggle": "Yeni oturuma devret (Beta)",
-      "handoffHint": "Varsayılan kapalı. Sıkıştır yanında Devret düğmesini ve %80 bağlam ipucunu gösterir",
-      "handoffOn": "Açık",
-      "handoffOff": "Kapalı",
-      "handoffSaveFailed": "Devir ayarı kaydedilemedi. Tekrar deneyin.",
-      "handoffSkillToggle": "Dahili agy-handoff becerisi",
-      "handoffSkillHint": "Varsayılan kapalı (0 token). Devret tek başına çalışır; manuel dışa aktarmalar için SKILL.md kaydı istiyorsanız açın.",
-      "handoffSkillOn": "Etkin",
-      "handoffSkillOff": "Devre dışı",
-      "handoffSkillSaveFailed": "Devir becerisi ayarı kaydedilemedi. Tekrar deneyin.",
       "settingsSectionAccounts": "Hesaplar (Yerel Manuel Geçiş)",
       "accountsExperimentalBadge": "Deneysel",
       "accountsExperimentalTip": "Deneysel özellik: yalnızca yerel anahtar zinciri ile manuel geçiş; uygulama güncellemesi sonrası oturum sıfırlanırsa yeniden yetkilendirin.",
@@ -8461,31 +8077,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "compositionCompactionSummary": "Bản tóm tắt sau khi nén",
       "compositionDrilldownCount": "{n} mục",
       "compositionDrilldownHint": "Di chuột để xem chi tiết từng mục",
-      "handoffButton": "Chuyển giao",
-      "handoffTitle": "Mở phiên mới trong cùng thư mục, có thể chọn mục tiêu và mô hình",
-      "handoffGoalTitle": "Chuyển giao sang phiên mới",
-      "handoffGoalPlaceholder": "Nhập mục tiêu (để trống để dùng Tiếp tục)",
-      "handoffDefaultGoal": "Tiếp tục",
-      "handoffModelLabel": "Mô hình",
-      "handoffModelCurrent": "Mô hình hiện tại",
-      "handoffThinkingEffort": "Mức suy luận",
-      "handoffModelVariant": "Biến thể",
-      "handoffSendBtn": "Gửi sang phiên mới",
-      "handoffSending": "Đang tạo phiên…",
-      "handoffCreated": "Đã gửi sang phiên mới trong cùng thư mục",
-      "handoffOpenNew": "Mở phiên",
-      "handoffCopyLink": "Sao chép liên kết",
-      "handoffCopiedLink": "Đã sao chép liên kết",
-      "handoffCopyFallback": "Sao chép prompt",
-      "handoffFailed": "Không thể mở phiên mới",
-      "handoffGoalNote": "Tạo và gửi tin nhắn trực tiếp đến phiên mới trong cùng thư mục. Cuộc trò chuyện hiện tại được giữ nguyên.",
-      "handoffCloseLabel": "Đóng",
-      "handoffSkillSent": "Đã gửi sang phiên mới",
-      "handoffSkillCopied": "Đã sao chép prompt chuyển giao · Hãy dán rồi gửi",
-      "waterlineTip": "Ngữ cảnh {pct}% · Cân nhắc",
-      "waterlineDismiss": "Ẩn trong phiên này",
-      "waterlineSettingsBtn": "Cài đặt",
-      "waterlineSettingsTip": "Mở Cài đặt để tắt Chuyển giao và gợi ý khi ngữ cảnh đạt 80%",
       "compositionViewList": "Danh sách",
       "compositionViewBar": "Biểu đồ thanh",
       "compositionViewPie": "Biểu đồ tròn",
@@ -8729,15 +8320,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Tối giản",
       "styleBolt": "Tia chớp",
       "styleSaveFailed": "Không thể lưu kiểu hiển thị. Hãy thử lại.",
-      "outlookOk": "Dư dả",
-      "outlookTight": "Sát hạn mức",
-      "outlookExhaust": "Hết hạn mức trước kỳ đặt lại",
-      "paceIdle": "Chưa sử dụng",
-      "forecastLeft": "Còn khoảng {pct} khi đặt lại",
-      "forecastDepletes": "Sẽ hết sau khoảng {eta}, sớm hơn kỳ đặt lại {early}",
-      "forecastWarming": "Đã dùng {pct} · Đang thu thập dữ liệu",
-      "forecastBasis": "Còn {remaining} hạn mức · Còn {time} trong kỳ · Dự báo tuyến tính theo mức sử dụng trung bình của kỳ này",
-      "forecastBasisWork": "Còn {remaining} hạn mức · Còn {time} trong kỳ · Dự báo từ thời gian trò chuyện thực tế hôm nay ({hours} giờ)",
       "waiting": "Đang chờ làm mới",
       "connecting": "Đang kết nối với Antigravity…",
       "waitingApp": "Đang chờ Antigravity",
@@ -9090,10 +8672,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "Không thể lưu cài đặt phiên đang chạy. Hãy thử lại.",
       "liveSessionsHideBtn": "Ẩn / Cài đặt",
       "liveSessionsHideTip": "Mở Cài đặt và làm nổi bật mục Phiên đang chạy để bạn có thể ẩn hoặc tắt tính năng",
-      "quotaForecastToggle": "Dự báo thời điểm hết hạn mức",
-      "quotaForecastOn": "Bật",
-      "quotaForecastOff": "Tắt",
-      "quotaForecastSaveFailed": "Không thể lưu cài đặt dự báo hạn mức. Hãy thử lại.",
       "quotaResetSummary": "Đặt lại sau {in} · {at}",
       "quotaBarMode": "Chế độ thanh hạn mức",
       "quotaBarRemaining": "Còn lại",
@@ -9102,16 +8680,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetRelative": "Đếm ngược",
       "quotaResetExact": "Giờ chính xác",
       "paceMarkerTitle": "Vạch thời gian: đã qua {pct} chu kỳ này",
-      "handoffToggle": "Chuyển giao sang phiên mới (Beta)",
-      "handoffHint": "Mặc định tắt. Khi bật, nút Chuyển giao nằm cạnh nút Nén ngữ cảnh và gợi ý khi ngữ cảnh đạt 80%",
-      "handoffOn": "Bật",
-      "handoffOff": "Tắt",
-      "handoffSaveFailed": "Không thể lưu cài đặt chuyển giao. Hãy thử lại.",
-      "handoffSkillToggle": "Kỹ năng agy-handoff đi kèm",
-      "handoffSkillHint": "Mặc định tắt (0 token). Tính năng chuyển giao có thể chạy độc lập. Bật kỹ năng này để đăng ký SKILL.md và xuất thủ công.",
-      "handoffSkillOn": "Đã bật",
-      "handoffSkillOff": "Đã tắt",
-      "handoffSkillSaveFailed": "Không thể lưu cài đặt kỹ năng chuyển giao. Hãy thử lại.",
       "settingsSectionAccounts": "Tài khoản (chuyển thủ công trên thiết bị)",
       "accountsExperimentalBadge": "Thử nghiệm",
       "accountsExperimentalTip": "Tính năng thử nghiệm chỉ hỗ trợ chuyển thủ công qua kho khóa trên thiết bị. Hãy cấp lại quyền nếu ứng dụng chủ yêu cầu đăng nhập lại sau khi nâng cấp.",
@@ -9767,9 +9335,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
   const SIDEBAR_DASHBOARDS=[true,false];
   const QUOTA_FETCHES=[true,false];
   const LIVE_SESSIONS=[true,false];
-  const QUOTA_FORECASTS=[false,true];
-  const HANDOFFS=[false,true];
-  const HANDOFF_SKILLS=[false,true];
   const ACCOUNT_SWITCHERS=[false,true];
   const BAR_COLOR_KEYS=['speed','token','quota','context','cacheHit','cacheHitHigh','cacheHitMid','cacheHitLow','cacheHitCold'];
   const THEME_MODES=['auto','light','dark'];
@@ -9782,7 +9347,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function normalizeSpeedStyle(value){return SPEED_STYLES.includes(value)?value:'minimal';}
   function normalizeUsageScope(value){return USAGE_SCOPES.includes(value)?value:'local';}
   function normalizeQuotaDisplay(value){return QUOTA_DISPLAYS.includes(value)?value:'both';}
-  function normalizeDailyWorkHours(value){const n=typeof value==='number'?value:Number.NaN;return Number.isFinite(n)&&n>0&&n<=24?Math.max(0.25,Math.min(24,n)):24;}
   function normalizeHostUiLocalization(value){return value===true;}
   function normalizeInlineCacheHit(value){return value!==false;}
   function normalizeCacheHitTiers(value){return value===true;}
@@ -9794,9 +9358,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function normalizeSidebarDashboard(value){return value!==false;}
   function normalizeQuotaFetch(value){return value!==false;}
   function normalizeLiveSessions(value){return value!==false;}
-  function normalizeQuotaForecast(value){return value===true;}
-  function normalizeHandoff(value){return value===true;}
-  function normalizeHandoffSkill(value){return value===true;}
   function normalizeAccountSwitcher(value){return value===true;}
   function normalizeHexColor(value){if(typeof value!=='string')return null;const m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim());if(!m)return null;const h=m[1].length===3?Array.from(m[1],c=>c+c).join(''):m[1];return `#${h.toLowerCase()}`;}
   function normalizeBarColors(value){const out={};if(!value||typeof value!=='object'||Array.isArray(value))return out;for(const k of BAR_COLOR_KEYS){const c=normalizeHexColor(value[k]);if(c)out[k]=c;}return out;}
@@ -9905,18 +9466,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function connectLiveSessions(options){
     const ctrl=connectChoicePreference({key:'liveSessions',allowed:LIVE_SESSIONS,fallback:true,...options});
     return {sync:ctrl.sync,choose:value=>ctrl.choose(value!==false),get enabled(){return ctrl.value!==false;},get error(){return ctrl.error;},dispose:ctrl.dispose};
-  }
-  function connectQuotaForecast(options){
-    const ctrl=connectChoicePreference({key:'quotaForecast',allowed:QUOTA_FORECASTS,fallback:false,...options});
-    return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value===true;},get error(){return ctrl.error;},dispose:ctrl.dispose};
-  }
-  function connectHandoff(options){
-    const ctrl=connectChoicePreference({key:'handoff',allowed:HANDOFFS,fallback:false,...options});
-    return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value===true;},get error(){return ctrl.error;},dispose:ctrl.dispose};
-  }
-  function connectHandoffSkill(options){
-    const ctrl=connectChoicePreference({key:'handoffSkill',allowed:HANDOFF_SKILLS,fallback:false,...options});
-    return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value===true;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectAccountSwitcher(options){
     const ctrl=connectChoicePreference({key:'accountSwitcher',allowed:ACCOUNT_SWITCHERS,fallback:false,...options});
@@ -10150,45 +9699,78 @@ module.exports = function createDashboardI18n(initialLanguage) {
   // Build the selector without HTML sinks, imports or host-specific APIs.
   function mountLanguagePicker({button,parent=button.parentNode,choose,label=button,getBounds,onOpenChange=()=>{}}) {
     const doc=button.ownerDocument,win=doc.defaultView,menu=doc.createElement('div');
+    const SVG_NS='http://www.w3.org/2000/svg';
+    const svgEl=tag=>typeof doc.createElementNS==='function'?doc.createElementNS(SVG_NS,tag):doc.createElement(tag);
+    const reducedMotion=()=>Boolean(win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
     menu.setAttribute('popover','manual');menu.setAttribute('role','menu');menu.dataset.languageMenu='';
-    menu.style.cssText='position:fixed;inset:auto;margin:0;padding:6px;width:244px;max-width:calc(100vw - 16px);box-sizing:border-box;border:1px solid var(--pulse-border);border-radius:14px;background:var(--pulse-card,var(--pulse-background));color:var(--pulse-foreground);box-shadow:0 10px 28px var(--pulse-shadow);font:13px/1.5 var(--pulse-font,system-ui);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;z-index:2147483647';
-    const caption=doc.createElement('span'),arrow=doc.createElement('span');
+    menu.style.cssText='position:fixed;inset:auto;margin:0;padding:6px;width:236px;max-width:calc(100vw - 16px);box-sizing:border-box;border:1px solid var(--pulse-border);border-radius:14px;background:var(--pulse-card,var(--pulse-background));color:var(--pulse-foreground);color-scheme:var(--pulse-scheme,inherit);box-shadow:0 10px 28px var(--pulse-shadow);font:13px/1.45 var(--pulse-font,system-ui);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--pulse-muted,#888) 36%,transparent) transparent;z-index:2147483647';
+    const caption=doc.createElement('span'),arrow=svgEl('svg'),arrowPath=svgEl('path');
     caption.style.cssText='min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';caption.dataset.languageLabel='';
-    arrow.textContent='⌄';arrow.setAttribute('aria-hidden','true');arrow.style.cssText='flex:none;font-size:15px;line-height:1';
+    arrow.setAttribute('viewBox','0 0 16 16');arrow.setAttribute('aria-hidden','true');arrow.dataset.languageChevron='';
+    arrowPath.setAttribute('d','m4 6 4 4 4-4');arrow.append(arrowPath);
+    arrow.style.cssText='display:block;flex:none;width:12px;height:12px;fill:none;stroke:var(--pulse-muted,currentColor);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transform-origin:center;transform:rotate(0deg);transition:transform 160ms cubic-bezier(.23,1,.32,1),stroke 140ms ease';
     label.replaceChildren(caption,arrow);
-    if(label!==button)label.style.cssText+=';display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;max-width:100%';
+    if(label!==button)label.style.cssText+=';display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;max-width:100%';
     button.dataset.languagePicker='';
-    button.style.cssText+=';display:inline-flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;width:auto;max-width:min(210px,100%);min-width:0;min-height:32px;padding:5px 12px;box-sizing:border-box;border:1px solid var(--pulse-border);border-radius:999px;background:var(--pulse-hover);color:var(--pulse-foreground);font:inherit;font-size:12px;line-height:20px;white-space:nowrap;cursor:pointer';
+    button.style.cssText+=';display:inline-flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;width:auto;max-width:min(210px,100%);min-width:0;min-height:32px;padding:5px 10px 5px 12px;box-sizing:border-box;border:1px solid var(--pulse-border);border-radius:999px;background:var(--pulse-hover);color:var(--pulse-foreground);font:inherit;font-size:12px;line-height:20px;white-space:nowrap;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease,transform 120ms cubic-bezier(.23,1,.32,1)';
+    const selectedBg='color-mix(in srgb,var(--pulse-accent) 12%,transparent)';
+    const optionRestBg=selected=>selected?selectedBg:'transparent';
     const options=languages.map(({code,name})=>{
-      const item=doc.createElement('button'),text=doc.createElement('span'),check=doc.createElement('span');
+      const item=doc.createElement('button'),text=doc.createElement('span'),check=svgEl('svg'),checkPath=svgEl('path');
       item.type='button';item.lang=code;item.dataset.language=code;item.setAttribute('role','menuitemradio');item.tabIndex=-1;
-      text.textContent=name;check.textContent='✓';check.setAttribute('aria-hidden','true');item.append(text,check);
-      item.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:36px;padding:7px 12px;border:0;border-radius:8px;text-align:left;font:inherit;color:inherit;background:transparent;white-space:nowrap;cursor:pointer';
+      text.textContent=name;
+      check.setAttribute('viewBox','0 0 16 16');check.setAttribute('aria-hidden','true');check.dataset.languageCheck='';
+      checkPath.setAttribute('d','M3.5 8.5 6.5 11.5 12.5 4.5');check.append(checkPath);
+      check.style.cssText='display:block;flex:none;width:13px;height:13px;fill:none;stroke:var(--pulse-accent,currentColor);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;visibility:hidden;transition:opacity 120ms ease';
+      item.append(text,check);
+      item.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:32px;padding:6px 10px;border:0;border-radius:8px;outline:none;text-align:left;font:inherit;font-size:12.5px;color:inherit;background:transparent;white-space:nowrap;cursor:pointer;transition:background-color 120ms ease,box-shadow 120ms ease';
       item.addEventListener('click',()=>{close();void choose(code);});
-      item.addEventListener('focus',()=>item.style.background='var(--pulse-hover)');item.addEventListener('blur',()=>update());
-      item.addEventListener('pointerenter',()=>item.style.background='var(--pulse-hover)');item.addEventListener('pointerleave',()=>update());
+      item.addEventListener('focus',()=>{const kb=Boolean(item.matches?.(':focus-visible'));item.style.background=kb?'var(--pulse-hover)':optionRestBg(item.dataset.language===language);item.style.boxShadow=kb?'inset 0 0 0 1.5px var(--pulse-accent)':'none';});
+      item.addEventListener('blur',()=>{item.style.background=optionRestBg(item.dataset.language===language);item.style.boxShadow='none';});
+      item.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')item.style.background='var(--pulse-hover)';});item.addEventListener('pointerleave',()=>{item.style.background=optionRestBg(item.dataset.language===language);});
       menu.append(item);return {item,check};
     });
     parent.append(menu);button.setAttribute('aria-haspopup','menu');button.setAttribute('aria-expanded','false');
     const isOpen=()=>menu.matches(':popover-open');
-    function close(restore=true){const wasOpen=isOpen();if(wasOpen)menu.hidePopover();button.setAttribute('aria-expanded','false');arrow.textContent='⌄';if(wasOpen)onOpenChange(false);if(restore)button.focus({preventScroll:true});}
+    let menuAnim=null,hovered=false;
+    function syncVisual(expanded){
+      const instant=reducedMotion();
+      arrow.style.transition=instant?'none':'transform 160ms cubic-bezier(.23,1,.32,1),stroke 140ms ease';
+      arrow.style.transform=expanded?'rotate(180deg)':'rotate(0deg)';
+      arrow.style.stroke=expanded||hovered?'var(--pulse-foreground,currentColor)':'var(--pulse-muted,currentColor)';
+      button.style.borderColor=expanded?'color-mix(in srgb,var(--pulse-accent) 42%,var(--pulse-border))':'var(--pulse-border)';
+      button.style.background=expanded||hovered?'color-mix(in srgb,var(--pulse-foreground) 6%,var(--pulse-hover))':'var(--pulse-hover)';
+    }
+    const onButtonEnter=e=>{if(e.pointerType!=='touch'){hovered=true;syncVisual(isOpen());}};
+    const onButtonLeave=()=>{hovered=false;syncVisual(isOpen());};
+    function close(restore=true){const wasOpen=isOpen();menuAnim?.cancel();menuAnim=null;if(wasOpen)menu.hidePopover();button.setAttribute('aria-expanded','false');syncVisual(false);if(wasOpen)onOpenChange(false);if(restore)button.focus({preventScroll:true});}
     function position(){
       if(!isOpen())return;
       const r=button.getBoundingClientRect(),bounds=getBounds?.()||{left:0,top:0,right:win.innerWidth,bottom:win.innerHeight};
       const left=Math.max(0,bounds.left),right=Math.min(win.innerWidth,bounds.right),top=Math.max(0,bounds.top),bottom=Math.min(win.innerHeight,bounds.bottom),pad=8,gap=5;
       const above=r.top-top-gap-pad,below=bottom-r.bottom-gap-pad,up=below<360&&above>below;
-      menu.style.maxWidth=Math.max(0,right-left-pad*2)+'px';menu.style.maxHeight=Math.max(0,Math.min(402,up?above:below))+'px';
+      menu.style.maxWidth=Math.max(0,right-left-pad*2)+'px';menu.style.maxHeight=Math.max(0,Math.min(432,up?above:below))+'px';
       const m=menu.getBoundingClientRect();menu.style.left=Math.max(left+pad,Math.min(r.right-m.width,right-m.width-pad))+'px';
       menu.style.top=(up?Math.max(top+pad,r.top-m.height-gap):r.bottom+gap)+'px';menu.dataset.placement=up?'above':'below';
+      menu.style.transformOrigin=up?'bottom right':'top right';
     }
     function update(){
       caption.textContent=languages.find(item=>item.code===language).name;button.lang=language;
       menu.setAttribute('aria-label',t('dashboardLanguage'));button.setAttribute('aria-label',t('dashboardLanguage'));button.title=button.dataset.saveFailed==='true'?t('languageSaveFailed'):t('dashboardLanguage');
-      for(const {item,check} of options){const selected=item.dataset.language===language;item.setAttribute('aria-checked',String(selected));check.style.visibility=selected?'visible':'hidden';item.style.fontWeight=selected?'600':'400';item.style.background='transparent';}
+      for(const {item,check} of options){const selected=item.dataset.language===language;item.setAttribute('aria-checked',String(selected));check.style.opacity=selected?'1':'0';check.style.visibility=selected?'visible':'hidden';item.style.fontWeight=selected?'600':'400';item.style.background=optionRestBg(selected);}
+      syncVisual(isOpen());
       position();
     }
     function focusOption(index){const item=options[index].item;item.focus({preventScroll:true});item.scrollIntoView({block:'nearest'});}
-    function open(){update();menu.showPopover();button.setAttribute('aria-expanded','true');arrow.textContent='⌃';onOpenChange(true);position();focusOption(options.findIndex(({item})=>item.dataset.language===language));}
+    function open(){
+      update();menu.showPopover();button.setAttribute('aria-expanded','true');syncVisual(true);onOpenChange(true);position();
+      if(!reducedMotion()&&typeof menu.animate==='function'){
+        menuAnim?.cancel();
+        const offset=menu.dataset.placement==='above'?4:-4;
+        menuAnim=menu.animate([{opacity:0,transform:`translateY(${offset}px) scale(.97)`},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:160,easing:'cubic-bezier(.23,1,.32,1)'});
+      }
+      focusOption(options.findIndex(({item})=>item.dataset.language===language));
+    }
     function toggle(){if(isOpen())close();else open();}
     function keys(event){
       const path=event.composedPath();
@@ -10200,8 +9782,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       event.preventDefault();event.stopImmediatePropagation();focusOption(next);
     }
     function outside(event){const path=event.composedPath();if(isOpen()&&!path.includes(menu)&&!path.includes(button))close(false);}
-    button.addEventListener('click',toggle);doc.addEventListener('keydown',keys,true);doc.addEventListener('pointerdown',outside,true);win.addEventListener('resize',position);doc.addEventListener('scroll',position,true);
-    update();return {update,close,isOpen,dispose(){close(false);button.removeEventListener('click',toggle);doc.removeEventListener('keydown',keys,true);doc.removeEventListener('pointerdown',outside,true);win.removeEventListener('resize',position);doc.removeEventListener('scroll',position,true);menu.remove();}};
+    button.addEventListener('click',toggle);button.addEventListener('pointerenter',onButtonEnter);button.addEventListener('pointerleave',onButtonLeave);doc.addEventListener('keydown',keys,true);doc.addEventListener('pointerdown',outside,true);win.addEventListener('resize',position);doc.addEventListener('scroll',position,true);
+    update();return {update,close,isOpen,dispose(){close(false);button.removeEventListener('click',toggle);button.removeEventListener('pointerenter',onButtonEnter);button.removeEventListener('pointerleave',onButtonLeave);doc.removeEventListener('keydown',keys,true);doc.removeEventListener('pointerdown',outside,true);win.removeEventListener('resize',position);doc.removeEventListener('scroll',position,true);menu.remove();}};
   }
   function rateNote(speed) {
     if (!speed) return t('waitingRequest');
@@ -10295,82 +9877,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
     const value=bucket?.remaining;
     return bucket?.disabled===true||bucket?.available===false||typeof value!=='number'||!Number.isFinite(value)||value<0||value>1?null:value;
   }
-  function shortEta(ms){
-    if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)return '—';
-    const totalMin=Math.max(1,Math.round(ms/60000));
-    if(totalMin<60)return `${totalMin}m`;
-    if(totalMin<1440){const h=Math.floor(totalMin/60),m=totalMin%60;return `${h}h${m?` ${m}m`:''}`;}
-    const totalH=Math.round(ms/3600000),d=Math.floor(totalH/24),h=totalH%24;
-    return `${d}d${h?` ${h}h`:''}`;
-  }
-  function quotaForecast(bucket,windowKey,now=Date.now(),options={}){
-    const remaining=quotaRemaining(bucket);
-    if(remaining===null)return null;
-    const used=Math.max(0,Math.min(1,1-remaining));
-    const resetMs=Date.parse(bucket?.resetAt);
-    const workHours=windowKey==='weekly'?normalizeDailyWorkHours(options?.dailyWorkHours):24;
-    if(!Number.isFinite(resetMs)||resetMs<=now){
-      return used===0?{remaining:1,used:0,timeRemaining:null,pace:'idle',paceDelta:0,forecastReady:false,warmingUp:false,projectedUsed:0,projectedRemaining:1,willExhaust:false,exhaustInMs:null,earlyByMs:null,outlook:'idle',dailyWorkHours:workHours}:null;
-    }
-    const durationMs=windowKey==='5h'?18000000:604800000;
-    const leftMs=Math.max(0,Math.min(durationMs,resetMs-now)),elapsedMs=durationMs-leftMs;
-    const timeRemaining=leftMs/durationMs;
-    let effElapsedMs=elapsedMs,effLeftMs=leftMs;
-    if(windowKey==='weekly'&&workHours<24){
-      const dayMs=86400000,workDayMs=workHours*3600000;
-      effElapsedMs=Math.floor(elapsedMs/dayMs)*workDayMs+Math.min(elapsedMs%dayMs,workDayMs);
-      effLeftMs=leftMs*(workHours/24);
-    }
-    const effTotalMs=effElapsedMs+effLeftMs;
-    const effTimeRemaining=effTotalMs>0?effLeftMs/effTotalMs:timeRemaining;
-    const effElapsed=effTotalMs>0?effElapsedMs/effTotalMs:elapsedMs/durationMs;
-    const paceDelta=remaining-effTimeRemaining;
-    let pace=used<0.0005?'idle':paceDelta<-0.05?'fast':paceDelta>0.08?'slow':'steady';
-    const minSampleMs=windowKey==='5h'?300000:3600000;
-    let forecastReady=false,warmingUp=false,projectedUsed=null,projectedRemaining=null,willExhaust=false,exhaustInMs=null;
-    if(used<0.0005){
-      forecastReady=true;projectedUsed=0;projectedRemaining=1;
-    }else if(elapsedMs<minSampleMs&&used<0.1){
-      warmingUp=true;
-    }else{
-      const rawProjectedUsed=effElapsed>0?used/effElapsed:Infinity;
-      projectedUsed=Math.min(1,rawProjectedUsed);
-      projectedRemaining=Math.max(0,1-rawProjectedUsed);
-      willExhaust=rawProjectedUsed>1.005;
-      if(willExhaust&&used>0){
-        const workExhaustMs=effElapsedMs*(remaining/used);
-        const wallExhaustMs=workHours<24?workExhaustMs*(24/workHours):workExhaustMs;
-        exhaustInMs=Math.min(leftMs,Math.max(60000,Math.round(wallExhaustMs)));
-      }
-      forecastReady=true;
-      if(willExhaust)pace='fast';
-    }
-    // How far ahead of the reset the quota runs out; only meaningful when it does.
-    const earlyByMs=willExhaust&&exhaustInMs!==null?Math.max(60000,leftMs-exhaustInMs):null;
-    // The conclusion users act on: will this window last until it resets?
-    const outlook=used<0.0005?'idle':!forecastReady?null:willExhaust?'exhaust':projectedRemaining<0.2?'tight':'ok';
-    return {remaining,used,timeRemaining,pace,paceDelta,forecastReady,warmingUp,projectedUsed,projectedRemaining,willExhaust,exhaustInMs,earlyByMs,outlook,dailyWorkHours:workHours};
-  }
   // Fraction of the quota cycle still ahead (1 = just reset, 0 = about to reset), for the in-track pace marker.
   function quotaCycleRemaining(bucket,windowKey,now=Date.now()){
     const resetMs=Date.parse(bucket?.resetAt||bucket?.resetTime);
     if(!Number.isFinite(resetMs)||resetMs<=now)return null;
     const durationMs=windowKey==='5h'?18000000:604800000;
     return Math.max(0,Math.min(durationMs,resetMs-now))/durationMs;
-  }
-  function groupQuotaPace(group,now=Date.now(),options={}){
-    const items=quotaWindows(group).map(w=>({w,f:quotaForecast(group?.windows?.[w],w,now,options)})).filter(x=>x.f&&typeof x.f.timeRemaining==='number');
-    if(!items.length)return null;
-    if(items.every(x=>x.f.outlook==='idle'))return {pace:'idle',delta:0,window:items[0].w,critical:false,label:t('paceIdle'),title:t('paceIdle')};
-    // Report the window most at risk of running out before it resets.
-    const rank={exhaust:0,tight:1,ok:2};
-    const ready=items.filter(x=>x.f.outlook in rank).sort((a,b)=>rank[a.f.outlook]-rank[b.f.outlook]||a.f.projectedRemaining-b.f.projectedRemaining);
-    if(!ready.length)return null;
-    const chosen=ready[0],f=chosen.f;
-    const label=t(f.outlook==='exhaust'?'outlookExhaust':f.outlook==='tight'?'outlookTight':'outlookOk');
-    const winLabel=t(chosen.w==='5h'?'five':quotaGroupKind(group)==='gemini-argon'?'argonWeek':'week');
-    const critical=f.remaining<0.1||(f.willExhaust&&f.exhaustInMs!==null&&f.exhaustInMs<(chosen.w==='5h'?3600000:86400000));
-    return {pace:f.outlook,delta:f.paceDelta,window:chosen.w,critical,label,title:`${winLabel} · ${label}`};
   }
   // Single-ring composer chip over the chosen group's 5h/weekly windows. Each
   // listed window is {present:true,remaining} with a 0-1 fraction or null when
@@ -10403,5 +9915,5 @@ module.exports = function createDashboardI18n(initialLanguage) {
     if(mode==='compact'&&show){const other=show==='5h'?wv:fv;if(other!==null&&other<=0.25)dot=other<=0.10?'danger':'warn';}
     return {five,week,min,show,arcValue,level,dot};
   }
-  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeDailyWorkHours,normalizeHostUiLocalization,connectHostUiLocalization,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeQuotaForecast,connectQuotaForecast,normalizeHandoff,connectHandoff,normalizeHandoffSkill,connectHandoffSkill,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,shortEta,quotaForecast,groupQuotaPace,countdown,elapsed,resetDate,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
+  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeHostUiLocalization,connectHostUiLocalization,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,countdown,elapsed,resetDate,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
 };

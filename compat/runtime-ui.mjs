@@ -6,9 +6,7 @@ import { homedir } from 'node:os';
 import { platformPaths } from './platform.mjs';
 import { createHash } from 'node:crypto';
 import { sanitizeRemoteHost, buildRendererTrajectoryProbe } from './remote-ssh.mjs';
-import createI18n from './i18n.cjs';
 
-const { isLanguage } = createI18n();
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -195,8 +193,6 @@ function rendererBridge(binding, allowNested = false) {
     setPreferences: input => call('preferences', input),
     getHostI18nOverrides: () => call('host-i18n', {}),
     compactChat: () => call('compact-chat', {}),
-    handoffModels: input => call('handoff-models', input),
-    handoffChat: input => call('handoff-chat', input),
     getSessionAudit: input => call('session-audit', input),
     accounts: input => call('accounts', input),
     report: input => { void call('diagnostic', input); },
@@ -225,8 +221,8 @@ const frameHref = frame => typeof frame?.url === 'string'
 
 export class RuntimeUi {
   constructor({ snapshot, source, profile = platformPaths().profile,
-    dataDir, preferences, onPreferencesSaved = null, overrideFiles = null, updater=null, sessionAudit=null, handoffModels=null, handoffSpawn=null, accounts=null, owner=null, owns=async()=>true, enabled = async () => true, discover = discoverTargets, diagnoseError = null, onTargets = null, onTargetInvalidated = null, targetOrigin = target => new URL(target.url).origin, sourceForTarget = () => source, connect = (url, options) => new CdpConnection(url, options), interval = 3000, onMissingDebugPort = null } = {}) {
-    this.snapshot = snapshot; this.source = source; this.profile = profile; this.dataDir = dataDir; this.enabled = enabled; this.sessionAudit = sessionAudit; this.handoffModels = handoffModels; this.handoffSpawn = handoffSpawn; this.accounts = accounts; this.onPreferencesSaved = onPreferencesSaved;
+    dataDir, preferences, onPreferencesSaved = null, overrideFiles = null, updater=null, sessionAudit=null, accounts=null, owner=null, owns=async()=>true, enabled = async () => true, discover = discoverTargets, diagnoseError = null, onTargets = null, onTargetInvalidated = null, targetOrigin = target => new URL(target.url).origin, sourceForTarget = () => source, connect = (url, options) => new CdpConnection(url, options), interval = 3000, onMissingDebugPort = null } = {}) {
+    this.snapshot = snapshot; this.source = source; this.profile = profile; this.dataDir = dataDir; this.enabled = enabled; this.sessionAudit = sessionAudit; this.accounts = accounts; this.onPreferencesSaved = onPreferencesSaved;
     this.discover = discover; this.diagnoseError = diagnoseError; this.onTargets = onTargets; this.onTargetInvalidated = onTargetInvalidated; this.connect = connect; this.interval = interval; this.sessions = new Map(); this.running = false;
     this.targetOrigin=targetOrigin;
     this.sourceForTarget=sourceForTarget;
@@ -354,7 +350,7 @@ export class RuntimeUi {
       }
       else if (input.type === 'preferences' && this.preferences) {
         const value=input.input;
-        if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['language','languageGuideDismissed','usageGuideDismissed','speedStyle','quotaDisplay','usageScope','autoRelaunchDebug','hostUiLocalization','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','barVisualStyle','barGithub','turnFooter','sidebarDashboard','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key)))throw new Error('Invalid preferences request');
+        if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['language','languageGuideDismissed','usageGuideDismissed','speedStyle','quotaDisplay','usageScope','autoRelaunchDebug','hostUiLocalization','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','barVisualStyle','barGithub','turnFooter','sidebarDashboard','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key))||Object.keys(value).some(key=>['quotaForecast','handoff','handoffSkill'].includes(key)))throw new Error('Invalid preferences request');
         result=Object.keys(value).length?await this.preferences.set(value):await this.preferences.get();
         if(Object.keys(value).length&&result&&!result.error){
           try{await this.onPreferencesSaved?.(result);}catch{}
@@ -371,30 +367,6 @@ export class RuntimeUi {
         result = await this.enabled() && typeof this.sessionAudit === 'function'
           ? await this.sessionAudit({ conversationId: cid, force: input.input?.force === true })
           : null;
-      }
-      else if (input.type === 'handoff-models') {
-        const cid = typeof input.input?.conversationId === 'string' && GUID.test(input.input.conversationId) ? input.input.conversationId : null;
-        let ideHubPort;
-        if (connection.ideWebview && connection.origin) {
-          try { const hp = Number(new URL(connection.origin).port); if (Number.isInteger(hp) && hp >= 1 && hp <= 65535) ideHubPort = hp; } catch {}
-        }
-        result = await this.enabled() && typeof this.handoffModels === 'function'
-          ? await this.handoffModels({ conversationId: cid, ...(ideHubPort ? { ideHubPort } : {}) })
-          : { ok: false, models: [], defaultModelId: '', currentModelId: '' };
-      }
-      else if (input.type === 'handoff-chat') {
-        const payload = input.input && typeof input.input === 'object' && !Array.isArray(input.input) ? input.input : {};
-        const cid = typeof payload.conversationId === 'string' && GUID.test(payload.conversationId) ? payload.conversationId : null;
-        const goal = typeof payload.goal === 'string' ? payload.goal.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '').trim().slice(0, 320) : '';
-        const model = typeof payload.model === 'string' ? payload.model.replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 120) : '';
-        const locale = isLanguage(payload.locale) ? payload.locale : 'en';
-        let ideHubPort;
-        if (connection.ideWebview && connection.origin) {
-          try { const hp = Number(new URL(connection.origin).port); if (Number.isInteger(hp) && hp >= 1 && hp <= 65535) ideHubPort = hp; } catch {}
-        }
-        result = await this.enabled() && typeof this.handoffSpawn === 'function'
-          ? await this.handoffSpawn({ sourceConversationId: cid, goal, model, locale, ...(ideHubPort ? { ideHubPort } : {}) })
-          : { ok: false, error: 'handoff-unavailable' };
       }
       else if (input.type === 'compact-chat') {
         await connection.command('Input.insertText', { text: '/compact' });

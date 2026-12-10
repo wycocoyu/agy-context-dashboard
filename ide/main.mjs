@@ -10,7 +10,6 @@ import {MetricsStore} from '../sidecars/panel/store.mjs';
 import {SessionHistory} from '../sidecars/panel/history.mjs';
 import {TranscriptReader,transcriptBrainRoot} from '../sidecars/panel/transcript.mjs';
 import {DesktopUsage as LocalUsage,UsageLedger} from '../sidecars/panel/usage.mjs';
-import {listHandoffModels,spawnHandoffConversation} from '../sidecars/panel/handoff.mjs';
 import {IdeClient} from './client.mjs';
 import {ideTargets} from './runtime.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
@@ -96,8 +95,6 @@ const snapshot=async input=>{
   return {...value,usage:await usage.snapshot({sync:input.usageSync===true,scope:prefs?.usageScope||'local',groups:value.groups}),enabled:true,preferences:prefs,theme};
 };
 const ui=new RuntimeUi({profile,source,sourceForTarget:target=>target.ideWebview?webviewSource:source,owner,owns:()=>ownership.isOwner(),preferences,snapshot,
-  handoffModels:input=>listHandoffModels({client:storeForInput(input).activeClient,conversationId:input?.conversationId||null}),
-  handoffSpawn:async input=>spawnHandoffConversation({client:storeForInput(input).activeClient,sourceConversationId:input?.sourceConversationId||null,goal:input?.goal||'',model:input?.model||'',locale:input?.locale||'en',useSkill:(await preferences.get().catch(()=>({}))).handoffSkill===true}),
   dataDir:data,targetOrigin:target=>target.ideWebview?new URL(target.url).origin:'vscode-file://vscode-app',
   onTargetInvalidated:target=>{if(target?.ideWebview)ideTargets.invalidate?.(debugPort);},
   discover:async()=>{const result=await ideTargets(profile);debugPort=result.port;return result.targets;}});

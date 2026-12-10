@@ -19,19 +19,17 @@ async function createRuntimeSandbox(t) {
   const xdgData = join(home, '.local', 'share');
   const xdgConfig = join(home, '.config');
   const dataDir = join(home, '.gemini', 'antigravity', 'sidecar_data', 'antigravity-pulse', 'panel', 'data');
-  await mkdir(join(pluginRoot, 'skills', 'agy-handoff'), { recursive: true });
   await mkdir(join(pluginRoot, 'skills', 'agy-dashboard-help'), { recursive: true });
   await mkdir(join(xdgData, 'AntigravityPulse'), { recursive: true });
   await mkdir(join(xdgConfig, 'Antigravity'), { recursive: true });
   await mkdir(dataDir, { recursive: true });
   await writeFile(join(pluginRoot, 'plugin.json'), JSON.stringify({ name: 'antigravity-pulse', version: '1.0.21' }));
-  await writeFile(join(pluginRoot, 'skills', 'agy-handoff', 'SKILL.md.disabled'), '---\nname: agy-handoff\n---\n');
   await writeFile(join(pluginRoot, 'skills', 'agy-dashboard-help', 'SKILL.md'), '---\nname: agy-dashboard-help\n---\n');
   const env = { XDG_DATA_HOME: xdgData, XDG_CONFIG_HOME: xdgConfig, ANTIGRAVITY_EXECUTABLE_DATA_DIR: dataDir };
   return { root, home, pluginRoot, xdgData, xdgConfig, dataDir, env };
 }
 
-test('dashboard-cli prefs get/set validates updates, merges barColors, bumps revision, and syncs handoffSkill', async t => {
+test('dashboard-cli prefs get/set validates updates, merges barColors, bumps revision, and rejects deprecated experiment keys', async t => {
   const { home, pluginRoot, env } = await createRuntimeSandbox(t);
   const opts = { platform: 'linux', home, env, pluginRoot, allowSourceDir: true };
 
@@ -48,7 +46,6 @@ test('dashboard-cli prefs get/set validates updates, merges barColors, bumps rev
       barOrder: ['context', 'quota', 'speed', 'cache'],
       barHidden: ['speed'],
       barColors: { speed: '#7C3AED', quota: '#16A34A' },
-      handoffSkill: true,
     }),
   ], opts);
   assert.equal(first.language, 'zh-CN');
@@ -56,11 +53,7 @@ test('dashboard-cli prefs get/set validates updates, merges barColors, bumps rev
   assert.deepEqual(first.barOrder, ['context', 'quota', 'speed', 'cache']);
   assert.deepEqual(first.barHidden, ['speed']);
   assert.deepEqual(first.barColors, { speed: '#7c3aed', quota: '#16a34a' });
-  assert.equal(first.handoffSkill, true);
   assert.ok(first.revision > 0);
-
-  // Synced bundled agy-handoff skill file
-  assert.match(await readFile(join(pluginRoot, 'skills', 'agy-handoff', 'SKILL.md'), 'utf8'), /agy-handoff/);
 
   // Partial barColors update preserves untouched slots and clears null slots
   const merged = await runDashboardCli([
@@ -83,6 +76,7 @@ test('dashboard-cli prefs get/set validates updates, merges barColors, bumps rev
   // Invalid payloads fail without corrupting existing preferences
   await assert.rejects(() => runDashboardCli(['prefs', 'set', '{"language":"xx"}'], opts), /Invalid language/i);
   await assert.rejects(() => runDashboardCli(['prefs', 'set', '{"unknownKey":1}'], opts), /Invalid preferences request/i);
+  await assert.rejects(() => runDashboardCli(['prefs', 'set', '{"handoffSkill":true}'], opts), /Invalid preferences request/i);
   await assert.rejects(() => runDashboardCli(['prefs', 'set', '{"barHidden":["speed","cache","quota","context"]}'], opts), /Invalid bar hidden/i);
   await assert.rejects(() => runDashboardCli(['prefs', 'set', 'not-json'], opts), /Invalid JSON/i);
 
@@ -116,7 +110,6 @@ test('dashboard-cli status reports redacted runtime state and detects plugin con
   assert.equal(status.debugPortAvailable, true);
   assert.equal(status.hostVersion, '2.38.0');
   assert.equal(status.helpSkillActive, true);
-  assert.equal(status.handoffSkillActive, false);
   assert.deepEqual(status.conflictingPluginDirectories, ['agy-context-dashboard-dup']);
   assert.equal(status.preferencesFile.replaceAll('\\', '/'), '~/.local/share/AntigravityPulse/preferences.json');
   assert.equal(status.inlineIntegration.message, 'Attached at ~/workspace');

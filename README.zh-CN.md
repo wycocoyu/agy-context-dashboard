@@ -27,7 +27,7 @@
 </div>
 
 > [!NOTE]
-> **项目定位**：专注 Antigravity（`agy`）的上下文管理，核心围绕额度监控、上下文构成与 `compact` / `Handoff` 工作流，坚持不篡改宿主 `app.asar` 的合规 Context Harness 工程化优化，不把精力放在纯外观换肤上。
+> **项目定位**：专注 Antigravity（`agy`）的上下文管理，核心围绕额度监控、上下文构成与 `compact` 工作流，坚持不篡改宿主 `app.asar` 的合规 Context Harness 工程化优化，不把精力放在纯外观换肤上。
 
 > [!TIP]
 > **三语言界面 + 一键宿主汉化**：支持 `English / 简体中文 / 繁體中文`；侧栏顶部 `汉` 按钮可无侵入实时汉化 Antigravity 桌面宿主，不改 `app.asar`，关闭即还原。完整更新日志见 [CHANGELOG.md](CHANGELOG.md)。
@@ -52,7 +52,7 @@
 <tr><th width="50%">生成速度与 Token 缓存（显式命中率与就地开关）</th><th width="50%">独立额度与 8 分类上下文构成</th></tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/assets/speed-zh.png?v=1.0.1" width="100%" alt="生成速度详情卡：会话解码、端到端速率、TTFT 与解码峰值"><br><img src="docs/assets/widget-zh.png?v=1.0.1" width="100%" alt="Token 用量与缓存详情卡：带显式缓存命中率标识与状态栏命中率就地开关"></td>
-<td width="50%" valign="top"><img src="docs/assets/quota-zh.png?v=1.0.1" width="100%" alt="独立剩余额度卡：Gemini、Claude、Argon 5h 与周额度倒计时及耗尽预测"><br><img src="docs/assets/context-zh.png?v=1.0.1" width="100%" alt="上下文窗口详情卡：宿主 8 分类构成、压缩次数、趋势折线、布局切换与设置入口"></td>
+<td width="50%" valign="top"><img src="docs/assets/quota-zh.png?v=1.0.1" width="100%" alt="独立剩余额度卡：Gemini、Claude、Argon 5h 与周额度倒计时及周期时间基准线"><br><img src="docs/assets/context-zh.png?v=1.0.1" width="100%" alt="上下文窗口详情卡：宿主 8 分类构成、压缩次数、趋势折线、布局切换与设置入口"></td>
 </tr>
 </table>
 
@@ -70,7 +70,7 @@
 
 - **用量与缓存**：紧凑显示总 Token 与**缓存命中率**胶囊，悬停查看未缓存输入、缓存读取、输出与写入明细，支持按请求级日志排查。
 - **真实账户额度**：直接读取账户接口展示 `Gemini`、`Argon` 周额度与 `3p Claude` 独立余额、倒计时及多账号只读快照，不靠字数猜测。
-- **上下文洞察与 Handoff**：支持宿主 8 分类构成钻取（`Bar` / `List` / `Map` 百格点阵）、双 `20K` 配置预算监控，以及 80% 水位 `Handoff (Beta)` 原生 RPC 一键交接新会话。
+- **上下文洞察**：支持宿主 8 分类构成钻取（`Bar` / `List` / `Map` 百格点阵）与双 `20K` 配置预算监控。
 - **多代理与全局运行态**：支持子代理 / Swarm 独立与汇总统计、自动隐显的全局运行中会话（Live Running Sessions）气泡与阻塞提示。
 - **高适配与低打扰**：支持 `inline / footer / topbar` 三位置与无边框胶囊条，窄窗自动缩为四图标，三语界面与主题配色跨重启保留。
 - **可选账号手动切换（实验功能版）**：默认关闭（Opt-in），主动开启后支持本机个人/工作账号通过系统钥匙串 + `AES-256-GCM` 加密保险库手动切换，零自动轮询、零对 Google 额外发网。

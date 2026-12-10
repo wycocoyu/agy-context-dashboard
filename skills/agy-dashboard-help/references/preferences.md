@@ -1,6 +1,6 @@
 # Changing preferences
 
-Use the bundled runtime CLI under `<pluginRoot>/compat/dashboard-cli.mjs` (two directories above `SKILL.md`). It works from any installed plugin without a source checkout, validates every key through `PreferencesStore.set()`, bumps `revision` so the running sidecar hot-syncs the inline bar and sidebar panel within seconds (no Antigravity restart needed), and automatically toggles `skills/agy-handoff/SKILL.md` when `handoffSkill` changes.
+Use the bundled runtime CLI under `<pluginRoot>/compat/dashboard-cli.mjs` (two directories above `SKILL.md`). It works from any installed plugin without a source checkout, validates every key through `PreferencesStore.set()`, bumps `revision` so the running sidecar hot-syncs the inline bar and sidebar panel within seconds (no Antigravity restart needed).
 
 ```bash
 node "<pluginRoot>/compat/dashboard-cli.mjs" prefs get
@@ -37,7 +37,6 @@ The standalone IDE extension stores its own copy in its own data directory; ask 
 | `speedStyle` | `"minimal"`, `"bolt"` | Speed card style |
 | `quotaDisplay` | `"both"`, `"auto"`, `"compact"`, `"weekly"` | Quota windows shown on bar |
 | `quotaFetch` | `true`, `false` | `false` stops host quota requests |
-| `quotaForecast` | `true`, `false` | Depletion-pace forecast badge |
 | `themeMode` | `"auto"`, `"light"`, `"dark"` | Dashboard theme |
 | `panelTheme` | `"host"`, `"tokyo-night"`, `"catppuccin"`, `"nord"`, `"warm-paper"`, `"matcha"` | Side-panel color palette preset |
 | `panelWallpaper` | `{type, id?, scrim?, blur?, cardOpacity?, rev?}` | Side-panel lightweight wallpaper & frost settings (`type`: `"none"`, `"preset"`, `"custom"`; `id`: `"aurora"`, `"dawn"`, `"nebula"`, `"paper-grain"`) |
@@ -51,9 +50,9 @@ The standalone IDE extension stores its own copy in its own data directory; ask 
 | `liveSessions` | `true`, `false` | Live Running Sessions chip |
 | `turnFooter` | `true`, `false` | Per-turn reply telemetry footer |
 | `sidebarDashboard` | `true`, `false` | Sidebar dashboard entry |
-| `handoff` | `true`, `false` | Handoff to New Session (Beta) button & 80% waterline tip (opt-in, default `false`) |
-| `handoffSkill` | `true`, `false` | Bundled `agy-handoff` skill (opt-in, default `false`) |
 | `accountSwitcher` | `true`, `false` | Opt-in local manual account switcher (Experimental, default `false`) |
+
+`quotaForecast`, `handoff`, and `handoffSkill` are deprecated beta-only experiment keys: writes are rejected on stable branches and stale values in existing preference files are ignored and dropped on the next successful write.
 
 ## Bar layout and custom colors
 

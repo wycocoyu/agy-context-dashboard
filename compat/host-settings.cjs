@@ -24,9 +24,6 @@ module.exports = function createHostSettings({
   sidebarDashboard,
   quotaFetch,
   liveSessions,
-  quotaForecast,
-  handoff,
-  handoffSkill,
   accountSwitcher = null,
   accounts = null,
   onNavigateConversation = null,
@@ -453,9 +450,6 @@ module.exports = function createHostSettings({
     if (sidebarDashboard?.error) return t('sidebarDashboardSaveFailed');
     if (quotaFetch?.error) return t('quotaFetchSaveFailed');
     if (liveSessions?.error) return t('liveSessionsSaveFailed');
-    if (quotaForecast?.error) return t('quotaForecastSaveFailed');
-    if (handoff?.error) return t('handoffSaveFailed');
-    if (handoffSkill?.error) return t('handoffSkillSaveFailed');
     if (accountSwitcher?.error) return t('accountSwitcherSaveFailed');
     if (quotaDisplay?.error) return t('quotaDisplaySaveFailed');
     if (speedStyle?.error) return t('styleSaveFailed');
@@ -513,9 +507,6 @@ module.exports = function createHostSettings({
     void sidebarDashboard?.choose?.(true);
     void quotaFetch?.choose?.(true);
     void liveSessions?.choose?.(true);
-    void quotaForecast?.choose?.(false);
-    void handoff?.choose?.(false);
-    void handoffSkill?.choose?.(false);
     if (accountSwitcher?.choose) {
       resetAccountSwitcherUiState();
       void accountSwitcher.choose(false);
@@ -623,8 +614,6 @@ module.exports = function createHostSettings({
       out.barColors = colors;
     }
     if (['local', 'account'].includes(raw.usageScope)) out.usageScope = raw.usageScope;
-    if (typeof raw.handoff === 'boolean') out.handoff = raw.handoff;
-    if (typeof raw.handoffSkill === 'boolean') out.handoffSkill = raw.handoffSkill;
     if (raw.languageGuideDismissed === true) out.languageGuideDismissed = true;
     if (raw.usageGuideDismissed === true) out.usageGuideDismissed = true;
     return out;
@@ -1865,9 +1854,6 @@ module.exports = function createHostSettings({
       sidebarDashboard?.enabled,
       quotaFetch?.enabled,
       liveSessions?.enabled,
-      quotaForecast?.enabled,
-      handoff?.enabled,
-      handoffSkill?.enabled,
       accountSwitcher?.enabled,
       accountSwitcher?.error,
       accountSig,
@@ -2472,70 +2458,6 @@ module.exports = function createHostSettings({
           onClick: () => void liveSessions?.choose?.(true),
         },
       ])
-    );
-    addRow(
-      secBar,
-      t('quotaForecastToggle'),
-      segGroup(t('quotaForecastToggle'), [
-        {
-          label: t('quotaForecastOff'),
-          attrs: { 'data-quota-forecast-choice': 'false' },
-          active: quotaForecast?.enabled !== true,
-          failed: Boolean(quotaForecast?.error && quotaForecast?.enabled !== true),
-          onClick: () => void quotaForecast?.choose?.(false),
-        },
-        {
-          label: t('quotaForecastOn'),
-          attrs: { 'data-quota-forecast-choice': 'true' },
-          active: quotaForecast?.enabled === true,
-          failed: Boolean(quotaForecast?.error && quotaForecast?.enabled === true),
-          onClick: () => void quotaForecast?.choose?.(true),
-        },
-      ])
-    );
-    addRow(
-      secBar,
-      t('handoffToggle'),
-      segGroup(t('handoffToggle'), [
-        {
-          label: t('handoffOff'),
-          attrs: { 'data-handoff-choice': 'false' },
-          active: handoff?.enabled !== true,
-          failed: Boolean(handoff?.error && handoff?.enabled !== true),
-          onClick: () => void handoff?.choose?.(false),
-        },
-        {
-          label: t('handoffOn'),
-          attrs: { 'data-handoff-choice': 'true' },
-          active: handoff?.enabled === true,
-          failed: Boolean(handoff?.error && handoff?.enabled === true),
-          onClick: () => void handoff?.choose?.(true),
-        },
-      ]),
-      t('handoffHint'),
-      'handoff'
-    );
-    addRow(
-      secBar,
-      t('handoffSkillToggle'),
-      segGroup(t('handoffSkillToggle'), [
-        {
-          label: t('handoffSkillOff'),
-          attrs: { 'data-handoff-skill-choice': 'false' },
-          active: handoffSkill?.enabled !== true,
-          failed: Boolean(handoffSkill?.error && handoffSkill?.enabled !== true),
-          onClick: () => void handoffSkill?.choose?.(false),
-        },
-        {
-          label: t('handoffSkillOn'),
-          attrs: { 'data-handoff-skill-choice': 'true' },
-          active: handoffSkill?.enabled === true,
-          failed: Boolean(handoffSkill?.error && handoffSkill?.enabled === true),
-          onClick: () => void handoffSkill?.choose?.(true),
-        },
-      ]),
-      t('handoffSkillHint'),
-      'handoffSkill'
     );
     addRow(
       secBar,

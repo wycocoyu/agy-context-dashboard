@@ -107,7 +107,6 @@ export async function runDashboardCli(
       hostVersion: typeof inlineIntegration?.hostVersion === 'string' ? inlineIntegration.hostVersion : null,
       inlineIntegration,
       conflictingPluginDirectories: findConflictingPluginDirs(pluginRoot),
-      handoffSkillActive: existsSync(join(pluginRoot, 'skills', 'agy-handoff', 'SKILL.md')),
       helpSkillActive: existsSync(join(pluginRoot, 'skills', 'agy-dashboard-help', 'SKILL.md')),
       preferencesFile: redactHomePath(preferencesFile, home),
       preferencesExists: existsSync(preferencesFile),
