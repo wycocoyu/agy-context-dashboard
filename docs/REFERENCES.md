@@ -45,7 +45,15 @@ DSH = **DeepSeek Harness**（DeepSeek 的 agent harness，npm 包 `@deepseek-ai/
 
 ### elviscjn-cjn/antigravity-context-viewer
 
-ASAR 注入式看板：主进程钩子 + 预加载桥接 + 渲染层面板，自研 ASAR 打包引擎，零依赖。功能面最宽：按模型配置上下文长度（含社区「上下文解锁」，注意服务端不一定接受）、顶栏额度圆环（剩余 + 5h/周 + 重置时间）、生成速度、52 周活跃热力图、API 费用估算、汉化、免 TUN 代理。与我们「不篡改 `app.asar`」的红线相反，升级即失效；主要在 Windows 验证。**可对比它的额度圆环与重置时间展示、历史热力图交互**。
+ASAR 注入式看板（又名 **Antigravity Context Meter / Context Viewer**）：主进程钩子 + 预加载桥接 + 渲染层面板，自研 ASAR 打包引擎，零依赖。功能面最宽：按模型配置上下文长度（含社区「上下文解锁」，注意服务端不一定接受）、顶栏额度圆环（剩余 + 5h/周 + 重置时间）、生成速度、52 周活跃热力图、API 费用估算、汉化、免 TUN 代理。与我们「不篡改 `app.asar`」的红线相反，升级即失效；主要在 Windows 验证。
+
+**可借鉴的分层耗时与轨迹设计**（已登记于 [`#268`](https://github.com/wycocoyu/agy-context-dashboard/issues/268)）：
+
+- **耗时统计卡片（`src/renderer/insights-and-views.js` · `timing-stats`）**：以环形图加 `tok/s` 角标将活跃耗时拆分为三层——**首字等待（`timeTtftMs`）**、**模型生成（`Math.max(0, timeTotalMs - timeTtftMs - timeToolMs)`）**、**工具执行（`toolDurationMs`）**，直观区分卡在模型排队等待、流式生成还是工具调用。
+- **执行轨迹泳道（`src/renderer/execution-trace.js`）**：按 `输入 / 模型 / 工具` 三泳道与五轨（`user` / `thinking` / `tool` / `assistant` / `subagent`）渲染甘特时间轴，支持按时长、轮次、调用与子调用切换及区间拖拽。
+- **单条请求明细（`src/renderer/requests-table.js`）**：展开行展示 `TTFT`、`流式耗时`、`总耗时` 与 `纯流式速率`。
+
+此外可对比其额度圆环与重置时间展示、历史热力图交互。
 
 ### AGI-is-going-to-arrive/Antigravity-Context-Window-Monitor
 
