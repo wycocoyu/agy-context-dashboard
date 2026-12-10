@@ -3689,7 +3689,7 @@ module.exports = function mountProjectSidebarWidget(testEnv) {
     const ui = sidebarUiText();
     const counts = inboxBucketCounts();
     const tabs = [
-      ['todo', ui.todo], ['active', ui.doing], ['done', ui.done],
+      ['active', ui.doing], ['todo', ui.todo], ['done', ui.done],
     ];
     const sig = JSON.stringify([state.prefs.inboxTab || 'todo', counts, state.prefs.language]);
     if (row.getAttribute('data-agy-tabs-sig') === sig) return;
