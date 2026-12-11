@@ -44,6 +44,7 @@ RUNTIME_FILES = ('assets', 'compat', 'sidecars', 'skills', 'plugin.json')
 DIST_FILES = ('plugin.json', 'assets', 'sidecars', 'compat', 'skills', 'cli', 'ide', 'manage.py', 'install.ps1',
               'uninstall.ps1', 'install.sh', 'uninstall.sh', 'README.md', 'LICENSE', 'CHANGELOG.md', 'COMPATIBILITY.md', 'docs', 'package.json',
               '.gitignore', '.gitattributes', '.github', 'tests', 'tools', 'GITHUB_RELEASE.md', 'README.en.md')
+DIST_EXCLUDED = ('docs/assets',)
 LEGACY_UPDATE_COMPATIBILITY_ENTRIES = {'skills/agy-handoff/SKILL.md': b''}
 IGNORED = {'__pycache__', '.data', 'node_modules', '.git', 'dist', 'data', 'history-v1', 'usage-v1', 'sdk'}
 INSTALL_PRESERVED = {'.data', 'node_modules', 'data', 'history-v1', 'usage-v1', 'sdk'}
@@ -908,6 +909,8 @@ def package(output=None):
                 if file.suffix in {'.log', '.pyc'}:
                     continue
                 relative = file.relative_to(SOURCE).as_posix()
+                if any(relative == excluded or relative.startswith(excluded + '/') for excluded in DIST_EXCLUDED):
+                    continue
                 written.add(relative)
                 bundle.write(file, 'antigrative-dashboard/' + relative)
         for name, content in LEGACY_UPDATE_COMPATIBILITY_ENTRIES.items():
