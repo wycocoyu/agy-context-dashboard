@@ -43,7 +43,7 @@ let insightsEpoch=0,queuedInsights=false,queuedInsightsForce=false;
 let auditEpoch=0,scopeRequestEpoch=0,didInitialUsageSync=false,didSyncUsageScope=false,usageGuideDismissed=false;
 const PANEL_COMPOSITION_VIEWS=['pie','bar','list','map'];
 const storedPanelCompositionView=localGet('ag-pulse-panel-composition-view');
-let compositionView=PANEL_COMPOSITION_VIEWS.includes(storedPanelCompositionView)?storedPanelCompositionView:'pie',trendMode='total',tokenBaseExpanded=false,stepsDrawerOpen=false,swarmRosterFilter='active',quotaBarMode=localGet('ag-pulse-quota-bar-mode')==='used'?'used':'remaining',quotaResetMode=localGet('ag-pulse-quota-reset-mode')==='exact'?'exact':'countdown';
+let compositionView=PANEL_COMPOSITION_VIEWS.includes(storedPanelCompositionView)?storedPanelCompositionView:'pie',trendMode='total',tokenBaseExpanded=false,stepsDrawerOpen=false,swarmRosterFilter='active',quotaBarMode=localGet('ag-pulse-quota-bar-mode')==='used'?'used':'remaining',quotaResetMode=localGet('ag-pulse-quota-reset-mode')==='exact'?'exact':'countdown',quotaResetTz=language.setResetZone(localGet('ag-pulse-quota-reset-tz'));
 let panelPieReadoutState={summary:null,byId:new Map(),memberToBucket:new Map(),bucketMembers:new Map()};
 const expandedDrilldownGroups=new Set(['Rules']);
 const expandedDrilldownMore=new Set();
@@ -3889,6 +3889,15 @@ for(const button of document.querySelectorAll('[data-quota-reset-mode]')){
     quotaResetMode=button.dataset.quotaResetMode==='exact'?'exact':'countdown';
     localSet('ag-pulse-quota-reset-mode',quotaResetMode);
     for(const b of document.querySelectorAll('[data-quota-reset-mode]'))setAttr(b,'aria-pressed',String(b.dataset.quotaResetMode===quotaResetMode));
+    if(snapshot){render();updateCountdowns();}
+  });
+}
+for(const button of document.querySelectorAll('[data-quota-reset-tz]')){
+  setAttr(button,'aria-pressed',String(button.dataset.quotaResetTz===quotaResetTz));
+  button.addEventListener('click',()=>{
+    quotaResetTz=language.setResetZone(button.dataset.quotaResetTz);
+    localSet('ag-pulse-quota-reset-tz',quotaResetTz);
+    for(const b of document.querySelectorAll('[data-quota-reset-tz]'))setAttr(b,'aria-pressed',String(b.dataset.quotaResetTz===quotaResetTz));
     if(snapshot){render();updateCountdowns();}
   });
 }

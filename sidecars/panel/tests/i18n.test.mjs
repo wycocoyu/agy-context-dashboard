@@ -19,12 +19,27 @@ test('all locales have matching translation keys and interpolation parameters',(
   }
 });
 
-test('Traditional locale has safe error fallback, valid remembered toggle and UTC+8 display',()=>{
+test('Traditional locale has safe error fallback, valid remembered toggle and offset-labeled reset display',()=>{
   const language=create('zh-TW');
   assert.equal(language.errorMessage('未知错误'),language.t('panelUnavailable'));
   assert.equal(language.t('not-a-translation-key'),'not-a-translation-key');
-  assert.equal(language.resetDate('2026-10-06T17:15:00Z'),new Intl.DateTimeFormat('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date('2026-10-06T17:15:00Z')));
+  assert.equal(language.resetDate('2026-10-06T17:15:00Z'),new Intl.DateTimeFormat('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZoneName:'shortOffset'}).format(new Date('2026-10-06T17:15:00Z')));
   language.setLanguage('invalid');assert.equal(language.language,'en');assert.equal(language.toggle(),'zh-TW');
+});
+
+test('resetDate carries a GMT offset label and honors the reset zone override with safe fallback',()=>{
+  const language=create('en'),instant='2026-12-13T00:00:00Z';
+  const options={month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZoneName:'shortOffset'};
+  const systemExpected=new Intl.DateTimeFormat(language.locale,options).format(new Date(instant));
+  assert.equal(language.resetDate(instant),systemExpected);
+  assert.match(language.resetDate(instant),/GMT|UTC/);
+  assert.equal(language.setResetZone('Asia/Shanghai'),'Asia/Shanghai');
+  assert.equal(language.resetDate(instant),new Intl.DateTimeFormat(language.locale,{...options,timeZone:'Asia/Shanghai'}).format(new Date(instant)));
+  assert.equal(language.setResetZone('bogus/zone'),'');
+  assert.equal(language.resetDate(instant),systemExpected);
+  language.setResetZone('Asia/Shanghai');
+  assert.equal(language.setResetZone('auto'),'');
+  assert.equal(language.resetDate(instant),systemExpected);
 });
 
 test('English is the first-use default, regardless of browser/host language',()=>{

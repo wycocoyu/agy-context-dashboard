@@ -69,7 +69,12 @@ try{
    assert.match(countdownBefore,/^\d+d \d+h \d+m$|^\d+h \d+m$/);
    await scope.locator('[data-quota-reset-mode="exact"]').first().click();
    await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return !/\d+d \d+h/.test(root.getElementById('week-countdown')?.textContent||'');});
-   assert.match(await scope.locator('#week-countdown').textContent(),/^\d\d.\d\d.{1,3}\d\d:\d\d$/,'Exact reset mode shows the reset moment instead of a countdown');
+   assert.match(await scope.locator('#week-countdown').textContent(),/^\d\d.\d\d.{1,3}\d\d:\d\d GMT[+-]\d{1,2}(:\d\d)?$/,'Exact reset mode shows the reset moment with a GMT offset label instead of a countdown');
+   await scope.locator('[data-quota-reset-tz="Asia/Shanghai"]').first().click();
+   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return /GMT\+8/.test(root.getElementById('week-countdown')?.textContent||'');});
+   assert.match(await scope.locator('#week-countdown').textContent(),/GMT\+8/,'Beijing override pins exact reset times to GMT+8 regardless of system zone');
+   await scope.locator('[data-quota-reset-tz=""]').first().click();
+   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return !/GMT\+8/.test(root.getElementById('week-countdown')?.textContent||'')||Intl.DateTimeFormat().resolvedOptions().timeZone==='Asia/Shanghai';});
    await scope.locator('[data-quota-bar-mode="used"]').first().click();
    await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return parseFloat(root.getElementById('week-pace')?.style.left)<1;});
    await scope.locator('[data-quota-bar-mode="remaining"]').first().click();
