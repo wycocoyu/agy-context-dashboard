@@ -1,7 +1,11 @@
 name: PR Target Guard
 
+# NOTE: plain `pull_request` is required — since 2026-12-02 GitHub blocks
+# `pull_request_target` by default in public repos (every run ended in
+# startup_failure with zero jobs). This workflow needs no secrets; fork PRs
+# simply get a read-only token, so comment posting is best-effort below.
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - main
 
@@ -49,20 +53,24 @@ jobs:
               '3. 确认后 CI 会自动重新运行。',
             ].join('\n');
 
-            const comments = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: pr.number,
-              per_page: 50,
-            });
-            const existing = comments.data.find((c) => c.body && c.body.includes(marker));
-            if (!existing) {
-              await github.rest.issues.createComment({
+            try {
+              const comments = await github.rest.issues.listComments({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: pr.number,
-                body,
+                per_page: 50,
               });
+              const existing = comments.data.find((c) => c.body && c.body.includes(marker));
+              if (!existing) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: pr.number,
+                  body,
+                });
+              }
+            } catch (error) {
+              core.info(`Guidance comment skipped (read-only token on fork PRs): ${error.message}`);
             }
 
             core.setFailed(`PR #${pr.number} by @${author} targets "main". Only @${owner} can target "main"; please switch base branch to "dev".`);
