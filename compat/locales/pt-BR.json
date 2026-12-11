@@ -736,6 +736,7 @@
   "quotaResetTz": "Fuso horário da redefinição",
   "quotaResetTzAuto": "Auto",
   "quotaResetTzUtc8": "UTC+8",
+  "quotaResetExactTz": "Hora exata + fuso",
   "paceMarkerTitle": "Marcador de tempo: {pct} deste ciclo já passou",
   "settingsSectionAccounts": "Contas (troca manual local)",
   "accountsExperimentalBadge": "Experimental",

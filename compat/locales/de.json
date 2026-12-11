@@ -736,6 +736,7 @@
   "quotaResetTz": "Zeitzone der Rücksetzzeit",
   "quotaResetTzAuto": "Auto",
   "quotaResetTzUtc8": "UTC+8",
+  "quotaResetExactTz": "Genaue Zeit + Zone",
   "paceMarkerTitle": "Zeitmarke: {pct} dieses Zyklus sind vergangen",
   "settingsSectionAccounts": "Konten (lokaler manueller Wechsel)",
   "accountsExperimentalBadge": "Experimentell",

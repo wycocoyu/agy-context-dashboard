@@ -736,6 +736,7 @@
   "quotaResetTz": "Fuseau horaire de réinitialisation",
   "quotaResetTzAuto": "Auto",
   "quotaResetTzUtc8": "UTC+8",
+  "quotaResetExactTz": "Heure exacte + zone",
   "paceMarkerTitle": "Repère temporel : {pct} de ce cycle est écoulé",
   "settingsSectionAccounts": "Comptes (changement manuel local)",
   "accountsExperimentalBadge": "Expérimental",

@@ -736,6 +736,7 @@
   "quotaResetTz": "Zona horaria del reinicio",
   "quotaResetTzAuto": "Auto",
   "quotaResetTzUtc8": "UTC+8",
+  "quotaResetExactTz": "Hora exacta + zona",
   "paceMarkerTitle": "Marca de tiempo: ha transcurrido {pct} de este ciclo",
   "settingsSectionAccounts": "Cuentas (cambio manual local)",
   "accountsExperimentalBadge": "Experimental",

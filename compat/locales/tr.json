@@ -736,6 +736,7 @@
   "quotaResetTz": "Sıfırlama saat dilimi",
   "quotaResetTzAuto": "Otomatik",
   "quotaResetTzUtc8": "UTC+8",
+  "quotaResetExactTz": "Tam saat + dilim",
   "paceMarkerTitle": "Zaman işareti: bu döngünün {pct} kısmı geçti",
   "settingsSectionAccounts": "Hesaplar (Yerel Manuel Geçiş)",
   "accountsExperimentalBadge": "Deneysel",

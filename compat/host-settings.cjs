@@ -1154,8 +1154,8 @@ module.exports = function createHostSettings({
     return cleaned || 'Gemini';
   }
 
-  function quotaResetModeExact() {
-    try { return win.localStorage?.getItem('ag-pulse-quota-reset-mode') === 'exact'; } catch { return false; }
+  function quotaResetMode() {
+    try { const mode = win.localStorage?.getItem('ag-pulse-quota-reset-mode'); return mode === 'exact' || mode === 'exact-tz' ? mode : 'countdown'; } catch { return 'countdown'; }
   }
 
   function buildQuotaBarRow(label, win) {
@@ -1174,9 +1174,13 @@ module.exports = function createHostSettings({
     row.appendChild(track);
     row.appendChild(el('span', 'hs-acc-qval', pctNum !== null ? t('accountsQuotaRemaining', { pct: `${pctNum}%` }) : '—'));
     let cdText = win?.resetAt && typeof language?.countdown === 'function' ? language.countdown(win.resetAt) : '';
-    if (quotaResetModeExact() && win?.resetAt && typeof language?.resetDate === 'function') {
+    const resetMode = quotaResetMode();
+    if (resetMode !== 'countdown' && win?.resetAt && typeof language?.resetDate === 'function') {
       const end = Date.parse(win.resetAt);
-      if (Number.isFinite(end) && end > Date.now()) cdText = language.resetDate(win.resetAt);
+      if (Number.isFinite(end) && end > Date.now()) {
+        language.setResetTzLabel?.(resetMode === 'exact-tz');
+        cdText = language.resetDate(win.resetAt);
+      }
     }
     row.appendChild(el('span', 'hs-acc-qcd', cdText && cdText !== '—' ? cdText : ''));
     return row;
