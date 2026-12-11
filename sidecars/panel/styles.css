@@ -238,7 +238,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 @container ag-panel (min-width:380px){select[data-quota-family="gemini-argon"]{width:116px}}
 .quota-section[hidden]+.quota-section{border-top:0;margin-top:0;padding-top:0}
 .quota-track{height:4px;border-radius:3px;background:var(--pulse-track);overflow:hidden;margin:5px 0}.quota-track i{display:block;height:100%;width:0;border-radius:3px;background:var(--pulse-quota-accent,var(--pulse-accent))}#context-fill{background:var(--pulse-context-accent,var(--pulse-accent))}
-.card-stage{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0;padding:10px 12px 14px;align-items:start}
+.card-stage{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0;padding:10px 12px 14px;align-items:stretch;align-content:start}
 .card-stage>.detail-card{border:1px solid var(--pulse-separator);border-radius:10px;background:var(--pulse-card);padding:11px 12px 13px;color:var(--pulse-foreground);min-width:0}
 .card-stage>.detail-card[hidden]{display:block!important}
 .card-stage>.detail-card:not([hidden]){border-color:color-mix(in srgb,var(--pulse-accent) 42%,var(--pulse-separator))}
