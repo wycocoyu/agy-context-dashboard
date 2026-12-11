@@ -9227,7 +9227,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
     return `${h?`${h}小时`:''}${m}分${s}秒`;
   }
   function resetDate(value){
-    const date=new Date(value);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat(localeName(),{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'}).format(date):'—';
+    const date=new Date(value);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat(localeName(),{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(date):'—';
   }
   function errorMessage(value){
     if(!value)return '';
