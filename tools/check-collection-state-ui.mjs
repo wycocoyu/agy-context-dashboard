@@ -32,8 +32,10 @@ async function verifyGlyphs(page,strip,density,expected,screenshot=null){
  const geometry=await strip.evaluate(w=>{
   const visible=e=>e.getClientRects().length&&getComputedStyle(e).display!=='none';
   const chips=[...w.shadowRoot.querySelectorAll('.bar .chip')].filter(visible),cache=chips.find(e=>e.dataset.card==='cache');
+  const leftChip=document.querySelector('[data-ag-pulse-quota-left]')?.shadowRoot?.querySelector('[data-card=quota]');
+  const leftVisible=leftChip&&visible(leftChip);
   const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height};};
-  return {chips:chips.length,cache:rect(cache),glyphs:[...cache.querySelectorAll(':scope>svg')].filter(visible).map(e=>({name:e.getAttribute('class')||'cache',...rect(e)})),total:chips.flatMap(e=>[...e.querySelectorAll(':scope>svg,:scope>.context-ring')]).filter(visible).length,stages:w.shadowRoot.querySelectorAll('.density-stage').length};
+  return {chips:chips.length+(leftVisible?1:0),cache:rect(cache),glyphs:[...cache.querySelectorAll(':scope>svg')].filter(visible).map(e=>({name:e.getAttribute('class')||'cache',...rect(e)})),total:chips.flatMap(e=>[...e.querySelectorAll(':scope>svg,:scope>.context-ring')]).filter(visible).length+(leftVisible?[...leftChip.querySelectorAll(':scope>svg')].filter(visible).length:0),stages:w.shadowRoot.querySelectorAll('.density-stage').length};
  });
  assert.equal(geometry.chips,4);
  assert.deepEqual(geometry.glyphs.map(e=>e.name),[expected],`${density}: exactly one cache state glyph must be visible`);
@@ -97,7 +99,7 @@ try{for(const lang of ['en','zh-CN','zh-TW']){
  for(const mode of ['saved','serialized','field','empty','normal','limited']){
   await page.keyboard.press('Escape');await page.selectOption('#scenario',mode);
   await page.waitForFunction(mode=>{const w=document.getElementById('ag-pulse-status-bar'),r=w.shadowRoot;if(['empty','normal'].includes(mode))return !w.dataset.collection&&w.dataset.density==='full'&&!w.dataset.motion;return mode==='saved'?r.getElementById('tps').textContent==='50.0':r.getElementById('tps').textContent==='—';},mode);
-  if(mode==='empty')assert.equal(await strip.locator('.bar .chip:visible').count(),4);
+  if(mode==='empty')assert.equal(await strip.locator('.bar .chip:visible').count(),3);
   await strip.locator('[data-card=cache]').click();
   if(mode==='saved'){assert.match(await notice.locator('.collection-state').textContent(),/Last complete|上次完整/);assert.equal(await strip.locator('#tps').textContent(),'50.0');}
   if(mode==='field'){await page.waitForFunction(()=>document.getElementById('ag-pulse-status-bar').shadowRoot.querySelector('#cache-card .collection-budget-size').textContent.includes('16,385'));assert.doesNotMatch(await notice.locator('.collection-budget-size').textContent(),/MiB/);}
@@ -125,7 +127,7 @@ try{for(const lang of ['en','zh-CN','zh-TW']){
  await page.evaluate(()=>document.querySelector('.composer').style.maxWidth='');await page.selectOption('#scenario','limited');
  await page.waitForFunction(()=>document.getElementById('ag-pulse-status-bar')?.dataset.collection==='limited');
  await page.keyboard.press('Escape');await page.evaluate(()=>document.querySelector('.composer').style.maxWidth='230px');await page.waitForFunction(()=>document.getElementById('ag-pulse-status-bar')?.classList.contains('icons-only'));
- assert.equal(await strip.locator('.bar .collection-warning').isVisible(),true);assert.equal(await strip.locator('.bar .collection-label').isVisible(),false);assert.equal(await strip.locator('.bar .chip:not([hidden])').count(),4);
+ assert.equal(await strip.locator('.bar .collection-warning').isVisible(),true);assert.equal(await strip.locator('.bar .collection-label').isVisible(),false);assert.equal(await strip.locator('.bar .chip:visible').count(),3);
  await strip.locator('[data-card=context]').click();assert.equal(await strip.locator('#context-summary').textContent(),'—');assert.equal(await strip.locator('#five-balance').textContent(),'70.0%');
  await page.keyboard.press('Escape');await page.click('#theme');await page.waitForFunction(()=>document.getElementById('ag-pulse-status-bar')?.getAttribute('data-pulse-theme')==='light');await strip.locator('[data-card=context]').click();assert.equal(await strip.locator('#context-card .collection-notice').isVisible(),true);
 

@@ -291,7 +291,7 @@ try {
   const page=await browser.newPage({viewport:{width:1000,height:900},deviceScaleFactor:2,colorScheme:'light'});
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(url+'/toolbar-preview');
-  const host=page.locator('#ag-pulse-status-bar');const contextChip=host.locator('[data-card=context]');const quotaChip=host.locator('[data-card=quota]');
+  const host=page.locator('#ag-pulse-status-bar');const contextChip=host.locator('[data-card=context]');const quotaChip=page.locator('[data-ag-pulse-quota-left] [data-card=quota]');
   await contextChip.waitFor({state:'visible'});
   await page.addStyleTag({content:'.rounded-composer{position:relative;z-index:1}'});
   // The real composer bubbles widget clicks and focuses the editor. Top-layer

@@ -250,7 +250,7 @@ try {
   assert.equal(await s.locator('#pulse-settings-dialog').isVisible(), false);
 
   // Verify quota ring card does not render a duplicate Settings button when context is visible
-  await s.locator('[data-card=quota]').click();
+  await page.locator('[data-ag-pulse-quota-left] [data-card=quota]').click();
   await s.locator('#quota-card').waitFor({ state: 'visible' });
   assert.equal(await s.locator('#quota-card #quota-settings-toggle').count(), 0);
   assert.equal(await s.locator('#quota-card #pulse-settings-toggle').count(), 0);

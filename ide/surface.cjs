@@ -98,7 +98,7 @@ module.exports = function createIdeSurface({webview=false}={}) {
     const labelWidth=label?Math.max(label.scrollWidth,label.getBoundingClientRect().width):model.scrollWidth;
     const icons=[...model.querySelectorAll('svg')],gap=parseFloat(ms.columnGap)||0;
     const modelWidth=labelWidth+icons.reduce((s,e)=>s+Math.max(14,e.getBoundingClientRect().width),0)+gap*icons.length+(parseFloat(ms.paddingLeft)||0)+(parseFloat(ms.paddingRight)||0);
-    const children=[...branch.children].filter(e=>visible(e)&&e.id!=='ag-pulse-status-bar'&&!e.hasAttribute('data-ag-pulse-bar'));
+    const children=[...branch.children].filter(e=>visible(e)&&e.id!=='ag-pulse-status-bar'&&!e.hasAttribute('data-ag-pulse-bar')&&!e.hasAttribute('data-ag-pulse-quota-left'));
     return Math.ceil(children.reduce((sum,e)=>sum+(e.contains(model)?Math.max(modelWidth,e.getBoundingClientRect().width):e.getBoundingClientRect().width),0)+(parseFloat(style.columnGap)||0)*Math.max(0,children.length-1)+(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0)+2);
   }
   // IDE 2.6 embeds the shared Agent application in its verified Jetski frame.

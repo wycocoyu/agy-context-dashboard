@@ -730,7 +730,9 @@ function compactResetCountdown(resetAt, now) {
 function renderQuotaStrip(now = Date.now() + serverOffset) {
   const tab = $('quota-tab');
   if (!tab) return;
-  const visible = language.quotaWindows(group), isArgon = language.quotaGroupKind(group) === 'gemini-argon';
+  const quotaFamily = language.quotaGroupKind(group) || '';
+  tab.dataset.quotaFamily = quotaFamily;
+  const visible = language.quotaWindows(group), isArgon = quotaFamily === 'gemini-argon';
   const hasFive = visible.includes('5h'), hasWeek = visible.includes('weekly');
   const win5h = hasFive ? group?.windows?.['5h'] : null, winWk = hasWeek ? group?.windows?.['weekly'] : null;
   const rem5h = language.quotaRemaining(win5h), remWk = language.quotaRemaining(winWk);
@@ -2920,7 +2922,10 @@ function render() {
     select.dataset.options = optionsKey;
   }
   select.value = group?.id||'';
-  select.dataset.quotaFamily=language.quotaGroupKind(group)||'';
+  const quotaFamily = language.quotaGroupKind(group) || '';
+  select.dataset.quotaFamily = quotaFamily;
+  const quotaCard = $('quota-card');
+  if (quotaCard) quotaCard.dataset.quotaFamily = quotaFamily;
   select.title = group?groupLabel(group):t('unavailableQuota');
   for (const element of document.querySelectorAll('.group-name')) element.textContent = group ? groupLabel(group) : '—';
   const now = Date.now() + serverOffset;
@@ -2942,14 +2947,16 @@ function render() {
   if (sibWrap) {
     const siblings = group ? groups.filter(g => g.id !== group.id) : groups;
     hidden('panel-quota-siblings', !siblings.length);
-    const sibSig = JSON.stringify(siblings.map(g => [g.id, groupLabel(g), language.quotaWindows(g), language.quotaGroupKind(g) === 'gemini-argon', language.language]));
+    const sibSig = JSON.stringify(siblings.map(g => [g.id, groupLabel(g), language.quotaWindows(g), language.quotaGroupKind(g) || '', language.language]));
     if (sibWrap.dataset.signature !== sibSig) {
       sibWrap.replaceChildren(...siblings.map(g => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'quota-sibling';
         btn.dataset.group = g.id;
-        const wins = language.quotaWindows(g), sibArgon = language.quotaGroupKind(g) === 'gemini-argon';
+        const sibKind = language.quotaGroupKind(g) || '';
+        if (sibKind) btn.dataset.quotaFamily = sibKind;
+        const wins = language.quotaWindows(g), sibArgon = sibKind === 'gemini-argon';
         const lbl = document.createElement('span'); lbl.className = 'sibling-label';
         const dot = document.createElement('i'); dot.className = 'sibling-dot'; dot.setAttribute('aria-hidden', 'true');
         const name = document.createElement('span'); name.className = 'sibling-name'; name.textContent = groupLabel(g);
