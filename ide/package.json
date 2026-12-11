@@ -2,7 +2,7 @@
   "name": "antigrative-dashboard-ide",
   "displayName": "Antigravity Dashboard IDE",
   "publisher": "you-should-know-me",
-  "version": "1.0.30",
+  "version": "1.0.31",
   "description": "Adaptive throughput, cache and context icons with local token usage charts in the Antigravity IDE Agent composer.",
   "license": "MIT",
   "repository": {
