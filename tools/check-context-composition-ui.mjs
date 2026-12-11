@@ -121,7 +121,7 @@ try {
   await page.waitForFunction(() => document.getElementById('ag-pulse-status-bar')?.shadowRoot?.getElementById('context-percent')?.textContent === '23%');
 
   // 1. Plain polls never request contextDetail; quota chip opens #quota-card without contextDetail
-  await page.locator('[data-ag-pulse-quota-left]').locator('[data-card="quota"]').click();
+  await page.locator('#ag-pulse-status-bar').locator('[data-card="quota"]').click();
   await page.locator('#ag-pulse-status-bar').locator('#quota-card').waitFor({ state: 'visible' });
   const quotaOnlyCheck = await page.evaluate(() => {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;

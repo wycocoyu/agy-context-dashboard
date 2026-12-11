@@ -942,5 +942,9 @@
   "updateProgressIncomplete": "Не завершено. Доступна повторная попытка.",
   "usageCoverageSince": "записано запросов: {requests} · с {date}",
   "usagePrevious": "Предыдущий",
-  "usageNext": "Следующий"
+  "usageNext": "Следующий",
+  "quotaMount": "Расположение квоты",
+  "quotaMountBar": "В строке состояния",
+  "quotaMountLeft": "Слева от поля ввода",
+  "quotaMountSaveFailed": "Не удалось сохранить расположение квоты. Попробуйте ещё раз."
 }

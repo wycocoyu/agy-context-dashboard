@@ -942,5 +942,9 @@
   "updateProgressIncomplete": "Opération inachevée. Vous pouvez réessayer.",
   "usageCoverageSince": "{requests} requêtes enregistrées · depuis le {date}",
   "usagePrevious": "Précédent",
-  "usageNext": "Suivant"
+  "usageNext": "Suivant",
+  "quotaMount": "Emplacement du quota",
+  "quotaMountBar": "Dans la barre d’état",
+  "quotaMountLeft": "À gauche du champ de saisie",
+  "quotaMountSaveFailed": "L’emplacement du quota n’a pas pu être enregistré. Réessayez."
 }

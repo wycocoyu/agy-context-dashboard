@@ -942,5 +942,9 @@
   "updateProgressIncomplete": "İşlem tamamlanmadı. Tekrar deneyebilirsiniz.",
   "usageCoverageSince": "{date} tarihinden bu yana {requests} istek kaydedildi",
   "usagePrevious": "Önceki",
-  "usageNext": "Sonraki"
+  "usageNext": "Sonraki",
+  "quotaMount": "Kota konumu",
+  "quotaMountBar": "Durum çubuğunda",
+  "quotaMountLeft": "Giriş kutusunun solunda",
+  "quotaMountSaveFailed": "Kota konumu kaydedilemedi. Tekrar deneyin."
 }

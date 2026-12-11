@@ -98,7 +98,7 @@ const speed = trajectoryMetrics({
   },
 });
 
-let prefs = { language: 'en', languageGuideDismissed: true, revision: 1 };
+let prefs = { language: 'en', languageGuideDismissed: true, quotaMount: 'left', revision: 1 };
 let emptyConversation = false;
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');

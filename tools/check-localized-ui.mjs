@@ -66,7 +66,7 @@ try{
       await strip.locator('[data-card=context]').hover();
       await strip.locator('#context-summary').waitFor({state:'visible'});
       assert.match(await strip.locator('#context-summary').textContent(),/44%/);
-      await page.locator('[data-ag-pulse-quota-left] [data-card=quota]').hover();
+      await strip.locator('[data-card=quota]').hover();
       await strip.locator('#quota-card').waitFor({state:'visible'});
       const expected=key.startsWith('legacy')?'Gemini':'Claude';
       const other=key.startsWith('legacy')?'Claude':'Gemini';

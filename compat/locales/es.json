@@ -942,5 +942,9 @@
   "updateProgressIncomplete": "No se completó. Puedes reintentarlo.",
   "usageCoverageSince": "{requests} solicitudes registradas · desde {date}",
   "usagePrevious": "Anterior",
-  "usageNext": "Siguiente"
+  "usageNext": "Siguiente",
+  "quotaMount": "Ubicación de la cuota",
+  "quotaMountBar": "En la barra de estado",
+  "quotaMountLeft": "A la izquierda del editor",
+  "quotaMountSaveFailed": "No se pudo guardar la ubicación de la cuota. Inténtalo de nuevo."
 }

@@ -942,5 +942,9 @@
   "updateProgressIncomplete": "完了していません。再試行できます。",
   "usageCoverageSince": "{requests} リクエストを記録済み・{date} 以降",
   "usagePrevious": "前へ",
-  "usageNext": "次へ"
+  "usageNext": "次へ",
+  "quotaMount": "クォータの配置",
+  "quotaMountBar": "ステータスバー内",
+  "quotaMountLeft": "入力ボックスの左側",
+  "quotaMountSaveFailed": "クォータの配置を保存できませんでした。再試行してください。"
 }

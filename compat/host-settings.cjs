@@ -18,6 +18,7 @@ module.exports = function createHostSettings({
   hostUiLocalization,
   stripMode,
   barPlacement,
+  quotaMount,
   barVisualStyle,
   barGithub,
   turnFooter,
@@ -444,6 +445,7 @@ module.exports = function createHostSettings({
     if (barPrefs?.error) return t('barSaveFailed');
     if (stripMode?.error) return t('stripModeSaveFailed');
     if (barPlacement?.error) return t('barPlacementSaveFailed');
+    if (quotaMount?.error) return t('quotaMountSaveFailed');
     if (barVisualStyle?.error) return t('barVisualStyleSaveFailed');
     if (barGithub?.error) return t('barGithubSaveFailed');
     if (turnFooter?.error) return t('turnFooterSaveFailed');
@@ -501,6 +503,7 @@ module.exports = function createHostSettings({
     void quotaDisplay?.choose?.('both');
     void speedStyle?.choose?.('minimal');
     void barPlacement?.choose?.('inline');
+    void quotaMount?.choose?.('bar');
     void barVisualStyle?.choose?.('pill');
     void barGithub?.choose?.(true);
     void turnFooter?.choose?.(true);
@@ -1848,6 +1851,7 @@ module.exports = function createHostSettings({
       hostUiLocalization?.enabled,
       stripMode?.mode,
       barPlacement?.placement,
+      quotaMount?.value,
       barVisualStyle?.style,
       barGithub?.enabled,
       turnFooter?.enabled,
@@ -2227,6 +2231,26 @@ module.exports = function createHostSettings({
           active: barPlacement?.placement === 'footer',
           failed: Boolean(barPlacement?.error && barPlacement?.placement === 'footer'),
           onClick: () => void barPlacement?.choose?.('footer'),
+        },
+      ])
+    );
+    addRow(
+      secBar,
+      t('quotaMount'),
+      segGroup(t('quotaMount'), [
+        {
+          label: t('quotaMountBar'),
+          attrs: { 'data-quota-mount-choice': 'bar' },
+          active: (quotaMount?.value || 'bar') === 'bar',
+          failed: Boolean(quotaMount?.error && quotaMount?.value === 'bar'),
+          onClick: () => void quotaMount?.choose?.('bar'),
+        },
+        {
+          label: t('quotaMountLeft'),
+          attrs: { 'data-quota-mount-choice': 'left' },
+          active: quotaMount?.value === 'left',
+          failed: Boolean(quotaMount?.error && quotaMount?.value === 'left'),
+          onClick: () => void quotaMount?.choose?.('left'),
         },
       ])
     );
