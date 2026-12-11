@@ -411,7 +411,14 @@ function showCard(name,animate=false,{preserveScroll=false}={}) {
       }
     }
   }
-  if(changed&&animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)cardMotion=$(`${name}-card`).animate([{opacity:.6,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:160,easing:'cubic-bezier(.23,1,.32,1)'});
+  if(changed&&animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const flashTarget=$(`${name}-card`);
+    cardMotion=flashTarget.animate([{opacity:.6,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:160,easing:'cubic-bezier(.23,1,.32,1)'});
+    flashTarget.classList.remove('card-flash');
+    void flashTarget.offsetWidth;
+    flashTarget.classList.add('card-flash');
+    flashTarget.addEventListener('animationend',()=>flashTarget.classList.remove('card-flash'),{once:true});
+  }
   if(name==='context'&&changed){
     lastContextDetailAt=0;
     void refresh(false);
