@@ -323,15 +323,18 @@ try {
         noNameTrackOverlap: nr.right <= tr.left + 0.5,
         noTrackValOverlap: tr.right <= vr.left + 0.5,
         noNameOverflow: name.scrollWidth <= name.clientWidth + 1,
+        noRowOverflow: row.scrollWidth <= row.clientWidth + 1,
+        quotaColClientW: row.closest('.hs-acc-quota')?.clientWidth || 0,
+        noQuotaColOverflow: row.scrollWidth <= (row.closest('.hs-acc-quota')?.clientWidth || 0) + 1,
         trackLeft: Math.round(tr.left),
       };
     });
   });
   assert.equal(quotaBarGeometry.length, 2);
-  assert.ok(quotaBarGeometry.every(g => /^\d{2}\/\d{2} \d{2}:\d{2}$/.test(g.qcdText)), `exact mode must render reset datetime, got ${JSON.stringify(quotaBarGeometry)}`);
+  assert.ok(quotaBarGeometry.every(g => /^\d{2}\/\d{2} GMT[+-]\d{1,2}(:\d{2})? \d{2}:\d{2}$/.test(g.qcdText)), `exact mode must render reset datetime, got ${JSON.stringify(quotaBarGeometry)}`);
   assert.equal(quotaBarGeometry[0].label, 'Gemini 5 小时');
   assert.equal(quotaBarGeometry[1].label, 'Gemini 每周');
-  assert.ok(quotaBarGeometry.every(g => g.noNameTrackOverlap && g.noTrackValOverlap && g.noNameOverflow), JSON.stringify(quotaBarGeometry));
+  assert.ok(quotaBarGeometry.every(g => g.noNameTrackOverlap && g.noTrackValOverlap && g.noNameOverflow && g.noRowOverflow && g.noQuotaColOverflow), JSON.stringify(quotaBarGeometry));
   assert.ok(Math.abs(quotaBarGeometry[0].trackLeft - quotaBarGeometry[1].trackLeft) <= 1, '5h and weekly progress tracks must align vertically');
   await accountsSec.locator('[data-account-restart-banner="true"]').waitFor({ state: 'visible' });
   await accountsSec.locator('[data-account-remove="aaaaaaaaaaaaaaaa"]').click();

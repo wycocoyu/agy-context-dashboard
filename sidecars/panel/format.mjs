@@ -26,7 +26,7 @@ export function countdown(resetAt, now = Date.now(), compact = false) {
 }
 export function resetDate(value) {
   const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(date) : '—';
+  return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'shortOffset' }).format(date) : '—';
 }
 export function heatmapLevel(value, max) {
   const v = Number(value), m = Number(max);
