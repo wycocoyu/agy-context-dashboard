@@ -942,5 +942,9 @@
   "updateProgressIncomplete": "Nicht abgeschlossen. Erneuter Versuch möglich.",
   "usageCoverageSince": "{requests} Anfragen aufgezeichnet · seit {date}",
   "usagePrevious": "Zurück",
-  "usageNext": "Weiter"
+  "usageNext": "Weiter",
+  "quotaMount": "Position des Kontingents",
+  "quotaMountBar": "In der Statusleiste",
+  "quotaMountLeft": "Links neben dem Eingabefeld",
+  "quotaMountSaveFailed": "Die Position des Kontingents konnte nicht gespeichert werden. Versuche es erneut."
 }

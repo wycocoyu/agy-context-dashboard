@@ -942,5 +942,9 @@
   "updateProgressIncomplete": "Atualização incompleta. Você pode tentar novamente.",
   "usageCoverageSince": "{requests} solicitações registradas · Desde {date}",
   "usagePrevious": "Anterior",
-  "usageNext": "Próximo"
+  "usageNext": "Próximo",
+  "quotaMount": "Posição da cota",
+  "quotaMountBar": "Na barra de status",
+  "quotaMountLeft": "À esquerda do campo de entrada",
+  "quotaMountSaveFailed": "Não foi possível salvar a posição da cota. Tente novamente."
 }

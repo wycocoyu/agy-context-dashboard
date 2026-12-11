@@ -942,5 +942,9 @@
   "updateProgressIncomplete": "Chưa hoàn tất. Bạn có thể thử lại.",
   "usageCoverageSince": "Đã ghi nhận {requests} yêu cầu · Từ {date}",
   "usagePrevious": "Trước",
-  "usageNext": "Tiếp"
+  "usageNext": "Tiếp",
+  "quotaMount": "Vị trí hạn mức",
+  "quotaMountBar": "Trong thanh trạng thái",
+  "quotaMountLeft": "Bên trái hộp nhập",
+  "quotaMountSaveFailed": "Không thể lưu vị trí hạn mức. Hãy thử lại."
 }

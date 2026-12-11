@@ -87,9 +87,16 @@ try {
 
   const chipOrder = () => s.locator('.bar > [data-card]').evaluateAll(els => els.map(e => e.dataset.card));
   const visibleChips = () => s.locator('.bar > [data-card]').evaluateAll(els => els.filter(e => !e.hidden).map(e => e.dataset.card));
+  const waitForPref = async (key, value) => {
+    for (let i = 0; i < 80 && prefs[key] !== value; i++) await page.waitForTimeout(25);
+    assert.equal(prefs[key], value, `preference ${key} should become ${JSON.stringify(value)}`);
+  };
 
   assert.deepEqual(await chipOrder(), ['speed', 'cache', 'quota', 'context']);
   assert.deepEqual(await visibleChips(), ['speed', 'cache', 'quota', 'context']);
+  assert.equal(await s.getAttribute('data-quota-left'), null, 'quota ring stays in the right-side bar by default');
+  assert.equal(await page.locator('[data-ag-pulse-quota-left]').count(), 0, 'default mount does not create the left quota host');
+  assert.equal(await s.locator('.bar > [data-card=quota]').isVisible(), true, 'default quota chip remains visible in the bar');
   assert.equal(await s.locator('#context-rounds').isVisible(), true);
   assert.equal(await s.locator('[data-card=context] .context-label').isVisible(), false);
 
@@ -236,12 +243,37 @@ try {
 
   // Test Back button returns directly from Settings to Context card, and click outside closes Settings
   await s.locator('#speed-card #pulse-settings-toggle').click();
+  assert.equal(await s.locator('[data-setting-key="quotaMount"]').isVisible(), true, 'Settings expose the quota mount choice');
+  await s.locator('[data-bar-row=quota] .bar-switch').click();
+  assert.deepEqual(await visibleChips(), ['speed', 'quota']);
+  await s.locator('[data-quota-mount-choice=left]').click();
+  await page.waitForFunction(() => {
+    const bar = document.getElementById('ag-pulse-status-bar');
+    const left = document.querySelector('[data-ag-pulse-quota-left]');
+    const quota = bar?.shadowRoot?.querySelector('.bar > [data-card="quota"]');
+    return bar?.dataset.quotaLeft === 'true' && left && !left.hidden && quota && getComputedStyle(quota).display === 'none';
+  });
+  await waitForPref('quotaMount', 'left');
+
   await s.locator('#bar-customize-reset').click();
+  await page.waitForFunction(() => {
+    const bar = document.getElementById('ag-pulse-status-bar');
+    const quota = bar?.shadowRoot?.querySelector('.bar > [data-card="quota"]');
+    return bar?.dataset.quotaLeft !== 'true' && !document.querySelector('[data-ag-pulse-quota-left]') && quota && getComputedStyle(quota).display !== 'none';
+  });
   assert.deepEqual(await chipOrder(), ['speed', 'cache', 'quota', 'context']);
   assert.deepEqual(await visibleChips(), ['speed', 'cache', 'quota', 'context']);
   assert.deepEqual(prefs.barColors, {});
   assert.equal(prefs.themeMode, 'auto');
   assert.equal(prefs.cacheHitTone, 'accent');
+  await waitForPref('quotaMount', 'bar');
+
+  await s.locator('[data-quota-mount-choice=left]').click();
+  await page.waitForFunction(() => {
+    const bar = document.getElementById('ag-pulse-status-bar');
+    const left = document.querySelector('[data-ag-pulse-quota-left]');
+    return bar?.dataset.quotaLeft === 'true' && left && !left.hidden;
+  });
   assert.match(await s.locator('#context-ring').evaluate(el => getComputedStyle(el).backgroundImage), /^conic-gradient\(/);
   await page.waitForTimeout(280);
   await s.locator('#pulse-settings-back').click();
@@ -310,7 +342,7 @@ try {
   assert.equal(await page.evaluate(() => document.getElementById('ag-pulse-status-bar')?.parentElement?.className), 'actions');
 
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ barCustomizeUi: true, reorder: true, labelModes: true, keepOneGuard: true, footerMigration: true, reset: true, cacheHitQuickSync: true, nativeTopbarMount: true, pageErrors: [] }));
+  console.log(JSON.stringify({ barCustomizeUi: true, reorder: true, labelModes: true, keepOneGuard: true, footerMigration: true, reset: true, quotaMountToggle: true, cacheHitQuickSync: true, nativeTopbarMount: true, pageErrors: [] }));
 } finally {
   await browser.close();
   server.closeAllConnections?.();

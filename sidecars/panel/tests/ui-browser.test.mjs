@@ -103,7 +103,7 @@ test('font sync, scope switching and quota window reference render end-to-end in
   ]);
   const themeLib = require('../../../compat/theme.cjs')();
   const id = '11111111-1111-1111-1111-111111111111';
-  let prefs = { language: 'zh-CN', languageGuideDismissed: true, usageGuideDismissed: true, usageScope: 'local', revision: 1 };
+  let prefs = { language: 'zh-CN', languageGuideDismissed: true, usageGuideDismissed: true, usageScope: 'local', quotaMount: 'left', revision: 1 };
   let panelTheme = { fontFamily: "'Fira Code'", mode: 'dark', dark: { background: '#1e1e1e' } };
   let signedIn = true, slowFullPoll = false, stressModels = false, billionSpeed = false, usageOnlyCalls = 0, integrationState = null;
   const reset5h = new Date(Date.now() + 3 * 3600000).toISOString();
