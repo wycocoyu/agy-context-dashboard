@@ -23,6 +23,7 @@ module.exports = function createHostSettings({
   barGithub,
   turnFooter,
   sidebarDashboard,
+  accountsTab,
   quotaFetch,
   liveSessions,
   accountSwitcher = null,
@@ -339,6 +340,7 @@ module.exports = function createHostSettings({
       '.hs-seg-btn:hover{color:var(--pulse-foreground,#e1e3e7);}',
       '.hs-seg-btn[aria-pressed="true"]{background:var(--pulse-selected,#444950);color:var(--pulse-foreground,#e1e3e7);font-weight:600;}',
       '.hs-seg-btn[data-save-failed="true"]{outline:1px solid var(--pulse-danger,#e99b9b);}',
+      '.hs-seg-btn[data-account-switcher-choice][aria-pressed="true"]{background:var(--pulse-accent,#315fc4);color:#fff;font-weight:600;}',
       '[data-language-picker][data-save-failed="true"]{color:var(--pulse-warning)!important;text-decoration:underline dotted;}',
       '.hs-colors{display:flex;flex-direction:column;gap:8px;padding-top:4px;}',
       '.hs-color-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}',
@@ -450,6 +452,7 @@ module.exports = function createHostSettings({
     if (barGithub?.error) return t('barGithubSaveFailed');
     if (turnFooter?.error) return t('turnFooterSaveFailed');
     if (sidebarDashboard?.error) return t('sidebarDashboardSaveFailed');
+    if (accountsTab?.error) return t('accountsTabSaveFailed');
     if (quotaFetch?.error) return t('quotaFetchSaveFailed');
     if (liveSessions?.error) return t('liveSessionsSaveFailed');
     if (accountSwitcher?.error) return t('accountSwitcherSaveFailed');
@@ -857,7 +860,8 @@ module.exports = function createHostSettings({
     parent.appendChild(row);
   }
 
-  function renderWorkspaceShell(effectiveTab, showTabs) {
+  function renderWorkspaceShell(effectiveTab, visibleTabs) {
+    const showTabs = visibleTabs.length > 1;
     if (workspaceBarEl) {
       workspaceBarEl.hidden = !showTabs;
       if (showTabs) {
@@ -876,8 +880,8 @@ module.exports = function createHostSettings({
           });
           return btn;
         };
-        tabs.appendChild(makeTab('dashboard', t('workspaceTabDashboard')));
-        tabs.appendChild(makeTab('settings', t('workspaceTabSettings')));
+        const tabLabels = { dashboard: t('workspaceTabDashboard'), settings: t('workspaceTabSettings'), accounts: t('workspaceTabAccounts') };
+        for (const id of visibleTabs) tabs.appendChild(makeTab(id, tabLabels[id] || id));
         const nodes = [tabs];
         if (version) nodes.push(el('span', 'hs-ver', `v${version}`));
         if (typeof workspaceBarEl.replaceChildren === 'function') {
@@ -889,7 +893,7 @@ module.exports = function createHostSettings({
       }
     }
     if (dashWrapEl) {
-      const showDash = showTabs && effectiveTab === 'dashboard';
+      const showDash = effectiveTab === 'dashboard';
       dashWrapEl.hidden = !showDash;
       if (showDash && dashFrameEl) {
         const nextSrc = resolvePanelIframeUrl();
@@ -1809,9 +1813,18 @@ module.exports = function createHostSettings({
     if (disposed || !panelRootEl) return;
     const panelBaseUrl = resolvePanelBaseUrl();
     const currentPanelBaseKey = panelBaseKey(panelBaseUrl);
-    const showTabs = sidebarDashboard?.enabled !== false && Boolean(panelBaseUrl);
-    const effectiveTab = showTabs ? (activeTab === 'settings' ? 'settings' : 'dashboard') : 'settings';
-    if (effectiveTab === 'settings' && isAccountSwitcherEnabled() && typeof accounts === 'function' && !accountState.loaded && !accountState.loading) {
+    const dashTabVisible = sidebarDashboard?.enabled !== false && Boolean(panelBaseUrl);
+    const accountsTabVisible = accountsTab?.enabled !== false && typeof accounts === 'function';
+    const visibleTabs = [...(dashTabVisible ? ['dashboard'] : []), 'settings', ...(accountsTabVisible ? ['accounts'] : [])];
+    const showTabs = visibleTabs.length > 1;
+    const effectiveTab = !showTabs ? 'settings'
+      : activeTab === 'settings' ? 'settings'
+      : activeTab === 'accounts' && accountsTabVisible ? 'accounts'
+      : activeTab === 'dashboard' && dashTabVisible ? 'dashboard'
+      : visibleTabs[0];
+    const accountsInline = typeof accounts === 'function' && !accountsTabVisible;
+    const accountsVisibleHere = effectiveTab === 'accounts' || (effectiveTab === 'settings' && accountsInline);
+    if (accountsVisibleHere && isAccountSwitcherEnabled() && typeof accounts === 'function' && !accountState.loaded && !accountState.loading) {
       void loadAccounts({ skipInitialRender: true });
     }
     const order = barPrefs?.order || ['speed', 'cache', 'quota', 'context'];
@@ -1868,6 +1881,7 @@ module.exports = function createHostSettings({
       barGithub?.enabled,
       turnFooter?.enabled,
       sidebarDashboard?.enabled,
+      accountsTab?.enabled,
       quotaFetch?.enabled,
       liveSessions?.enabled,
       accountSwitcher?.enabled,
@@ -1883,7 +1897,7 @@ module.exports = function createHostSettings({
     const prevScrollTop = preserveScroll ? Number(settingsScrollEl.scrollTop) || 0 : 0;
     const prevPaneScrollTop = preserveScroll && mountedContentPane ? Number(mountedContentPane.scrollTop) || 0 : 0;
     panelHost?.setAttribute?.('lang', language?.language || 'en');
-    renderWorkspaceShell(effectiveTab, showTabs);
+    renderWorkspaceShell(effectiveTab, visibleTabs);
 
     // Header
     const head = el('header', 'hs-head');
@@ -1979,6 +1993,29 @@ module.exports = function createHostSettings({
           },
         ]),
         t('sidebarDashboardHint')
+      );
+    }
+    if (typeof accounts === 'function') {
+      addRow(
+        secCore,
+        t('accountsTab'),
+        segGroup(t('accountsTab'), [
+          {
+            label: t('accountsTabOn'),
+            attrs: { 'data-accounts-tab-choice': 'true' },
+            active: accountsTab?.enabled !== false,
+            failed: Boolean(accountsTab?.error && accountsTab?.enabled !== false),
+            onClick: () => void accountsTab?.choose?.(true),
+          },
+          {
+            label: t('accountsTabOff'),
+            attrs: { 'data-accounts-tab-choice': 'false' },
+            active: accountsTab?.enabled === false,
+            failed: Boolean(accountsTab?.error && accountsTab?.enabled === false),
+            onClick: () => void accountsTab?.choose?.(false),
+          },
+        ]),
+        t('accountsTabHint')
       );
     }
 
@@ -2518,14 +2555,16 @@ module.exports = function createHostSettings({
 
     const footnote = el('p', 'hs-footnote', err);
     footnote.id = 'host-settings-save-note';
-    const sections = [
-      head,
-      ...(typeof accounts === 'function' ? [buildAccountsSection()] : []),
-      secCore,
-      secTheme,
-      secBar,
-      footnote,
-    ];
+    const sections = effectiveTab === 'accounts'
+      ? [head, buildAccountsSection(), footnote]
+      : [
+        head,
+        ...(accountsInline ? [buildAccountsSection()] : []),
+        secCore,
+        secTheme,
+        secBar,
+        footnote,
+      ];
     const activeInputEl = panelShadow?.activeElement || doc?.activeElement || null;
     const focusedAccountInputAttr = activeInputEl?.getAttribute?.('data-account-login-input') === 'true'
       ? 'data-account-login-input'

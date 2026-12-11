@@ -761,6 +761,7 @@ test('host-settings Accounts UI renders collect/switch/remove/login flows cleanl
     barVisualStyle: language.connectBarVisualStyle({ write }),
     turnFooter: language.connectTurnFooter({ write }),
     sidebarDashboard: language.connectSidebarDashboard({ write }),
+    accountsTab: language.connectAccountsTab({ write, initial: false }),
     quotaFetch: language.connectQuotaFetch({ write }),
     accountSwitcher,
     accounts: accountsBridge,
