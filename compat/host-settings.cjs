@@ -1154,6 +1154,10 @@ module.exports = function createHostSettings({
     return cleaned || 'Gemini';
   }
 
+  function quotaResetModeExact() {
+    try { return win.localStorage?.getItem('ag-pulse-quota-reset-mode') === 'exact'; } catch { return false; }
+  }
+
   function buildQuotaBarRow(label, win) {
     const row = el('div', 'hs-acc-qrow');
     const nameEl = el('span', 'hs-acc-qname', label);
@@ -1169,7 +1173,11 @@ module.exports = function createHostSettings({
     track.appendChild(fill);
     row.appendChild(track);
     row.appendChild(el('span', 'hs-acc-qval', pctNum !== null ? t('accountsQuotaRemaining', { pct: `${pctNum}%` }) : '—'));
-    const cdText = win?.resetAt && typeof language?.countdown === 'function' ? language.countdown(win.resetAt) : '';
+    let cdText = win?.resetAt && typeof language?.countdown === 'function' ? language.countdown(win.resetAt) : '';
+    if (quotaResetModeExact() && win?.resetAt && typeof language?.resetDate === 'function') {
+      const end = Date.parse(win.resetAt);
+      if (Number.isFinite(end) && end > Date.now()) cdText = language.resetDate(win.resetAt);
+    }
     row.appendChild(el('span', 'hs-acc-qcd', cdText && cdText !== '—' ? cdText : ''));
     return row;
   }

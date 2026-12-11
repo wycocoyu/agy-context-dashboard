@@ -23,7 +23,7 @@ test('Traditional locale has safe error fallback, valid remembered toggle and UT
   const language=create('zh-TW');
   assert.equal(language.errorMessage('未知错误'),language.t('panelUnavailable'));
   assert.equal(language.t('not-a-translation-key'),'not-a-translation-key');
-  assert.equal(language.resetDate('2026-10-06T17:15:00Z'),new Intl.DateTimeFormat('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'}).format(new Date('2026-10-06T17:15:00Z')));
+  assert.equal(language.resetDate('2026-10-06T17:15:00Z'),new Intl.DateTimeFormat('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date('2026-10-06T17:15:00Z')));
   language.setLanguage('invalid');assert.equal(language.language,'en');assert.equal(language.toggle(),'zh-TW');
 });
 

@@ -44,7 +44,7 @@ let mockAccounts = {
       planTag: 'Ultra',
       quotaLive: false,
       quotaUpdatedAt: '2026-12-07T10:00:00Z',
-      groups: [{ id: 'gemini', name: 'Gemini Models', windows: { '5h': { available: true, remaining: 0.92, resetAt: '2026-12-08T04:00:00Z' }, weekly: { available: true, remaining: 0.96, resetAt: '2026-12-13T00:00:00Z' } } }],
+      groups: [{ id: 'gemini', name: 'Gemini Models', windows: { '5h': { available: true, remaining: 0.92, resetAt: new Date(Date.now() + 4 * 3600e3 + 45 * 60e3).toISOString() }, weekly: { available: true, remaining: 0.96, resetAt: new Date(Date.now() + 2 * 86400e3).toISOString() } } }],
     },
   ],
   uncollectedLogin: { id: 'aaaaaaaaaaaaaaaa', maskedLabel: 'a***@gmail.com', planTag: 'Pro' },
@@ -303,6 +303,7 @@ try {
   assert.ok(accountApiCalls >= 1);
   await accountsSec.locator('[data-account-action="collect-banner"]').click();
   await accountsSec.locator('[data-account-row="aaaaaaaaaaaaaaaa"][data-account-active="true"]').waitFor({ state: 'visible' });
+  await page.evaluate(() => { try { localStorage.setItem('ag-pulse-quota-reset-mode', 'exact'); } catch {} });
   await accountsSec.locator('[data-account-switch="bbbbbbbbbbbbbbbb"]').click();
   await accountsSec.locator('[data-account-row="bbbbbbbbbbbbbbbb"][data-account-active="true"]').waitFor({ state: 'visible' });
   const quotaBarGeometry = await page.evaluate(() => {
@@ -312,11 +313,13 @@ try {
       const name = row.querySelector('.hs-acc-qname');
       const track = row.querySelector('.hs-acc-track');
       const val = row.querySelector('.hs-acc-qval');
+      const qcd = row.querySelector('.hs-acc-qcd');
       const nr = name.getBoundingClientRect();
       const tr = track.getBoundingClientRect();
       const vr = val.getBoundingClientRect();
       return {
         label: name.textContent,
+        qcdText: qcd?.textContent || '',
         noNameTrackOverlap: nr.right <= tr.left + 0.5,
         noTrackValOverlap: tr.right <= vr.left + 0.5,
         noNameOverflow: name.scrollWidth <= name.clientWidth + 1,
@@ -325,6 +328,7 @@ try {
     });
   });
   assert.equal(quotaBarGeometry.length, 2);
+  assert.ok(quotaBarGeometry.every(g => /^\d{2}\/\d{2} \d{2}:\d{2}$/.test(g.qcdText)), `exact mode must render reset datetime, got ${JSON.stringify(quotaBarGeometry)}`);
   assert.equal(quotaBarGeometry[0].label, 'Gemini 5 小时');
   assert.equal(quotaBarGeometry[1].label, 'Gemini 每周');
   assert.ok(quotaBarGeometry.every(g => g.noNameTrackOverlap && g.noTrackValOverlap && g.noNameOverflow), JSON.stringify(quotaBarGeometry));
