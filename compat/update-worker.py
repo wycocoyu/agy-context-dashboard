@@ -122,6 +122,10 @@ REQUIRED = ('plugin.json', 'compat/inline-widget.cjs', 'compat/runtime-ui.mjs',
             'compat/i18n.cjs', 'compat/theme.cjs', 'compat/launch-config.mjs',
             'compat/launch_config.py', 'sidecars/panel/main.mjs',
             'sidecars/panel/metrics.mjs', 'sidecars/panel/history.mjs', 'assets/logo.svg')
+# Packaged solely so frozen v1.0.20-v1.0.28 validators still accept desktop
+# release archives. Current updaters never materialize these entries on disk:
+# the empty placeholder is not valid skill content and the host rejects it.
+LEGACY_BRIDGE_ENTRIES = frozenset({'skills/agy-handoff/SKILL.md'})
 MAX_ZIP = 64 * 1024 * 1024
 MAX_EXPANDED = 256 * 1024 * 1024
 CHECK_BUDGET = 60
@@ -435,6 +439,8 @@ def stage_archive(archive, stage, expected_version):
                 raise ValueError('Unexpected archive root')
             relative = parts[1:]
             if not relative or relative[0] not in RUNTIME or entry.is_dir():
+                continue
+            if PurePosixPath(*relative).as_posix() in LEGACY_BRIDGE_ENTRIES:
                 continue
             if any(part in PRIVATE for part in relative):
                 raise ValueError('Package must not contain private runtime data')
