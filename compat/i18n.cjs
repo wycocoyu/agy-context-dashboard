@@ -76,7 +76,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       pulseSettings:'Settings',pulseSettingsTitle:'Antigravity Dashboard Settings',pulseSettingsSubtitle:'Bar colors · Appearance · Status bar modules',settingsSectionTheme:'Bar Colors & Appearance',settingsSectionBar:'Status Bar Modules',settingsSectionGeneral:'Display & Language',settingsMode:'Appearance',modeAuto:'Auto',modeLight:'Light',modeDark:'Dark',themeModeSaveFailed:'Appearance mode could not be saved. Try again.',panelAppearance:'Panel theme & wallpaper',panelThemeButton:'Theme',panelThemeLabel:'Panel palette',panelThemeHost:'Follow host',panelThemeTokyoNight:'Tokyo Night',panelThemeCatppuccin:'Catppuccin',panelThemeNord:'Nord Frost',panelThemeWarmPaper:'Warm Paper',panelThemeMatcha:'Matcha Mist',panelThemeSaveFailed:'Panel palette could not be saved. Try again.',panelWallpaperLabel:'Panel wallpaper',panelWallpaperHint:'Panel-only background · composer bar stays clean',wallpaperNone:'None',wallpaperAurora:'Aurora',wallpaperDawn:'Dawn',wallpaperNebula:'Nebula',wallpaperPaperGrain:'Paper grain',wallpaperCustom:'Custom image',wallpaperUpload:'Upload image…',wallpaperUploadInPanel:'Choose image in panel…',wallpaperRemove:'Remove',wallpaperMoodLabel:'Readability preset',wallpaperMoodVivid:'Vivid',wallpaperMoodBalanced:'Balanced',wallpaperMoodReadable:'High contrast',wallpaperScrim:'Backdrop veil',wallpaperBlur:'Blur',wallpaperCardOpacity:'Card opacity',wallpaperReset:'Reset defaults',wallpaperUploadFailed:'Wallpaper upload failed (PNG / JPEG / WebP / GIF ≤ 4 MB).',panelWallpaperSaveFailed:'Wallpaper setting could not be saved. Try again.',barColorSpeed:'Speed (tok/s)',barColorToken:'Tokens',barColorQuota:'Quota ring',barColorContext:'Context ring',barColorCacheHit:'Hit rate',barColorCacheHitHigh:'Hit ≥90%',barColorCacheHitMid:'Hit 80–89%',barColorCacheHitLow:'Hit 70–79%',barColorCacheHitCold:'Hit <70%',barColorDefault:'Default',barColorPick:'Custom color',barColorsSaveFailed:'Bar color could not be saved. Try again.',cacheHitToneLabel:'High hit-rate color (≥70%)',cacheHitToneAccent:'Accent (Blue)',cacheHitToneSemantic:'Green (≥70%)',cacheHitToneSaveFailed:'Color setting could not be saved. Try again.',cacheHitTiersLabel:'Hit-rate color mode',cacheHitTiersFixed:'Fixed',cacheHitTiersAuto:'Auto tiers',cacheHitTiersHint:'Auto tiers: ≥90% High · 80–89% Mid · 70–79% Low · <70% Cold (Muted)',cacheHitTiersSaveFailed:'Hit-rate mode could not be saved. Try again.',settingsBack:'Back',settingsClose:'Close',
       remoteFallbackUnconfigured:'Remote SSH ({host}): inline bar shows shared quota only. Open Antigravity Dashboard in the right sidebar for remote session stats, or configure SSH port forwarding in settings.json.',remoteFallbackUnreachable:'Remote SSH ({host}): remote bridge unreachable — showing shared quota only. Check SSH port forwarding or use the right sidebar.',remoteConnectedBadge:'SSH · {host}',remoteQuotaTitle:'Remote SSH ({host}) · Shared quota',
       stripMode:'Inline bar display',stripFull:'Full bar',stripMinimal:'Minimal bar',stripCollapse:'Collapse to minimal bar',stripExpand:'Expand full bar',stripModeSaveFailed:'Display mode could not be saved. Try again.',
-      barPlacement:'Bar placement',barPlacementInline:'Inline',barPlacementFooter:'Bottom row',barPlacementTopbar:'Top bar',barPlacementSaveFailed:'Bar placement could not be saved. Try again.',
+      barPlacement:'Bar placement',barPlacementInline:'Inline',barPlacementFooter:'Bottom row',barPlacementTopbar:'Top bar',barPlacementSaveFailed:'Bar placement could not be saved. Try again.',quotaMount:'Quota position',quotaMountBar:'In status bar',quotaMountLeft:'Composer left',quotaMountSaveFailed:'Quota position could not be saved. Try again.',
       barVisualStyle:'Bar style',barVisualStylePill:'Rounded pill',barVisualStyleClassic:'Classic',barVisualStyleSaveFailed:'Bar style could not be saved. Try again.',barStyleTip:'New default: Rounded pill · Switch to Classic',barStyleTipDismiss:'Dismiss style tip',
       barGithub:'Show GitHub icon on cards',barGithubOn:'On',barGithubOff:'Off',barGithubSaveFailed:'GitHub icon setting could not be saved. Try again.',barGithubTitle:'GitHub · wycocoyu/agy-context-dashboard (can be hidden in Settings)',barGithubHideInSettings:'Hide in Settings',settingsGithubTitle:'GitHub · wycocoyu/agy-context-dashboard',
       turnFooter:'Per-turn reply footer',turnFooterOn:'On',turnFooterOff:'Off',turnFooterSaveFailed:'Reply footer setting could not be saved. Try again.',turnFooterIn:'In',turnFooterOut:'Out',turnFooterCache:'Cache',turnFooterSpeed:'Avg',turnFooterDuration:'Took',turnPopTitle:'Turn {n}',turnPopDuration:'Duration',turnPopModel:'Model',turnPopTool:'Tools',turnPopOther:'Other',turnPopModelCallsLabel:'Model calls',turnPopToolCallsLabel:'Tool calls',turnPopCountUnit:'{n}',turnPopInput:'Input',turnPopNewLabel:'New',turnPopCacheWriteLabel:'Cache write',turnPopCacheHitLabel:'Cached',turnPopOutput:'Output',turnPopReplyLabel:'Reply',turnPopThinkingLabel:'Thinking',turnPopStatusError:'Error',turnPopStatusCancelled:'Interrupted',
@@ -157,7 +157,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       pulseSettings:'设置',pulseSettingsTitle:'Antigravity Dashboard 设置',pulseSettingsSubtitle:'底栏自由换色 · 明暗 · 模块开关',settingsSectionTheme:'底栏配色与明暗',settingsSectionBar:'底栏模块与顺序',settingsSectionGeneral:'显示项与语言',settingsMode:'明暗',modeAuto:'跟随',modeLight:'浅色',modeDark:'深色',themeModeSaveFailed:'明暗设置暂时无法保存，请重试。',panelAppearance:'面板配色与壁纸',panelThemeButton:'主题',panelThemeLabel:'面板配色预设',panelThemeHost:'跟随宿主',panelThemeTokyoNight:'Tokyo Night',panelThemeCatppuccin:'Catppuccin',panelThemeNord:'Nord Frost',panelThemeWarmPaper:'Warm Paper',panelThemeMatcha:'Matcha Mist',panelThemeSaveFailed:'面板配色暂时无法保存，请重试。',panelWallpaperLabel:'面板背景壁纸',panelWallpaperHint:'仅作用于侧边面板，不影响输入框底栏',wallpaperNone:'无壁纸',wallpaperAurora:'极光柔雾',wallpaperDawn:'晨曦微光',wallpaperNebula:'星夜流云',wallpaperPaperGrain:'细腻纸纹',wallpaperCustom:'自定义图',wallpaperUpload:'上传本地图片…',wallpaperUploadInPanel:'去看板选本地图片…',wallpaperRemove:'移除',wallpaperMoodLabel:'蒙版与毛玻璃',wallpaperMoodVivid:'通透壁纸',wallpaperMoodBalanced:'均衡推荐',wallpaperMoodReadable:'高可读',wallpaperScrim:'背景蒙版',wallpaperBlur:'背景模糊',wallpaperCardOpacity:'卡片不透明度',wallpaperReset:'恢复默认',wallpaperUploadFailed:'壁纸上传失败（仅支持 ≤4 MB 的 PNG / JPEG / WebP / GIF）。',panelWallpaperSaveFailed:'壁纸设置暂时无法保存，请重试。',barColorSpeed:'速度 (tok/s)',barColorToken:'Token 用量',barColorQuota:'额度圆环',barColorContext:'上下文圆环',barColorCacheHit:'命中率',barColorCacheHitHigh:'命中 ≥90%',barColorCacheHitMid:'命中 80–89%',barColorCacheHitLow:'命中 70–79%',barColorCacheHitCold:'命中 <70%',barColorDefault:'默认',barColorPick:'自定义颜色',barColorsSaveFailed:'底栏配色暂时无法保存，请重试。',cacheHitToneLabel:'高命中染色 (≥70%)',cacheHitToneAccent:'默认主色',cacheHitToneSemantic:'语义绿',cacheHitToneSaveFailed:'配色设置暂时无法保存，请重试。',cacheHitTiersLabel:'命中率配色模式',cacheHitTiersFixed:'固定色',cacheHitTiersAuto:'自动分档',cacheHitTiersHint:'自动分档：≥90% 高 · 80–89% 中 · 70–79% 低 · <70% 冷（灰）',cacheHitTiersSaveFailed:'命中率模式暂时无法保存，请重试。',settingsBack:'返回',settingsClose:'关闭',
       remoteFallbackUnconfigured:'远程 SSH（{host}）：底栏仅显示共享额度；请在右侧辅助栏打开 Antigravity Dashboard 查看远程会话统计，或配置 SSH 端口转发以同步完整底栏。',remoteFallbackUnreachable:'远程 SSH（{host}）：未连上远程转发端点，底栏暂仅显示共享额度；请确认 SSH 端口转发已开启，或使用右侧辅助栏查看。',remoteConnectedBadge:'SSH · {host}',remoteQuotaTitle:'远程 SSH（{host}）· 共享额度',
       stripMode:'状态条显示模式',stripFull:'完整状态条',stripMinimal:'极简状态条',stripCollapse:'收起为极简状态条',stripExpand:'展开完整状态条',stripModeSaveFailed:'显示模式暂时无法保存，请重试。',
-      barPlacement:'挂载位置',barPlacementInline:'输入框内嵌',barPlacementFooter:'底部独立一行',barPlacementTopbar:'顶部栏',barPlacementSaveFailed:'挂载位置暂时无法保存，请重试。',
+      barPlacement:'挂载位置',barPlacementInline:'输入框内嵌',barPlacementFooter:'底部独立一行',barPlacementTopbar:'顶部栏',barPlacementSaveFailed:'挂载位置暂时无法保存，请重试。',quotaMount:'额度挂载位置',quotaMountBar:'状态条内',quotaMountLeft:'输入框左侧',quotaMountSaveFailed:'额度挂载位置暂时无法保存，请重试。',
       barVisualStyle:'胶囊样式',barVisualStylePill:'圆角药丸',barVisualStyleClassic:'经典平铺',barVisualStyleSaveFailed:'胶囊样式暂时无法保存，请重试。',barStyleTip:'新默认圆角药丸 · 点此切换经典样式',barStyleTipDismiss:'关闭样式提示',
       barGithub:'卡片显示 GitHub 图标',barGithubOn:'开启',barGithubOff:'关闭',barGithubSaveFailed:'GitHub 图标设置暂时无法保存，请重试。',barGithubTitle:'GitHub · wycocoyu/agy-context-dashboard（可在设置中关闭）',barGithubHideInSettings:'前往设置关闭',settingsGithubTitle:'GitHub · wycocoyu/agy-context-dashboard',
       turnFooter:'回复末尾统计条',turnFooterOn:'开启',turnFooterOff:'关闭',turnFooterSaveFailed:'统计条设置暂时无法保存，请重试。',turnFooterIn:'输入',turnFooterOut:'输出',turnFooterCache:'缓存',turnFooterSpeed:'均速',turnFooterDuration:'耗时',turnPopTitle:'第 {n} 轮',turnPopDuration:'总耗时',turnPopModel:'模型',turnPopTool:'工具',turnPopOther:'其他',turnPopModelCallsLabel:'模型调用',turnPopToolCallsLabel:'工具调用',turnPopCountUnit:'{n} 次',turnPopInput:'输入',turnPopNewLabel:'新输入',turnPopCacheWriteLabel:'写缓存',turnPopCacheHitLabel:'缓存命中',turnPopOutput:'输出',turnPopReplyLabel:'正文',turnPopThinkingLabel:'思考',turnPopStatusError:'异常',turnPopStatusCancelled:'已中断',
@@ -238,7 +238,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       pulseSettings:'設定',pulseSettingsTitle:'Antigravity Dashboard 設定',pulseSettingsSubtitle:'底欄自由換色 · 明暗 · 模組開關',settingsSectionTheme:'底欄配色與明暗',settingsSectionBar:'底欄模組與順序',settingsSectionGeneral:'顯示項與語言',settingsMode:'明暗',modeAuto:'跟隨',modeLight:'淺色',modeDark:'深色',themeModeSaveFailed:'明暗設定暫時無法儲存，請重試。',panelAppearance:'面板配色與桌布',panelThemeButton:'主題',panelThemeLabel:'面板配色預設',panelThemeHost:'跟隨宿主',panelThemeTokyoNight:'Tokyo Night',panelThemeCatppuccin:'Catppuccin',panelThemeNord:'Nord Frost',panelThemeWarmPaper:'Warm Paper',panelThemeMatcha:'Matcha Mist',panelThemeSaveFailed:'面板配色暫時無法儲存，請重試。',panelWallpaperLabel:'面板背景桌布',panelWallpaperHint:'僅作用於側邊面板，不影響輸入框底欄',wallpaperNone:'無桌布',wallpaperAurora:'極光柔霧',wallpaperDawn:'晨曦微光',wallpaperNebula:'星夜流雲',wallpaperPaperGrain:'細膩紙紋',wallpaperCustom:'自訂圖',wallpaperUpload:'上傳本機圖片…',wallpaperUploadInPanel:'去看板選本機圖片…',wallpaperRemove:'移除',wallpaperMoodLabel:'遮罩與毛玻璃',wallpaperMoodVivid:'通透桌布',wallpaperMoodBalanced:'均衡推薦',wallpaperMoodReadable:'高可讀',wallpaperScrim:'背景遮罩',wallpaperBlur:'背景模糊',wallpaperCardOpacity:'卡片不透明度',wallpaperReset:'重設預設',wallpaperUploadFailed:'桌布上傳失敗（僅支援 ≤4 MB 的 PNG / JPEG / WebP / GIF）。',panelWallpaperSaveFailed:'桌布設定暫時無法儲存，請重試。',barColorSpeed:'速度 (tok/s)',barColorToken:'Token 用量',barColorQuota:'額度圓環',barColorContext:'上下文圓環',barColorCacheHit:'命中率',barColorCacheHitHigh:'命中 ≥90%',barColorCacheHitMid:'命中 80–89%',barColorCacheHitLow:'命中 70–79%',barColorCacheHitCold:'命中 <70%',barColorDefault:'預設',barColorPick:'自訂顏色',barColorsSaveFailed:'底欄配色暫時無法儲存，請重試。',cacheHitToneLabel:'高命中染色 (≥70%)',cacheHitToneAccent:'預設主色',cacheHitToneSemantic:'語義綠',cacheHitToneSaveFailed:'配色設定暫時無法儲存，請重試。',cacheHitTiersLabel:'命中率配色模式',cacheHitTiersFixed:'固定色',cacheHitTiersAuto:'自動分檔',cacheHitTiersHint:'自動分檔：≥90% 高 · 80–89% 中 · 70–79% 低 · <70% 冷（灰）',cacheHitTiersSaveFailed:'命中率模式暫時無法儲存，請重試。',settingsBack:'返回',settingsClose:'關閉',
       remoteFallbackUnconfigured:'遠端 SSH（{host}）：底欄僅顯示共享額度；請在右側輔助欄開啟 Antigravity Dashboard 查看遠端工作階段統計，或設定 SSH 連接埠轉發以同步完整底欄。',remoteFallbackUnreachable:'遠端 SSH（{host}）：無法連線至遠端轉發端點，底欄暫僅顯示共享額度；請確認 SSH 連接埠轉發已開啟，或使用右側輔助欄查看。',remoteConnectedBadge:'SSH · {host}',remoteQuotaTitle:'遠端 SSH（{host}）· 共享額度',
       stripMode:'狀態列顯示模式',stripFull:'完整狀態列',stripMinimal:'極簡狀態列',stripCollapse:'收合為極簡狀態列',stripExpand:'展開完整狀態列',stripModeSaveFailed:'顯示模式暫時無法儲存，請重試。',
-      barPlacement:'掛載位置',barPlacementInline:'輸入框內嵌',barPlacementFooter:'底部獨立一行',barPlacementTopbar:'頂部欄',barPlacementSaveFailed:'掛載位置暫時無法儲存，請再試一次。',
+      barPlacement:'掛載位置',barPlacementInline:'輸入框內嵌',barPlacementFooter:'底部獨立一行',barPlacementTopbar:'頂部欄',barPlacementSaveFailed:'掛載位置暫時無法儲存，請再試一次。',quotaMount:'額度掛載位置',quotaMountBar:'狀態條內',quotaMountLeft:'輸入框左側',quotaMountSaveFailed:'額度掛載位置暫時無法儲存，請再試一次。',
       barVisualStyle:'膠囊樣式',barVisualStylePill:'圓角藥丸',barVisualStyleClassic:'經典平鋪',barVisualStyleSaveFailed:'膠囊樣式暫時無法儲存，請再試一次。',barStyleTip:'新預設圓角藥丸 · 點此切換經典樣式',barStyleTipDismiss:'關閉樣式提示',
       barGithub:'卡片顯示 GitHub 圖示',barGithubOn:'開啟',barGithubOff:'關閉',barGithubSaveFailed:'GitHub 圖示設定暫時無法儲存，請再試一次。',barGithubTitle:'GitHub · wycocoyu/agy-context-dashboard（可在設定中關閉）',barGithubHideInSettings:'前往設定關閉',settingsGithubTitle:'GitHub · wycocoyu/agy-context-dashboard',
       turnFooter:'回覆末尾統計列',turnFooterOn:'開啟',turnFooterOff:'關閉',turnFooterSaveFailed:'統計列設定暫時無法儲存，請再試一次。',turnFooterIn:'輸入',turnFooterOut:'輸出',turnFooterCache:'快取',turnFooterSpeed:'均速',turnFooterDuration:'耗時',turnPopTitle:'第 {n} 輪',turnPopDuration:'總耗時',turnPopModel:'模型',turnPopTool:'工具',turnPopOther:'其他',turnPopModelCallsLabel:'模型呼叫',turnPopToolCallsLabel:'工具呼叫',turnPopCountUnit:'{n} 次',turnPopInput:'輸入',turnPopNewLabel:'新輸入',turnPopCacheWriteLabel:'寫快取',turnPopCacheHitLabel:'快取命中',turnPopOutput:'輸出',turnPopReplyLabel:'正文',turnPopThinkingLabel:'思考',turnPopStatusError:'異常',turnPopStatusCancelled:'已中斷',
@@ -1195,7 +1195,11 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "updateProgressIncomplete": "Nicht abgeschlossen. Erneuter Versuch möglich.",
       "usageCoverageSince": "{requests} Anfragen aufgezeichnet · seit {date}",
       "usagePrevious": "Zurück",
-      "usageNext": "Weiter"
+      "usageNext": "Weiter",
+      "quotaMount": "Position des Kontingents",
+      "quotaMountBar": "In der Statusleiste",
+      "quotaMountLeft": "Links neben dem Eingabefeld",
+      "quotaMountSaveFailed": "Die Position des Kontingents konnte nicht gespeichert werden. Versuche es erneut."
     },
     "en": {
       "usageGuideTitle": "About your token usage",
@@ -2266,7 +2270,11 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "updateProgressIncomplete": "No se completó. Puedes reintentarlo.",
       "usageCoverageSince": "{requests} solicitudes registradas · desde {date}",
       "usagePrevious": "Anterior",
-      "usageNext": "Siguiente"
+      "usageNext": "Siguiente",
+      "quotaMount": "Ubicación de la cuota",
+      "quotaMountBar": "En la barra de estado",
+      "quotaMountLeft": "A la izquierda del editor",
+      "quotaMountSaveFailed": "No se pudo guardar la ubicación de la cuota. Inténtalo de nuevo."
     },
     "fr": {
       "collectionBackgroundFailed": "La collecte en arrière-plan n’a pas pu aboutir. Une nouvelle tentative aura lieu plus tard.",
@@ -3212,7 +3220,11 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "updateProgressIncomplete": "Opération inachevée. Vous pouvez réessayer.",
       "usageCoverageSince": "{requests} requêtes enregistrées · depuis le {date}",
       "usagePrevious": "Précédent",
-      "usageNext": "Suivant"
+      "usageNext": "Suivant",
+      "quotaMount": "Emplacement du quota",
+      "quotaMountBar": "Dans la barre d’état",
+      "quotaMountLeft": "À gauche du champ de saisie",
+      "quotaMountSaveFailed": "L’emplacement du quota n’a pas pu être enregistré. Réessayez."
     },
     "ja": {
       "collectionBackgroundFailed": "バックグラウンドでの収集を完了できませんでした。後で再試行します。",
@@ -4158,7 +4170,11 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "updateProgressIncomplete": "完了していません。再試行できます。",
       "usageCoverageSince": "{requests} リクエストを記録済み・{date} 以降",
       "usagePrevious": "前へ",
-      "usageNext": "次へ"
+      "usageNext": "次へ",
+      "quotaMount": "クォータの配置",
+      "quotaMountBar": "ステータスバー内",
+      "quotaMountLeft": "入力ボックスの左側",
+      "quotaMountSaveFailed": "クォータの配置を保存できませんでした。再試行してください。"
     },
     "ko": {
       "collectionBackgroundFailed": "백그라운드 수집을 완료하지 못했습니다. 나중에 다시 시도합니다.",
@@ -5104,7 +5120,11 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "updateProgressIncomplete": "완료되지 않았습니다. 다시 시도할 수 있습니다.",
       "usageCoverageSince": "요청 {requests}건 기록됨 · {date}부터",
       "usagePrevious": "이전",
-      "usageNext": "다음"
+      "usageNext": "다음",
+      "quotaMount": "할당량 위치",
+      "quotaMountBar": "상태 표시줄 안",
+      "quotaMountLeft": "입력창 왼쪽",
+      "quotaMountSaveFailed": "할당량 위치를 저장하지 못했습니다. 다시 시도하세요."
     },
     "pt-BR": {
       "collectionBackgroundFailed": "A coleta em segundo plano não foi concluída. Uma nova tentativa será feita mais tarde.",
@@ -6050,7 +6070,11 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "updateProgressIncomplete": "Atualização incompleta. Você pode tentar novamente.",
       "usageCoverageSince": "{requests} solicitações registradas · Desde {date}",
       "usagePrevious": "Anterior",
-      "usageNext": "Próximo"
+      "usageNext": "Próximo",
+      "quotaMount": "Posição da cota",
+      "quotaMountBar": "Na barra de status",
+      "quotaMountLeft": "À esquerda do campo de entrada",
+      "quotaMountSaveFailed": "Não foi possível salvar a posição da cota. Tente novamente."
     },
     "ru": {
       "collectionBackgroundFailed": "Фоновая сборка не завершилась. Повторная попытка будет выполнена позже.",
@@ -6996,7 +7020,11 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "updateProgressIncomplete": "Не завершено. Доступна повторная попытка.",
       "usageCoverageSince": "записано запросов: {requests} · с {date}",
       "usagePrevious": "Предыдущий",
-      "usageNext": "Следующий"
+      "usageNext": "Следующий",
+      "quotaMount": "Расположение квоты",
+      "quotaMountBar": "В строке состояния",
+      "quotaMountLeft": "Слева от поля ввода",
+      "quotaMountSaveFailed": "Не удалось сохранить расположение квоты. Попробуйте ещё раз."
     },
     "tr": {
       "collectionBackgroundFailed": "Arka plan toplaması tamamlanamadı. Daha sonra tekrar denenecek.",
@@ -7942,7 +7970,11 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "updateProgressIncomplete": "İşlem tamamlanmadı. Tekrar deneyebilirsiniz.",
       "usageCoverageSince": "{date} tarihinden bu yana {requests} istek kaydedildi",
       "usagePrevious": "Önceki",
-      "usageNext": "Sonraki"
+      "usageNext": "Sonraki",
+      "quotaMount": "Kota konumu",
+      "quotaMountBar": "Durum çubuğunda",
+      "quotaMountLeft": "Giriş kutusunun solunda",
+      "quotaMountSaveFailed": "Kota konumu kaydedilemedi. Tekrar deneyin."
     },
     "vi": {
       "collectionBackgroundFailed": "Không thể hoàn tất thu thập trong nền. Hệ thống sẽ thử lại sau.",
@@ -8888,7 +8920,11 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "updateProgressIncomplete": "Chưa hoàn tất. Bạn có thể thử lại.",
       "usageCoverageSince": "Đã ghi nhận {requests} yêu cầu · Từ {date}",
       "usagePrevious": "Trước",
-      "usageNext": "Tiếp"
+      "usageNext": "Tiếp",
+      "quotaMount": "Vị trí hạn mức",
+      "quotaMountBar": "Trong thanh trạng thái",
+      "quotaMountLeft": "Bên trái hộp nhập",
+      "quotaMountSaveFailed": "Không thể lưu vị trí hạn mức. Hãy thử lại."
     },
     "zh-CN": {
       "usageGuideTitle": "先了解你的用量统计",
@@ -9329,6 +9365,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
   const CACHE_CHIP_MODES=['both','tokens','hit'];
   const STRIP_MODES=['full','minimal'];
   const BAR_PLACEMENTS=['inline','footer','topbar'];
+  const QUOTA_MOUNTS=['bar','left'];
   const BAR_VISUAL_STYLES=['pill','classic'];
   const BAR_GITHUBS=[true,false];
   const TURN_FOOTERS=[false,true];
@@ -9352,6 +9389,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function normalizeCacheHitTiers(value){return value===true;}
   function normalizeStripMode(value){return STRIP_MODES.includes(value)?value:'full';}
   function normalizeBarPlacement(value){return BAR_PLACEMENTS.includes(value)?value:'inline';}
+  function normalizeQuotaMount(value){return QUOTA_MOUNTS.includes(value)?value:'bar';}
   function normalizeBarVisualStyle(value){return BAR_VISUAL_STYLES.includes(value)?value:'pill';}
   function normalizeBarGithub(value){return value!==false;}
   function normalizeTurnFooter(value){return value!==false;}
@@ -9442,6 +9480,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function connectBarPlacement(options){
     const ctrl=connectChoicePreference({key:'barPlacement',allowed:BAR_PLACEMENTS,fallback:'inline',...options});
     return {sync:ctrl.sync,choose:ctrl.choose,get placement(){return ctrl.value;},get error(){return ctrl.error;},dispose:ctrl.dispose};
+  }
+  function connectQuotaMount(options){
+    const ctrl=connectChoicePreference({key:'quotaMount',allowed:QUOTA_MOUNTS,fallback:'bar',...options});
+    return {sync:ctrl.sync,choose:ctrl.choose,get value(){return ctrl.value;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectBarVisualStyle(options){
     const ctrl=connectChoicePreference({key:'barVisualStyle',allowed:BAR_VISUAL_STYLES,fallback:'pill',...options});
@@ -9910,10 +9952,14 @@ module.exports = function createDashboardI18n(initialLanguage) {
     else if(mode==='auto')show=min!==null&&min<=0.25?(fv===min?'5h':'weekly'):(five?'5h':(week?'weekly':null));
     else show=five&&fv!==null&&(!week||wv===null||fv<=wv)?'5h':(wv!==null?'weekly':(five?'5h':(week?'weekly':null)));
     const arcValue=show==='5h'?fv:show==='weekly'?wv:null;
-    const level=arcValue===null?'unknown':arcValue<=0.10?'danger':arcValue<=0.25?'warn':'ok';
+    const levelOf=v=>v===null?'unknown':v<=0.10?'danger':v<=0.25?'warn':'ok';
+    const level=levelOf(arcValue);
+    const dual=Boolean(five&&week);
+    const fiveLevel=five?levelOf(fv):null;
+    const weekLevel=week?levelOf(wv):null;
     let dot=null;
     if(mode==='compact'&&show){const other=show==='5h'?wv:fv;if(other!==null&&other<=0.25)dot=other<=0.10?'danger':'warn';}
-    return {five,week,min,show,arcValue,level,dot};
+    return {five,week,min,show,arcValue,level,dot,dual,fiveLevel,weekLevel};
   }
-  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeHostUiLocalization,connectHostUiLocalization,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,countdown,elapsed,resetDate,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
+  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeHostUiLocalization,connectHostUiLocalization,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeQuotaMount,connectQuotaMount,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,countdown,elapsed,resetDate,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
 };

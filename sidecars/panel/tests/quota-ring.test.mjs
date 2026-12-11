@@ -148,3 +148,34 @@ test('host preference bridges forward the quota display key to the store',async(
     assert.ok(source.includes("'quotaDisplay'"),file+' accepts quotaDisplay');
   }
 });
+
+test('quotaRingView reports dual half-ring metadata and independent per-window alert levels',()=>{
+  const dual=view(0.18,0.82,'both');
+  assert.equal(dual.dual,true);
+  assert.equal(dual.fiveLevel,'warn');
+  assert.equal(dual.weekLevel,'ok');
+  const critical=view(0.75,0.08,'both');
+  assert.equal(critical.dual,true);
+  assert.equal(critical.fiveLevel,'ok');
+  assert.equal(critical.weekLevel,'danger');
+  const unknownFive=view(null,0.55,'both');
+  assert.equal(unknownFive.dual,true);
+  assert.equal(unknownFive.fiveLevel,'unknown');
+  assert.equal(unknownFive.weekLevel,'ok');
+  const weeklyOnly=view(undefined,0.85,'both');
+  assert.equal(weeklyOnly.dual,false);
+  assert.equal(weeklyOnly.fiveLevel,null);
+  assert.equal(weeklyOnly.weekLevel,'ok');
+});
+
+test('left-mounted dual-half-ring markup, Claude orange theme token and Trusted Types compatibility',async()=>{
+  const req=createRequire(import.meta.url);
+  const theme=req('../../../compat/theme.cjs')();
+  const shadowCss=theme.shadowCss();
+  assert.ok(shadowCss.includes('--pulse-claude-accent:#e07a5f'),'dark palette defines Claude terracotta orange');
+  assert.ok(shadowCss.includes('--pulse-claude-accent:#c65d3b'),'light palette defines Claude terracotta orange');
+  const widget=await readFile(join(ROOT,'compat','inline-widget.cjs'),'utf8');
+  assert.ok(widget.includes('data-ag-pulse-quota-left')&&widget.includes('data-quota-left'),'inline widget supports left-mounted quota ring host');
+  assert.ok(widget.includes('data-ring-arc="5h"')&&widget.includes('data-ring-arc="weekly"')&&widget.includes('data-ring-arc="single"'),'dual half-ring SVG provides upper 5h, lower weekly and single fallback arcs');
+  assert.ok(widget.includes('[data-quota-family="3p"]')&&widget.includes('--pulse-claude-accent'),'Claude quota family applies orange accent tokens');
+});

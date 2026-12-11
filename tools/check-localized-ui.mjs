@@ -78,7 +78,7 @@ try{
       await page.waitForTimeout(1100);assert.equal(await strip.count(),1);
       if(key==='chinese-localization'){
         // Replace the host composer, keeping the same conversation and saved stats.
-        await page.evaluate(()=>{const old=document.querySelector('[data-composer=main]');const copy=old.cloneNode(true);copy.querySelector('#ag-pulse-status-bar')?.remove();old.replaceWith(copy);});
+        await page.evaluate(()=>{const old=document.querySelector('[data-composer=main]');const copy=old.cloneNode(true);copy.querySelector('#ag-pulse-status-bar')?.remove();copy.querySelector('[data-ag-pulse-quota-left]')?.remove();old.replaceWith(copy);});
         await page.waitForFunction(()=>document.getElementById('ag-pulse-status-bar')?.isConnected);
         assert.equal(await strip.count(),1);assert.match(await strip.locator('#context-summary').textContent(),/44%/);
         await page.evaluate(()=>document.querySelector('[data-composer=main]').remove());

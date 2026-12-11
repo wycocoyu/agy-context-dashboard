@@ -242,6 +242,7 @@ function makeControllers() {
   const hostUiLocalization = language.connectHostUiLocalization({ write });
   const stripMode = language.connectStripMode({ write });
   const barPlacement = language.connectBarPlacement({ write });
+  const quotaMount = language.connectQuotaMount({ write });
   const barVisualStyle = language.connectBarVisualStyle({ write });
   const turnFooter = language.connectTurnFooter({ write });
   const sidebarDashboard = language.connectSidebarDashboard({ write });
@@ -261,6 +262,7 @@ function makeControllers() {
     hostUiLocalization,
     stripMode,
     barPlacement,
+    quotaMount,
     barVisualStyle,
     turnFooter,
     sidebarDashboard,
@@ -279,6 +281,7 @@ function makeControllers() {
       hostUiLocalization.dispose();
       stripMode.dispose();
       barPlacement.dispose();
+      quotaMount.dispose();
       barVisualStyle.dispose();
       turnFooter.dispose();
       sidebarDashboard.dispose();
@@ -533,6 +536,12 @@ test('host-settings toggles barPlacement to footer and resets back to inline', a
   await new Promise(r => setTimeout(r, 10));
   assert.equal(ctrls.barPlacement.placement, 'topbar');
 
+  const quotaLeftBtn = panelHost.querySelector('[data-quota-mount-choice="left"]');
+  assert.ok(quotaLeftBtn, 'quotaMount left button rendered in System Settings');
+  quotaLeftBtn.click();
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(ctrls.quotaMount.value, 'left');
+
   const classicBtn = panelHost.querySelector('[data-bar-visual-style-choice="classic"]');
   assert.ok(classicBtn, 'barVisualStyle classic button rendered in System Settings');
   classicBtn.click();
@@ -568,6 +577,7 @@ test('host-settings toggles barPlacement to footer and resets back to inline', a
   resetBtn.click();
   await new Promise(r => setTimeout(r, 10));
   assert.equal(ctrls.barPlacement.placement, 'inline');
+  assert.equal(ctrls.quotaMount.value, 'bar');
   assert.equal(ctrls.barVisualStyle.style, 'pill');
   assert.equal(ctrls.turnFooter.enabled, true);
   assert.equal(ctrls.quotaDisplay.value, 'both');

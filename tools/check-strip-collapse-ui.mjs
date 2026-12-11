@@ -98,7 +98,7 @@ const speed = trajectoryMetrics({
   },
 });
 
-let prefs = { language: 'en', languageGuideDismissed: true, revision: 1 };
+let prefs = { language: 'en', languageGuideDismissed: true, quotaMount: 'left', revision: 1 };
 let emptyConversation = false;
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
@@ -183,7 +183,7 @@ try {
   assert.notEqual(medState.tps, 'none', 'tps stays visible at 758px');
 
   // 0b. Issue #97: long Orchestrator model name in 758px composer stays in text density
-  // instead of dropping straight to icons-only, preserving primary metrics + dual quota.
+  // instead of dropping straight to icons-only, preserving primary metrics + left dual-half-ring quota.
   await evalJs(() => {
     document.querySelector('[data-testid="model-selector-trigger"] span').textContent = 'Orchestrator Gemini 4 Neon (Medium)';
   });
@@ -191,14 +191,15 @@ try {
   const longModelState = await evalJs(() => {
     const n = document.getElementById('ag-pulse-status-bar');
     const sr = n.shadowRoot;
+    const leftHost = document.querySelector('[data-ag-pulse-quota-left]');
+    const leftRing = leftHost?.shadowRoot?.querySelector('.quota-ring');
     const span = document.querySelector('[data-testid="model-selector-trigger"] span');
-    const qSec = sr.querySelector('.quota-secondary');
     return {
       density: n.dataset.density,
       cacheHit: getComputedStyle(sr.getElementById('cache-hit')).display,
       tps: getComputedStyle(sr.getElementById('tps')).display,
-      quotaText: getComputedStyle(sr.getElementById('quota-text')).display,
-      quotaSecondary: qSec ? getComputedStyle(qSec).display : 'missing',
+      leftQuotaVisible: Boolean(leftHost && !leftHost.hidden && leftHost.getBoundingClientRect().width >= 24),
+      leftRingMode: leftRing?.getAttribute('data-ring-mode') || 'missing',
       ctxPct: getComputedStyle(sr.getElementById('context-percent')).display,
       ctxRounds: getComputedStyle(sr.getElementById('context-rounds')).display,
       modelTruncated: span.scrollWidth > span.clientWidth + 1,
@@ -207,13 +208,13 @@ try {
   assert.notEqual(longModelState.density, 'icons', 'long model name at 758px must not drop to icons-only');
   assert.notEqual(longModelState.cacheHit, 'none', 'cache-hit stays visible with long model name');
   assert.notEqual(longModelState.tps, 'none', 'tps stays visible with long model name');
-  assert.notEqual(longModelState.quotaText, 'none', 'primary quota stays visible with long model name');
-  assert.notEqual(longModelState.quotaSecondary, 'none', 'dual quota stays visible with long model name');
+  assert.equal(longModelState.leftQuotaVisible, true, 'left-mounted quota ring stays visible with long model name');
+  assert.equal(longModelState.leftRingMode, 'dual', 'left quota ring renders dual 5h/weekly half-rings');
   assert.notEqual(longModelState.ctxPct, 'none', 'context percent stays visible with long model name');
   assert.equal(longModelState.modelTruncated, false, 'long model selector text must not be truncated');
 
   // Verify 758px composer with Orchestrator Gemini 4 Neon Extra High + 165px right controls
-  // fits in tight-text/snug-text while keeping both #cache-hit and .quota-secondary visible,
+  // fits in text density while keeping #cache-hit and left dual quota ring visible,
   // and hiding speed (3-chip mode) preserves airy 11px spacing without shrinking fonts.
   await evalJs(() => {
     document.querySelector('[data-testid="model-selector-trigger"] span').textContent = 'Orchestrator Gemini 4 Neon Extra High';
@@ -223,9 +224,9 @@ try {
     const n = document.getElementById('ag-pulse-status-bar');
     const sr = n?.shadowRoot;
     const hit = sr?.getElementById('cache-hit');
-    const sec = sr?.querySelector('.quota-secondary');
-    return ['full', 'compact-text', 'snug-rounds', 'mini-rounds', 'tight-text', 'snug-text'].includes(n?.dataset.density) && hit && getComputedStyle(hit).display !== 'none' && sec && getComputedStyle(sec).display !== 'none';
-  }, '758px Orchestrator Extra High + 165px right keeps cache-hit and dual quota');
+    const leftHost = document.querySelector('[data-ag-pulse-quota-left]');
+    return ['full', 'compact-text', 'snug-rounds', 'mini-rounds', 'tight-text', 'snug-text'].includes(n?.dataset.density) && hit && getComputedStyle(hit).display !== 'none' && leftHost && leftHost.getBoundingClientRect().width >= 24;
+  }, '758px Orchestrator Extra High + 165px right keeps cache-hit and left dual quota ring');
   await evalJs(() => {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
     sr.querySelector('[data-card="context"]').click();
@@ -322,7 +323,7 @@ try {
   });
 
   // 0c. Narrow widths degrade context rounds first (tight-text), then cache hit
-  // (trim-hit), preserving dual-window quota until dense-text before icons-only.
+  // (trim-hit), preserving primary metrics and left dual quota ring before icons-only.
   const setWidthAndSettle = async w => {
     return await evalJs(`async () => {
       document.querySelector('.composer').style.width = '${w}px';
@@ -330,6 +331,7 @@ try {
       await new Promise(requestAnimationFrame);
       const n = document.getElementById('ag-pulse-status-bar');
       const sr = n.shadowRoot;
+      const leftHost = document.querySelector('[data-ag-pulse-quota-left]');
       const disp = sel => {
         const el = sr.querySelector(sel);
         return el ? getComputedStyle(el).display : 'missing';
@@ -344,6 +346,7 @@ try {
         tps: disp('#tps'),
         cacheNum: disp('#cache-total-num'),
         quotaText: disp('#quota-text'),
+        leftQuotaW: leftHost ? leftHost.getBoundingClientRect().width : 0,
         ctxPct: disp('#context-percent'),
       };
     }`);
@@ -351,50 +354,42 @@ try {
   let compactSnapshot = null;
   let tightSnapshot = null;
   let trimHitSnapshot = null;
-  let denseSnapshot = null;
   for (let w = 680; w >= 320; w -= 6) {
     const snap = await setWidthAndSettle(w);
     if (!compactSnapshot && snap.density === 'compact-text') compactSnapshot = { width: w, ...snap };
     if (!tightSnapshot && snap.density === 'tight-text') tightSnapshot = { width: w, ...snap };
     if (!trimHitSnapshot && snap.density === 'trim-hit') trimHitSnapshot = { width: w, ...snap };
-    if (!denseSnapshot && snap.density === 'dense-text') denseSnapshot = { width: w, ...snap };
-    if (compactSnapshot && tightSnapshot && trimHitSnapshot && denseSnapshot) break;
+    if (compactSnapshot && tightSnapshot && trimHitSnapshot) break;
   }
-  if (compactSnapshot) assert.notEqual(compactSnapshot.quotaSecondary, 'none', 'compact-text preserves both-mode secondary quota');
+  if (compactSnapshot) assert.ok(compactSnapshot.leftQuotaW >= 24, 'compact-text preserves left dual quota ring');
   assert.ok(tightSnapshot, 'stepping down composer width must hit tight-text tier before trim-hit');
   assert.equal(tightSnapshot.rounds, 'none', 'tight-text hides #context-rounds first');
   assert.equal(tightSnapshot.cacheUnit, 'none', 'tight-text hides cache tok unit');
   assert.notEqual(tightSnapshot.cacheHit, 'none', 'tight-text still keeps inline cache hit');
-  assert.notEqual(tightSnapshot.quotaTag, 'none', 'tight-text still keeps quota tag');
-  assert.notEqual(tightSnapshot.quotaSecondary, 'none', 'tight-text still keeps dual-window secondary quota');
-  assert.ok(trimHitSnapshot, 'stepping down further must hit trim-hit tier before dense-text');
+  assert.ok(tightSnapshot.leftQuotaW >= 24, 'tight-text keeps left dual quota ring visible');
+  assert.ok(trimHitSnapshot, 'stepping down further must hit trim-hit tier before icons');
   assert.equal(trimHitSnapshot.cacheHit, 'none', 'trim-hit hides inline cache hit');
-  assert.notEqual(trimHitSnapshot.quotaSecondary, 'none', 'trim-hit still preserves dual-window secondary quota');
-  assert.ok(denseSnapshot, 'stepping down further must hit dense-text tier before icons');
-  assert.equal(denseSnapshot.rounds, 'none', 'dense-text hides #context-rounds');
-  assert.equal(denseSnapshot.cacheHit, 'none', 'dense-text hides #cache-hit');
-  assert.equal(denseSnapshot.quotaTag, 'none', 'dense-text hides quota tag');
-  assert.equal(denseSnapshot.quotaSecondary, 'none', 'dense-text hides secondary quota');
-  assert.notEqual(denseSnapshot.tps, 'none', 'dense-text keeps #tps visible');
-  assert.notEqual(denseSnapshot.cacheNum, 'none', 'dense-text keeps #cache-total-num visible');
-  assert.notEqual(denseSnapshot.quotaText, 'none', 'dense-text keeps #quota-text visible');
-  assert.notEqual(denseSnapshot.ctxPct, 'none', 'dense-text keeps #context-percent visible');
+  assert.notEqual(trimHitSnapshot.tps, 'none', 'trim-hit keeps #tps visible');
+  assert.notEqual(trimHitSnapshot.cacheNum, 'none', 'trim-hit keeps #cache-total-num visible');
+  assert.notEqual(trimHitSnapshot.ctxPct, 'none', 'trim-hit keeps #context-percent visible');
+  assert.ok(trimHitSnapshot.leftQuotaW >= 24, 'trim-hit keeps left dual quota ring visible');
 
-  // 0d. Issue #106: quotaDisplay='compact' omits 5h prefix and resets density hysteresis cleanly.
+  // 0d. Issue #106: quotaDisplay='compact' omits 5h prefix and resets density hysteresis cleanly in footer bar mode.
   await evalJs(() => { document.querySelector('.composer').style.width = '880px'; });
   await waitUntil(() => document.getElementById('ag-pulse-status-bar')?.dataset.density === 'full', 'restore full before quotaDisplay check');
   await evalJs(() => {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
     sr.querySelector('[data-card="context"]').click();
     sr.getElementById('pulse-settings-toggle').click();
+    sr.querySelector('[data-bar-placement-choice="footer"]').click();
     sr.querySelector('[data-quota-display-choice="compact"]').click();
     sr.getElementById('pulse-settings-close').click();
   });
-  await waitUntil(() => !document.getElementById('ag-pulse-status-bar')?.shadowRoot.getElementById('quota-text')?.textContent.includes('5h'), 'compact quota omits 5h prefix');
+  await waitUntil(() => document.getElementById('ag-pulse-status-bar')?.dataset.placement === 'footer' && !document.getElementById('ag-pulse-status-bar')?.shadowRoot.getElementById('quota-text')?.textContent.includes('5h'), 'compact quota omits 5h prefix in footer mode');
   const compactQuotaText = await evalJs(() => document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('quota-text').textContent);
   assert.match(compactQuotaText, /^\d+%$/, 'compact quota renders percentage without 5h prefix');
 
-  // Switch back to 'both' at a tight width where 'both' degrades to compact-text,
+  // Switch back to 'both' at a tight footer width where 'both' degrades to compact-text,
   // then switch to 'compact' and verify it recovers to full without dragging wider.
   await evalJs(() => {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
@@ -405,11 +400,11 @@ try {
   });
   await waitUntil(() => document.getElementById('ag-pulse-status-bar')?.shadowRoot.querySelector('.quota-secondary') !== null, 'both quota restored');
   let recoveryWidth = null;
-  for (let w = 760; w >= 360; w -= 8) {
+  for (let w = 480; w >= 240; w -= 8) {
     const snap = await setWidthAndSettle(w);
     if (['compact-text', 'snug-rounds', 'mini-rounds', 'tight-text', 'snug-text', 'trim-hit', 'dense-text'].includes(snap.density)) { recoveryWidth = w; break; }
   }
-  assert.ok(recoveryWidth !== null, 'found tight width where both mode degrades');
+  assert.ok(recoveryWidth !== null, 'found tight footer width where both mode degrades');
   await evalJs(() => {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
     sr.querySelector('[data-card="context"]').click();
@@ -423,9 +418,10 @@ try {
     sr.querySelector('[data-card="context"]').click();
     sr.getElementById('pulse-settings-toggle').click();
     sr.querySelector('[data-quota-display-choice="both"]').click();
+    sr.querySelector('[data-bar-placement-choice="inline"]').click();
     sr.getElementById('pulse-settings-close').click();
   });
-  await waitUntil(() => document.getElementById('ag-pulse-status-bar')?.shadowRoot.querySelector('.quota-secondary') !== null, 'restored both quota before PR #84 check');
+  await waitUntil(() => document.getElementById('ag-pulse-status-bar')?.dataset.placement === 'inline' && document.getElementById('ag-pulse-status-bar')?.shadowRoot.querySelector('.quota-secondary') !== null, 'restored inline placement and both quota before PR #84 check');
 
   // 0e. Issue #113: quotaDisplay='weekly' pins the weekly window without 5h,
   // and cacheChipMode='hit' shows only hit rate without total tokens or leading dot even at trim-hit width.
@@ -530,13 +526,14 @@ try {
 
   const minimalState = await evalJs(() => {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
+    const leftHost = document.querySelector('[data-ag-pulse-quota-left]');
     const vis = sel => getComputedStyle(sr.querySelector(sel)).display !== 'none';
     return {
       density: document.getElementById('ag-pulse-status-bar').dataset.density,
       hasIconsOnly: document.getElementById('ag-pulse-status-bar').classList.contains('icons-only'),
       speed: vis('[data-card="speed"]'),
       cache: vis('[data-card="cache"]'),
-      quota: vis('[data-card="quota"]'),
+      quota: Boolean(leftHost && !leftHost.hidden && leftHost.getBoundingClientRect().width >= 24),
       context: vis('[data-card="context"]'),
       toggle: vis('#strip-toggle'),
     };
@@ -575,18 +572,20 @@ try {
   const emptyFullState = await evalJs(() => {
     const n = document.getElementById('ag-pulse-status-bar');
     const sr = n.shadowRoot;
+    const leftHost = document.querySelector('[data-ag-pulse-quota-left]');
+    const leftBtn = leftHost?.shadowRoot?.querySelector('[data-card="quota"]');
     return {
       density: n.dataset.density,
       iconsOnly: n.classList.contains('icons-only'),
-      quotaDisplay: getComputedStyle(sr.getElementById('quota-text')).display,
-      quotaText: sr.getElementById('quota-text').textContent,
+      leftQuotaVisible: Boolean(leftHost && !leftHost.hidden && leftHost.getBoundingClientRect().width >= 24),
+      leftQuotaTitle: leftBtn?.getAttribute('title') || '',
       tpsDisplay: getComputedStyle(sr.getElementById('tps')).display,
     };
   });
   assert.equal(emptyFullState.density, 'full', 'empty conversation with quota stays full in stripMode=full');
   assert.equal(emptyFullState.iconsOnly, false, 'must not force icons-only when quota is loaded');
-  assert.notEqual(emptyFullState.quotaDisplay, 'none', '#quota-text must stay visible');
-  assert.match(emptyFullState.quotaText, /80%/, '#quota-text shows remaining quota');
+  assert.equal(emptyFullState.leftQuotaVisible, true, 'left quota ring stays visible');
+  assert.match(emptyFullState.leftQuotaTitle, /80%/, 'left quota ring tooltip shows remaining quota');
   assert.notEqual(emptyFullState.tpsDisplay, 'none', 'all chips stay expanded in full mode');
 
   await evalJs(() => {
@@ -594,8 +593,8 @@ try {
     sr.getElementById('strip-mode-minimal').click();
   });
   await waitUntil(() => document.getElementById('ag-pulse-status-bar')?.dataset.density === 'minimal', 'empty conversation collapses in minimal mode');
-  const emptyMinimalQuota = await evalJs(() => getComputedStyle(document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('quota-text')).display);
-  assert.equal(emptyMinimalQuota, 'none', 'minimal mode hides quota text');
+  const emptyMinimalTps = await evalJs(() => getComputedStyle(document.getElementById('ag-pulse-status-bar').shadowRoot.getElementById('tps')).display);
+  assert.equal(emptyMinimalTps, 'none', 'minimal mode collapses right bar text');
 
   await evalJs(() => {
     const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;

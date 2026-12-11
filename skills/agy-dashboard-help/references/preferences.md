@@ -36,6 +36,7 @@ The standalone IDE extension stores its own copy in its own data directory; ask 
 | `stripMode` | `"full"`, `"minimal"` | Full or minimal inline strip |
 | `speedStyle` | `"minimal"`, `"bolt"` | Speed card style |
 | `quotaDisplay` | `"both"`, `"auto"`, `"compact"`, `"weekly"` | Quota windows shown on bar |
+| `quotaMount` | `"bar"`, `"left"` | Quota ring position (default `"bar"`; `"left"` mounts it at the composer left) |
 | `quotaFetch` | `true`, `false` | `false` stops host quota requests |
 | `themeMode` | `"auto"`, `"light"`, `"dark"` | Dashboard theme |
 | `panelTheme` | `"host"`, `"tokyo-night"`, `"catppuccin"`, `"nord"`, `"warm-paper"`, `"matcha"` | Side-panel color palette preset |

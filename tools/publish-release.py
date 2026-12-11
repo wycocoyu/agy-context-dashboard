@@ -43,6 +43,8 @@ def checked_assets(root, tag):
         archive.getinfo(prefix + 'sidecars/panel/trajectory-json.mjs')
         archive.getinfo(prefix + 'sidecars/panel/trajectory-reader.mjs')
         archive.getinfo(prefix + 'sidecars/panel/transcript.mjs')
+        archive.getinfo(prefix + 'skills/agy-dashboard-help/SKILL.md')
+        archive.getinfo(prefix + 'skills/agy-handoff/SKILL.md')
         for required in ['delegation.mjs', 'swarm.mjs', 'task-usage.mjs', 'delegated-usage.mjs', 'composition.mjs', 'pricing.mjs', 'audit.mjs', 'insights.mjs', 'insights-worker.mjs', 'quota-snapshots.mjs', 'request-logs.mjs', 'live-sessions.mjs', 'wallpaper-store.mjs']:
             archive.getinfo(prefix + 'sidecars/panel/' + required)
         for required in ['compat/update-ui.cjs', 'compat/update-worker.py', 'compat/update-lock.py', 'compat/sidecar_runtime.py',

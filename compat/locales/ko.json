@@ -942,5 +942,9 @@
   "updateProgressIncomplete": "완료되지 않았습니다. 다시 시도할 수 있습니다.",
   "usageCoverageSince": "요청 {requests}건 기록됨 · {date}부터",
   "usagePrevious": "이전",
-  "usageNext": "다음"
+  "usageNext": "다음",
+  "quotaMount": "할당량 위치",
+  "quotaMountBar": "상태 표시줄 안",
+  "quotaMountLeft": "입력창 왼쪽",
+  "quotaMountSaveFailed": "할당량 위치를 저장하지 못했습니다. 다시 시도하세요."
 }

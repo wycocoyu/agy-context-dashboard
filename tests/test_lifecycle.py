@@ -125,6 +125,22 @@ class LifecycleTests(unittest.TestCase):
             self.assertFalse(any('/.git/' in name or '/__pycache__/' in name for name in names))
         self.assertTrue(output.with_suffix('.zip.sha256').exists())
 
+    def test_release_package_remains_acceptable_to_legacy_updaters(self):
+        output = self.home / 'legacy-compatible-release.zip'
+        manager.package(output)
+        legacy_required = ('plugin.json', 'compat/inline-widget.cjs', 'compat/runtime-ui.mjs',
+                           'compat/i18n.cjs', 'compat/theme.cjs', 'compat/launch-config.mjs',
+                           'compat/launch_config.py', 'sidecars/panel/main.mjs',
+                           'sidecars/panel/metrics.mjs', 'sidecars/panel/history.mjs', 'assets/logo.svg',
+                           'skills/agy-handoff/SKILL.md', 'skills/agy-dashboard-help/SKILL.md')
+        source_shim = manager.SOURCE / 'skills/agy-handoff/SKILL.md'
+        expected_shim = source_shim.read_bytes() if source_shim.is_file() else b''
+        with zipfile.ZipFile(output) as bundle:
+            names = set(bundle.namelist())
+            for name in legacy_required:
+                self.assertIn('antigrative-dashboard/' + name, names)
+            self.assertEqual(bundle.read('antigrative-dashboard/skills/agy-handoff/SKILL.md'), expected_shim)
+
     def test_history_and_sdk_records_are_excluded_even_if_inside_source(self):
         source = self.home / 'fixture-source'
         manager.atomic_json(source / 'plugin.json', {'version': 'test'})
@@ -137,7 +153,8 @@ class LifecycleTests(unittest.TestCase):
         with patch.multiple(manager, SOURCE=source, DIST_FILES=('plugin.json', 'sidecars')):
             manager.package(output)
         with zipfile.ZipFile(output) as bundle:
-            self.assertEqual(set(bundle.namelist()), {'antigrative-dashboard/plugin.json', 'antigrative-dashboard/sidecars/panel/main.mjs'})
+            self.assertEqual(set(bundle.namelist()), {'antigrative-dashboard/plugin.json', 'antigrative-dashboard/sidecars/panel/main.mjs',
+                                                     'antigrative-dashboard/skills/agy-handoff/SKILL.md'})
 
     def test_desktop_install_keeps_cli_decoupled_and_syncs_when_with_cli_is_requested(self):
         cli_mod = manager.cli_lifecycle()

@@ -29,8 +29,9 @@ class UpdateWorkerTests(unittest.TestCase):
 
     def archive(self, extras=(), version='0.8.7'):
         path = self.home / 'fixture.zip'
+        names = [*worker.REQUIRED, 'skills/fixture/SKILL.md']
         with zipfile.ZipFile(path, 'w') as bundle:
-            for name in worker.REQUIRED:
+            for name in names:
                 content = json.dumps({'name': 'antigravity-pulse', 'version': version}) if name == 'plugin.json' else 'fixture source'
                 bundle.writestr('antigrative-dashboard/' + name, content)
             for name, content in extras:
@@ -62,6 +63,17 @@ class UpdateWorkerTests(unittest.TestCase):
         for text in [value + '  unrelated.zip', 'invalid', value + '\n' + value]:
             with self.assertRaises(ValueError):
                 worker.checksum(text, 'correct.zip')
+
+    def test_skills_are_optional_for_update_package_validation(self):
+        path = self.home / 'skillless.zip'
+        with zipfile.ZipFile(path, 'w') as bundle:
+            for name in worker.REQUIRED:
+                if name.startswith('skills/'):
+                    continue
+                content = json.dumps({'name': 'antigravity-pulse', 'version': '0.8.7'}) if name == 'plugin.json' else 'fixture source'
+                bundle.writestr('antigrative-dashboard/' + name, content)
+        worker.stage_archive(path, self.home / 'stage-skillless', '0.8.7')
+        self.assertTrue((self.home / 'stage-skillless/plugin.json').is_file())
 
     def test_paths_links_and_private_data_are_rejected_before_install(self):
         for index, name in enumerate(['antigrative-dashboard/compat/../../escape', '/absolute',

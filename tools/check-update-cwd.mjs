@@ -62,11 +62,12 @@ if(process.argv[2]==='--child'){
   // while waiting for Node, exactly as the real host launch shim does.
   await writeFile(shim,'@echo off\r\n"%PULSE_CWD_NODE%" %*\r\nexit /b %errorlevel%\r\n');
   const env={...process.env,HOME:home,USERPROFILE:home,PYTHONDONTWRITEBYTECODE:'1',PULSE_CWD_TARGET:target,PULSE_CWD_HARNESS:harness,PULSE_CWD_DATA:data,PULSE_CWD_ARCHIVE:archive,PULSE_CWD_REAL_WORKER:join(root,'compat','update-worker.py'),PULSE_CWD_NODE:process.execPath,PULSE_CWD_SCRIPT:launcher,PULSE_CWD_SHIM:shim,PULSE_CWD_RELOCATED:relocated?'1':'0',PULSE_CWD_REAL_TARGET:await realpath(target)};
-  const build=String.raw`import os,json,zipfile
+  const build=String.raw`import os,json,zipfile,importlib.util
 from pathlib import Path
-required=('plugin.json','compat/inline-widget.cjs','compat/runtime-ui.mjs','compat/i18n.cjs','compat/theme.cjs','compat/launch-config.mjs','compat/launch_config.py','sidecars/panel/main.mjs','sidecars/panel/metrics.mjs','sidecars/panel/history.mjs','assets/logo.svg','skills/agy-dashboard-help/SKILL.md')
+spec=importlib.util.spec_from_file_location('fixture_worker',os.environ['PULSE_CWD_REAL_WORKER'])
+w=importlib.util.module_from_spec(spec);spec.loader.exec_module(w)
 with zipfile.ZipFile(os.environ['PULSE_CWD_ARCHIVE'],'w') as bundle:
- for name in required:bundle.writestr('antigrative-dashboard/'+name,json.dumps({'name':'antigravity-pulse','version':'0.8.12'}) if name=='plugin.json' else 'fixture source')
+ for name in w.REQUIRED:bundle.writestr('antigrative-dashboard/'+name,json.dumps({'name':'antigravity-pulse','version':'0.8.12'}) if name=='plugin.json' else 'fixture source')
 `;
   const built=spawnSync(python[0],[...python.slice(1),'-c',build],{env,encoding:'utf8',windowsHide:true,timeout:10000});assert.equal(built.status,0,built.stderr);
   await writeFile(harness,String.raw`import importlib.util,os,json,hashlib

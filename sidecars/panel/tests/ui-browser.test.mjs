@@ -103,7 +103,7 @@ test('font sync, scope switching and quota window reference render end-to-end in
   ]);
   const themeLib = require('../../../compat/theme.cjs')();
   const id = '11111111-1111-1111-1111-111111111111';
-  let prefs = { language: 'zh-CN', languageGuideDismissed: true, usageGuideDismissed: true, usageScope: 'local', revision: 1 };
+  let prefs = { language: 'zh-CN', languageGuideDismissed: true, usageGuideDismissed: true, usageScope: 'local', quotaMount: 'left', revision: 1 };
   let panelTheme = { fontFamily: "'Fira Code'", mode: 'dark', dark: { background: '#1e1e1e' } };
   let signedIn = true, slowFullPoll = false, stressModels = false, billionSpeed = false, usageOnlyCalls = 0, integrationState = null;
   const reset5h = new Date(Date.now() + 3 * 3600000).toISOString();
@@ -177,7 +177,10 @@ test('font sync, scope switching and quota window reference render end-to-end in
     preferences: prefs,
     serverTime: new Date().toISOString(),
     quotaUpdatedAt: new Date().toISOString(),
-    groups: [{ id: 'gemini', name: 'Gemini', windows: { '5h': { available: true, remaining: 0.874, resetAt: reset5h }, weekly: { available: true, remaining: 0.399, resetAt: resetWk } } }],
+    groups: [
+      { id: 'gemini', name: 'Gemini', windows: { '5h': { available: true, remaining: 0.874, resetAt: reset5h }, weekly: { available: true, remaining: 0.399, resetAt: resetWk } } },
+      { id: '3p', name: 'Claude / GPT', windows: { '5h': { available: true, remaining: 0.62, resetAt: reset5h }, weekly: { available: true, remaining: 0.48, resetAt: resetWk } } },
+    ],
     usage: usageData(overrideScope),
     ...(integrationState ? { integration: integrationState } : {}),
     speed: trajectoryMetrics({ trajectory: { cascadeId: id, steps: [{ type: 'USER_INPUT' }], generatorMetadata: billionSpeed
@@ -331,20 +334,41 @@ test('font sync, scope switching and quota window reference render end-to-end in
       && getComputedStyle(sr.getElementById('context-fill')).backgroundColor === 'rgb(118, 136, 178)';
   }`, 'baseline dark theme restored after DOM --primary fallback checks');
 
-  // Quota window token hints sit inline beside forecast with full detail in tooltip
+  // Quota window token hints sit inline beside forecast with full detail in tooltip,
+  // and left-mounted GPT-style dual-half-ring anchors on the far left of the composer.
   const quotaText = await evalJs(`() => {
-    const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
+    const bar = document.getElementById('ag-pulse-status-bar');
+    const sr = bar.shadowRoot;
+    const leftHost = document.querySelector('[data-ag-pulse-quota-left]');
+    const leftBtn = leftHost?.shadowRoot?.querySelector('[data-card="quota"]');
+    const modelBtn = document.querySelector('[data-testid="model-selector-trigger"]');
+    const plusBtn = document.querySelector('button[aria-label="Add"]');
     sr.querySelector('[data-card="context"]').click();
     const contextTokens = sr.getElementById('context-tokens').textContent;
     const contextFillBg = getComputedStyle(sr.getElementById('context-fill')).backgroundColor;
-    sr.querySelector('[data-card="quota"]').click();
+    leftBtn.click();
     const fiveUsage = sr.getElementById('five-usage');
     const weekUsage = sr.getElementById('week-usage');
     const fiveForecast = sr.getElementById('five-forecast-text');
     const uRect = fiveUsage.getBoundingClientRect();
     const fRect = fiveForecast.getBoundingClientRect();
+    const leftRect = leftHost.getBoundingClientRect();
+    const plusRect = plusBtn.getBoundingClientRect();
+    const modelRect = modelBtn.getBoundingClientRect();
+    const barRect = bar.getBoundingClientRect();
+    const cardRect = sr.getElementById('quota-card').getBoundingClientRect();
+    const arc5h = leftBtn.querySelector('[data-ring-arc="5h"]');
+    const arcWk = leftBtn.querySelector('[data-ring-arc="weekly"]');
     return {
-      density: document.getElementById('ag-pulse-status-bar').dataset.density,
+      density: bar.dataset.density,
+      quotaLeftAttr: bar.dataset.quotaLeft,
+      barQuotaHidden: getComputedStyle(sr.querySelector('.bar > [data-card="quota"]')).display === 'none',
+      leftBeforePlus: leftRect.width >= 24 && leftRect.right <= plusRect.left + 2 && leftRect.right <= modelRect.left + 2,
+      barRightOfModel: barRect.left >= modelRect.right - 2,
+      cardAlignedLeft: Math.abs((cardRect.left + cardRect.width / 2) - (leftRect.left + leftRect.width / 2)) < 170,
+      ringMode: leftBtn.querySelector('.quota-ring')?.getAttribute('data-ring-mode'),
+      arc5hDash: arc5h?.getAttribute('stroke-dasharray'),
+      arcWkDash: arcWk?.getAttribute('stroke-dasharray'),
       quotaVisible: !sr.getElementById('quota-card').hidden,
       contextTokens,
       fiveHidden: fiveUsage.hidden,
@@ -358,6 +382,14 @@ test('font sync, scope switching and quota window reference render end-to-end in
     };
   }`);
   assert.equal(quotaText.density, 'full');
+  assert.equal(quotaText.quotaLeftAttr, 'true');
+  assert.equal(quotaText.barQuotaHidden, true, 'inline right bar hides duplicate quota chip when mounted on the left');
+  assert.equal(quotaText.leftBeforePlus, true, 'quota ring mounts to the left of the + button and model selector');
+  assert.equal(quotaText.barRightOfModel, true, 'context strip remains to the right of the model selector');
+  assert.equal(quotaText.cardAlignedLeft, true, 'quota card anchors to the left-mounted quota ring');
+  assert.equal(quotaText.ringMode, 'dual');
+  assert.equal(quotaText.arc5hDash, '87.40 100');
+  assert.equal(quotaText.arcWkDash, '39.90 100');
   assert.equal(quotaText.quotaVisible, true);
   assert.ok(quotaText.contextTokens.endsWith('toks'), 'contextTokens should use plural toks: ' + quotaText.contextTokens);
   assert.equal(quotaText.fiveHidden, false);
@@ -368,6 +400,56 @@ test('font sync, scope switching and quota window reference render end-to-end in
   assert.equal(quotaText.sameRow, true, 'compact usage hint sits inline right of forecast text');
   assert.equal(quotaText.contextFillBg, 'rgb(118, 136, 178)');
   assert.equal(quotaText.fiveFillBg, 'rgb(126, 165, 255)');
+
+  // Switching to a Claude model applies Claude terracotta orange to the left dual-half-ring and #quota-card
+  // while keeping #context-fill slate-blue and Gemini sibling mini-bars blue.
+  await evalJs(`() => {
+    document.querySelector('[data-testid="model-selector-trigger"]').textContent = 'Claude Sonnet 4.5';
+  }`);
+  await waitUntil(`() => {
+    const sr = document.getElementById('ag-pulse-status-bar')?.shadowRoot;
+    const leftBtn = document.querySelector('[data-ag-pulse-quota-left]')?.shadowRoot?.querySelector('[data-card="quota"]');
+    const arc5h = leftBtn?.querySelector('[data-ring-arc="5h"]');
+    const fill = sr?.getElementById('five-fill');
+    return leftBtn?.getAttribute('data-quota-family') === '3p'
+      && arc5h && fill
+      && getComputedStyle(arc5h).stroke === getComputedStyle(fill).backgroundColor;
+  }`, 'left quota ring switches to Claude 3p family and settles stroke color');
+  const claudeOrange = await evalJs(`() => {
+    const sr = document.getElementById('ag-pulse-status-bar').shadowRoot;
+    const leftBtn = document.querySelector('[data-ag-pulse-quota-left]').shadowRoot.querySelector('[data-card="quota"]');
+    leftBtn.click();
+    const arc5h = leftBtn.querySelector('[data-ring-arc="5h"]');
+    const arcWk = leftBtn.querySelector('[data-ring-arc="weekly"]');
+    const geminiSibBar = sr.querySelector('#quota-siblings [data-group="gemini"] .sibling-bar i');
+    const parseRgb = s => (s.match(/\\d+/g) || []).slice(0, 3).map(Number);
+    return {
+      cardFamily: sr.getElementById('quota-card').getAttribute('data-quota-family'),
+      arc5hDash: arc5h.getAttribute('stroke-dasharray'),
+      arcWkDash: arcWk.getAttribute('stroke-dasharray'),
+      arc5hStroke: getComputedStyle(arc5h).stroke,
+      arc5hRgb: parseRgb(getComputedStyle(arc5h).stroke),
+      spotDotBg: getComputedStyle(sr.getElementById('spot-dot')).backgroundColor,
+      fiveFillBg: getComputedStyle(sr.getElementById('five-fill')).backgroundColor,
+      contextFillBg: getComputedStyle(sr.getElementById('context-fill')).backgroundColor,
+      geminiSibBg: geminiSibBar ? getComputedStyle(geminiSibBar).backgroundColor : null,
+    };
+  }`);
+  assert.equal(claudeOrange.cardFamily, '3p');
+  assert.equal(claudeOrange.arc5hDash, '62.00 100');
+  assert.equal(claudeOrange.arcWkDash, '48.00 100');
+  assert.equal(claudeOrange.arc5hStroke, 'rgb(224, 122, 95)', 'Claude left quota ring arc uses Claude terracotta orange');
+  assert.equal(claudeOrange.spotDotBg, 'rgb(224, 122, 95)', 'Claude spotlight dot uses Claude orange');
+  assert.equal(claudeOrange.fiveFillBg, 'rgb(224, 122, 95)', 'Claude quota track uses Claude orange');
+  assert.equal(claudeOrange.contextFillBg, 'rgb(118, 136, 178)', 'Context bar remains neutral slate-blue');
+  assert.ok(claudeOrange.geminiSibBg && !claudeOrange.geminiSibBg.includes('224, 122, 95'), 'Gemini sibling bar must not inherit Claude orange: ' + claudeOrange.geminiSibBg);
+  await evalJs(`() => {
+    document.querySelector('[data-testid="model-selector-trigger"]').textContent = 'Gemini 4 Hydrogen';
+  }`);
+  await waitUntil(`() => {
+    const leftBtn = document.querySelector('[data-ag-pulse-quota-left]')?.shadowRoot?.querySelector('[data-card="quota"]');
+    return leftBtn?.getAttribute('data-quota-family') === 'gemini';
+  }`, 'restored Gemini model after Claude orange check');
 
   // Cache card compact breakdown with exact title tooltips + zero horizontal ellipsis
   const cacheCard = await evalJs(`() => {

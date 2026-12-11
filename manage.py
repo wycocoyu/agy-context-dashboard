@@ -44,6 +44,7 @@ RUNTIME_FILES = ('assets', 'compat', 'sidecars', 'skills', 'plugin.json')
 DIST_FILES = ('plugin.json', 'assets', 'sidecars', 'compat', 'skills', 'cli', 'ide', 'manage.py', 'install.ps1',
               'uninstall.ps1', 'install.sh', 'uninstall.sh', 'README.md', 'LICENSE', 'CHANGELOG.md', 'COMPATIBILITY.md', 'docs', 'package.json',
               '.gitignore', '.gitattributes', '.github', 'tests', 'tools', 'GITHUB_RELEASE.md', 'README.en.md')
+LEGACY_UPDATE_COMPATIBILITY_ENTRIES = {'skills/agy-handoff/SKILL.md': b''}
 IGNORED = {'__pycache__', '.data', 'node_modules', '.git', 'dist', 'data', 'history-v1', 'usage-v1', 'sdk'}
 INSTALL_PRESERVED = {'.data', 'node_modules', 'data', 'history-v1', 'usage-v1', 'sdk'}
 
@@ -895,6 +896,7 @@ def package(output=None):
     output = Path(output) if output else SOURCE / 'dist' / f'antigrative-dashboard-{version}.zip'
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as bundle:
+        written = set()
         for name in DIST_FILES:
             path = SOURCE / name
             if not path.exists():
@@ -905,7 +907,12 @@ def package(output=None):
                     continue
                 if file.suffix in {'.log', '.pyc'}:
                     continue
-                bundle.write(file, Path('antigrative-dashboard') / file.relative_to(SOURCE))
+                relative = file.relative_to(SOURCE).as_posix()
+                written.add(relative)
+                bundle.write(file, 'antigrative-dashboard/' + relative)
+        for name, content in LEGACY_UPDATE_COMPATIBILITY_ENTRIES.items():
+            if name not in written:
+                bundle.writestr('antigrative-dashboard/' + name, content)
     digest = hashlib.sha256(output.read_bytes()).hexdigest()
     output.with_suffix('.zip.sha256').write_text(f'{digest}  {output.name}\n', encoding='utf-8')
     print('Package:', output)

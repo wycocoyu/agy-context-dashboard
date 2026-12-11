@@ -14,7 +14,7 @@ body{margin:0;background:#202124;color:#eee;font:12px Arial}.panel{width:100%;bo
 </style></head><body><div class="antigravity-agent-side-panel panel"><div class="top"></div><div id="conversation" role="region"><div id="antigravity.agentSidePanelInputBox" class="box"><div class="editor" contenteditable="true" role="combobox" aria-label="Message input"></div><div class="row"><div class="native"><button class="protected">＋</button><input hidden><div class="model-wrap"><button class="model" data-testid="model-selector-trigger"><span>Gemini 3.8 Flash High</span><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button></div></div><div class="controls"><button class="protected">♩</button><button class="protected">➤</button></div></div></div></div></div><script>
 const box=document.getElementById('antigravity.agentSidePanelInputBox'),panel=document.querySelector('.panel');
 const owner={props:{cascadeId:${JSON.stringify(id)}},__k:[]},vnode={type:'div',__e:box,props:{id:box.id},__:owner,__k:[]};owner.__k=[vnode];panel.__k=owner;
-window.testOwner=owner;window.metricsRequests=[];window.testTps=166.6;window.testQuality=null;window.testPreferences={language:'en',languageGuideDismissed:true,revision:1};
+window.testOwner=owner;window.metricsRequests=[];window.testTps=166.6;window.testQuality=null;window.testPreferences={language:'en',languageGuideDismissed:true,quotaMount:'left',revision:1};
 const windows={'5h':{remaining:.8,available:true,resetAt:new Date(Date.now()+3600000).toISOString()},weekly:{remaining:.6,available:true,resetAt:new Date(Date.now()+86400000).toISOString()}};
 window.agPulseHost={getPreferences:async()=>testPreferences,setPreferences:async input=>(testPreferences={...testPreferences,...input,revision:testPreferences.revision+1}),getMetrics:async input=>{metricsRequests.push(input.conversationId);return {connection:'live',preferences:testPreferences,groups:[{id:'gemini',name:'Gemini',windows},{id:'3p',name:'Claude / GPT',windows}],quotaUpdatedAt:'2026-10-10T00:00:00Z',speed:input.conversationId?{conversationId:input.conversationId,tps:testTps,rounds:2,steps:7,counts:{responseOutput:6000,thinkingOutput:2000},transcriptStats:{version:1,status:'partial',complete:false,userTokens:100,assistantTokens:200,toolTokens:50,systemTokens:10,totalTokens:360,matchedSteps:4,compactionMarkers:1,imageSteps:0},cache:{hitRate:.45,totalTokens:53000,measuredRequests:2},context:{usedFraction:.14,remainingFraction:.86,usedTokens:140000,maxTokens:1000000,model:'Gemini'}}:null};}};
 window.__agPulseSurface=(${extract(sources[3])})();window.__agPulseI18nFactory=(${extract(sources[0])});window.__agPulseThemeFactory=(${extract(sources[1])});(${extract(sources[2])})();
@@ -25,14 +25,16 @@ const browser=await chromium.launch(process.platform==='win32'&&!process.env.CI?
 const page=await browser.newPage({viewport:{width:430,height:800}}),errors=[],results=[];
 page.on('pageerror',e=>errors.push(e.message));
 const state=()=>page.evaluate(()=>{
- const n=document.getElementById('ag-pulse-status-bar'),r=n?.getBoundingClientRect(),root=n?.shadowRoot,m=document.querySelector('[data-testid="model-selector-trigger"]');
- return {density:n?.dataset.density,layout:n?.dataset.layout,display:n?getComputedStyle(n).display:null,lang:n?.lang,id:window.__agPulseSurface.conversationId(window.__agPulseSurface.findComposer()),tps:root?.getElementById('tps')?.textContent,modelTruncated:m?.querySelector('span').scrollWidth>m?.querySelector('span').clientWidth+1,icons:[...root?.querySelectorAll('[data-card]')||[]].map(e=>({hidden:e.hidden,width:e.getBoundingClientRect().width})),rect:r?{x:r.x,y:r.y,width:r.width,height:r.height}:null};
+ const n=document.getElementById('ag-pulse-status-bar'),r=n?.getBoundingClientRect(),root=n?.shadowRoot,leftHost=document.querySelector('[data-ag-pulse-quota-left]'),leftChip=leftHost?.shadowRoot?.querySelector('[data-card="quota"]'),m=document.querySelector('[data-testid="model-selector-trigger"]');
+ const rightIcons=[...root?.querySelectorAll('.bar > [data-card]')||[]].filter(e=>getComputedStyle(e).display!=='none').map(e=>({hidden:e.hidden,width:e.getBoundingClientRect().width}));
+ const leftIcons=leftHost&&!leftHost.hidden&&leftChip?[{hidden:leftHost.hidden||leftChip.hidden,width:leftChip.getBoundingClientRect().width}]:[];
+ return {density:n?.dataset.density,layout:n?.dataset.layout,display:n?getComputedStyle(n).display:null,lang:n?.lang,id:window.__agPulseSurface.conversationId(window.__agPulseSurface.findComposer()),tps:root?.getElementById('tps')?.textContent,modelTruncated:m?.querySelector('span').scrollWidth>m?.querySelector('span').clientWidth+1,icons:[...leftIcons,...rightIcons],rect:r?{x:r.x,y:r.y,width:r.width,height:r.height}:null};
 });
 try{
  await page.goto(`http://127.0.0.1:${server.address().port}`);await page.waitForTimeout(1300);
  assert.deepEqual(errors,[],'IDE template must work under the host Trusted Types policy');
  let narrow=await state();assert.equal(narrow.id,id);assert.equal(narrow.density,'icons');assert.equal(narrow.layout,'ready');assert.equal(narrow.tps,'166.6');assert.equal(narrow.modelTruncated,false);assert.equal(narrow.icons.filter(e=>!e.hidden&&e.width===24).length,4);
- for(const card of ['speed','cache','quota','context']){await page.locator(`[data-card=${card}]`).click();await page.waitForTimeout(150);assert.ok(await page.locator(`#${card}-card`).isVisible());await page.keyboard.press('Escape');}
+ for(const card of ['speed','cache','quota','context']){const loc=card==='quota'?page.locator('[data-ag-pulse-quota-left] [data-card=quota]'):page.locator(`#ag-pulse-status-bar [data-card=${card}]`);await loc.click();await page.waitForTimeout(150);assert.ok(await page.locator(`#${card}-card`).isVisible());await page.keyboard.press('Escape');}
  await page.setViewportSize({width:960,height:800});await page.waitForTimeout(400);let wide=await state();assert.equal(wide.density,'full');assert.equal(wide.layout,'ready');assert.equal(wide.modelTruncated,false);
  await page.setViewportSize({width:430,height:800});await page.waitForTimeout(350);assert.equal((await state()).density,'icons');
  await page.setViewportSize({width:245,height:800});await page.waitForTimeout(350);const tiny=await state();assert.equal(tiny.rect.width,0);assert.equal(tiny.layout,'blocked');
@@ -57,7 +59,7 @@ try{
  assert.ok(stable.scroll>0,'Constrained viewport must clip and scroll the card');assert.ok(stable.polls>=2);assert.equal(stable.maxScrollDelta,0);assert.deepEqual(stable.finalRect,stable.rect);assert.deepEqual(stable.changes,[]);assert.equal(stable.open,true);
  await page.keyboard.press('Escape');
  await page.evaluate(()=>{document.querySelector('.top').style.removeProperty('height');});await page.setViewportSize({width:430,height:800});await page.waitForTimeout(200);
- await page.locator('[data-card=quota]').click();await page.waitForTimeout(150);
+ await page.locator('[data-ag-pulse-quota-left] [data-card=quota]').click();await page.waitForTimeout(150);
  assert.equal(await page.locator('#active-group-name').textContent(),'Gemini');
  await page.waitForTimeout(3300);assert.ok(await page.locator('#quota-siblings [data-group="3p"]').isVisible());await page.locator('#quota-siblings [data-group="3p"]').click();
  assert.equal(await page.locator('#active-group-name').textContent(),'Claude');

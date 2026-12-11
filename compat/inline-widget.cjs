@@ -25,8 +25,8 @@ module.exports = function installAgPulseInlineWidget() {
   const densityMedia=matchMedia('(prefers-reduced-motion: reduce)');
   const densityEase='cubic-bezier(0.32,0.72,0,1)';
   const densitySpringEase='cubic-bezier(0.26,1.52,0.5,1)';
-  const isPulseBar=e=>Boolean(e?.hasAttribute?.('data-ag-pulse-bar')||String(e?.id||'').startsWith(ID)||e?.closest?.('[data-ag-pulse-bar],[id^="'+ID+'"]'));
-  const isOwnNode=target=>Boolean(target instanceof Node&&(instances.some(inst=>inst.node&&(target===inst.node||inst.node.contains(target)))||(target instanceof Element?target.closest?.('[data-ag-pulse-turn-footer]'):target.parentElement?.closest?.('[data-ag-pulse-turn-footer]'))));
+  const isPulseBar=e=>Boolean(e?.hasAttribute?.('data-ag-pulse-bar')||e?.hasAttribute?.('data-ag-pulse-quota-left')||String(e?.id||'').startsWith(ID)||e?.closest?.('[data-ag-pulse-bar],[data-ag-pulse-quota-left],[id^="'+ID+'"]'));
+  const isOwnNode=target=>Boolean(target instanceof Node&&(instances.some(inst=>(inst.node&&(target===inst.node||inst.node.contains(target)))||(inst.leftNode&&(target===inst.leftNode||inst.leftNode.contains(target))))||(target instanceof Element?target.closest?.('[data-ag-pulse-turn-footer]'):target.parentElement?.closest?.('[data-ag-pulse-turn-footer]'))));
   let guideReady=false,guideDismissed=false,guideOpened=false,guideSaving=false,guideError=false,usageGuideDismissed=false;
   let hostSettings=null,latestHostPrefs=null;
   const writeHostPreferences=async input=>{
@@ -162,6 +162,10 @@ module.exports = function installAgPulseInlineWidget() {
     initial:localGet('ag-pulse-bar-placement'),cache:value=>localSet('ag-pulse-bar-placement',value),
     write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onBarPlacementChanged();hostSettings?.sync();},
   });
+  const quotaMount=language.connectQuotaMount({
+    initial:localGet('ag-pulse-quota-mount'),cache:value=>localSet('ag-pulse-quota-mount',value),
+    write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onQuotaMountChanged();hostSettings?.sync();},
+  });
   const barVisualStyle=language.connectBarVisualStyle({
     initial:localGet('ag-pulse-bar-visual-style'),cache:value=>localSet('ag-pulse-bar-visual-style',value),
     write:writeHostPreferences,changed:()=>{for(const inst of instances)inst.onBarVisualStyleChanged();hostSettings?.sync();},
@@ -217,7 +221,7 @@ module.exports = function installAgPulseInlineWidget() {
     if(!disposed&&epoch===hostI18nEpoch&&hostUiLocalization.enabled)hostI18n.setEnabled(true);
   }
   if(hostUiLocalization.enabled)void syncHostUiLocalizationState();
-  function syncGuide(value){if(value&&typeof value==='object'&&!value.error){latestHostPrefs=Number.isInteger(value.revision)?value:(latestHostPrefs?{...latestHostPrefs,...value}:value);}speedStyle.sync(value);usageScope.sync(value);quotaDisplay.sync(value);hostUiLocalization.sync(value);inlineCacheHit.sync(value);cacheChipMode.sync(value);barColorsPref.sync(value);themeModePref.sync(value);panelThemePref.sync(value);panelWallpaperPref.sync(value);cacheHitTone.sync(value);cacheHitTiers.sync(value);barPrefs.sync(value);stripMode.sync(value);barPlacement.sync(value);barVisualStyle.sync(value);barGithub.sync(value);turnFooter.sync(value);sidebarDashboard.sync(value);quotaFetch.sync(value);liveSessions.sync(value);accountSwitcher.sync(value);if(value?.languageGuideDismissed===true)guideDismissed=true;if(value?.usageGuideDismissed===true){usageGuideDismissed=true;for(const inst of instances)inst.syncUsageGuide();}hostSettings?.sync();}
+  function syncGuide(value){if(value&&typeof value==='object'&&!value.error){latestHostPrefs=Number.isInteger(value.revision)?value:(latestHostPrefs?{...latestHostPrefs,...value}:value);}speedStyle.sync(value);usageScope.sync(value);quotaDisplay.sync(value);hostUiLocalization.sync(value);inlineCacheHit.sync(value);cacheChipMode.sync(value);barColorsPref.sync(value);themeModePref.sync(value);panelThemePref.sync(value);panelWallpaperPref.sync(value);cacheHitTone.sync(value);cacheHitTiers.sync(value);barPrefs.sync(value);stripMode.sync(value);barPlacement.sync(value);quotaMount.sync(value);barVisualStyle.sync(value);barGithub.sync(value);turnFooter.sync(value);sidebarDashboard.sync(value);quotaFetch.sync(value);liveSessions.sync(value);accountSwitcher.sync(value);if(value?.languageGuideDismissed===true)guideDismissed=true;if(value?.usageGuideDismissed===true){usageGuideDismissed=true;for(const inst of instances)inst.syncUsageGuide();}hostSettings?.sync();}
   window.__agPulseOnPreferences=value=>{if(!disposed&&value&&!value.error){syncGuide(value);preferences.sync(value);hostSettings?.sync();}};
   const preferences=language.connectPreferences({
     read:async()=>{const value=await window.agPulseHost.getPreferences();syncGuide(value);return value;},
@@ -225,7 +229,7 @@ module.exports = function installAgPulseInlineWidget() {
     cache:value=>localSet('ag-pulse-language',value),changed:()=>{for(const inst of instances)inst.onLocaleChanged();hostSettings?.sync();},
   });
   hostSettings=typeof window.__agPulseHostSettingsFactory==='function'?window.__agPulseHostSettingsFactory({
-    language,theme,preferences,barPrefs,barColorsPref,themeModePref,panelThemePref,panelWallpaperPref,cacheHitTone,cacheHitTiers,inlineCacheHit,cacheChipMode,quotaDisplay,speedStyle,hostUiLocalization,stripMode,barPlacement,barVisualStyle,barGithub,turnFooter,sidebarDashboard,quotaFetch,liveSessions,accountSwitcher,
+    language,theme,preferences,barPrefs,barColorsPref,themeModePref,panelThemePref,panelWallpaperPref,cacheHitTone,cacheHitTiers,inlineCacheHit,cacheChipMode,quotaDisplay,speedStyle,hostUiLocalization,stripMode,barPlacement,quotaMount,barVisualStyle,barGithub,turnFooter,sidebarDashboard,quotaFetch,liveSessions,accountSwitcher,
     accounts:typeof window.agPulseHost?.accounts==='function'?input=>window.agPulseHost.accounts(input):null,
     onNavigateConversation:cid=>navigateConversationById(cid),
     getHostPreferences:()=>latestHostPrefs,
@@ -516,7 +520,11 @@ module.exports = function installAgPulseInlineWidget() {
     return fallback?[fallback]:[];
   }
   function createStripInstance(){
-  let node=null,root=null,data=null,pending=false,cardName=null,hoverTimer=null,openTimer=null,warmUntil=0,lastConversation=undefined,lastFetch=0,lastExpiredRefresh=0,resizeObserver=null,modelObserver=null,themeController=null,changingCards=false;
+  let node=null,root=null,leftNode=null,leftRoot=null,leftThemeController=null,data=null,pending=false,cardName=null,hoverTimer=null,openTimer=null,warmUntil=0,lastConversation=undefined,lastFetch=0,lastExpiredRefresh=0,resizeObserver=null,modelObserver=null,themeController=null,changingCards=false;
+  const syncThemes=fn=>{if(themeController)fn(themeController);if(leftThemeController)fn(leftThemeController);};
+  const shouldMountLeftQuota=(found=composer)=>effectivePlacement(found)==='inline'&&quotaMount.value==='left'&&['main','ide'].includes(found?.kind);
+  const isLeftQuotaActive=()=>Boolean(leftNode?.isConnected&&node?.dataset.quotaLeft==='true'&&!leftNode.hidden&&!leftNode.classList.contains('native-no-room')&&!leftNode.classList.contains('minimal-hide'));
+  const activeCardButton=name=>{if(name==='live')return root?.querySelector('#live-sessions-chip');if(name==='quota'&&node?.dataset.quotaLeft==='true'&&leftRoot)return leftRoot.querySelector('[data-card="quota"]')||root?.querySelector('[data-card="quota"]');return root?.querySelector(`[data-card="${name}"]`);};
   const isWarm=()=>Boolean(cardName||Date.now()<warmUntil);
   let chosen=null,group=null,autoGroupId=null,lastModelSig=null,quotaSigCache=null,quotaObservedAt=0;
   let refreshRequest=null,manualRequest=null,hoverQuotaRequest=null,lastQuotaHoverAt=0,requestEpoch=0,scopeRequestEpoch=0;
@@ -687,12 +695,13 @@ module.exports = function installAgPulseInlineWidget() {
   }
   function localize(){
     attribute(node,'lang',language.language);
+    if(leftNode){attribute(leftNode,'lang',language.language);attribute(leftNode,'data-visual-style',barVisualStyle.style);}
     for(const e of root.querySelectorAll('[data-i18n]')){const value=t(e.dataset.i18n);if(e.textContent!==value)e.textContent=value;}
     for(const e of root.querySelectorAll('[data-i18n-aria]:not([data-card=cache]):not([data-card=quota])'))attribute(e,'aria-label',t(e.dataset.i18nAria));
     for(const e of root.querySelectorAll('[data-i18n-aria][title]:not([data-card])'))attribute(e,'title',t(e.dataset.i18nAria));
     cardLanguagePicker?.update();settingsLanguagePicker?.update();
     for(const button of root.querySelectorAll('[data-language-picker]')){attribute(button,'aria-label',t(button.id==='settings-language-picker'?'dashboardLanguage':'language'));attribute(button,'data-save-failed',preferences.error);attribute(button,'title',preferences.error?t('languageSaveFailed'):button.getAttribute('aria-label'));}
-    const saveErrorText=preferences.error?t('languageSaveFailed'):hostUiLocalization.error?t('hostUiLocalizationSaveFailed'):themeModePref.error?t('themeModeSaveFailed'):barColorsPref.error?t('barColorsSaveFailed'):cacheHitTone.error?t('cacheHitToneSaveFailed'):cacheHitTiers.error?t('cacheHitTiersSaveFailed'):cacheChipMode.error?t('cacheChipModeSaveFailed'):barPrefs.error?t('barSaveFailed'):stripMode.error?t('stripModeSaveFailed'):barPlacement.error?t('barPlacementSaveFailed'):barVisualStyle.error?t('barVisualStyleSaveFailed'):barGithub.error?t('barGithubSaveFailed'):turnFooter.error?t('turnFooterSaveFailed'):sidebarDashboard.error?t('sidebarDashboardSaveFailed'):quotaFetch.error?t('quotaFetchSaveFailed'):liveSessions.error?t('liveSessionsSaveFailed'):accountSwitcher.error?t('accountSwitcherSaveFailed'):'';
+    const saveErrorText=preferences.error?t('languageSaveFailed'):hostUiLocalization.error?t('hostUiLocalizationSaveFailed'):themeModePref.error?t('themeModeSaveFailed'):barColorsPref.error?t('barColorsSaveFailed'):cacheHitTone.error?t('cacheHitToneSaveFailed'):cacheHitTiers.error?t('cacheHitTiersSaveFailed'):cacheChipMode.error?t('cacheChipModeSaveFailed'):barPrefs.error?t('barSaveFailed'):stripMode.error?t('stripModeSaveFailed'):barPlacement.error?t('barPlacementSaveFailed'):quotaMount.error?t('quotaMountSaveFailed'):barVisualStyle.error?t('barVisualStyleSaveFailed'):barGithub.error?t('barGithubSaveFailed'):turnFooter.error?t('turnFooterSaveFailed'):sidebarDashboard.error?t('sidebarDashboardSaveFailed'):quotaFetch.error?t('quotaFetchSaveFailed'):liveSessions.error?t('liveSessionsSaveFailed'):accountSwitcher.error?t('accountSwitcherSaveFailed'):'';
     text('language-save-note',saveErrorText);
     text('settings-save-note',saveErrorText);
     const toggleBtn=$('strip-toggle');
@@ -712,6 +721,11 @@ module.exports = function installAgPulseInlineWidget() {
       const value=button.dataset.barPlacementChoice,name=t(value==='footer'?'barPlacementFooter':value==='topbar'?'barPlacementTopbar':'barPlacementInline'),failed=barPlacement.error&&barPlacement.placement===value;
       attribute(button,'aria-label',name);attribute(button,'title',failed?`${name} · ${t('barPlacementSaveFailed')}`:name);
       attribute(button,'aria-pressed',barPlacement.placement===value);attribute(button,'data-save-failed',failed?'true':null);
+    }
+    for(const button of root.querySelectorAll('[data-quota-mount-choice]')){
+      const value=button.dataset.quotaMountChoice,name=t(value==='left'?'quotaMountLeft':'quotaMountBar'),failed=quotaMount.error&&quotaMount.value===value;
+      attribute(button,'aria-label',name);attribute(button,'title',failed?`${name} · ${t('quotaMountSaveFailed')}`:name);
+      attribute(button,'aria-pressed',quotaMount.value===value);attribute(button,'data-save-failed',failed?'true':null);
     }
     for(const button of root.querySelectorAll('[data-bar-visual-style-choice]')){
       const value=button.dataset.barVisualStyleChoice,name=t(value==='classic'?'barVisualStyleClassic':'barVisualStylePill'),failed=barVisualStyle.error&&barVisualStyle.style===value;
@@ -939,13 +953,17 @@ module.exports = function installAgPulseInlineWidget() {
       const footer=isFooter(),rect=node.getBoundingClientRect(),row=(footer?(composer.row.parentElement||composer.row):composer.row).getBoundingClientRect();
       const visibleItems=Array.from(bar.children).filter(c=>!c.hidden&&getComputedStyle(c).display!=='none');
       const intersects=(other,box=rect)=>Math.min(box.right,other.right)-Math.max(box.left,other.left)>1&&Math.min(box.bottom,other.bottom)-Math.max(box.top,other.top)>1;
+      const leftActive=isLeftQuotaActive(),leftRect=leftActive?leftNode.getBoundingClientRect():null;
+      const barOnlyQuotaLeft=!visibleItems.length&&leftActive;
       const barOverflow=!node.classList.contains('icons-only')&&!node.classList.contains('minimal-icon')&&(()=>{if(!visibleItems.length)return false;const br=bar.getBoundingClientRect(),last=visibleItems[visibleItems.length-1].getBoundingClientRect();return last.right>br.right+1.5;})();
-      if(barOverflow||bar.scrollWidth>bar.clientWidth+2||rect.width<=0||rect.left< -1||rect.right>innerWidth+1||rect.top< -1||rect.bottom>innerHeight+1||rect.left<row.left-1||rect.right>row.right+1)return false;
+      if(barOverflow||bar.scrollWidth>bar.clientWidth+2||(!barOnlyQuotaLeft&&(rect.width<=0||rect.left< -1||rect.right>innerWidth+1||rect.top< -1||rect.bottom>innerHeight+1||rect.left<row.left-1||rect.right>row.right+1)))return false;
+      if(leftRect&&(leftRect.width<=0||leftRect.left< -1||leftRect.right>innerWidth+1||leftRect.top< -1||leftRect.bottom>innerHeight+1||leftRect.left<row.left-1||leftRect.right>row.right+1))return false;
       if(!nativeComfortable())return false;
       if(composer.kind==='subagent'&&intersects(composer.anchor.getBoundingClientRect()))return false;
       // Dedicated footer strips span 100% width while centering their chips, so
       // external floating/corner widgets over empty side padding must not hide the bar.
       const hitRect=(()=>{
+        if(barOnlyQuotaLeft)return leftRect;
         if(!footer||!visibleItems.length)return rect;
         const itemRects=visibleItems.map(c=>c.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
         if(!itemRects.length)return rect;
@@ -956,22 +974,25 @@ module.exports = function installAgPulseInlineWidget() {
           bottom:rect.bottom,
         };
       })();
+      const boxes=barOnlyQuotaLeft?[leftRect]:(leftRect?[hitRect,leftRect]:[hitRect]);
       for(const control of document.querySelectorAll('button,[role="button"],a[href],input,select,[contenteditable="true"]')){
         const other=control.getBoundingClientRect();
         if(other.width<=0||other.height<=0)continue;
         const internal=composer.row.parentElement?.contains(control);
-        const targetBox=internal?rect:hitRect;
-        if(!intersects(other,targetBox))continue;
-        if(control.closest('[hidden],[inert]')||getComputedStyle(control).visibility==='hidden')continue;
-        // Scrolling messages can put clipped/covered links underneath the
-        // fixed composer. Their rectangles alone are not a visible collision.
-        // Always reserve local actions; other controls must actually paint at
-        // the intersection (e.g. a floating jump-to-bottom button).
-        if(internal)return false;
-        const left=Math.max(targetBox.left,other.left),right=Math.min(targetBox.right,other.right),top=Math.max(targetBox.top,other.top),bottom=Math.min(targetBox.bottom,other.bottom);
-        for(const [x,y]of [[(left+right)/2,(top+bottom)/2],[left+.5,top+.5],[right-.5,top+.5],[left+.5,bottom-.5],[right-.5,bottom-.5]]){
-          const hit=document.elementFromPoint(x,y);
-          if(hit&&(hit===control||control.contains(hit)))return false;
+        for(const box of boxes){
+          const targetBox=(internal&&box===hitRect&&!barOnlyQuotaLeft)?rect:box;
+          if(!intersects(other,targetBox))continue;
+          if(control.closest('[hidden],[inert]')||getComputedStyle(control).visibility==='hidden')continue;
+          // Scrolling messages can put clipped/covered links underneath the
+          // fixed composer. Their rectangles alone are not a visible collision.
+          // Always reserve local actions; other controls must actually paint at
+          // the intersection (e.g. a floating jump-to-bottom button).
+          if(internal)return false;
+          const left=Math.max(targetBox.left,other.left),right=Math.min(targetBox.right,other.right),top=Math.max(targetBox.top,other.top),bottom=Math.min(targetBox.bottom,other.bottom);
+          for(const [x,y]of [[(left+right)/2,(top+bottom)/2],[left+.5,top+.5],[right-.5,top+.5],[left+.5,bottom-.5],[right-.5,bottom-.5]]){
+            const hit=document.elementFromPoint(x,y);
+            if(hit&&(hit===control||control.contains(hit)))return false;
+          }
         }
       }
       return true;
@@ -1002,6 +1023,7 @@ module.exports = function installAgPulseInlineWidget() {
       nextDensity=tiers[tiers.length-1].name;
       for(let i=startIdx;i<tiers.length;i++){
         applyDensityClasses(tiers[i].classes);
+        if(leftNode)leftNode.classList.toggle('minimal-hide',tiers[i].name==='minimal-icon');
         safe=fits();
         if(safe){
           nextDensity=tiers[i].name;
@@ -1012,6 +1034,7 @@ module.exports = function installAgPulseInlineWidget() {
       }
       if(!safe)densityProbe={key:key??probeKey(),width:rowWidth};
     }else{
+      if(leftNode)leftNode.classList.remove('minimal-hide');
       if(emptyCompact){
         applyDensityClasses(['icons-only']);
         densityProbe=null;safe=fits();
@@ -1051,6 +1074,11 @@ module.exports = function installAgPulseInlineWidget() {
     node.dataset.density=nextDensity;
     const state=safe?'ready':'blocked';
     if(node.dataset.layout!==state){node.dataset.layout=state;node.inert=!safe;if(!safe)hide();}
+    if(leftNode){
+      const leftBlocked=!safe||leftNode.classList.contains('native-no-room')||leftNode.classList.contains('minimal-hide');
+      leftNode.dataset.layout=leftBlocked?'blocked':'ready';
+      leftNode.inert=leftBlocked;
+    }
     const skipMotion=suppressNextMotion;suppressNextMotion=false;
     const useSpring=stripMode.mode==='full'&&springNextExpand&&node.dataset.density==='full';
     if(node.dataset.density==='full'||stripMode.mode==='minimal'||!safe)springNextExpand=false;
@@ -1172,8 +1200,8 @@ module.exports = function installAgPulseInlineWidget() {
     return true;
   }
   function reserveNativeSpace(){
-    if(isFooter()||!['main','subagent','ide'].includes(composer.kind)){if(node.style.getPropertyValue('--pulse-native-room'))node.style.removeProperty('--pulse-native-room');if(node.classList.contains('native-no-room'))node.classList.remove('native-no-room');return;}
-    const row=composer.row,style=getComputedStyle(row),siblings=Array.from(row.children).filter(e=>{if(e===node||e===composer.branch||!e.getClientRects().length)return false;const s=getComputedStyle(e);return s.display!=='none'&&!['absolute','fixed'].includes(s.position);});
+    if(isFooter()||!['main','subagent','ide'].includes(composer.kind)){if(node.style.getPropertyValue('--pulse-native-room'))node.style.removeProperty('--pulse-native-room');if(node.classList.contains('native-no-room'))node.classList.remove('native-no-room');if(leftNode)leftNode.classList.remove('native-no-room');return;}
+    const row=composer.row,style=getComputedStyle(row),siblings=Array.from(row.children).filter(e=>{if(e===node||e===leftNode||e===composer.branch||!e.getClientRects().length)return false;const s=getComputedStyle(e);return s.display!=='none'&&!['absolute','fixed'].includes(s.position);});
     const trigger=composer.kind==='main'?currentModelTrigger():null;
     const reserve=composer.kind==='main'?naturalFlexItemWidth(composer.branch,true,trigger):(composer.native?.reserve||0);
     const siblingWidth=siblings.reduce((sum,e)=>{
@@ -1181,12 +1209,18 @@ module.exports = function installAgPulseInlineWidget() {
       const s=getComputedStyle(e);
       return sum+e.getBoundingClientRect().width+(parseFloat(s.marginLeft)||0)+(parseFloat(s.marginRight)||0);
     },0);
-    const sharedRoom=row.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)-siblingWidth-(parseFloat(style.columnGap)||0)*(siblings.length+1)-2;
-    const visibleChips=root?Array.from(root.querySelectorAll('.bar .chip')).filter(c=>!c.hidden).length:3;
+    const colGap=parseFloat(style.columnGap)||0;
+    const rawSharedRoom=row.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)-siblingWidth-colGap*(siblings.length+1)-2;
+    const leftMounted=Boolean(node.dataset.quotaLeft==='true'&&leftNode?.isConnected&&!leftNode.hidden);
+    const leftCost=leftMounted?(26+colGap):0;
+    const visibleChips=root?Array.from(root.querySelectorAll('.bar .chip')).filter(c=>!c.hidden&&!(c.dataset.card==='quota'&&node.dataset.quotaLeft==='true')).length:3;
     const minStripWidth=stripMode.mode==='minimal'?24:(visibleChips>0?visibleChips*24+Math.max(0,visibleChips-1)*2:0);
     if(composer.kind==='main'){
-      const room=sharedRoom-reserve;
       const minBranch=minMainBranchWidth(composer.branch,trigger,reserve);
+      const leftNoRoom=leftMounted&&rawSharedRoom<minBranch+leftCost;
+      if(leftNode)leftNode.classList.toggle('native-no-room',leftNoRoom);
+      const sharedRoom=rawSharedRoom-(leftMounted&&!leftNoRoom?leftCost:0);
+      const room=sharedRoom-reserve;
       const noRoom=minStripWidth>0&&sharedRoom<minStripWidth+minBranch;
       const budget=noRoom?Math.max(0,Math.floor(sharedRoom-minBranch)):Math.max(minStripWidth,Math.floor(room));
       const width=`${budget}px`;
@@ -1194,6 +1228,9 @@ module.exports = function installAgPulseInlineWidget() {
       node.classList.toggle('native-no-room',noRoom);
       return;
     }
+    const leftNoRoom=leftMounted&&(rawSharedRoom-reserve)<leftCost;
+    if(leftNode)leftNode.classList.toggle('native-no-room',leftNoRoom);
+    const sharedRoom=rawSharedRoom-(leftMounted&&!leftNoRoom?leftCost:0);
     const room=sharedRoom-reserve;
     const width=`${Math.max(0,Math.floor(room))}px`;if(node.style.getPropertyValue('--pulse-native-room')!==width)node.style.setProperty('--pulse-native-room',width);
     // A hidden ribbon must release its flex space as well as its hit targets.
@@ -1250,7 +1287,7 @@ module.exports = function installAgPulseInlineWidget() {
   const isRemoteFallback=()=>data?.remoteSession?.mode==='fallback';
   const effectiveHiddenSet=()=>{if(isRemoteFallback())return new Set(['speed','cache','context']);const s=new Set(barPrefs.hidden);if(!quotaFetch.enabled&&s.size<3)s.add('quota');return s;};
   const footerHostCard=()=>{const hiddenSet=effectiveHiddenSet();if(!hiddenSet.has('context'))return 'context';const vis=barPrefs.order.filter(id=>!hiddenSet.has(id));return vis[vis.length-1]||'quota';};
-  const cardEngaged=()=>Boolean(cardLanguagePicker?.isOpen()||root?.activeElement?.matches(':focus-visible')||(guideOpened&&!guideDismissed&&cardName===footerHostCard()&&root?.activeElement?.matches('[data-language-picker]'))||node?.matches(':hover')||root?.querySelector('.card:not([hidden]):hover')||root?.querySelector('#composition-drilldown-popover:not([hidden]):hover')||root?.querySelector('#card-github-popover:not([hidden]):hover'));
+  const cardEngaged=()=>Boolean(cardLanguagePicker?.isOpen()||root?.activeElement?.matches(':focus-visible')||leftRoot?.activeElement?.matches(':focus-visible')||(guideOpened&&!guideDismissed&&cardName===footerHostCard()&&root?.activeElement?.matches('[data-language-picker]'))||node?.matches(':hover')||(leftNode?.isConnected&&leftNode.matches(':hover'))||root?.querySelector('.card:not([hidden]):hover')||root?.querySelector('#composition-drilldown-popover:not([hidden]):hover')||root?.querySelector('#card-github-popover:not([hidden]):hover'));
   function cardVisibility(element,visible){
     if(visible){hidden(element,false);if(element.hasAttribute('popover')&&!element.matches(':popover-open'))element.showPopover();}
     else {if(element.hasAttribute('popover')&&element.matches(':popover-open'))element.hidePopover();hidden(element,true);}
@@ -1326,7 +1363,7 @@ module.exports = function installAgPulseInlineWidget() {
     clearTimeout(hoverTimer);hoverTimer=null;
     if(!keepWarm)warmUntil=0;
     changingCards=true;
-    try{cardName=null;cardSide=null;for(const e of root?.querySelectorAll('[data-card],[data-live-chip]')||[])e.setAttribute('aria-expanded','false');for(const e of root?.querySelectorAll('.card')||[])cardVisibility(e,false);}
+    try{cardName=null;cardSide=null;for(const e of root?.querySelectorAll('[data-card],[data-live-chip]')||[])e.setAttribute('aria-expanded','false');leftRoot?.querySelector('[data-card="quota"]')?.setAttribute('aria-expanded','false');for(const e of root?.querySelectorAll('.card')||[])cardVisibility(e,false);}
     finally{changingCards=false;}
     updateGuide();
   }
@@ -1342,6 +1379,7 @@ module.exports = function installAgPulseInlineWidget() {
     if(cardName!==name){cardLanguagePicker?.close(false);cardSide=null;}
     cardName=name;warmUntil=0;
     for(const e of root.querySelectorAll('[data-card],[data-live-chip]'))e.setAttribute('aria-expanded',String((e.dataset.card||'live')===name&&(name==='live'?e.hasAttribute('data-live-chip'):!e.hasAttribute('data-live-chip'))));
+    leftRoot?.querySelector('[data-card="quota"]')?.setAttribute('aria-expanded',String(name==='quota'));
     changingCards=true;
     try{const cardId=cardIdFor(name);for(const e of root.querySelectorAll('.card'))cardVisibility(e,e.id===cardId);}
     finally{changingCards=false;}
@@ -1361,12 +1399,12 @@ module.exports = function installAgPulseInlineWidget() {
       show(name);
     }else{
       clearTimeout(openTimer);
-      const anchor=node,chip=root?.querySelector(name==='live'?'#live-sessions-chip':`[data-card="${name}"]`),editor=composer?.editor,conversation=conversationId();
+      const anchor=node,chip=activeCardButton(name),isLeft=Boolean(leftRoot&&chip&&leftRoot.contains(chip)),leftAnchor=leftNode,editor=composer?.editor,conversation=conversationId();
       openTimer=setTimeout(()=>{
         openTimer=null;
         // A host route/composer replacement can detach the chip without a
         // pointerleave. Never show a stale or disconnected top-layer popover.
-        if(disposed||instDisposed||parked||node!==anchor||!anchor?.isConnected||!chip?.isConnected||!chip.matches(':hover')||composer?.editor!==editor||conversationId()!==conversation)return;
+        if(disposed||instDisposed||parked||node!==anchor||!anchor?.isConnected||(isLeft&&(leftNode!==leftAnchor||!leftAnchor?.isConnected))||!chip?.isConnected||!chip.matches(':hover')||composer?.editor!==editor||conversationId()!==conversation)return;
         show(name);
       },HOVER_DELAY);
     }
@@ -1440,7 +1478,7 @@ module.exports = function installAgPulseInlineWidget() {
     updateMenu?.position?.();
     usageDashboard?.position?.();
     if(!cardName)return;
-    const button=root.querySelector(cardName==='live'?'#live-sessions-chip':`[data-card="${cardName}"]`),card=$(cardIdFor(cardName)),rect=button.getBoundingClientRect();
+    const button=activeCardButton(cardName),card=$(cardIdFor(cardName)),rect=button.getBoundingClientRect();
     const bounds=paneBounds(),availW=Math.max(0,bounds.right-bounds.left);
     const maxW=cardName==='live'?468:cardName==='context'?392:312;
     const width=Math.min(maxW,availW-24);style(card,'width',`${width}px`);
@@ -1456,7 +1494,7 @@ module.exports = function installAgPulseInlineWidget() {
     style(card,'top',`${Math.max(12,useAbove?rect.top-card.offsetHeight-9:rect.bottom+9)}px`);
   }
   function positionGuide(){
-    const tip=$('language-guide'),button=root?.querySelector(`[data-card="${footerHostCard()}"]`);
+    const tip=$('language-guide'),button=activeCardButton(footerHostCard());
     if(!tip||tip.hidden||!button)return;
     const bounds=paneBounds(),availW=Math.max(0,bounds.right-bounds.left);
     const rect=button.getBoundingClientRect(),width=Math.min(244,availW-24);
@@ -1471,7 +1509,7 @@ module.exports = function installAgPulseInlineWidget() {
   }
   function positionSettings(){
     if(!settingsOpen||!settingsDialog||settingsDialog.hidden||!root)return;
-    const anchor=root.querySelector(`[data-card="${footerHostCard()}"]`)||root.querySelector('.bar')||node;
+    const anchor=activeCardButton(footerHostCard())||root.querySelector('.bar')||node;
     if(!anchor)return;
     const bounds=paneBounds(),availW=Math.max(0,bounds.right-bounds.left);
     const rect=anchor.getBoundingClientRect();
@@ -1515,6 +1553,8 @@ module.exports = function installAgPulseInlineWidget() {
   function park(){
     if(composer?.kind)parkedKind=composer.kind;
     stopDensityMotion();densityFrame=null;densityProbe=null;composer=null;resizeObserver?.disconnect();modelObserver?.disconnect();
+    if(leftNode?.isConnected)leftNode.remove();
+    leftThemeController?.dispose();leftThemeController=null;
     if(!node)return;
     parked=true;hide();node.dataset.layout='blocked';
     if(node.parentElement!==document.body){document.body.append(node);themeController?.update();}
@@ -1523,13 +1563,73 @@ module.exports = function installAgPulseInlineWidget() {
   function dispose(){
     instDisposed=true;requestEpoch++;pending=false;refreshRequest=null;manualRequest=null;hoverQuotaRequest=null;
     clearTimeout(hoverTimer);clearTimeout(openTimer);hideTurnPopover();stopDensityMotion();densityFrame=null;densityProbe=null;composer=null;
-    resizeObserver?.disconnect();modelObserver?.disconnect();themeController?.dispose();hide();
-    usageDashboard?.dispose();usageDashboard=null;updateMenu?.dispose();updateMenu=null;themeController=null;
+    resizeObserver?.disconnect();modelObserver?.disconnect();themeController?.dispose();leftThemeController?.dispose();hide();
+    usageDashboard?.dispose();usageDashboard=null;updateMenu?.dispose();updateMenu=null;themeController=null;leftThemeController=null;
     cardLanguagePicker?.dispose();cardLanguagePicker=null;settingsLanguagePicker?.dispose();settingsLanguagePicker=null;
     if(settingsOpen)closeSettingsModal({restoreFocus:false});
     clearTimeout(settingsHighlightTimer);settingsHighlightTimer=0;
     remoteSessionNote=languageRow=settingsDialog=settingsTrigger=saveNote=null;settingsOpen=false;lastBarLayoutSig='';lastFooterHost='context';lastSettingsSig='';draggingChipId=null;
+    leftNode?.remove();leftNode=null;leftRoot=null;
     node?.remove();node=null;root=null;
+  }
+  function ensureLeftQuotaMount(found){
+    const useLeft=shouldMountLeftQuota(found);
+    if(!useLeft){
+      leftThemeController?.dispose();leftThemeController=null;
+      leftNode?.remove();
+      if(node)attribute(node,'data-quota-left',null);
+      return;
+    }
+    if(!leftNode){
+      leftNode=document.createElement('div');
+      leftNode.dataset.agPulseQuotaLeft='true';
+      leftNode.dataset.pulseWidget='true';
+      leftNode.setAttribute('translate','no');
+      leftNode.hidden=true;
+      leftRoot=leftNode.attachShadow({mode:'open'});
+      setMarkup(leftRoot,`<style>${theme.shadowCss()}
+        :host{display:inline-flex;align-items:center;flex:0 0 auto;height:28px;margin:0 2px 0 0;color-scheme:var(--pulse-scheme);font-family:var(--pulse-font,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif);color:var(--pulse-foreground);font-size:11px;position:relative}
+        *{box-sizing:border-box}[hidden]{display:none!important}
+        :host([hidden]),:host(.native-no-room),:host(.minimal-hide){display:none!important}
+        button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--pulse-accent);outline-offset:1px}
+        .chip{position:relative;display:inline-grid;place-items:center;flex:0 0 24px;width:24px;min-width:24px;height:24px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--pulse-chip);transition:background-color 140ms ease,color 140ms ease,transform 120ms ease}
+        .chip:hover,.chip[aria-expanded=true]{background:var(--pulse-hover);color:var(--pulse-hover-text)}.chip:active{transform:scale(.94)}
+        :host([data-visual-style=pill]) .chip:hover{background:color-mix(in srgb,var(--pulse-foreground) 7%,transparent)}
+        :host([data-visual-style=pill]) .chip[aria-expanded=true]{background:color-mix(in srgb,var(--pulse-foreground) 10%,transparent)}
+        svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.35;stroke-linecap:round;stroke-linejoin:round;flex:none}
+        [data-card=quota][data-quota-family="3p"]{--pulse-quota-accent:var(--pulse-claude-accent,#da7756)}
+        .quota-ring{width:15px;height:15px;stroke-width:2.35}.quota-ring .ring-track{stroke:color-mix(in srgb,var(--pulse-ring-track,var(--pulse-track)) 78%,transparent)}.quota-ring .ring-arc{stroke:var(--pulse-bar-quota,var(--pulse-quota-accent,var(--pulse-accent)));transition:stroke .3s,stroke-dasharray .24s ease}
+        .quota-ring:not([data-ring-mode=single]) .ring-single,.quota-ring[data-ring-mode=single] .ring-dual{display:none}
+        [data-card=quota][data-quota-level=warn] .ring-arc{stroke:var(--pulse-warning)}[data-card=quota][data-quota-level=danger] .ring-arc{stroke:var(--pulse-danger)}[data-card=quota][data-quota-level=unknown] .ring-arc{stroke:var(--pulse-muted);opacity:.7}
+        [data-card=quota] .quota-ring:not([data-ring-mode=single]) .ring-arc[data-arc-level=ok]{stroke:var(--pulse-bar-quota,var(--pulse-quota-accent,var(--pulse-accent)));opacity:1}
+        [data-card=quota] .quota-ring .ring-arc[data-arc-level=warn]{stroke:var(--pulse-warning);opacity:1}
+        [data-card=quota] .quota-ring .ring-arc[data-arc-level=danger]{stroke:var(--pulse-danger);opacity:1}
+        [data-card=quota] .quota-ring .ring-arc[data-arc-level=unknown]{stroke:var(--pulse-muted);opacity:.7}
+        [data-card=quota] .quota-ring .ring-arc[data-empty=true]{opacity:0}
+        [data-card=quota][data-quota-dot]::after{content:'';position:absolute;top:1px;right:1px;z-index:1;width:6px;height:6px;border-radius:50%;box-shadow:0 0 0 1.5px var(--pulse-card);pointer-events:none}
+        [data-card=quota][data-quota-dot=warn]::after{background:var(--pulse-warning)}[data-card=quota][data-quota-dot=danger]::after{background:var(--pulse-danger)}
+        @media(prefers-reduced-motion:reduce){.chip,.quota-ring .ring-arc{transition:none}.chip:active{transform:none}}
+      </style><button type="button" class="chip quota-left-chip" data-card="quota" data-i18n-aria="quotaRingTitle" aria-controls="quota-card" aria-expanded="false"><svg class="quota-ring" viewBox="0 0 20 20" aria-hidden="true"><path class="ring-track ring-dual ring-track-5h" d="M 2.81 7.53 A 7.6 7.6 0 0 1 17.19 7.53" pathLength="100"/><path class="ring-track ring-dual ring-track-wk" d="M 2.81 12.47 A 7.6 7.6 0 0 0 17.19 12.47" pathLength="100"/><path class="ring-arc ring-dual ring-arc-5h" data-ring-arc="5h" d="M 2.81 7.53 A 7.6 7.6 0 0 1 17.19 7.53" pathLength="100"/><path class="ring-arc ring-dual ring-arc-wk" data-ring-arc="weekly" d="M 2.81 12.47 A 7.6 7.6 0 0 0 17.19 12.47" pathLength="100"/><circle class="ring-track ring-single" cx="10" cy="10" r="7.6" pathLength="100"/><circle class="ring-arc ring-single" data-ring-arc="single" cx="10" cy="10" r="7.6" transform="rotate(-90 10 10)" pathLength="100"/></svg></button>`);
+      const leftChip=leftRoot.querySelector('[data-card="quota"]');
+      leftChip.addEventListener('pointerenter',()=>hoverChip('quota'));
+      leftChip.addEventListener('pointerleave',leaveChip);
+      leftChip.addEventListener('focus',()=>{if(leftChip.matches(':focus-visible'))show('quota');});
+      leftChip.addEventListener('click',()=>show('quota'));
+      for(const type of ['pointerdown','mousedown','click'])leftRoot.addEventListener(type,event=>event.stopPropagation());
+      leftNode.addEventListener('pointerenter',()=>clearTimeout(hoverTimer));
+      leftNode.addEventListener('pointerleave',scheduleHide);
+      leftRoot.addEventListener('focusout',()=>setTimeout(()=>{if(Date.now()>=ignoreLeaveUntil&&!cardEngaged())hide();},0));
+    }
+    const {row}=found;
+    if(leftNode.parentElement!==row||leftNode!==row.firstElementChild)row.insertBefore(leftNode,row.firstElementChild);
+    attribute(leftNode,'lang',language.language);
+    attribute(leftNode,'data-visual-style',barVisualStyle.style);
+    if(node)attribute(node,'data-quota-left','true');
+    leftThemeController?.dispose();
+    leftThemeController=theme.attach(leftNode,{embedded:true});
+    if(data?.theme)leftThemeController.setHostTheme(data.theme);
+    leftThemeController.setThemeMode?.(themeModePref.value);
+    leftThemeController.setBarColors?.(barColorsPref.colors);
   }
   function mountTo(found){
     if(disposed||instDisposed)return;
@@ -1546,14 +1646,17 @@ module.exports = function installAgPulseInlineWidget() {
     const tb=targetPlacement==='topbar'?findPaneTitlebarAnchor(found):null;
     const targetParent=tb?tb.parent:(targetPlacement==='footer'?row.parentElement:row);
     const targetAnchor=tb?tb.anchor:(targetPlacement==='footer'?row:branch);
-    const sameMount=targetPlacement==='topbar'
+    const wantLeft=shouldMountLeftQuota(found);
+    const leftMountedOk=wantLeft?(leftNode?.isConnected&&leftNode.parentElement===row&&leftNode===row.firstElementChild&&node?.dataset.quotaLeft==='true'):(!leftNode?.isConnected&&!node?.dataset.quotaLeft);
+    const sameMount=leftMountedOk&&(targetPlacement==='topbar'
       ?(tb.mode==='titlebar'
         ?(node?.isConnected&&node.parentElement===targetParent&&node.nextElementSibling===targetAnchor&&node.dataset.placement==='topbar'&&node.dataset.topbarMode==='titlebar')
         :(node?.isConnected&&node.parentElement===document.body&&node.dataset.placement==='topbar'&&node.dataset.topbarMode==='fixed'))
-      :(node?.isConnected&&node.parentElement===targetParent&&node.previousElementSibling===targetAnchor&&node.dataset.placement===targetPlacement);
+      :(node?.isConnected&&node.parentElement===targetParent&&node.previousElementSibling===targetAnchor&&node.dataset.placement===targetPlacement));
     if(node&&node.dataset.scope!==found.kind)node.dataset.scope=found.kind;
     if(sameMount){
       if(node.dataset.visualStyle!==barVisualStyle.style)node.dataset.visualStyle=barVisualStyle.style;
+      if(leftNode&&leftNode.dataset.visualStyle!==barVisualStyle.style)leftNode.dataset.visualStyle=barVisualStyle.style;
       if(found.model&&found.model!==prevModel)observeComposer();
       return;
     }
@@ -1565,14 +1668,15 @@ module.exports = function installAgPulseInlineWidget() {
         else targetParent.append(node);
       }
       else targetParent.insertBefore(node,targetAnchor.nextSibling);
-      applyPlacementStyle(targetPlacement,tb?.mode);observeComposer();
+      applyPlacementStyle(targetPlacement,tb?.mode);ensureLeftQuotaMount(found);observeComposer();
       themeController?.dispose();themeController=theme.attach(node,{embedded:true,onChange:()=>{if(!disposed&&!instDisposed){if(settingsOpen)renderSettingsModal();scheduleLayout();}}});
-      if(data?.theme)themeController.setHostTheme(data.theme);
-      themeController.setThemeMode?.(themeModePref.value);
-      themeController.setBarColors?.(barColorsPref.colors);
+      if(data?.theme)syncThemes(c=>c.setHostTheme(data.theme));
+      syncThemes(c=>c.setThemeMode?.(themeModePref.value));
+      syncThemes(c=>c.setBarColors?.(barColorsPref.colors));
       attribute(node,'data-cache-hit-tone',cacheHitTone.value);
       usageDashboard?.restoreModal?.();
       if(settingsOpen&&settingsDialog&&!settingsDialog.hidden)cardVisibility(settingsDialog,true);
+      if(data)render();
       fit();position();
       if(prevSettingsScrollTop>0){const body=$('pulse-settings-body');if(body)body.scrollTop=prevSettingsScrollTop;}
       return;
@@ -1596,27 +1700,31 @@ module.exports = function installAgPulseInlineWidget() {
       :host([data-visual-style=pill]) .chip{padding:1px 6px;gap:3.5px;border-radius:999px;line-height:16px}
       :host([data-visual-style=pill]) .chip:hover,:host([data-visual-style=pill]) .chip[aria-expanded=true]{background:color-mix(in srgb,var(--pulse-foreground) 7%,transparent)}
       :host([data-visual-style=pill]) .strip-toggle{border-radius:999px;margin:0 2px 0 0}:host([data-visual-style=pill]) .strip-toggle:hover{background:color-mix(in srgb,var(--pulse-foreground) 7%,transparent)}
-      :host([data-visual-style=pill]:not(.icons-only)) .chip:not([hidden]) ~ .chip:not([hidden]){position:relative;margin-left:4px}
-      :host([data-visual-style=pill]:not(.icons-only)) .chip:not([hidden]) ~ .chip:not([hidden])::before{content:'';position:absolute;left:-2.5px;top:50%;width:1px;height:10px;transform:translateY(-50%);background:color-mix(in srgb,var(--pulse-foreground) 16%,transparent);pointer-events:none}
+      :host([data-visual-style=pill]:not(.icons-only):not([data-quota-left=true])) .chip:not([hidden]) ~ .chip:not([hidden]),:host([data-visual-style=pill]:not(.icons-only)[data-quota-left=true]) .chip:not([hidden]):not([data-card=quota]) ~ .chip:not([hidden]):not([data-card=quota]){position:relative;margin-left:4px}
+      :host([data-visual-style=pill]:not(.icons-only):not([data-quota-left=true])) .chip:not([hidden]) ~ .chip:not([hidden])::before,:host([data-visual-style=pill]:not(.icons-only)[data-quota-left=true]) .chip:not([hidden]):not([data-card=quota]) ~ .chip:not([hidden]):not([data-card=quota])::before{content:'';position:absolute;left:-2.5px;top:50%;width:1px;height:10px;transform:translateY(-50%);background:color-mix(in srgb,var(--pulse-foreground) 16%,transparent);pointer-events:none}
       :host([data-visual-style=pill].narrow:not(.icons-only)) .chip{padding:1px 5px;gap:3px}
-      :host([data-visual-style=pill].narrow:not(.icons-only)) .chip:not([hidden]) ~ .chip:not([hidden]){margin-left:4px}
-      :host([data-visual-style=pill].narrow:not(.icons-only)) .chip:not([hidden]) ~ .chip:not([hidden])::before{left:-2.5px}
+      :host([data-visual-style=pill].narrow:not(.icons-only):not([data-quota-left=true])) .chip:not([hidden]) ~ .chip:not([hidden]),:host([data-visual-style=pill].narrow:not(.icons-only)[data-quota-left=true]) .chip:not([hidden]):not([data-card=quota]) ~ .chip:not([hidden]):not([data-card=quota]){margin-left:4px}
+      :host([data-visual-style=pill].narrow:not(.icons-only):not([data-quota-left=true])) .chip:not([hidden]) ~ .chip:not([hidden])::before,:host([data-visual-style=pill].narrow:not(.icons-only)[data-quota-left=true]) .chip:not([hidden]):not([data-card=quota]) ~ .chip:not([hidden]):not([data-card=quota])::before{left:-2.5px}
       :host([data-visual-style=pill].compact-text:not(.icons-only)) .bar{padding:0 4px;gap:0}
       :host([data-visual-style=pill].compact-text:not(.icons-only)) .chip{padding:1px 4px;gap:3px}
       :host([data-visual-style=pill].snug-rounds:not(.icons-only)) .bar{padding:0 2px;gap:0}
       :host([data-visual-style=pill].snug-rounds:not(.icons-only)) .chip{padding:1px 2.5px;gap:2px}
-      :host([data-visual-style=pill].snug-rounds:not(.icons-only)) .chip:not([hidden]) ~ .chip:not([hidden]){margin-left:3px}
-      :host([data-visual-style=pill].snug-rounds:not(.icons-only)) .chip:not([hidden]) ~ .chip:not([hidden])::before{left:-2px}
+      :host([data-visual-style=pill].snug-rounds:not(.icons-only):not([data-quota-left=true])) .chip:not([hidden]) ~ .chip:not([hidden]),:host([data-visual-style=pill].snug-rounds:not(.icons-only)[data-quota-left=true]) .chip:not([hidden]):not([data-card=quota]) ~ .chip:not([hidden]):not([data-card=quota]){margin-left:3px}
+      :host([data-visual-style=pill].snug-rounds:not(.icons-only):not([data-quota-left=true])) .chip:not([hidden]) ~ .chip:not([hidden])::before,:host([data-visual-style=pill].snug-rounds:not(.icons-only)[data-quota-left=true]) .chip:not([hidden]):not([data-card=quota]) ~ .chip:not([hidden]):not([data-card=quota])::before{left:-2px}
       :host([data-visual-style=pill].mini-rounds:not(.icons-only)) .bar{padding:0 1px;gap:0}
       :host([data-visual-style=pill].mini-rounds:not(.icons-only)) .chip{padding:1px 1.5px;gap:1.5px}
-      :host([data-visual-style=pill].mini-rounds:not(.icons-only)) .chip:not([hidden]) ~ .chip:not([hidden]){margin-left:3px}
-      :host([data-visual-style=pill].mini-rounds:not(.icons-only)) .chip:not([hidden]) ~ .chip:not([hidden])::before{left:-2px}
+      :host([data-visual-style=pill].mini-rounds:not(.icons-only):not([data-quota-left=true])) .chip:not([hidden]) ~ .chip:not([hidden]),:host([data-visual-style=pill].mini-rounds:not(.icons-only)[data-quota-left=true]) .chip:not([hidden]):not([data-card=quota]) ~ .chip:not([hidden]):not([data-card=quota]){margin-left:3px}
+      :host([data-visual-style=pill].mini-rounds:not(.icons-only):not([data-quota-left=true])) .chip:not([hidden]) ~ .chip:not([hidden])::before,:host([data-visual-style=pill].mini-rounds:not(.icons-only)[data-quota-left=true]) .chip:not([hidden]):not([data-card=quota]) ~ .chip:not([hidden]):not([data-card=quota])::before{left:-2px}
       :host([data-visual-style=pill][data-placement=footer]) .bar{border-top:1px solid var(--pulse-separator);border-radius:0;padding:0 9px;gap:0}
       :host([data-visual-style=pill].icons-only) .bar{min-height:26px;height:26px;padding:0 2px;gap:1px}
+      :host([data-quota-left=true]) .bar>[data-card=quota]{display:none!important}:host([data-quota-left=true]) .bar:not(:has(>.chip:not([hidden]):not([data-card=quota]))){padding:0;min-height:0}
       .bar{display:flex;justify-content:flex-start;width:100%;align-items:center;gap:4px;min-height:28px;padding:0;border:0;background:none;overflow:clip;min-width:0;max-width:100%}.chip{display:flex;flex:0 0 auto;align-items:center;gap:3.5px;color:var(--pulse-chip);background:none;border:0;border-radius:6px;padding:2px 4px;font-size:11px;white-space:nowrap;line-height:18px;transition:background-color 140ms ease,color 140ms ease}.chip:hover,.chip[aria-expanded=true]{background:var(--pulse-hover);color:var(--pulse-hover-text)}.chip strong{font-weight:550;font-variant-numeric:tabular-nums}.dim{color:var(--pulse-muted)}.countdown{font-size:11px;font-variant-numeric:tabular-nums}.dot{width:4px;height:4px;background:var(--pulse-dot);border-radius:50%;flex:none}.dot.live{background:var(--pulse-success)}.dot.stale{background:var(--pulse-warning)}.group{color:var(--pulse-muted);font-size:11px;margin-right:1px}
       [data-card=speed] svg.cat-badge,[data-card=speed] #tps,[data-card=speed]>span:not(.rounds){color:var(--pulse-bar-speed,inherit)}
       [data-card=cache]>svg:first-child,[data-card=cache] .cache-total{color:var(--pulse-bar-token,inherit)}
-      [data-card=quota] .ring-arc{stroke:var(--pulse-bar-quota,var(--pulse-quota-accent,var(--pulse-accent)))}[data-card=quota] .quota-text{color:var(--pulse-bar-quota,inherit)}
+      [data-card=quota] .ring-arc{stroke:var(--pulse-bar-quota,var(--pulse-quota-accent,var(--pulse-accent)))}[data-card=quota] .quota-text{color:var(--pulse-bar-quota,var(--pulse-quota-text,inherit))}
+      [data-card=quota][data-quota-family="3p"]{--pulse-quota-accent:var(--pulse-claude-accent,#da7756);--pulse-quota-text:var(--pulse-claude-accent,#da7756)}
+      #quota-card[data-quota-family="3p"] .quota-spotlight-head,#quota-card[data-quota-family="3p"] .quota-details{--pulse-quota-accent:var(--pulse-claude-accent,#da7756)}
+      .quota-sibling[data-quota-family="3p"]{--pulse-quota-accent:var(--pulse-claude-accent,#da7756)}.quota-sibling[data-quota-family="3p"] .sibling-dot{background:var(--pulse-claude-accent,#da7756);opacity:.9}
       [data-card=context] #context-percent,[data-card=context] .context-label{color:var(--pulse-bar-context,inherit)}
       [data-card=context][data-alert=warning] #context-percent,[data-card=context][data-alert=warning] .context-label{color:var(--pulse-warning)}
       [data-card=context][data-alert=danger] #context-percent,[data-card=context][data-alert=danger] .context-label{color:var(--pulse-danger)}
@@ -1672,9 +1780,15 @@ module.exports = function installAgPulseInlineWidget() {
       :host(:not(.icons-only)) [data-card=context][data-update-available=true]{padding-right:12px}
       [data-card=context]{position:relative}[data-card=context][data-update-available=true]::after{content:'';position:absolute;top:3px;right:3px;z-index:1;width:6px;height:6px;border-radius:50%;background:var(--pulse-success);box-shadow:0 0 0 1.5px var(--pulse-card);pointer-events:none}
       :host(.icons-only) [data-card=context][data-update-available=true]::after{top:2px;right:2px}
-      .quota-ring{stroke-width:2.6}.quota-ring .ring-track{stroke:var(--pulse-track)}.quota-ring .ring-arc{stroke:var(--pulse-quota-accent,var(--pulse-accent));transition:stroke .3s}
+      .quota-ring{width:14px;height:14px;stroke-width:2.35}.quota-ring .ring-track{stroke:color-mix(in srgb,var(--pulse-ring-track,var(--pulse-track)) 78%,transparent)}.quota-ring .ring-arc{stroke:var(--pulse-quota-accent,var(--pulse-accent));transition:stroke .3s,stroke-dasharray .24s ease}
+      .quota-ring:not([data-ring-mode=single]) .ring-single,.quota-ring[data-ring-mode=single] .ring-dual{display:none}
       .quota-text{display:inline-flex;align-items:center;gap:3px;min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
       [data-card=quota]{position:relative}[data-card=quota][data-quota-level=warn] .ring-arc{stroke:var(--pulse-warning)}[data-card=quota][data-quota-level=danger] .ring-arc{stroke:var(--pulse-danger)}[data-card=quota][data-quota-level=unknown] .ring-arc{stroke:var(--pulse-muted);opacity:.7}
+      [data-card=quota] .quota-ring:not([data-ring-mode=single]) .ring-arc[data-arc-level=ok]{stroke:var(--pulse-bar-quota,var(--pulse-quota-accent,var(--pulse-accent)));opacity:1}
+      [data-card=quota] .quota-ring .ring-arc[data-arc-level=warn]{stroke:var(--pulse-warning);opacity:1}
+      [data-card=quota] .quota-ring .ring-arc[data-arc-level=danger]{stroke:var(--pulse-danger);opacity:1}
+      [data-card=quota] .quota-ring .ring-arc[data-arc-level=unknown]{stroke:var(--pulse-muted);opacity:.7}
+      [data-card=quota] .quota-ring .ring-arc[data-empty=true]{opacity:0}
       [data-card=quota][data-quota-dot]::after{content:'';position:absolute;top:1px;left:14px;z-index:1;width:6px;height:6px;border-radius:50%;box-shadow:0 0 0 1.5px var(--pulse-card);pointer-events:none}
       [data-card=quota][data-quota-dot=warn]::after{background:var(--pulse-warning)}[data-card=quota][data-quota-dot=danger]::after{background:var(--pulse-danger)}
       :host(.icons-only) [data-card=quota][data-quota-dot]::after{left:15px}
@@ -1839,7 +1953,7 @@ module.exports = function installAgPulseInlineWidget() {
       <button type="button" class="chip live-chip" id="live-sessions-chip" data-live-chip="true" data-i18n-aria="liveSessionsTitle" aria-controls="live-card" aria-expanded="false" hidden><svg class="live-icon" id="live-sessions-dot" viewBox="0 0 16 16" aria-hidden="true"><circle class="live-icon-ring" cx="8" cy="8" r="5.5"/><circle class="live-icon-core" cx="8" cy="8" r="2"/></svg><span id="live-sessions-label">0</span></button>
       <button class="chip" data-card="speed" data-i18n-aria="session" aria-controls="speed-card" aria-expanded="false"><svg class="cat-badge" id="strip-cat-badge" viewBox="0 0 16 10" aria-hidden="true"></svg><span class="rounds dim" id="rounds"></span><strong id="tps">—</strong><span>tok/s</span></button>
       <button class="chip" data-card="cache" data-i18n-aria="panelCache" aria-controls="cache-card" aria-expanded="false">${svg('cache')}<svg class="collection-warning" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 15 14H1ZM8 6v4m0 2v.1"/></svg><svg class="collection-processing" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 8 2.5M8 1v3m3-2v3"/></svg><span class="collection-label"></span><span class="cache-total" id="cache-total"><span id="cache-total-num">—</span><span class="cache-unit"> tok</span></span><span class="cache-hit" id="cache-hit" hidden></span></button>
-      <button class="chip" data-card="quota" data-i18n-aria="quotaRingTitle" aria-controls="quota-card" aria-expanded="false"><svg class="quota-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="ring-track" cx="10" cy="10" r="8"/><circle class="ring-arc" id="quota-ring-arc" cx="10" cy="10" r="8" transform="rotate(-90 10 10)"/></svg><span class="quota-text" id="quota-text">—</span></button>
+      <button class="chip" data-card="quota" data-i18n-aria="quotaRingTitle" aria-controls="quota-card" aria-expanded="false"><svg class="quota-ring" viewBox="0 0 20 20" aria-hidden="true"><path class="ring-track ring-dual ring-track-5h" d="M 2.81 7.53 A 7.6 7.6 0 0 1 17.19 7.53" pathLength="100"/><path class="ring-track ring-dual ring-track-wk" d="M 2.81 12.47 A 7.6 7.6 0 0 0 17.19 12.47" pathLength="100"/><path class="ring-arc ring-dual ring-arc-5h" data-ring-arc="5h" d="M 2.81 7.53 A 7.6 7.6 0 0 1 17.19 7.53" pathLength="100"/><path class="ring-arc ring-dual ring-arc-wk" data-ring-arc="weekly" d="M 2.81 12.47 A 7.6 7.6 0 0 0 17.19 12.47" pathLength="100"/><circle class="ring-track ring-single" cx="10" cy="10" r="7.6" pathLength="100"/><circle class="ring-arc ring-single" id="quota-ring-arc" data-ring-arc="single" cx="10" cy="10" r="7.6" transform="rotate(-90 10 10)" pathLength="100"/></svg><span class="quota-text" id="quota-text">—</span></button>
       <button class="chip" data-card="context" data-i18n-aria="context" aria-controls="context-card" aria-expanded="false"><span class="context-ring" id="context-ring" aria-hidden="true"></span><span class="context-label" data-i18n="contextShort">Ctx</span><strong id="context-percent">—</strong><span class="context-rounds dim" id="context-rounds" hidden></span></button>
     </div><section class="card" id="speed-card" role="region" data-i18n-aria="session" aria-label="Session statistics" hidden>
       <div class="heading speed-hero" id="speed-hero"><div class="speed-hero-main"><div class="speed-hero-label"><svg class="cat-badge" id="card-cat-badge" viewBox="0 0 16 10" aria-hidden="true"></svg><span data-i18n="latestSpeed">${t('latestSpeed')}</span></div><div class="speed-hero-rate-wrap"><div class="speed-hero-rate"><strong id="latest-rate">—</strong><span class="speed-unit" id="latest-unit">tok/s</span></div><div class="speed-hero-sub" id="latest-sub" hidden></div></div></div><svg class="dashboard-speed-trail" id="speed-trail" viewBox="0 0 140 54" aria-hidden="true"></svg><div class="style-toggle" role="group" data-i18n-aria="speedStyle"><button type="button" class="style-toggle-button" id="speed-style-minimal" data-speed-style-choice="minimal"><svg viewBox="0 0 16 10" aria-hidden="true"><path class="speed-pulse-icon" d="M1 5h3l2-4 3 8 2-4h4"/></svg></button><button type="button" class="style-toggle-button" id="speed-style-bolt" data-speed-style-choice="bolt"><svg viewBox="0 0 16 10" aria-hidden="true"><path class="speed-bolt-icon" d="M9.5 0.3 4.2 5.4h3.5L6.5 9.7 11.8 4.6H8.3Z"/></svg></button></div></div>
@@ -1875,6 +1989,7 @@ module.exports = function installAgPulseInlineWidget() {
       else targetParent.append(node);
     }
     else targetParent.insertBefore(node,targetAnchor.nextSibling);
+    ensureLeftQuotaMount(found);
     attribute(node,'data-speed-style',speedStyle.style);paintSpeed([],'idle',0.36,false);
     for(const cardId of ['speed-card','cache-card','context-card']){const card=$(cardId);if(!card)continue;const note=document.createElement('div');note.className='scope-note';note.dataset.i18n='subagentStats';card.querySelector('.heading').after(note);}
     for(const cardId of ['speed-card','cache-card','context-card']){
@@ -1949,6 +2064,7 @@ module.exports = function installAgPulseInlineWidget() {
       void quotaDisplay.choose('both');
       void speedStyle.choose('minimal');
       void barPlacement.choose('inline');
+      void quotaMount.choose('bar');
       void barVisualStyle.choose('pill');
       void barGithub.choose(true);
       void accountSwitcher.choose(false);
@@ -1972,8 +2088,8 @@ module.exports = function installAgPulseInlineWidget() {
     const compDrillPop=$('composition-drilldown-popover');
     if(typeof compDrillPop?.showPopover==='function')compDrillPop.setAttribute('popover','manual');
     themeController=theme.attach(node,{embedded:true,onChange:()=>{if(!disposed&&!instDisposed){if(settingsOpen)renderSettingsModal();scheduleLayout();}}});
-    themeController.setThemeMode?.(themeModePref.value);
-    themeController.setBarColors?.(barColorsPref.colors);
+    syncThemes(c=>c.setThemeMode?.(themeModePref.value));
+    syncThemes(c=>c.setBarColors?.(barColorsPref.colors));
     attribute(node,'data-cache-hit-tone',cacheHitTone.value);
     attribute(node,'data-cache-hit-tiers',cacheHitTiers.enabled?'true':'false');
     report('mounted',{editorFound:true,composerFound:true});
@@ -2151,7 +2267,7 @@ module.exports = function installAgPulseInlineWidget() {
     const order=barPrefs.order,hiddenSet=new Set(barPrefs.hidden),ctxMode=barPrefs.contextChipMode;
     const activeScheme=node?.dataset.pulseTheme==='light'?'light':'dark';
     const colors=barColorsPref.colors;
-    const sig=JSON.stringify([language.language,order,barPrefs.hidden,ctxMode,barPrefs.error,themeModePref.value,themeModePref.error,activeScheme,colors,barColorsPref.error,cacheHitTone.value,cacheHitTone.error,cacheHitTiers.enabled,cacheHitTiers.error,inlineCacheHit.enabled,inlineCacheHit.error,cacheChipMode.value,cacheChipMode.error,quotaDisplay.value,quotaDisplay.error,quotaFetch.enabled,quotaFetch.error,liveSessions.enabled,liveSessions.error,accountSwitcher.enabled,accountSwitcher.error,speedStyle.style,speedStyle.error,hostUiLocalization.enabled,hostUiLocalization.error,barPlacement.placement,barPlacement.error,barVisualStyle.style,barVisualStyle.error,barGithub.enabled,barGithub.error,turnFooter.enabled,turnFooter.error,preferences.error]);
+    const sig=JSON.stringify([language.language,order,barPrefs.hidden,ctxMode,barPrefs.error,themeModePref.value,themeModePref.error,activeScheme,colors,barColorsPref.error,cacheHitTone.value,cacheHitTone.error,cacheHitTiers.enabled,cacheHitTiers.error,inlineCacheHit.enabled,inlineCacheHit.error,cacheChipMode.value,cacheChipMode.error,quotaDisplay.value,quotaDisplay.error,quotaFetch.enabled,quotaFetch.error,liveSessions.enabled,liveSessions.error,accountSwitcher.enabled,accountSwitcher.error,speedStyle.style,speedStyle.error,hostUiLocalization.enabled,hostUiLocalization.error,barPlacement.placement,barPlacement.error,quotaMount.value,quotaMount.error,barVisualStyle.style,barVisualStyle.error,barGithub.enabled,barGithub.error,turnFooter.enabled,turnFooter.error,preferences.error]);
     if(lastSettingsSig===sig)return;
     lastSettingsSig=sig;
     const restoreLanguageFocus=root.activeElement===$('settings-language-picker')||settingsLanguagePicker?.isOpen();
@@ -2210,7 +2326,7 @@ module.exports = function installAgPulseInlineWidget() {
         picker.value=current||fallbackHex;
         picker.setAttribute('aria-label',`${t('barColorPick')} ${t(labelKey)}`);
         picker.title=t('barColorPick');
-        picker.addEventListener('input',()=>themeController?.setBarColors?.({...barColorsPref.colors,[slot]:picker.value}));
+        picker.addEventListener('input',()=>syncThemes(c=>c.setBarColors?.({...barColorsPref.colors,[slot]:picker.value})));
         picker.addEventListener('change',()=>void barColorsPref.setColor(slot,picker.value));
         ctrls.append(picker);
         row.append(mk('span','bar-color-label',t(labelKey)),ctrls);
@@ -2278,6 +2394,10 @@ module.exports = function installAgPulseInlineWidget() {
       {label:t('barPlacementTopbar'),attrs:{'data-bar-placement-choice':'topbar'},active:barPlacement.placement==='topbar',onClick:()=>void barPlacement.choose('topbar')},
       {label:t('barPlacementFooter'),attrs:{'data-bar-placement-choice':'footer'},active:barPlacement.placement==='footer',onClick:()=>void barPlacement.choose('footer')},
     ]),null,'barPlacement');
+    addKv(t('quotaMount'),segGroup('quotaMount',[
+      {label:t('quotaMountBar'),attrs:{'data-quota-mount-choice':'bar'},active:quotaMount.value==='bar',onClick:()=>void quotaMount.choose('bar')},
+      {label:t('quotaMountLeft'),attrs:{'data-quota-mount-choice':'left'},active:quotaMount.value==='left',onClick:()=>void quotaMount.choose('left')},
+    ]),null,'quotaMount');
     addKv(t('barVisualStyle'),segGroup('barVisualStyle',[
       {label:t('barVisualStylePill'),attrs:{'data-bar-visual-style-choice':'pill'},active:barVisualStyle.style==='pill',onClick:()=>void barVisualStyle.choose('pill')},
       {label:t('barVisualStyleClassic'),attrs:{'data-bar-visual-style-choice':'classic'},active:barVisualStyle.style==='classic',onClick:()=>void barVisualStyle.choose('classic')},
@@ -3056,7 +3176,8 @@ module.exports = function installAgPulseInlineWidget() {
         delete orchEl.dataset.signature;$('orch-body').replaceChildren();
       }
     }
-    const visibleQuotaWindows=language.quotaWindows(group),isArgon=language.quotaGroupKind(group)==='gemini-argon';
+    const visibleQuotaWindows=language.quotaWindows(group),quotaFamily=language.quotaGroupKind(group)||'',isArgon=quotaFamily==='gemini-argon';
+    attribute($('quota-card'),'data-quota-family',quotaFamily||null);
     const nextQuotaSig=JSON.stringify([data.quotaUpdatedAt||null,groups]);
     if(nextQuotaSig!==quotaSigCache){quotaSigCache=nextQuotaSig;quotaObservedAt=Date.now();}
     const paceNow=quotaObservedAt||Date.now();
@@ -3123,11 +3244,13 @@ module.exports = function installAgPulseInlineWidget() {
     if(sibWrap){
       const siblings=group?groups.filter(g=>g.id!==group.id):groups;
       hidden(sibWrap,!siblings.length);
-      const sibSig=JSON.stringify(siblings.map(g=>[g.id,label(g),language.quotaWindows(g),language.quotaGroupKind(g)==='gemini-argon',language.language]));
+      const sibSig=JSON.stringify(siblings.map(g=>[g.id,label(g),language.quotaWindows(g),language.quotaGroupKind(g)||'',language.language]));
       if(sibWrap.dataset.signature!==sibSig){
         sibWrap.replaceChildren(...siblings.map(g=>{
           const btn=document.createElement('button');btn.type='button';btn.className='quota-sibling';btn.dataset.group=g.id;
-          const wins=language.quotaWindows(g),sibArgon=language.quotaGroupKind(g)==='gemini-argon';
+          const sibKind=language.quotaGroupKind(g)||'';
+          if(sibKind)btn.dataset.quotaFamily=sibKind;
+          const wins=language.quotaWindows(g),sibArgon=sibKind==='gemini-argon';
           const lbl=document.createElement('span');lbl.className='sibling-label';
           const dot=document.createElement('i');dot.className='sibling-dot';dot.setAttribute('aria-hidden','true');
           const name=document.createElement('span');name.className='sibling-name';name.textContent=label(g);
@@ -3171,51 +3294,81 @@ module.exports = function installAgPulseInlineWidget() {
         attribute(btn,'title',tipParts.join(' · '));
       }
     }
-    // Composer quota ring: one ring for the remaining allowance of the active
-    // model's group (the context ring above shows usage). Shared view logic in
-    // i18n.cjs picks the painted window per quotaDisplay; unknown stays an
-    // em-dash on a dashed ring, never 0%.
-    const quotaChip=root.querySelector('[data-card="quota"]'),quotaArcEl=$('quota-ring-arc'),quotaTextEl=$('quota-text');
-    if(quotaChip&&quotaArcEl){
-      hidden(quotaChip,isRemoteFallback()?false:((!group&&!quotaError)||hiddenSet.has('quota')));
+    // Composer quota ring: GPT-style dual half-ring (upper 5h, lower weekly) for
+    // dual-window groups and single ring fallback for weekly-only groups.
+    const quotaChip=root.querySelector('[data-card="quota"]'),leftQuotaChip=leftRoot?.querySelector('[data-card="quota"]')||null,quotaTextEl=$('quota-text');
+    const hideQuota=isRemoteFallback()?false:((!group&&!quotaError)||hiddenSet.has('quota'));
+    if(leftNode)hidden(leftNode,hideQuota);
+    const paintArc=(el,val,arcLevel)=>{
+      if(!el)return;
+      if(val===null){
+        attribute(el,'stroke-dasharray','16 18');
+        attribute(el,'data-empty',null);
+        attribute(el,'data-arc-level','unknown');
+      }else{
+        const clamped=Math.min(1,Math.max(0,val));
+        attribute(el,'stroke-dasharray',`${(clamped*100).toFixed(2)} 100`);
+        attribute(el,'data-empty',clamped<=0.001?'true':null);
+        attribute(el,'data-arc-level',arcLevel||'ok');
+      }
+    };
+    const paintQuotaChip=(chipEl,{withText=false}={})=>{
+      if(!chipEl)return;
+      hidden(chipEl,hideQuota);
+      attribute(chipEl,'data-quota-family',quotaFamily||null);
+      const svgEl=chipEl.querySelector('.quota-ring');
+      const arc5h=chipEl.querySelector('[data-ring-arc="5h"]'),arcWk=chipEl.querySelector('[data-ring-arc="weekly"]'),arcSingle=chipEl.querySelector('[data-ring-arc="single"]');
       if(group){
-        const view=language.quotaRingView(group,quotaDisplay.value),RING=2*Math.PI*8;
+        const view=language.quotaRingView(group,quotaDisplay.value);
         const asMode=v=>v===null?null:(quotaBarMode==='used'?Math.max(0,Math.min(1,1-v)):v);
         const ringPct=v=>`${Math.round(v*100)}%`;
-        const arcVal=asMode(view.arcValue);
-        attribute(quotaArcEl,'stroke-dasharray',arcVal===null?'2 3':`${(RING*Math.min(1,Math.max(0,arcVal))).toFixed(3)} ${RING.toFixed(3)}`);
-        attribute(quotaChip,'data-quota-level',view.level==='ok'?null:view.level);
-        attribute(quotaChip,'data-quota-dot',view.dot);
-        const tag=w=>w==='5h'?'5h':t('weekShort');
-        const seg=(w,strong,secondary=false)=>{const v=asMode(w==='5h'?view.five?.remaining??null:view.week?.remaining??null);const cls=secondary?' class="quota-secondary"':'';return v!==null?`<${strong?'strong':'span'}${cls}><span class="quota-tag">${tag(w)} </span>${ringPct(v)}</${strong?'strong':'span'}>`:`<span class="dim${secondary?' quota-secondary':''}"><span class="quota-tag">${tag(w)} </span>—</span>`;};
-        let html='';
-        if(quotaDisplay.value==='both'){
-          const parts=[],primary=view.show||'5h';
-          if(view.five)parts.push(seg('5h',primary==='5h'&&view.five.remaining!==null,primary!=='5h'));
-          if(view.week){if(parts.length)parts.push(`<span class="dim quota-secondary">·</span>`);parts.push(seg('weekly',primary==='weekly'&&view.week.remaining!==null,primary!=='weekly'));}
-          html=parts.join('')||'<span class="dim">—</span>';
-        }else if(view.show){
-          const v=asMode(view.show==='5h'?view.five?.remaining??null:view.week?.remaining??null);
-          const prefix=quotaDisplay.value==='compact'?'':`<span class="dim quota-tag">${tag(view.show)}</span> `;
-          html=prefix+(v!==null?`<strong>${ringPct(v)}</strong>`:'<span class="dim">—</span>');
-        }else html='<span class="dim">—</span>';
-        if(quotaTextEl._markup!==html){quotaTextEl._markup=html;setMarkup(quotaTextEl,html);}
+        attribute(svgEl,'data-ring-mode',view.dual?'dual':'single');
+        if(view.dual){
+          paintArc(arc5h,asMode(view.five.remaining),view.fiveLevel);
+          paintArc(arcWk,asMode(view.week.remaining),view.weekLevel);
+        }
+        paintArc(arcSingle,asMode(view.arcValue),view.level);
+        attribute(chipEl,'data-quota-level',view.level==='ok'?null:view.level);
+        attribute(chipEl,'data-quota-dot',view.dot);
+        if(withText&&quotaTextEl){
+          const tag=w=>w==='5h'?'5h':t('weekShort');
+          const seg=(w,strong,secondary=false)=>{const v=asMode(w==='5h'?view.five?.remaining??null:view.week?.remaining??null);const cls=secondary?' class="quota-secondary"':'';return v!==null?`<${strong?'strong':'span'}${cls}><span class="quota-tag">${tag(w)} </span>${ringPct(v)}</${strong?'strong':'span'}>`:`<span class="dim${secondary?' quota-secondary':''}"><span class="quota-tag">${tag(w)} </span>—</span>`;};
+          let html='';
+          if(quotaDisplay.value==='both'){
+            const parts=[],primary=view.show||'5h';
+            if(view.five)parts.push(seg('5h',primary==='5h'&&view.five.remaining!==null,primary!=='5h'));
+            if(view.week){if(parts.length)parts.push(`<span class="dim quota-secondary">·</span>`);parts.push(seg('weekly',primary==='weekly'&&view.week.remaining!==null,primary!=='weekly'));}
+            html=parts.join('')||'<span class="dim">—</span>';
+          }else if(view.show){
+            const v=asMode(view.show==='5h'?view.five?.remaining??null:view.week?.remaining??null);
+            const prefix=quotaDisplay.value==='compact'?'':`<span class="dim quota-tag">${tag(view.show)}</span> `;
+            html=prefix+(v!==null?`<strong>${ringPct(v)}</strong>`:'<span class="dim">—</span>');
+          }else html='<span class="dim">—</span>';
+          if(quotaTextEl._markup!==html){quotaTextEl._markup=html;setMarkup(quotaTextEl,html);}
+        }
         const modeWord=quotaBarMode==='used'?t('quotaBarUsed'):t('remaining');
         const tips=[];
         if(view.five){const v5=asMode(view.five.remaining);tips.push(`5h ${modeWord} ${v5!==null?ringPct(v5):'—'}`);}
         if(view.week){const vw=asMode(view.week.remaining);tips.push(`${t('weekShort')} ${modeWord} ${vw!==null?ringPct(vw):'—'}`);}
         const tip=`${t('quotaRingTitle')} · ${tips.length?tips.join(' · '):t('quotaRingUnknown')}`;
-        attribute(quotaChip,'title',tip);attribute(quotaChip,'aria-label',tip);
+        attribute(chipEl,'title',tip);attribute(chipEl,'aria-label',tip);
       }else if(quotaError){
-        attribute(quotaArcEl,'stroke-dasharray','2 3');
-        attribute(quotaChip,'data-quota-level','unknown');
-        attribute(quotaChip,'data-quota-dot',null);
-        const unknownHtml='<span class="dim">—</span>';
-        if(quotaTextEl._markup!==unknownHtml){quotaTextEl._markup=unknownHtml;setMarkup(quotaTextEl,unknownHtml);}
+        attribute(svgEl,'data-ring-mode','dual');
+        paintArc(arc5h,null,'unknown');
+        paintArc(arcWk,null,'unknown');
+        paintArc(arcSingle,null,'unknown');
+        attribute(chipEl,'data-quota-level','unknown');
+        attribute(chipEl,'data-quota-dot',null);
+        if(withText&&quotaTextEl){
+          const unknownHtml='<span class="dim">—</span>';
+          if(quotaTextEl._markup!==unknownHtml){quotaTextEl._markup=unknownHtml;setMarkup(quotaTextEl,unknownHtml);}
+        }
         const tip=`${t('quotaRingTitle')} · ${quotaError}`;
-        attribute(quotaChip,'title',tip);attribute(quotaChip,'aria-label',tip);
+        attribute(chipEl,'title',tip);attribute(chipEl,'aria-label',tip);
       }
-    }
+    };
+    paintQuotaChip(quotaChip,{withText:true});
+    paintQuotaChip(leftQuotaChip,{withText:false});
     attribute($('dot'),'class',`dot ${data.connection}`);attribute($('dot'),'title',t(data.connection==='live'?'live':data.connection==='stale'?'stale':'offline'));tick();fit();position();syncTurnFooters();
   }
   const TURN_FOOTER_STYLE_ID='ag-pulse-turn-footer-style';
@@ -3927,7 +4080,7 @@ module.exports = function installAgPulseInlineWidget() {
     pending=true;lastFetch=Date.now();
     refreshRequest=(async()=>{
       const composerModel=currentComposerModel(),remoteHost=detectRemoteHost();
-      try{const result=await window.agPulseHost.getMetrics({conversationId:conversation,force,...(liveSessions.enabled?{includeLiveSessions:true}:{}),...(quotaRefresh?{quotaRefresh:true}:{}),...(composerModel?{composerModel}:{}),...(remoteHost?{remoteHost}:{}),...(syncUsage?{usageSync:true}:{})});if(!current())return;if(force||quotaRefresh)lastQuotaHoverAt=Date.now();node.style.visibility=result.enabled===false?'hidden':'';if(result.enabled===false){hide();return;}if(!conversation||result.speed&&result.speed.conversationId!==conversation)result.speed=null;if(result.usage?.scope&&data?.usage?.scope===usageScope.scope&&result.usage.scope!==usageScope.scope)result.usage=data.usage;data=result;hydrated=true;if(result.preferences){syncGuide(result.preferences);preferences.sync(result.preferences);guideReady=!preferences.error;}if(Object.hasOwn(result,'theme'))themeController?.setHostTheme(result.theme);render();}
+      try{const result=await window.agPulseHost.getMetrics({conversationId:conversation,force,...(liveSessions.enabled?{includeLiveSessions:true}:{}),...(quotaRefresh?{quotaRefresh:true}:{}),...(composerModel?{composerModel}:{}),...(remoteHost?{remoteHost}:{}),...(syncUsage?{usageSync:true}:{})});if(!current())return;if(force||quotaRefresh)lastQuotaHoverAt=Date.now();node.style.visibility=result.enabled===false?'hidden':'';if(leftNode)leftNode.style.visibility=result.enabled===false?'hidden':'';if(result.enabled===false){hide();return;}if(!conversation||result.speed&&result.speed.conversationId!==conversation)result.speed=null;if(result.usage?.scope&&data?.usage?.scope===usageScope.scope&&result.usage.scope!==usageScope.scope)result.usage=data.usage;data=result;hydrated=true;if(result.preferences){syncGuide(result.preferences);preferences.sync(result.preferences);guideReady=!preferences.error;}if(Object.hasOwn(result,'theme'))syncThemes(c=>c.setHostTheme(result.theme));render();}
       catch{if(current()&&data){data.connection='stale';data.error=t('reconnecting');render();}}
       finally{if(epoch===requestEpoch){pending=false;refreshRequest=null;}}
     })();
@@ -3940,6 +4093,7 @@ module.exports = function installAgPulseInlineWidget() {
   }
   return {
     get node(){return node;},
+    get leftNode(){return leftNode;},
     get composer(){return composer;},
     get usageDashboard(){return usageDashboard;},
     get parked(){return parked;},
@@ -3959,8 +4113,8 @@ module.exports = function installAgPulseInlineWidget() {
     onHostUiLocalizationChanged(){if(root){localize();if(settingsOpen)renderSettingsModal();position();}},
     onInlineCacheHitChanged(){if(root){densityProbe=null;attribute(node,'data-inline-cache-hit',inlineCacheHit.enabled?'true':'false');localize();if(settingsOpen)renderSettingsModal();render();scheduleLayout();}},
     onCacheChipModeChanged(){if(root){densityProbe=null;attribute(node,'data-cache-chip-mode',cacheChipMode.value);attribute(node,'data-inline-cache-hit',cacheChipMode.value==='tokens'?'false':'true');localize();if(settingsOpen)renderSettingsModal();render();scheduleLayout();}},
-    onBarColorsChanged(){if(root){themeController?.setBarColors?.(barColorsPref.colors);localize();if(settingsOpen)renderSettingsModal();render();scheduleLayout();}},
-    onThemeModeChanged(){if(root){themeController?.setThemeMode?.(themeModePref.value);localize();if(settingsOpen)renderSettingsModal();render();scheduleLayout();}},
+    onBarColorsChanged(){if(root){syncThemes(c=>c.setBarColors?.(barColorsPref.colors));localize();if(settingsOpen)renderSettingsModal();render();scheduleLayout();}},
+    onThemeModeChanged(){if(root){syncThemes(c=>c.setThemeMode?.(themeModePref.value));localize();if(settingsOpen)renderSettingsModal();render();scheduleLayout();}},
     onCacheHitToneChanged(){if(root){attribute(node,'data-cache-hit-tone',cacheHitTone.value);localize();if(settingsOpen)renderSettingsModal();render();}},
     onCacheHitTiersChanged(){if(root){attribute(node,'data-cache-hit-tiers',cacheHitTiers.enabled?'true':'false');localize();if(settingsOpen)renderSettingsModal();render();}},
     onBarPrefsChanged(){if(root){densityProbe=null;applyBarLayout();localize();if(settingsOpen)renderSettingsModal();render();fit();tick();position();}},
@@ -3970,7 +4124,8 @@ module.exports = function installAgPulseInlineWidget() {
     onQuotaResetModeChanged(){if(root){for(const b of root.querySelectorAll('[data-quota-reset-mode]'))attribute(b,'aria-pressed',b.dataset.quotaResetMode===quotaResetMode);}render();tick();},
     onStripModeChanged(){if(root){if(stripMode.mode==='minimal'&&cardName&&cardName!=='context')hide();localize();densityProbe=null;if(!parked&&composer){fit();position();}}},
     onBarPlacementChanged(){if(!root)return;stopDensityMotion();densityFrame=null;densityProbe=null;if(!parked&&composer)mountTo(composer);if(settingsOpen&&settingsDialog&&!settingsDialog.hidden)cardVisibility(settingsDialog,true);localize();if(settingsOpen)renderSettingsModal();if(!parked&&composer){render();fit();position();}},
-    onBarVisualStyleChanged(){if(!root)return;if(barVisualStyle.style!=='pill')dismissPillStyleTip();else syncPillStyleTip();stopDensityMotion();densityFrame=null;densityProbe=null;if(node)attribute(node,'data-visual-style',barVisualStyle.style);localize();if(settingsOpen)renderSettingsModal();if(!parked&&composer){render();fit();position();}},
+    onQuotaMountChanged(){if(!root)return;stopDensityMotion();densityFrame=null;densityProbe=null;if(!parked&&composer)mountTo(composer);if(settingsOpen&&settingsDialog&&!settingsDialog.hidden)cardVisibility(settingsDialog,true);localize();if(settingsOpen)renderSettingsModal();if(!parked&&composer){render();fit();position();}},
+    onBarVisualStyleChanged(){if(!root)return;if(barVisualStyle.style!=='pill')dismissPillStyleTip();else syncPillStyleTip();stopDensityMotion();densityFrame=null;densityProbe=null;if(node)attribute(node,'data-visual-style',barVisualStyle.style);if(leftNode)attribute(leftNode,'data-visual-style',barVisualStyle.style);localize();if(settingsOpen)renderSettingsModal();if(!parked&&composer){render();fit();position();}},
     syncPillStyleTip,
     onTurnFooterChanged(){if(root){if(settingsOpen)renderSettingsModal();syncTurnFooters();}},
     syncTurnFooters,clearTurnFooters,hideTurnPopover,
@@ -3996,8 +4151,12 @@ module.exports = function installAgPulseInlineWidget() {
     // resurrect it. Also remove identifiable leftovers from older runtimes
     // before measuring the native toolbar or attaching live strips.
     const activeNodes=new Set(instances.map(inst=>inst.node).filter(Boolean));
+    const activeLeftNodes=new Set(instances.map(inst=>inst.leftNode).filter(Boolean));
     for(const orphan of document.querySelectorAll('[id^="'+ID+'"],[data-ag-pulse-bar]')){
       if(!activeNodes.has(orphan)&&['speed','cache','context'].every(name=>orphan.shadowRoot?.querySelector('.bar .chip[data-card="'+name+'"]')))orphan.remove();
+    }
+    for(const orphan of document.querySelectorAll('[data-ag-pulse-quota-left]')){
+      if(!activeLeftNodes.has(orphan))orphan.remove();
     }
     const openModal=instances.find(inst=>inst.usageDashboard?.isOpen&&inst.node);
     if(openModal){
@@ -4042,7 +4201,7 @@ module.exports = function installAgPulseInlineWidget() {
   const scheduleTurnFooters=()=>{if(turnFooterTimer)return;turnFooterTimer=setTimeout(()=>{turnFooterTimer=0;if(!disposed)for(const inst of instances)if(inst.isPrimary)inst.syncTurnFooters?.();},200);};
   const isInsideActiveEditor=target=>target instanceof Node&&instances.some(inst=>!inst.parked&&inst.composer?.editor&&target!==inst.composer.editor&&inst.composer.editor.contains(target));
   const observer=new MutationObserver(records=>{if(records.some(record=>!isOwnNode(record.target)&&!isInsideActiveEditor(record.target))){scheduleLayout();if(turnFooter.enabled)scheduleTurnFooters();}});observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','hidden','inert','data-cascade-id','data-testid','data-tooltip-id','aria-label','role','contenteditable']});
-  const onKey=e=>{if(e.key==='Escape')for(const inst of instances){inst.hide({force:true});if(inst.isSettingsOpen)inst.closeSettings?.();}}, onPointer=e=>{const path=e.composedPath();if(path.some(n=>n instanceof Element&&n.closest?.('[data-ag-pulse-turn-footer]')))return;for(const inst of instances)if(inst.node&&!path.includes(inst.node)){inst.hide();inst.hideTurnPopover?.();inst.closeSettings?.({restoreFocus:false});}};
+  const onKey=e=>{if(e.key==='Escape')for(const inst of instances){inst.hide({force:true});if(inst.isSettingsOpen)inst.closeSettings?.();}}, onPointer=e=>{const path=e.composedPath();if(path.some(n=>n instanceof Element&&n.closest?.('[data-ag-pulse-turn-footer]')))return;for(const inst of instances)if(inst.node&&!path.includes(inst.node)&&(!inst.leftNode||!path.includes(inst.leftNode))){inst.hide();inst.hideTurnPopover?.();inst.closeSettings?.({restoreFocus:false});}};
   const onFocus=e=>{if(!instances.length||!e.composedPath().some(isOwnNode))scheduleLayout();};
   const onMotionChange=()=>{for(const inst of instances)inst.stopDensityMotion();};
   document.addEventListener('keydown',onKey);document.addEventListener('pointerdown',onPointer);document.addEventListener('focusin',onFocus);
@@ -4058,7 +4217,7 @@ module.exports = function installAgPulseInlineWidget() {
   const timerId=setInterval(()=>{mount();if(!instances.length)pollHostPrefs();for(const inst of instances)inst.poll();},1000);
   window.__agPulseDispose=()=>{
     disposed=true;hostI18nEpoch++;
-    clearInterval(timerId);clearTimeout(turnFooterTimer);if(layoutFrame!==null)cancelAnimationFrame(layoutFrame);observer.disconnect();preferences.dispose();hostUiLocalization.dispose();inlineCacheHit.dispose();cacheChipMode.dispose();barColorsPref.dispose();themeModePref.dispose();cacheHitTone.dispose();barPrefs.dispose();stripMode.dispose();barPlacement.dispose();barGithub.dispose();turnFooter.dispose();sidebarDashboard.dispose();quotaFetch.dispose();liveSessions.dispose();accountSwitcher.dispose();hostI18n?.dispose();hostSettings?.dispose();delete window.__agPulseOnPreferences;
+    clearInterval(timerId);clearTimeout(turnFooterTimer);if(layoutFrame!==null)cancelAnimationFrame(layoutFrame);observer.disconnect();preferences.dispose();hostUiLocalization.dispose();inlineCacheHit.dispose();cacheChipMode.dispose();barColorsPref.dispose();themeModePref.dispose();cacheHitTone.dispose();barPrefs.dispose();stripMode.dispose();barPlacement.dispose();quotaMount.dispose();barGithub.dispose();turnFooter.dispose();sidebarDashboard.dispose();quotaFetch.dispose();liveSessions.dispose();accountSwitcher.dispose();hostI18n?.dispose();hostSettings?.dispose();delete window.__agPulseOnPreferences;
     for(const el of document.querySelectorAll('[data-ag-pulse-turn-footer]'))el.remove();
     document.getElementById('ag-pulse-turn-footer-style')?.remove();
     for(const inst of instances.splice(0))inst.dispose();
