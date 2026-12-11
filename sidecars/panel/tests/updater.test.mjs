@@ -4,11 +4,26 @@ import {mkdtemp,mkdir,writeFile,readFile,rm,readdir} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
-import {AppUpdater,runUpdateWorker,releaseRuntimeDirectory} from '../updater.mjs';
+import {AppUpdater,runUpdateWorker,releaseRuntimeDirectory,removeLegacyBridgeEntries} from '../updater.mjs';
 import {EventEmitter} from 'node:events';
 import {createRequire} from 'node:module';
 
 async function setup(t,run){const directory=await mkdtemp(join(tmpdir(),'ag-updater-'));t.after(()=>rm(directory,{recursive:true,force:true}));await writeFile(join(directory,'plugin.json'),JSON.stringify({name:'antigravity-pulse',version:'0.8.6'}));return {directory,service:new AppUpdater({pluginDir:directory,dataDir:directory,run})};}
+
+test('legacy bridge cleanup removes only the exact zero-byte placeholder',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'ag-bridge-'));t.after(()=>rm(directory,{recursive:true,force:true}));
+ const shimDir=join(directory,'skills','agy-handoff'),shim=join(shimDir,'SKILL.md');
+ assert.equal(removeLegacyBridgeEntries(directory),false,'missing placeholder is a no-op');
+ await mkdir(shimDir,{recursive:true});await writeFile(shim,'');
+ assert.equal(removeLegacyBridgeEntries(directory),true);
+ assert.equal((await readdir(join(directory,'skills'))).includes('agy-handoff'),false,'empty parent directory is removed');
+ await mkdir(shimDir,{recursive:true});await writeFile(shim,'---\nname: agy-handoff\n');
+ assert.equal(removeLegacyBridgeEntries(directory),false,'real skill content is preserved');
+ assert.equal((await readdir(shimDir)).includes('SKILL.md'),true);
+ await mkdir(shimDir,{recursive:true});await writeFile(shim,'');await writeFile(join(shimDir,'references.md'),'notes');
+ assert.equal(removeLegacyBridgeEntries(directory),true);
+ assert.deepEqual(await readdir(shimDir),['references.md'],'non-empty parent directory is kept');
+});
 
 test('updater is manual, coalesces checks and exposes no package URLs',async t=>{
  let calls=0,now=100;const {service}=await setup(t,async()=>{calls++;return {host:'app',currentVersion:'0.8.6',latestVersion:'0.8.7',hasUpdate:true,url:'private-plan-url',notes:'release notes'};});service.now=()=>now;

@@ -26,7 +26,11 @@ be changed retroactively, so desktop release ZIPs carry a zero-byte placeholder 
 that path only to satisfy them. The placeholder contains no front matter, instructions
 or runtime code, so it neither bundles nor enables the handoff skill. It must remain
 in desktop release ZIPs while online upgrades from those versions are supported.
-Current updaters do not treat optional skills as required package identity.
+Current updaters do not treat optional skills as required package identity, and they
+never extract the placeholder onto disk; the sidecar also deletes exactly that
+zero-byte file at startup, because the host rejects an empty SKILL.md as invalid
+front matter (issue #303). Installations updated by older updaters therefore heal
+themselves on the first run of a current build.
 
 ## Relocated user directories (Issue #23)
 

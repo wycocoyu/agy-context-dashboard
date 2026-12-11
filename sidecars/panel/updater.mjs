@@ -2,6 +2,7 @@
 // the availability badge. Public release metadata is fetched by the bounded
 // Python worker, which uses the user's existing proxy configuration.
 import {readFile,mkdir,writeFile,unlink} from 'node:fs/promises';
+import {existsSync,statSync,unlinkSync,rmdirSync} from 'node:fs';
 import {join,dirname,resolve,win32} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {spawn} from 'node:child_process';
@@ -23,6 +24,21 @@ export function releaseRuntimeDirectory(pluginDir,{platform=process.platform,cwd
   if(relative===''||relative!=='..'&&!relative.startsWith('..\\')&&!win32.isAbsolute(relative)){chdir(root);return true;}
  }
  return false;
+}
+// Release archives carry a zero-byte skills/agy-handoff/SKILL.md placeholder so
+// frozen v1.0.20-v1.0.28 validators still accept them. The placeholder is not
+// valid skill content, so current updaters never extract it and this cleanup
+// removes exactly that empty file when an older updater or install left it
+// behind. Real skill content (beta builds) is never zero bytes and stays put.
+export function removeLegacyBridgeEntries(pluginDir,{fsImpl}={}){
+ const fs=fsImpl||{statSync,unlinkSync,rmdirSync,existsSync};
+ const shim=join(pluginDir,'skills','agy-handoff','SKILL.md');
+ try{
+  if(!fs.existsSync(shim)||fs.statSync(shim).size!==0)return false;
+  fs.unlinkSync(shim);
+  try{fs.rmdirSync(dirname(shim));}catch{}
+  return true;
+ }catch{return false;}
 }
 const pythonProbe=platform=>platform==='win32'
  ?'import json,os,sys; print(json.dumps({"pulseUpdatePython":1,"supported":sys.version_info >= (3,10),"native":os.name == "nt" and sys.platform == "win32"}))'

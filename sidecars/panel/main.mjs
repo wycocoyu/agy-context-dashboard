@@ -19,7 +19,7 @@ import { SidecarOwner } from '../../compat/sidecar-owner.mjs';
 import { readHostTheme } from '../../compat/host-theme.mjs';
 import { readHostOrchestrator } from '../../compat/host-orchestrator.mjs';
 import { panelAppSource,panelPageSource } from './panel-source.mjs';
-import { AppUpdater, releaseRuntimeDirectory } from './updater.mjs';
+import { AppUpdater, releaseRuntimeDirectory, removeLegacyBridgeEntries } from './updater.mjs';
 import { WallpaperStore, MAX_WALLPAPER_BYTES } from './wallpaper-store.mjs';
 import { extractAccountPlanTag } from './quota-snapshots.mjs';
 import { scheduleHostRelaunch } from '../../compat/debug-relaunch.mjs';
@@ -39,6 +39,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 // The host starts this sidecar in sidecars/panel. Windows holds the process's
 // current directory open; release that handle before an update renames sidecars.
 try { releaseRuntimeDirectory(join(HERE,'..','..')); } catch {}
+try { removeLegacyBridgeEntries(join(HERE,'..','..')); } catch {}
 const createTheme=createRequire(import.meta.url)('../../compat/theme.cjs');
 const themeCss=()=>createTheme().css(':root');
 let pluginVersion = '';

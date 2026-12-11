@@ -123,6 +123,8 @@ class LifecycleTests(unittest.TestCase):
             self.assertIn('antigrative-dashboard/LICENSE', names)
             self.assertFalse(any(name.endswith(('.log', '.asar', '.pyc')) for name in names))
             self.assertFalse(any('/.git/' in name or '/__pycache__/' in name for name in names))
+            self.assertFalse(any('/docs/assets/' in name for name in names))
+            self.assertIn('antigrative-dashboard/docs/UPDATES.md', names)
         self.assertTrue(output.with_suffix('.zip.sha256').exists())
 
     def test_release_package_remains_acceptable_to_legacy_updaters(self):

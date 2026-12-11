@@ -75,6 +75,22 @@ class UpdateWorkerTests(unittest.TestCase):
         worker.stage_archive(path, self.home / 'stage-skillless', '0.8.7')
         self.assertTrue((self.home / 'stage-skillless/plugin.json').is_file())
 
+    def test_legacy_bridge_entries_never_reach_staging_or_installation(self):
+        archive = self.archive([('antigrative-dashboard/skills/agy-handoff/SKILL.md', '')])
+        working = self.target.parent / 'transaction'
+        working.mkdir()
+        stage = working / 'stage'
+        worker.stage_archive(archive, stage, '0.8.7')
+        self.assertFalse((stage / 'skills/agy-handoff/SKILL.md').exists())
+        self.assertTrue((stage / 'skills/fixture/SKILL.md').is_file())
+        self.assertTrue((stage / 'plugin.json').is_file())
+        shim = self.target / 'skills/agy-handoff/SKILL.md'
+        shim.parent.mkdir(parents=True)
+        shim.write_bytes(b'')
+        worker.install_staged(stage, self.target, self.home / 'backups/bridge', '0.8.6', '0.8.7')
+        self.assertFalse(shim.exists())
+        self.assertEqual(json.loads((self.target / 'plugin.json').read_text())['version'], '0.8.7')
+
     def test_paths_links_and_private_data_are_rejected_before_install(self):
         for index, name in enumerate(['antigrative-dashboard/compat/../../escape', '/absolute',
                                      'antigrative-dashboard/compat\\evil', 'antigrative-dashboard/compat/C:evil',
