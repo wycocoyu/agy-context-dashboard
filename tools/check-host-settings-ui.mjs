@@ -287,6 +287,13 @@ try {
   assert.equal(await settingsTab.getAttribute('aria-selected'), 'true');
   assert.equal(await dashFrame.isVisible(), false);
 
+  // Accounts tab: visible next to settings by default and carries the accounts section
+  const accountsTab = panel.locator('[data-workspace-tab="accounts"]');
+  assert.equal(await accountsTab.isVisible(), true, 'accounts workspace tab renders next to settings by default');
+  assert.equal(await panel.locator('[data-accounts-section="true"]').count(), 0, 'settings tab no longer carries the accounts section');
+  await accountsTab.click();
+  assert.equal(await accountsTab.getAttribute('aria-selected'), 'true');
+
   // Accounts section (#229): default OFF with zero /api/accounts calls and official Chinese Google policy links; explicit On enables collect/switch/remove
   const accountsSec = panel.locator('[data-accounts-section="true"]');
   await accountsSec.waitFor({ state: 'visible' });
@@ -355,6 +362,21 @@ try {
   await page.waitForTimeout(100);
   assert.equal(refreshQuotaCount, 1);
   await accountsSec.locator('[data-account-import-close="true"]').click();
+
+  // Placement matrix: off merges the section inline into settings; on restores the dedicated tab.
+  // The tail of this check intentionally runs in inline mode so both layouts get end-to-end coverage.
+  await settingsTab.click();
+  await panel.locator('[data-accounts-tab-choice="false"]').click();
+  assert.equal(prefs.accountsTab, false);
+  assert.equal(await accountsTab.isVisible(), false, 'accounts tab hidden when placement is off');
+  assert.equal(await panel.locator('[data-accounts-section="true"]').count(), 1, 'section merges inline into settings when placement is off');
+  await panel.locator('[data-accounts-tab-choice="true"]').click();
+  assert.equal(prefs.accountsTab, true);
+  assert.equal(await accountsTab.isVisible(), true, 'accounts tab returns when placement is back on');
+  assert.equal(await panel.locator('[data-accounts-section="true"]').count(), 0, 'section leaves settings again when placement is back on');
+  await panel.locator('[data-accounts-tab-choice="false"]').click();
+  assert.equal(prefs.accountsTab, false);
+  await panel.locator('[data-accounts-section="true"]').waitFor({ state: 'visible' });
 
   // Toggle sidebarDashboard -> false and back to true
   await panel.locator('[data-sidebar-dashboard-choice="false"]').click();
