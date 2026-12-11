@@ -51,7 +51,9 @@ module.exports = function installAgPulseInlineWidget() {
   const storedCompositionView=localGet('ag-pulse-composition-view');
   let compositionView=COMPOSITION_VIEWS.includes(storedCompositionView)?storedCompositionView:'pie';
   let quotaBarMode=localGet('ag-pulse-quota-bar-mode')==='used'?'used':'remaining';
-  let quotaResetMode=localGet('ag-pulse-quota-reset-mode')==='exact'?'exact':'countdown';
+  const normalizeQuotaResetMode=value=>value==='exact'||value==='exact-tz'?value:'countdown';
+  let quotaResetMode=normalizeQuotaResetMode(localGet('ag-pulse-quota-reset-mode'));
+  language.setResetTzLabel(quotaResetMode==='exact-tz');
   let quotaResetTz=language.setResetZone(localGet('ag-pulse-quota-reset-tz'));
   let pillStyleTipDismissed=localGet('ag-pulse-pill-style-tip-dismissed')==='1';
   function dismissPillStyleTip(){
@@ -67,9 +69,10 @@ module.exports = function installAgPulseInlineWidget() {
     for(const inst of instances)inst.onQuotaBarModeChanged?.();
   };
   const setQuotaResetMode=next=>{
-    const normalized=next==='exact'?'exact':'countdown';
+    const normalized=normalizeQuotaResetMode(next);
     if(quotaResetMode===normalized)return;
     quotaResetMode=normalized;localSet('ag-pulse-quota-reset-mode',normalized);
+    language.setResetTzLabel(quotaResetMode==='exact-tz');
     for(const inst of instances)inst.onQuotaResetModeChanged?.();
   };
   const setQuotaResetTz=next=>{
@@ -326,7 +329,7 @@ module.exports = function installAgPulseInlineWidget() {
   const date=language.resetDate;
   const countdownText=(at,compact=false)=>language.countdown(at,Date.now(),compact);
   // Exact mode shows the reset moment itself; an elapsed or unknown reset keeps the countdown text ("waiting" / "—").
-  const timer=(at,compact=false)=>{const cd=countdownText(at,compact);return quotaResetMode==='exact'&&Number.isFinite(Date.parse(at))&&Date.parse(at)>Date.now()?date(at):cd;};
+  const timer=(at,compact=false)=>{const cd=countdownText(at,compact);return quotaResetMode!=='countdown'&&Number.isFinite(Date.parse(at))&&Date.parse(at)>Date.now()?date(at):cd;};
   const label=language.quotaGroupLabel;
   const attribute=(element,name,value)=>{if(value===null){if(element.hasAttribute(name))element.removeAttribute(name);}else if(element.getAttribute(name)!==String(value))element.setAttribute(name,String(value));};
   const styleCache=new WeakMap();
@@ -1975,7 +1978,7 @@ module.exports = function installAgPulseInlineWidget() {
       <details class="breakdown-details" id="orchestration-breakdown" hidden><summary><span id="orch-summary-label"></span><strong class="breakdown-meta" id="orch-summary-meta"></strong></summary><div class="breakdown-body" id="orch-body"></div></details>
     </section><section class="card quota-card" id="quota-card" role="region" data-i18n-aria="quotaRingTitle" hidden>
       <div class="heading quota-hero"><div class="quota-spotlight-head" id="active-quota-group"><i class="spot-dot" id="spot-dot" aria-hidden="true"></i><strong class="spot-name" id="active-group-name">—</strong></div><div class="quota-actions"><span class="refresh quota-spinner" id="quota-spinner" role="status" data-i18n-aria="refreshing" aria-label="Refreshing…" aria-busy="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.8 6a5.1 5.1 0 1 0 .1 4M12.8 2.5V6H9.2"/></svg></span><div class="composition-toggle" id="quota-bar-mode-toggle" role="group" data-i18n-aria="quotaBarMode"><button type="button" class="composition-toggle-btn" data-quota-bar-mode="remaining" data-i18n="quotaBarRemaining">${t('quotaBarRemaining')}</button><button type="button" class="composition-toggle-btn" data-quota-bar-mode="used" data-i18n="quotaBarUsed">${t('quotaBarUsed')}</button></div></div></div>
-      <div class="quota-details">${['five','week'].map(name=>`<section class="quota-section" id="${name}-quota-section" data-i18n-aria="${name}" aria-label="${t(name)}"><div class="quota-row-top"><span class="quota-name">${svg(name)}<span id="${name}-quota-title" data-i18n="${name}">${t(name)}</span></span><span class="quota-meta"><span class="reset" id="${name}-countdown">—</span></span><strong id="${name}-balance">—</strong></div><div class="track quota-track" role="progressbar" data-i18n-aria="${name}" id="${name}-track"><i class="track-actual" id="${name}-fill"></i><span class="track-pace" id="${name}-pace" hidden></span></div><div class="quota-forecast" id="${name}-forecast" hidden><span class="forecast-main" id="${name}-forecast-text"></span><span class="usage-hint" id="${name}-usage" hidden></span></div><p class="footnote" id="${name}-note" hidden></p></section>`).join('')}</div><div class="quota-reset-row"><div class="composition-toggle" id="quota-reset-mode-toggle" role="group" data-i18n-aria="quotaResetMode"><button type="button" class="composition-toggle-btn" data-quota-reset-mode="countdown" data-i18n="quotaResetRelative">${t('quotaResetRelative')}</button><button type="button" class="composition-toggle-btn" data-quota-reset-mode="exact" data-i18n="quotaResetExact">${t('quotaResetExact')}</button></div><div class="composition-toggle" id="quota-reset-tz-toggle" role="group" data-i18n-aria="quotaResetTz"><button type="button" class="composition-toggle-btn" data-quota-reset-tz="" data-i18n="quotaResetTzAuto">${t('quotaResetTzAuto')}</button><button type="button" class="composition-toggle-btn" data-quota-reset-tz="Asia/Shanghai" data-i18n="quotaResetTzUtc8">${t('quotaResetTzUtc8')}</button></div></div>
+      <div class="quota-details">${['five','week'].map(name=>`<section class="quota-section" id="${name}-quota-section" data-i18n-aria="${name}" aria-label="${t(name)}"><div class="quota-row-top"><span class="quota-name">${svg(name)}<span id="${name}-quota-title" data-i18n="${name}">${t(name)}</span></span><span class="quota-meta"><span class="reset" id="${name}-countdown">—</span></span><strong id="${name}-balance">—</strong></div><div class="track quota-track" role="progressbar" data-i18n-aria="${name}" id="${name}-track"><i class="track-actual" id="${name}-fill"></i><span class="track-pace" id="${name}-pace" hidden></span></div><div class="quota-forecast" id="${name}-forecast" hidden><span class="forecast-main" id="${name}-forecast-text"></span><span class="usage-hint" id="${name}-usage" hidden></span></div><p class="footnote" id="${name}-note" hidden></p></section>`).join('')}</div><div class="quota-reset-row"><div class="composition-toggle" id="quota-reset-mode-toggle" role="group" data-i18n-aria="quotaResetMode"><button type="button" class="composition-toggle-btn" data-quota-reset-mode="countdown" data-i18n="quotaResetRelative">${t('quotaResetRelative')}</button><button type="button" class="composition-toggle-btn" data-quota-reset-mode="exact" data-i18n="quotaResetExact">${t('quotaResetExact')}</button><button type="button" class="composition-toggle-btn" data-quota-reset-mode="exact-tz" data-i18n="quotaResetExactTz">${t('quotaResetExactTz')}</button></div><div class="composition-toggle" id="quota-reset-tz-toggle" role="group" data-i18n-aria="quotaResetTz"><button type="button" class="composition-toggle-btn" data-quota-reset-tz="" data-i18n="quotaResetTzAuto">${t('quotaResetTzAuto')}</button><button type="button" class="composition-toggle-btn" data-quota-reset-tz="Asia/Shanghai" data-i18n="quotaResetTzUtc8">${t('quotaResetTzUtc8')}</button></div></div>
       <p class="footnote quota-error" id="quota-error" hidden></p>
       <div class="quota-siblings" id="quota-siblings" hidden></div>
     </section><section class="card context-card" id="context-card" role="region" data-i18n-aria="context" hidden>

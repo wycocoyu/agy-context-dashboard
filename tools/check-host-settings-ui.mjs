@@ -303,7 +303,7 @@ try {
   assert.ok(accountApiCalls >= 1);
   await accountsSec.locator('[data-account-action="collect-banner"]').click();
   await accountsSec.locator('[data-account-row="aaaaaaaaaaaaaaaa"][data-account-active="true"]').waitFor({ state: 'visible' });
-  await page.evaluate(() => { try { localStorage.setItem('ag-pulse-quota-reset-mode', 'exact'); } catch {} });
+  await page.evaluate(() => { try { localStorage.setItem('ag-pulse-quota-reset-mode', 'exact-tz'); } catch {} });
   await accountsSec.locator('[data-account-switch="bbbbbbbbbbbbbbbb"]').click();
   await accountsSec.locator('[data-account-row="bbbbbbbbbbbbbbbb"][data-account-active="true"]').waitFor({ state: 'visible' });
   const quotaBarGeometry = await page.evaluate(() => {
@@ -331,7 +331,7 @@ try {
     });
   });
   assert.equal(quotaBarGeometry.length, 2);
-  assert.ok(quotaBarGeometry.every(g => /^\d{2}\/\d{2} GMT[+-]\d{1,2}(:\d{2})? \d{2}:\d{2}$/.test(g.qcdText)), `exact mode must render reset datetime, got ${JSON.stringify(quotaBarGeometry)}`);
+  assert.ok(quotaBarGeometry.every(g => /^\d{2}\/\d{2} UTC[+-]\d{1,2}(:\d{2})? \d{2}:\d{2}$/.test(g.qcdText)), `exact-tz mode must render zone-labeled reset datetime, got ${JSON.stringify(quotaBarGeometry)}`);
   assert.equal(quotaBarGeometry[0].label, 'Gemini 5 小时');
   assert.equal(quotaBarGeometry[1].label, 'Gemini 每周');
   assert.ok(quotaBarGeometry.every(g => g.noNameTrackOverlap && g.noTrackValOverlap && g.noNameOverflow && g.noRowOverflow && g.noQuotaColOverflow), JSON.stringify(quotaBarGeometry));

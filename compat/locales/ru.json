@@ -736,6 +736,7 @@
   "quotaResetTz": "Часовой пояс сброса",
   "quotaResetTzAuto": "Авто",
   "quotaResetTzUtc8": "UTC+8",
+  "quotaResetExactTz": "Точное время + зона",
   "paceMarkerTitle": "Метка времени: прошло {pct} этого цикла",
   "settingsSectionAccounts": "Аккаунты (локальное ручное переключение)",
   "accountsExperimentalBadge": "Экспериментально",
