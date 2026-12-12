@@ -9338,6 +9338,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
     if(key)return t(key);
     const known={
       '请先打开 Antigravity':{tw:'請先開啟 Antigravity',en:'Open Antigravity to connect.'},
+      'Antigravity 会话缺少账户身份，重启应用即可恢复额度显示':{tw:'Antigravity 工作階段缺少帳戶身分，重新啟動應用程式即可恢復額度顯示',en:'Antigravity session is missing account identity. Restart the app to restore quota display.'},
       '当前采集适配器支持 Windows':{tw:'目前收集配接器僅支援 Windows',en:'This collector requires Windows.'},
       '检测到多个 Antigravity 实例，请保留一个':{tw:'偵測到多個 Antigravity 執行個體，請保留一個',en:'Multiple Antigravity instances detected. Keep one open.'},
       '未找到 Antigravity 桌面后台':{tw:'找不到 Antigravity 桌面背景程式',en:'Antigravity desktop backend was not found.'},

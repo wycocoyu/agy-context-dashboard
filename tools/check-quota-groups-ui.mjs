@@ -18,8 +18,8 @@ const ideSurface=extract(await readFile(join(repo,'ide/surface.cjs'),'utf8'));
 const bundle=`window.__agPulseI18nFactory=(${extract(sources[0])});window.__agPulseThemeFactory=(${extract(sources[1])});(${extract(sources[2])})();`;
 let prefs={language:'en',languageGuideDismissed:true,revision:1};
 const quota=(id,name,value,weeklyOnly=false)=>({id,name,windows:Object.fromEntries(['5h','weekly'].map(key=>[key,weeklyOnly&&key==='5h'?{available:false}:{available:true,remaining:value,resetAt:new Date(Date.now()+(key==='weekly'?604800000:3600000)).toISOString()}]))});
-let groups,model;const reset=()=>{groups=[quota('gemini','Gemini',.8),quota('gemini-argon-wtu','Gemini 4 Argon',.2,true),quota('3p','Claude / GPT',.6)];model='Gemini 4 Argon';};reset();
-const sample=()=>({connection:'live',groups,quotaUpdatedAt:new Date().toISOString(),preferences:prefs,
+let groups,model,degradedError=null;const reset=()=>{groups=[quota('gemini','Gemini',.8),quota('gemini-argon-wtu','Gemini 4 Argon',.2,true),quota('3p','Claude / GPT',.6)];model='Gemini 4 Argon';degradedError=null;};reset();
+const sample=()=>({connection:'live',groups,quotaError:degradedError,quotaUpdatedAt:new Date().toISOString(),preferences:prefs,
  speed:trajectoryMetrics({trajectory:{cascadeId:'11111111-1111-1111-1111-111111111111',steps:[{type:'USER_INPUT'}],generatorMetadata:[{chatModel:{modelDisplayName:model,streamingDuration:'2.4s',timeToFirstToken:'.4s',usage:{messageId:'quota-preview',inputTokens:800,cacheReadTokens:200,outputTokens:100,responseOutputTokens:100,cacheWriteTokens:0,apiProvider:'API_PROVIDER_GOOGLE_GEMINI'},chatStartMetadata:{contextWindowMetadata:{estimatedTokensUsed:20000,maxContextTokens:100000}}}}]}})});
 const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
@@ -151,7 +151,9 @@ try{
    assert.match(await scope.locator('#active-group-name').textContent(),/Claude/);
    assert.equal(await scope.locator('#quota-siblings .quota-sibling').count(),2);
   }
-  results.push({mode,weeklyOnly:true,zeroDoesNotFallBack:true,sharedGeminiFallback:true,opaqueIds:true,modelSwitch:true,sameIdLabelRefresh:true,liveModelSwitchOverridesPreview:true});await page.close();
+  groups=[];degradedError='Antigravity 会话缺少账户身份，重启应用即可恢复额度显示';await refresh();
+  assert.equal(await page.locator('[data-card="quota"]').first().isVisible(),true,'A degraded session keeps the quota chip visible instead of hiding it');
+  results.push({mode,weeklyOnly:true,zeroDoesNotFallBack:true,sharedGeminiFallback:true,opaqueIds:true,modelSwitch:true,sameIdLabelRefresh:true,liveModelSwitchOverridesPreview:true,degradedKeepsChip:true});await page.close();
  }
  assert.deepEqual(errors,[]);console.log(JSON.stringify({results,pageErrors:errors}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
