@@ -23,7 +23,7 @@ test('status parses the trailing JSON line', async () => {
 
 test('cli invocation uses python3 with json flag and script path', async () => {
   const { impl, calls } = fakeExecFile(() => ({ stdout: '{"ok":true}\n' }));
-  const client = createMenuPatchClient({ execFileImpl: impl, scriptPath: '/x/menu_patch.py' });
+  const client = createMenuPatchClient({ execFileImpl: impl, platform: 'linux', scriptPath: '/x/menu_patch.py' });
   await client.apply();
   assert.equal(calls[0].file, 'python3');
   assert.deepEqual(calls[0].args.slice(0, 2), ['/x/menu_patch.py', '--apply']);
@@ -61,6 +61,8 @@ test('process failure is surfaced through failed flag with stderr', async () => 
 });
 
 test('manual command quotes the script path', () => {
-  const client = createMenuPatchClient({ execFileImpl: fakeExecFile(() => ({})).impl, scriptPath: '/Users/a b/menu_patch.py' });
+  const client = createMenuPatchClient({ execFileImpl: fakeExecFile(() => ({})).impl, platform: 'linux', scriptPath: '/Users/a b/menu_patch.py' });
   assert.equal(client.manualCommand('apply'), 'python3 "/Users/a b/menu_patch.py" --apply');
+  const winClient = createMenuPatchClient({ execFileImpl: fakeExecFile(() => ({})).impl, platform: 'win32', scriptPath: 'C:\\a b\\menu_patch.py' });
+  assert.equal(winClient.manualCommand('apply'), 'python "C:\\a b\\menu_patch.py" --apply');
 });

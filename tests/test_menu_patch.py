@@ -160,13 +160,15 @@ class InjectionRuntimeTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, home, True)
         injection = menu_patch.build_injection({"Rename": "重命名"})
         driver = injection + extra_js
-        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
             f.write(driver)
             tmp = f.name
         self.addCleanup(os.unlink, tmp)
         env = dict(os.environ)
         env["HOME"] = home
-        result = subprocess.run(["node", tmp], capture_output=True, text=True, env=env)
+        # Windows 解析走 LOCALAPPDATA——不隔离会写进真实用户目录
+        env["LOCALAPPDATA"] = home
+        result = subprocess.run(["node", tmp], capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout.strip(), home
 
