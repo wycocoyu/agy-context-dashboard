@@ -144,6 +144,14 @@ try {
   const barBox = await s.locator('.bar').boundingBox();
   assert.ok(box && barBox && box.y + box.height <= barBox.y + 1, `settings panel (${box?.y}+${box?.height}) must stay above bar (${barBox?.y}) without covering it`);
 
+  // Feature-toggle segments must highlight in the theme accent with a contrast-safe foreground.
+  const segProbe = await s.locator('.language-button[aria-pressed="true"]').first().evaluate(el => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, fg: cs.color, label: (el.textContent || '').trim() };
+  });
+  assert.equal(segProbe.bg, 'rgb(49, 95, 196)', `active segment "${segProbe.label}" must fill with the light-theme accent, got ${segProbe.bg}`);
+  assert.equal(segProbe.fg, 'rgb(255, 255, 255)', `active segment "${segProbe.label}" must use the contrast-computed on-accent foreground, got ${segProbe.fg}`);
+
   // Verify bar stays transparent once card closes, classic stays transparent on hover, and context ring renders visibly before/during/after customization
   assert.equal(await s.getAttribute('data-visual-style'), 'pill');
   await page.mouse.move(4, 4);
