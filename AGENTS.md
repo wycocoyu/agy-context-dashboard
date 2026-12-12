@@ -52,7 +52,7 @@ AGY Context Dashboard 是 Google Antigravity（`agy`）的零第三方依赖插�
 | `npm run test:ui` | 运行 17 个共享浏览器 UI 回归检查，覆盖主题、本地化、布局、悬停、子代理、采集状态、冷启动、控件生命周期、语言持久化、Token 用量、更新、上下文构成与宿主设置。 |
 | `npm run test:ide` | 运行 IDE Node 测试，外加 IDE UI 与 webview-surface 检查。 |
 | `npm run test:usage-ui` | 运行桌面与 IDE 的用量面板浏览器检查，以及用量性能和任务用量检查。 |
-| `npm run test:panel-ui` | 运行侧边面板浏览器检查，覆盖面板布局、额度组、上下文洞察、多代理展示和状态条自定义。 |
+| `npm run test:panel-ui` | 运行侧边面板浏览器检查，覆盖面板布局、滚动布局手风琴、额度组、上下文洞察、多代理展示和状态条自定义。 |
 | `npm run test:update-process` | 运行普通、junction、physical-target 与 runtime-data 场景的更新流程检查。 |
 | `npm run package` | 通过 `python manage.py package` 构建桌面/CLI 发版 ZIP。 |
 | `npm run release:prep` | 运行 `python tools/prepare-release.py`。维护者通常按 `CONTRIBUTING.md` 的说明显式传入版本号。 |

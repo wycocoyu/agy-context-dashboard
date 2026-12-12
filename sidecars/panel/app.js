@@ -28,6 +28,16 @@ const viewTabs = [...document.querySelectorAll('[data-panel-view]')];
 let snapshot = null, selectedGroup = null, group = null, autoGroupId = null, lastModelSig = null;
 let pending = false, timer = null, countdownTimer = null, pageHidden = false, serverOffset = 0, lastExpiredRefresh = 0;
 let panelView='session',selectedCard='speed',cardMotion=null;
+let panelLayout=localGet('ag-pulse-panel-layout')==='scroll'?'scroll':'tabs';
+const SCROLL_SECTION_VIEWS=['session','sessions','requests','insights','models'];
+const SCROLL_DEFAULT_OPEN={session:true,sessions:false,requests:false,insights:true,models:true};
+const scrollOpenState={};
+for(const view of SCROLL_SECTION_VIEWS){
+  const stored=localGet(`ag-pulse-scroll-open-${view}`);
+  scrollOpenState[view]=stored==null?SCROLL_DEFAULT_OPEN[view]:stored==='1';
+}
+const scrollHeads=[];
+const viewVisible=view=>panelLayout==='scroll'?Boolean(scrollOpenState[view]):panelView===view;
 const _parseGuid = raw => (typeof raw === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw.trim()) ? raw.trim().toLowerCase() : null);
 const _initialUrlParams = (() => {
   try { return new URLSearchParams(window.location.search); }
@@ -286,15 +296,17 @@ function resolveConversationTitle(cid) {
 function renderSessionContextBar() {
   const tab = $('view-session-tab');
   const inspecting = Boolean(inspectedConversationId);
+  const label = t(inspecting ? 'panelViewInspectedSession' : 'panelViewSession');
   if (tab) {
-    const label = t(inspecting ? 'panelViewInspectedSession' : 'panelViewSession');
     if (tab.textContent !== label) tab.textContent = label;
   }
-  hidden('session-usage-overview', !(panelView === 'session' && Boolean(snapshot?.usage) && !inspecting));
+  hidden('session-usage-overview', !(viewVisible('session') && Boolean(snapshot?.usage) && !inspecting));
+  const scrollTitle=$('scroll-sec-title-session');
+  if(scrollTitle&&scrollTitle.textContent!==label)scrollTitle.textContent=label;
   const bar = $('session-context-bar');
   if (!bar) return;
   const cid = String(activeConversationId() || snapshot?.speed?.conversationId || '').toLowerCase();
-  const visible = panelView === 'session' && Boolean(cid);
+  const visible = viewVisible('session') && Boolean(cid);
   bar.hidden = !visible;
   if (!visible) return;
   bar.classList.toggle('is-inspected', inspecting);
@@ -332,6 +344,111 @@ function renderSessionContextBar() {
   if (actions) actions.hidden = !(showJump || showReset);
 }
 
+function applyViewVisibility(){
+  hidden('session-usage-overview',!(viewVisible('session')&&Boolean(snapshot?.usage)&&!inspectedConversationId));
+  hidden('session-status-strip',!viewVisible('session'));
+  hidden('session-card-stage',!viewVisible('session'));
+  hidden('sessions-view',!viewVisible('sessions'));
+  hidden('requests-view',!viewVisible('requests'));
+  hidden('usage-panel-view',!viewVisible('models'));
+  hidden('insights-view',!viewVisible('insights'));
+}
+
+function ensureScrollHeaders(){
+  if(scrollHeads.length)return;
+  const defs=[
+    {view:'session',before:'session-context-bar',controls:'session-context-bar session-usage-overview session-status-strip session-card-stage'},
+    {view:'sessions',before:'sessions-view',controls:'sessions-view'},
+    {view:'requests',before:'requests-view',controls:'requests-view'},
+    {view:'insights',before:'insights-view',controls:'insights-view'},
+    {view:'models',before:'usage-panel-view',controls:'usage-panel-view'},
+  ];
+  const staticKeys={sessions:'panelViewSessions',requests:'panelViewRequests',insights:'panelViewInsights',models:'panelViewModels'};
+  for(const def of defs){
+    const target=$(def.before);
+    if(!target)continue;
+    const head=document.createElement('button');
+    head.type='button';
+    head.className='scroll-sec-head';
+    head.dataset.scrollSection=def.view;
+    head.setAttribute('aria-expanded','false');
+    head.setAttribute('aria-controls',def.controls);
+    const title=document.createElement('span');
+    title.className='scroll-sec-title';
+    if(def.view==='session')title.id='scroll-sec-title-session';
+    else title.dataset.i18n=staticKeys[def.view];
+    const chev=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    chev.setAttribute('class','scroll-sec-chev');
+    chev.setAttribute('viewBox','0 0 16 16');
+    chev.setAttribute('aria-hidden','true');
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d','M6 4l4 4-4 4');
+    path.setAttribute('fill','none');
+    path.setAttribute('stroke','currentColor');
+    path.setAttribute('stroke-width','1.8');
+    path.setAttribute('stroke-linecap','round');
+    path.setAttribute('stroke-linejoin','round');
+    chev.appendChild(path);
+    head.append(title,chev);
+    head.addEventListener('click',()=>toggleScrollSection(def.view));
+    target.parentNode.insertBefore(head,target);
+    scrollHeads.push(head);
+  }
+}
+
+function syncScrollHeaders(){
+  for(const head of scrollHeads){
+    const view=head.dataset.scrollSection;
+    head.setAttribute('aria-expanded',String(Boolean(scrollOpenState[view])));
+  }
+}
+
+function enterScrollSection(view){
+  if(view==='requests'){void loadRequestLogs(false);return;}
+  if(view==='sessions'){renderPanelLiveSessions();void refresh(false);return;}
+  if(view==='insights'){
+    if(!insightsData&&!insightsLoading)void loadInsights(false);
+    else renderInsightsView();
+    return;
+  }
+  if(view==='models'){
+    usageDashboard?.open(snapshot?.usage||null);
+    const needSync=!didInitialUsageSync||!snapshot?.usage;
+    didInitialUsageSync=true;
+    void refresh(false,needSync?{usageSync:true}:{});
+  }
+}
+
+function toggleScrollSection(view){
+  if(panelLayout!=='scroll')return;
+  const next=!scrollOpenState[view];
+  scrollOpenState[view]=next;
+  localSet(`ag-pulse-scroll-open-${view}`,next?'1':'0');
+  syncScrollHeaders();
+  applyViewVisibility();
+  if(next)enterScrollSection(view);
+}
+
+function applyLayoutMode(){
+  ensureScrollHeaders();
+  const widget=document.querySelector('.widget');
+  if(widget)widget.dataset.layout=panelLayout;
+  syncScrollHeaders();
+  applyViewVisibility();
+  if(panelLayout==='scroll'){
+    for(const view of SCROLL_SECTION_VIEWS)if(scrollOpenState[view])enterScrollSection(view);
+  }
+}
+
+function setPanelLayout(next){
+  if(next!=='scroll')next='tabs';
+  if(next===panelLayout)return;
+  panelLayout=next;
+  localSet('ag-pulse-panel-layout',next);
+  applyLayoutMode();
+  renderAppearancePopover();
+}
+
 function showPanelView(nextView,{fromUsageUi=false}={}){
   const requestedUsageTab=nextView==='activity'?'overview':nextView==='models'?'details':null;
   const resolvedView=nextView==='activity'?'models':nextView;
@@ -342,6 +459,23 @@ function showPanelView(nextView,{fromUsageUi=false}={}){
     const active=tab.dataset.panelView===resolvedView;
     tab.setAttribute('aria-selected',String(active));
     tab.tabIndex=active?0:-1;
+  }
+  if(panelLayout==='scroll'){
+    if(!scrollOpenState[resolvedView]){
+      scrollOpenState[resolvedView]=true;
+      localSet(`ag-pulse-scroll-open-${resolvedView}`,'1');
+    }
+    syncScrollHeaders();
+    applyViewVisibility();
+    renderSessionContextBar();
+    enterScrollSection(resolvedView);
+    const head=scrollHeads.find(h=>h.dataset.scrollSection===resolvedView);
+    if(head){
+      let reduced=false;
+      try{reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;}catch{}
+      head.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+    }
+    return;
   }
   const isSession=resolvedView==='session';
   const isSessions=resolvedView==='sessions';
@@ -354,17 +488,11 @@ function showPanelView(nextView,{fromUsageUi=false}={}){
     if(document.scrollingElement)document.scrollingElement.scrollTop=0;
     else window.scrollTo?.(0,0);
   }
-  hidden('session-usage-overview',!(isSession&&Boolean(snapshot?.usage)&&!inspectedConversationId));
-  hidden('session-status-strip',!isSession);
-  hidden('session-card-stage',!isSession);
+  applyViewVisibility();
   renderSessionContextBar();
-  hidden('sessions-view',!isSessions);
-  hidden('requests-view',!isRequests);
   const wasUsage=prevView==='models';
   const targetUsageTab=requestedUsageTab||'details';
   if(isUsage&&!wasUsage&&!fromUsageUi)usageDashboard?.setTab(targetUsageTab);
-  hidden('usage-panel-view',!isUsage);
-  hidden('insights-view',!isInsights);
   if(isRequests){void loadRequestLogs(false);return;}
   if(isInsights||isSessions){
     if(isSessions){renderPanelLiveSessions();void refresh(false);}
@@ -629,6 +757,20 @@ function renderAppearancePopover(){
   }
   secTheme.append(lblTheme,presetGrid);
   nodes.push(secTheme);
+
+  const secLayout=document.createElement('div');secLayout.className='ap-sec';
+  const lblLayout=document.createElement('span');lblLayout.className='ap-label';lblLayout.textContent=t('panelLayoutLabel');
+  const layoutRow=document.createElement('div');layoutRow.className='ap-row';
+  for(const opt of [{id:'tabs',key:'panelLayoutTabs'},{id:'scroll',key:'panelLayoutScroll'}]){
+    const b=document.createElement('button');b.type='button';b.className='ap-btn';
+    b.dataset.panelLayoutChoice=opt.id;
+    setAttr(b,'aria-pressed',String(panelLayout===opt.id));
+    b.textContent=t(opt.key);
+    b.addEventListener('click',()=>setPanelLayout(opt.id));
+    layoutRow.appendChild(b);
+  }
+  secLayout.append(lblLayout,layoutRow);
+  nodes.push(secLayout);
 
   const secWp=document.createElement('div');secWp.className='ap-sec';
   const lblWp=document.createElement('span');lblWp.className='ap-label';lblWp.textContent=t('panelWallpaperLabel');
@@ -2044,7 +2186,7 @@ function openReqDropdownMenu(kind) {
 }
 
 function renderRequestsView() {
-  if (panelView !== 'requests') return;
+  if (!viewVisible('requests')) return;
   const tbody = $('requests-tbody');
   syncReqDropdownTriggers();
 
@@ -2458,16 +2600,16 @@ function renderDistList(id, items, { tone, metric, formatVal, mono = false }) {
 }
 
 function renderInsightsView() {
-  if (panelView !== 'insights' && panelView !== 'sessions') return;
-  const statusId = panelView === 'sessions' ? 'sessions-status' : 'insights-status';
+  const sessionsUp = viewVisible('sessions'), insightsUp = viewVisible('insights');
+  if (!sessionsUp && !insightsUp) return;
   if (insightsLoading && !insightsData) {
-    text(statusId, t('insightsScanning'));
-    hidden(statusId, false);
+    if (sessionsUp) { text('sessions-status', t('insightsScanning')); hidden('sessions-status', false); }
+    if (insightsUp) { text('insights-status', t('insightsScanning')); hidden('insights-status', false); }
     return;
   }
   if (insightsError) {
-    text(statusId, insightsError);
-    hidden(statusId, false);
+    if (sessionsUp) { text('sessions-status', insightsError); hidden('sessions-status', false); }
+    if (insightsUp) { text('insights-status', insightsError); hidden('insights-status', false); }
   } else {
     hidden('insights-status', true);
     hidden('sessions-status', true);
@@ -2480,10 +2622,8 @@ function renderInsightsView() {
     text('insights-overview-meta', cacheMeta);
   }
 
-  if (panelView === 'sessions') {
-    renderSessionsList();
-    return;
-  }
+  if (sessionsUp) renderSessionsList();
+  if (!insightsUp) return;
 
   const credits = insightsData.accountCredits || snapshot?.accountCredits || null;
   const creditsBar = $('insights-credits-bar');
@@ -2890,7 +3030,7 @@ function renderUsageSummary(usage){
   const box=$('session-usage-overview');
   if(!box)return;
   const hasUsage=Boolean(usage);
-  hidden('session-usage-overview',!(panelView==='session'&&hasUsage&&!inspectedConversationId));
+  hidden('session-usage-overview',!(viewVisible('session')&&hasUsage&&!inspectedConversationId));
   if(!hasUsage)return;
   const scopeTag=usage.scope==='local'?t('usageScopeLocal'):t('usageScopeAccount');
   text('session-usage-scope-label',`${t('usageOverviewTitle')} · ${scopeTag}`);
@@ -2915,7 +3055,7 @@ function render() {
   renderAccountCredits(snapshot.accountCredits || null);
   hidden('strip-session-reset', !inspectedConversationId);
   renderSessionContextBar();
-  if (panelView === 'sessions') renderPanelLiveSessions();
+  if (viewVisible('sessions')) renderPanelLiveSessions();
   const modelSig = `${composerModel || ''}\n${speed?.model || ''}`;
   if (lastModelSig === null) lastModelSig = modelSig;
   else if (modelSig !== lastModelSig) { lastModelSig = modelSig; selectedGroup = null; }
@@ -3596,9 +3736,10 @@ function refreshBusy(busy){
   button.dataset.i18nAria=busy?'refreshing':'refreshStats';button.title=t(button.dataset.i18nAria);button.setAttribute('aria-label',button.title);
 }
 function refreshManually(eventOrSync=false){
-  if(panelView==='insights'||panelView==='sessions'){void loadInsights(true);return;}
+  if(panelLayout!=='scroll'&&(panelView==='insights'||panelView==='sessions')){void loadInsights(true);return;}
+  if(panelLayout==='scroll'&&(viewVisible('insights')||viewVisible('sessions')))void loadInsights(true);
   if(manualRequest)return;
-  const syncUsage=eventOrSync===true||panelView==='models';
+  const syncUsage=eventOrSync===true||viewVisible('models');
   refreshBusy(true);const started=performance.now();
   manualRequest=(async()=>{
     try{
@@ -3923,6 +4064,7 @@ window.addEventListener('pageshow',event=>{
 startPanelLoops();
 applyPanelWallpaper();
 applySpeedStyle();
+applyLayoutMode();
 localize();
 showCard(_initialInspectParam ? 'cache' : 'speed');
 renderSessionContextBar();

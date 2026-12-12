@@ -969,5 +969,8 @@
   "menuPatchRestore": "Wiederherstellen",
   "menuPatchRelaunchHint": "Antigravity vollständig beenden und neu öffnen, damit es wirkt.",
   "menuPatchManualHint": "Das System hat den Schreibzugriff blockiert. Im Terminal ausführen: ",
-  "menuPatchWorking": "Verarbeitung…"
+  "menuPatchWorking": "Verarbeitung…",
+  "panelLayoutLabel": "Panel-Layout",
+  "panelLayoutTabs": "Tabs",
+  "panelLayoutScroll": "Scrollen"
 }
