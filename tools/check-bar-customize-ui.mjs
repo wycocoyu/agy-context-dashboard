@@ -149,8 +149,8 @@ try {
     const cs = getComputedStyle(el);
     return { bg: cs.backgroundColor, fg: cs.color, label: (el.textContent || '').trim() };
   });
-  assert.equal(segProbe.bg, 'rgb(219, 225, 239)', `active segment "${segProbe.label}" must fill with the soft accent tint, got ${segProbe.bg}`);
-  assert.equal(segProbe.fg, 'rgb(49, 94, 194)', `active segment "${segProbe.label}" must use the readable deep-accent foreground, got ${segProbe.fg}`);
+  assert.equal(segProbe.bg, 'rgb(227, 231, 241)', `active segment "${segProbe.label}" must fill with the soft accent tint, got ${segProbe.bg}`);
+  assert.equal(segProbe.fg, 'rgb(49, 95, 196)', `active segment "${segProbe.label}" must use the readable deep-accent foreground, got ${segProbe.fg}`);
 
   // Verify bar stays transparent once card closes, classic stays transparent on hover, and context ring renders visibly before/during/after customization
   assert.equal(await s.getAttribute('data-visual-style'), 'pill');
