@@ -66,6 +66,9 @@ jobs:
       - name: Reject over-budget projected statistics without partial cache
         run: node --expose-gc tools/check-trajectory-resources.mjs 0 32768 --expect-budget-rejection
       - run: node --test ide/tests/*.test.mjs
+      - name: DIAG doctor tests isolated
+        run: python -m unittest tests.test_doctor -v
+        continue-on-error: true
       - run: python -m unittest discover -s tests -v
       - name: Update through real worker processes from the host working directory
         run: npm run test:update-process
