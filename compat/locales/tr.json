@@ -972,5 +972,7 @@
   "menuPatchWorking": "İşleniyor…",
   "panelLayoutLabel": "Panel düzeni",
   "panelLayoutTabs": "Sekmeler",
-  "panelLayoutScroll": "Kaydırma"
+  "panelLayoutScroll": "Kaydırma",
+  "panelLayoutModeTabs": "Düzen: sekmeler",
+  "panelLayoutModeScroll": "Düzen: kaydırma"
 }

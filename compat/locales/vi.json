@@ -972,5 +972,7 @@
   "menuPatchWorking": "Đang xử lý…",
   "panelLayoutLabel": "Bố cục bảng",
   "panelLayoutTabs": "Thẻ",
-  "panelLayoutScroll": "Cuộn"
+  "panelLayoutScroll": "Cuộn",
+  "panelLayoutModeTabs": "Bố cục: thẻ",
+  "panelLayoutModeScroll": "Bố cục: cuộn"
 }

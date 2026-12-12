@@ -972,5 +972,7 @@
   "menuPatchWorking": "처리 중…",
   "panelLayoutLabel": "패널 레이아웃",
   "panelLayoutTabs": "탭",
-  "panelLayoutScroll": "스크롤"
+  "panelLayoutScroll": "스크롤",
+  "panelLayoutModeTabs": "레이아웃·탭",
+  "panelLayoutModeScroll": "레이아웃·스크롤"
 }

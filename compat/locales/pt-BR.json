@@ -972,5 +972,7 @@
   "menuPatchWorking": "Processando…",
   "panelLayoutLabel": "Layout do painel",
   "panelLayoutTabs": "Abas",
-  "panelLayoutScroll": "Rolagem"
+  "panelLayoutScroll": "Rolagem",
+  "panelLayoutModeTabs": "Layout: abas",
+  "panelLayoutModeScroll": "Layout: rolagem"
 }

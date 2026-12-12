@@ -972,5 +972,7 @@
   "menuPatchWorking": "Traitement…",
   "panelLayoutLabel": "Disposition du panneau",
   "panelLayoutTabs": "Onglets",
-  "panelLayoutScroll": "Défilement"
+  "panelLayoutScroll": "Défilement",
+  "panelLayoutModeTabs": "Disposition : onglets",
+  "panelLayoutModeScroll": "Disposition : défilement"
 }

@@ -972,5 +972,7 @@
   "menuPatchWorking": "処理中…",
   "panelLayoutLabel": "パネルレイアウト",
   "panelLayoutTabs": "タブ",
-  "panelLayoutScroll": "スクロール"
+  "panelLayoutScroll": "スクロール",
+  "panelLayoutModeTabs": "レイアウト・タブ",
+  "panelLayoutModeScroll": "レイアウト・スクロール"
 }

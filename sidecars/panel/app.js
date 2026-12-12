@@ -432,10 +432,9 @@ function toggleScrollSection(view){
 function syncLayoutToggle(){
   const btn=$('panel-layout-toggle');
   if(!btn)return;
-  const mode=t(panelLayout==='scroll'?'panelLayoutScroll':'panelLayoutTabs');
-  const hint=t('panelLayoutLabel');
+  const mode=t(panelLayout==='scroll'?'panelLayoutModeScroll':'panelLayoutModeTabs');
   if(btn.textContent!==mode)btn.textContent=mode;
-  const label=`${hint}: ${mode}`;
+  const label=mode;
   if(btn.getAttribute('aria-label')!==label)btn.setAttribute('aria-label',label);
   if(btn.title!==label)btn.title=label;
 }
