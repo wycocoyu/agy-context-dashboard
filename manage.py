@@ -732,6 +732,39 @@ def uninstall_launcher():
     return result
 
 
+def menu_patch_module():
+    module = _load_local_module('pulse_menu_patch', SOURCE / 'compat' / 'menu_patch.py')
+    module.APP = APP
+    module.BACKUPS = BACKUPS
+    return module
+
+
+def host_menu_patch(apply=False, restore=None):
+    """Apply, verify, or restore the native context-menu localization patch."""
+    if not APP.is_file():
+        raise RuntimeError('Antigravity desktop app not found. Use --app-path /path/to/resources/app.asar for a custom installation. See COMPATIBILITY.md.')
+    module = menu_patch_module()
+    if restore is not None:
+        module.restore_backup(Path(restore).expanduser().resolve(), app=APP)
+        print('Original Antigravity archive restored. Fully quit and reopen Antigravity.')
+        return
+    menu_map = module.load_menu_map()
+    if not apply:
+        current = APP.read_bytes()
+        original = module.unpatched_original(current, module.BACKUPS)
+        module.build(original, menu_map)
+        print(f'Validated: menu translation injection, offsets, and SHA256 integrity. Entries: {len(menu_map)}')
+        state = 'already applied' if module.is_already_current(current) else 'not applied'
+        print(f'Menu localization patch state: {state}. Dry run only; pass --apply to install.')
+        return
+    state, backup = module.apply_patch(app=APP, backups=module.BACKUPS, menu_map=menu_map)
+    if state == 'current':
+        print('Antigravity menu localization is already current.')
+        return
+    print('Menu localization installed. Fully quit and reopen Antigravity to activate.')
+    print('Original archive backup:', backup)
+
+
 def launch(workspace=None, exe=None, relaunch=False, extra_args=(), spawn=None):
     if workspace is None and exe is None and spawn is None:
         if not APP.is_file():
@@ -952,6 +985,11 @@ def main():
     p = sub.add_parser('install-launcher', help='Install a desktop launcher shortcut that enables the loopback debug port')
     p.add_argument('--app-path', type=Path, help='Path to the desktop app resources/app.asar for a custom installation')
     sub.add_parser('uninstall-launcher', help='Remove the desktop debug-port launcher shortcut')
+    p = sub.add_parser('host-menu-patch', help='Translate the native conversation context menu inside the host app.asar (opt-in)')
+    g = p.add_mutually_exclusive_group()
+    g.add_argument('--apply', action='store_true', help='Write the patched archive after backing up the pristine original')
+    g.add_argument('--restore', type=Path, help='Restore from a backup directory created by --apply')
+    p.add_argument('--app-path', type=Path, help='Path to the desktop app resources/app.asar for a custom installation')
     p = sub.add_parser('launch', help='Launch Antigravity desktop with the loopback debug port enabled')
     p.add_argument('--relaunch', '--restart', action='store_true', help='Quit any running Antigravity instance before launching')
     p.add_argument('--exe', type=Path, help='Path to the Antigravity Desktop executable')
@@ -985,6 +1023,7 @@ def main():
         elif args.action == 'remove-remote-endpoint': remove_remote_endpoint(args.host)
         elif args.action == 'install-launcher': install_launcher()
         elif args.action == 'uninstall-launcher': uninstall_launcher()
+        elif args.action == 'host-menu-patch': host_menu_patch(apply=args.apply, restore=args.restore)
         elif args.action == 'launch': launch(workspace=args.workspace, exe=args.exe, relaunch=args.relaunch)
         elif args.action == 'enable': enable()
         elif args.action == 'disable': disable()

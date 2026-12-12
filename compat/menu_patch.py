@@ -1,0 +1,324 @@
+"""Reversible native context-menu localization patch for the Antigravity host.
+
+The conversation context menu is a native Electron menu built in the main
+process (dist/ipcHandlers.js), so renderer-side DOM localization can never
+reach it. This module rewrites the menu template construction inside
+app.asar so labels pass through a translation map before rendering.
+
+--check validates the patch in memory without modifying the app.
+--apply writes the patched archive after backing up the pristine original.
+--restore BACKUP restores only if the current file matches that backup's patch.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import struct
+import importlib.util
+
+HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location('pulse_platform', HERE / 'platform_paths.py')
+_platform = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_platform)
+_paths = _platform.platform_paths()
+APP = _paths['app']
+BACKUPS = _paths['backups']
+
+MENU_MARKER_START = '// AG_PULSE_MENU_I18N_V1_START'
+MENU_MARKER_END = '// AG_PULSE_MENU_I18N_V1_END'
+FOREIGN_MARKERS = ('__agyTranslateContextLabel__', '__AGY_CONTEXT_MENU_MAP__')
+TEMPLATE_ANCHOR = 'function buildContextMenuTemplate(items, onSelect) {'
+LABEL_ANCHOR = "label: item.label ?? ''"
+LABEL_PATCHED = "label: __agPulseTranslateMenuLabel__(item.label ?? '')"
+TRANSLATOR_FN = '__agPulseTranslateMenuLabel__'
+MAP_VAR = '__AG_PULSE_MENU_MAP__'
+
+# Gap-fill translations for menu items missing from the shared host dictionary.
+# Dictionary entries win over these; the base map only covers labels the
+# context menu uses but the DOM dictionary never needed.
+BASE_MENU_MAP = {
+    'Duplicate': '创建副本',
+    'File Path': '文件路径',
+    'Relative Path': '相对路径',
+    'Branch Name': '分支名称',
+    'Commit Hash': '提交哈希',
+    'Copy Relative Path': '复制相对路径',
+    'Copy Markdown': '复制 Markdown',
+    'Close Others': '关闭其他',
+    'Close to the Right': '关闭右侧',
+    'Close Saved': '关闭已保存',
+    'Close All': '全部关闭',
+    'Open in New Window': '在新窗口中打开',
+    'Replace With New': '替换为新会话',
+    'Replace with New': '替换为新会话',
+    'Move to Group': '移动到分组',
+    'Reveal in Finder': '在访达中显示',
+}
+
+
+def walk(entry, prefix=''):
+    for key, value in entry.get('files', {}).items():
+        path = f'{prefix}/{key}' if prefix else key
+        if 'files' in value:
+            yield from walk(value, path)
+        elif 'offset' in value and not value.get('unpacked'):
+            yield path, value
+
+
+def archive(data):
+    sizes = struct.unpack('<4I', data[:16])
+    header = json.loads(data[16:16 + sizes[3]])
+    return header, 8 + sizes[1]
+
+
+def load_menu_map(dict_path=None):
+    """Merge shared-dictionary short exact entries with base gap-fills.
+
+    Dictionary entries win so the menu voice stays consistent with the DOM
+    localization; the base map only fills labels the dictionary never needed.
+    """
+    merged = {}
+    path = Path(dict_path) if dict_path else HERE / 'host-i18n-dict.json'
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding='utf-8'))
+            exact = data.get('exact')
+            if isinstance(exact, dict):
+                for key, value in exact.items():
+                    if key and len(key) <= 40 and isinstance(value, str) and value:
+                        merged[key] = value
+        except (OSError, ValueError):
+            pass
+    for key, value in BASE_MENU_MAP.items():
+        merged.setdefault(key, value)
+    return merged
+
+
+def detect_state(ipc_source):
+    """Classify ipcHandlers.js: 'patched' (ours), 'foreign', or 'unpatched'."""
+    if MENU_MARKER_START in ipc_source or TRANSLATOR_FN in ipc_source:
+        return 'patched'
+    if any(marker in ipc_source for marker in FOREIGN_MARKERS):
+        return 'foreign'
+    return 'unpatched'
+
+
+def strip_patch(ipc_source):
+    """Remove a previous injection, returning pristine source."""
+    while MENU_MARKER_START in ipc_source:
+        start = ipc_source.index(MENU_MARKER_START)
+        end_pos = ipc_source.find(MENU_MARKER_END, start)
+        if end_pos < 0:
+            raise RuntimeError('Menu patch marker is corrupt; refusing to rewrite.')
+        end = end_pos + len(MENU_MARKER_END)
+        if end < len(ipc_source) and ipc_source[end] == '\n':
+            end += 1
+        ipc_source = ipc_source[:start] + ipc_source[end:]
+    return ipc_source.replace(LABEL_PATCHED, LABEL_ANCHOR)
+
+
+def build_injection(menu_map):
+    table = json.dumps(menu_map, ensure_ascii=False, separators=(',', ':'))
+    return (
+        f'{MENU_MARKER_START}\n'
+        f'const {MAP_VAR} = {table};\n'
+        f'function {TRANSLATOR_FN}(lbl) {{\n'
+        f'  if (!lbl || typeof lbl !== "string") return lbl;\n'
+        f'  return {MAP_VAR}[lbl] || lbl;\n'
+        f'}}\n'
+        f'{MENU_MARKER_END}\n'
+    )
+
+
+def inject_preserving_prologue(source, injection):
+    """Insert after a leading use-strict prologue so the directive stays intact."""
+    for quote in ('"', "'"):
+        for terminator in (';\n', ';', '\n', ''):
+            prologue = quote + 'use strict' + quote + terminator
+            if source.startswith(prologue):
+                pos = len(prologue)
+                return source[:pos] + injection + source[pos:]
+    return injection + source
+
+
+def patch_ipc_source(ipc_source, menu_map):
+    """Inject the translation guard into ipcHandlers.js source text."""
+    state = detect_state(ipc_source)
+    if state == 'foreign':
+        raise RuntimeError(
+            'The host context menu is already translated by another patching tool; '
+            'restore that tool first or keep its patch.'
+        )
+    pristine = strip_patch(ipc_source) if state == 'patched' else ipc_source
+    if TEMPLATE_ANCHOR not in pristine:
+        raise RuntimeError('This host build has no compatible context-menu template; menu patch unsupported.')
+    count = pristine.count(LABEL_ANCHOR)
+    if count == 0:
+        raise RuntimeError('This host build constructs menu labels differently; menu patch unsupported.')
+    injected = inject_preserving_prologue(pristine, build_injection(menu_map))
+    return injected.replace(LABEL_ANCHOR, LABEL_PATCHED), count
+
+
+def repack(header, base, data, bodies):
+    """Rebuild the archive preserving file order, refreshing offsets and integrity."""
+    files = list(walk(header))
+    cursor = 0
+    packed = []
+    for name, entry in sorted(files, key=lambda item: int(item[1]['offset'])):
+        body = bodies[name]
+        entry['offset'] = str(cursor)
+        entry['size'] = len(body)
+        if 'integrity' in entry:
+            block = entry['integrity'].get('blockSize', 4194304)
+            entry['integrity'] = {
+                'algorithm': 'SHA256',
+                'hash': hashlib.sha256(body).hexdigest(),
+                'blockSize': block,
+                'blocks': [hashlib.sha256(body[i:i + block]).hexdigest() for i in range(0, len(body), block)],
+            }
+        packed.append(body)
+        cursor += len(body)
+    raw = json.dumps(header, separators=(',', ':'), ensure_ascii=False).encode()
+    pad = (-len(raw)) % 4
+    result = struct.pack('<4I', 4, 8 + len(raw) + pad, 4 + len(raw) + pad, len(raw)) + raw + b'\x00' * pad + b''.join(packed)
+    verified, new_base = archive(result)
+    for name, entry in walk(verified):
+        value = result[new_base + int(entry['offset']):new_base + int(entry['offset']) + entry['size']]
+        assert value == bodies[name]
+        if 'integrity' in entry:
+            assert hashlib.sha256(value).hexdigest() == entry['integrity']['hash']
+    return result
+
+
+def build(data, menu_map):
+    """Return a patched copy of the archive bytes, fully verified."""
+    header, base = archive(data)
+    files = list(walk(header))
+    bodies = {name: data[base + int(entry['offset']):base + int(entry['offset']) + entry['size']] for name, entry in files}
+    if 'dist/ipcHandlers.js' not in bodies:
+        raise RuntimeError('This host archive has no dist/ipcHandlers.js; menu patch unsupported.')
+    ipc_source = bodies['dist/ipcHandlers.js'].decode('utf-8')
+    patched_source, _count = patch_ipc_source(ipc_source, menu_map)
+    if patched_source.encode('utf-8') == bodies['dist/ipcHandlers.js']:
+        return data
+    bodies['dist/ipcHandlers.js'] = patched_source.encode('utf-8')
+    return repack(header, base, data, bodies)
+
+
+def is_already_current(data):
+    header, base = archive(data)
+    entry = header.get('files', {}).get('dist', {}).get('files', {}).get('ipcHandlers.js')
+    if not entry or 'offset' not in entry:
+        return False
+    blob = data[base + int(entry['offset']):base + int(entry['offset']) + entry['size']].decode('utf-8', errors='replace')
+    return detect_state(blob) == 'patched' and LABEL_ANCHOR not in blob
+
+
+def unpatched_original(current, backups=None):
+    backups = backups if backups is not None else BACKUPS
+    if is_already_current(current):
+        digest = hashlib.sha256(current).hexdigest()
+        if backups.exists():
+            for directory in sorted(backups.iterdir(), reverse=True):
+                note_path = directory / 'menu-patch.json'
+                if not note_path.is_file():
+                    continue
+                note = json.loads(note_path.read_text(encoding='utf-8'))
+                if note.get('patchedSha256') != digest:
+                    continue
+                original = (directory / 'app.asar').read_bytes()
+                if hashlib.sha256(original).hexdigest() != note['originalSha256']:
+                    raise RuntimeError('Original archive backup integrity mismatch.')
+                return original
+        raise RuntimeError('The menu patch is applied but no matching backup exists; restore manually from a pristine installer.')
+    return current
+
+
+def atomic_write(path, payload):
+    tmp = path.parent / (path.name + '.menu-patch-tmp')
+    tmp.write_bytes(payload)
+    os.replace(tmp, path)
+
+
+def restore_backup(backup, app=None):
+    """Restore a pristine archive from a backup directory after fingerprint checks."""
+    app = app if app is not None else APP
+    note = json.loads((Path(backup) / 'menu-patch.json').read_text(encoding='utf-8'))
+    current = app.read_bytes()
+    if hashlib.sha256(current).hexdigest() != note['patchedSha256']:
+        raise RuntimeError('The app changed after patching; refusing to overwrite newer app files.')
+    original = (Path(backup) / 'app.asar').read_bytes()
+    if hashlib.sha256(original).hexdigest() != note['originalSha256']:
+        raise RuntimeError('Original archive backup integrity mismatch.')
+    atomic_write(app, original)
+
+
+def apply_patch(app=None, backups=None, menu_map=None):
+    """Backup the pristine archive and write the patched one atomically.
+
+    Returns (state, backup): state is 'applied' or 'current', backup is the
+    new backup directory or None when the patch was already current.
+    """
+    app = app if app is not None else APP
+    backups = backups if backups is not None else BACKUPS
+    current = app.read_bytes()
+    original = unpatched_original(current, backups)
+    menu_map = menu_map if menu_map is not None else load_menu_map()
+    patched = build(original, menu_map)
+    if current == patched:
+        return 'current', None
+    stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S-menu')
+    backup = backups / stamp
+    serial = 1
+    while backup.exists():
+        serial += 1
+        backup = backups / f'{stamp}-{serial}'
+    backup.mkdir(parents=True, exist_ok=False)
+    (backup / 'app.asar').write_bytes(original)
+    (backup / 'menu-patch.json').write_text(json.dumps({
+        'originalSha256': hashlib.sha256(original).hexdigest(),
+        'patchedSha256': hashlib.sha256(patched).hexdigest(),
+    }, indent=2), encoding='utf-8')
+    try:
+        atomic_write(app, patched)
+        assert app.read_bytes() == patched
+    except PermissionError as error:
+        raise RuntimeError(
+            'The system blocked the write to the application bundle. On macOS, grant App Management '
+            'permission to your terminal (System Settings \u2192 Privacy & Security \u2192 App Management), '
+            'fully quit Antigravity, then re-run.'
+        ) from error
+    return 'applied', backup
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--check', action='store_true')
+    group.add_argument('--apply', action='store_true')
+    group.add_argument('--restore', type=Path)
+    args = parser.parse_args()
+    if args.restore:
+        restore_backup(args.restore)
+        print('Restored original Antigravity archive.')
+        return
+    if args.check:
+        current = APP.read_bytes()
+        original = unpatched_original(current)
+        menu_map = load_menu_map()
+        build(original, menu_map)
+        print('Validated: menu translation injection, offsets, and SHA256 integrity. Entries:', len(menu_map))
+        print('Dry run only. No application files modified.')
+        return
+    state, backup = apply_patch()
+    if state == 'current':
+        print('Antigravity menu localization is already current.')
+        return
+    print('Menu localization installed. Fully quit and reopen Antigravity to activate.')
+    print('Original archive backup:', backup)
+
+
+if __name__ == '__main__':
+    main()
