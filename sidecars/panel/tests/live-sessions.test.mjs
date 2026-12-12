@@ -112,7 +112,7 @@ test('runtime bridge passes includeLiveSessions explicitly and inline widget exp
   assert.ok(widgetSrc.includes('id="live-sessions-chip"') && widgetSrc.includes('id="live-card"'));
   assert.ok(widgetSrc.includes('id="live-pin-btn"') && widgetSrc.includes('function navigateToConversation(') && widgetSrc.includes('function openSessionDetail('));
   assert.ok(widgetSrc.includes('data-i18n="liveSessionsHideBtn"') && widgetSrc.includes("focusSetting:'liveSessions'"));
-  assert.ok(widgetSrc.includes("pillStyleTip.id='pill-style-tip'") && widgetSrc.includes('id="pill-style-tip-btn"') && widgetSrc.includes("focusSetting:'barVisualStyle'") && widgetSrc.includes("null,'barVisualStyle'"));
+  assert.ok(widgetSrc.includes("'data-bar-visual-style-choice':'pill'") && widgetSrc.includes("'data-bar-visual-style-choice':'classic'") && widgetSrc.includes('barVisualStyle'));
 
   const hostSettingsSrc = await readFile(new URL('../../../compat/host-settings.cjs', import.meta.url), 'utf8');
   assert.ok(hostSettingsSrc.includes('openDashboardForConversation(') && hostSettingsSrc.includes('ag-pulse-inspect-conversation'));

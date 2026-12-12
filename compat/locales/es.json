@@ -641,8 +641,6 @@
   "barVisualStylePill": "Píldora redondeada",
   "barVisualStyleClassic": "Clásico",
   "barVisualStyleSaveFailed": "No se pudo guardar el estilo de la barra. Inténtalo de nuevo.",
-  "barStyleTip": "Nuevo valor predeterminado: Píldora redondeada · Cambia a Clásico",
-  "barStyleTipDismiss": "Descartar el consejo de estilo",
   "barGithub": "Mostrar el icono de GitHub en las tarjetas",
   "barGithubOn": "Activado",
   "barGithubOff": "Desactivado",

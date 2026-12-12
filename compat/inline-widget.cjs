@@ -55,13 +55,6 @@ module.exports = function installAgPulseInlineWidget() {
   let quotaResetMode=normalizeQuotaResetMode(localGet('ag-pulse-quota-reset-mode'));
   language.setResetTzLabel(quotaResetMode==='exact-tz');
   let quotaResetTz=language.setResetZone(localGet('ag-pulse-quota-reset-tz'));
-  let pillStyleTipDismissed=localGet('ag-pulse-pill-style-tip-dismissed')==='1';
-  function dismissPillStyleTip(){
-    if(pillStyleTipDismissed)return;
-    pillStyleTipDismissed=true;
-    localSet('ag-pulse-pill-style-tip-dismissed','1');
-    for(const inst of instances)inst.syncPillStyleTip?.();
-  }
   const setQuotaBarMode=next=>{
     const normalized=next==='used'?'used':'remaining';
     if(quotaBarMode===normalized)return;
@@ -546,7 +539,7 @@ module.exports = function installAgPulseInlineWidget() {
   let refreshRequest=null,manualRequest=null,hoverQuotaRequest=null,lastQuotaHoverAt=0,requestEpoch=0,scopeRequestEpoch=0;
   let composer=null,usageDashboard=null,updateMenu=null;
   let cardLanguagePicker=null,settingsLanguagePicker=null;
-  let remoteSessionNote=null,languageRow=null,settingsDialog=null,settingsOpen=false,settingsTrigger=null,settingsHighlightTimer=0,hideCardGithubPop=null,saveNote=null,pillStyleTip=null,lastBarLayoutSig='',lastFooterHost='context',lastSettingsSig='',draggingChipId=null;
+  let remoteSessionNote=null,languageRow=null,settingsDialog=null,settingsOpen=false,settingsTrigger=null,settingsHighlightTimer=0,hideCardGithubPop=null,saveNote=null,lastBarLayoutSig='',lastFooterHost='context',lastSettingsSig='',draggingChipId=null;
   let stickyRemoteHost=null;
   const detectRemoteHost=()=>{
     if(surface&&typeof surface.remoteHost==='function'){
@@ -770,7 +763,6 @@ module.exports = function installAgPulseInlineWidget() {
     text('usage-today-label',t('usageToday'));text('usage-month-label',t('usageMonth'));
     text('usage-open-label',t('usageOverviewTitle'));updateMenu?.localize();
     const liveHideBtn=$('live-settings-btn');if(liveHideBtn)attribute(liveHideBtn,'title',t('liveSessionsHideTip'));
-    const pillTipClose=$('pill-style-tip-close');if(pillTipClose)attribute(pillTipClose,'title',t('barStyleTipDismiss'));
     updateGuide();
   }
   function stopDensityMotion(){
@@ -1953,7 +1945,6 @@ module.exports = function installAgPulseInlineWidget() {
       .live-chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:1px 6px;margin:0;border-radius:999px;background:transparent;color:var(--pulse-foreground);font-weight:550;font-size:11px;line-height:16px;font-variant-numeric:tabular-nums}:host([data-visual-style=pill]:not(.compact-text):not(.snug-rounds):not(.mini-rounds):not(.icons-only)) .live-chip{padding:1px 7px;gap:6px}.live-chip:hover,.live-chip[aria-expanded=true]{background:var(--pulse-hover);color:var(--pulse-accent)}.live-chip[hidden]{display:none!important}
       .live-icon{width:13px;height:13px;flex:none;color:var(--pulse-muted);transition:color 140ms ease}.live-icon-ring{fill:none;stroke:currentColor;stroke-width:1.25;opacity:.75}.live-icon-core{fill:var(--pulse-accent);stroke:none}.live-chip:hover .live-icon,.live-chip[aria-expanded=true] .live-icon{color:var(--pulse-accent)}.live-chip[data-has-blocker=true] .live-icon{color:var(--pulse-warning)}.live-chip[data-has-blocker=true] .live-icon-core{fill:var(--pulse-warning)}@media(prefers-reduced-motion:no-preference){.live-icon-core{animation:live-dot-breathe 2.2s ease-in-out infinite}}@keyframes live-dot-breathe{0%,100%{opacity:1}50%{opacity:.42}}
       .live-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;margin-bottom:6px;border-bottom:1px solid var(--pulse-separator)}.live-card-title{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--pulse-foreground)}.live-card-title svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.live-head-right{display:inline-flex;align-items:center;gap:8px;flex:none}.live-pin-btn,.live-settings-btn{border:1px solid var(--pulse-border);background:var(--pulse-control);color:var(--pulse-muted);font:inherit;font-size:10.5px;line-height:14px;padding:2px 7px;border-radius:6px;cursor:pointer;transition:all 120ms ease}.live-settings-btn{color:var(--pulse-label)}.live-pin-btn:hover,.live-settings-btn:hover{color:var(--pulse-accent);background:color-mix(in srgb,var(--pulse-accent) 12%,var(--pulse-control));border-color:color-mix(in srgb,var(--pulse-accent) 45%,var(--pulse-border))}.live-pin-btn[aria-pressed=true]{background:color-mix(in srgb,var(--pulse-accent) 18%,transparent);color:var(--pulse-accent);border-color:color-mix(in srgb,var(--pulse-accent) 42%,transparent);font-weight:500}.live-card-count{font-size:11px;color:var(--pulse-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-      .pill-style-tip{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;padding:3px 7px;border-radius:7px;background:color-mix(in srgb,var(--pulse-accent) 10%,var(--pulse-background));border:1px solid color-mix(in srgb,var(--pulse-accent) 28%,var(--pulse-separator));font-size:10.5px;line-height:14px}.pill-style-tip[hidden]{display:none}.pill-style-tip-btn{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;color:var(--pulse-accent);font:inherit;font-weight:500;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill-style-tip-btn:hover{text-decoration:underline}.pill-style-tip-close{flex:none;width:16px;height:16px;padding:0;border:0;border-radius:4px;background:none;color:var(--pulse-muted);font:inherit;font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer}.pill-style-tip-close:hover{background:var(--pulse-hover);color:var(--pulse-foreground)}
       .live-list{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--pulse-border) transparent}.live-empty{padding:14px 4px;text-align:center;color:var(--pulse-muted);font-size:11.5px}
       .live-item{position:relative;border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;cursor:pointer;border:1px solid transparent;transition:background-color 120ms ease,border-color 120ms ease}.live-item:hover{background:var(--pulse-hover);border-color:var(--pulse-border)}.live-item.is-current{cursor:default;background:color-mix(in srgb,var(--pulse-accent) 11%,var(--pulse-control));border-color:color-mix(in srgb,var(--pulse-accent) 36%,var(--pulse-border));padding-left:13px}.live-item.is-current::before{content:'';position:absolute;left:4px;top:8px;bottom:8px;width:3px;border-radius:999px;background:var(--pulse-accent)}.live-item.is-current:hover{background:color-mix(in srgb,var(--pulse-accent) 15%,var(--pulse-control));border-color:color-mix(in srgb,var(--pulse-accent) 48%,var(--pulse-border))}.live-item.is-current.is-blocker{background:color-mix(in srgb,var(--pulse-warning) 10%,var(--pulse-control));border-color:color-mix(in srgb,var(--pulse-warning) 36%,var(--pulse-border))}.live-item.is-current.is-blocker::before{background:var(--pulse-warning)}.live-item.is-current.is-blocker:hover{background:color-mix(in srgb,var(--pulse-warning) 14%,var(--pulse-control));border-color:color-mix(in srgb,var(--pulse-warning) 48%,var(--pulse-border))}.live-item-top{display:flex;align-items:center;gap:7px;min-width:0}.live-item-dot{width:6px;height:6px;border-radius:50%;background:var(--pulse-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--pulse-accent) 18%,transparent);flex:none}.live-item-dot.is-blocker{background:var(--pulse-warning);box-shadow:0 0 0 3px color-mix(in srgb,var(--pulse-warning) 24%,transparent)}.live-item-name{font-size:12.5px;font-weight:600;color:var(--pulse-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.live-item:not(.is-current):hover .live-item-name{color:var(--pulse-foreground)}.live-here-tag{font-size:10px;font-weight:600;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,var(--pulse-accent) 18%,transparent);color:var(--pulse-accent);flex:none;white-space:nowrap}.live-item.is-current .live-here-tag{background:color-mix(in srgb,var(--pulse-accent) 22%,transparent);border:1px solid color-mix(in srgb,var(--pulse-accent) 38%,transparent)}.live-jump-hint{margin-left:auto;margin-right:-7px;max-width:0;overflow:hidden;opacity:0;font-size:10.5px;font-weight:550;color:var(--pulse-accent);white-space:nowrap;flex:none;pointer-events:none;transition:max-width 140ms ease,opacity 120ms ease,margin-right 140ms ease}.live-item:not(.is-current):hover:not(:has(.live-detail-btn:hover,.live-sub-btn:hover,.live-cid-chip:hover)) .live-jump-hint{max-width:96px;opacity:1;margin-right:0}.live-item-dur{margin-left:auto;font-size:11px;color:var(--pulse-muted);font-variant-numeric:tabular-nums;flex:none;white-space:nowrap}.live-jump-hint+.live-item-dur{margin-left:0}.live-nav-notice{margin-left:13px;padding:4px 7px;border-radius:6px;background:color-mix(in srgb,var(--pulse-warning) 12%,var(--pulse-control));border:1px solid color-mix(in srgb,var(--pulse-warning) 32%,transparent);font-size:10.5px;line-height:1.35;color:var(--pulse-label)}
       .live-act-row{padding-left:13px;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--pulse-muted);min-width:0}.live-act-verb{color:var(--pulse-label);font-weight:500;flex:none;white-space:nowrap}.live-sub-btn{border:0;background:color-mix(in srgb,var(--pulse-accent) 18%,transparent);color:var(--pulse-accent);font:inherit;font-size:10px;font-weight:600;padding:1px 6px;border-radius:5px;cursor:pointer;flex:none;font-variant-numeric:tabular-nums}.live-sub-btn:hover{filter:brightness(1.15)}.live-act-detail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -2037,10 +2028,6 @@ module.exports = function installAgPulseInlineWidget() {
     cardLanguagePicker=language.mountLanguagePicker({button:$('card-language-picker'),parent:root,choose:next=>preferences.choose(next),getBounds:()=>({...paneBounds(),top:0,bottom:window.innerHeight}),onOpenChange:open=>{if(open){clearTimeout(openTimer);openTimer=null;clearTimeout(hoverTimer);hoverTimer=null;}else if(cardName&&!disposed&&!instDisposed)scheduleHide();}});
     if(window.__agPulseUpdateFactory&&window.agPulseHost.updatePlugin)updateMenu=window.__agPulseUpdateFactory({root,row:footerActions,language,setMarkup,request:input=>window.agPulseHost.updatePlugin(input),onOpen:hide,onStateChange:()=>{if(!disposed&&!instDisposed)render();},getBounds:()=>paneBounds()});
     saveNote=document.createElement('p');saveNote.className='footnote';saveNote.id='language-save-note';languageRow.after(saveNote);
-    pillStyleTip=document.createElement('div');pillStyleTip.className='pill-style-tip';pillStyleTip.id='pill-style-tip';
-    setMarkup(pillStyleTip,'<button type="button" class="pill-style-tip-btn" id="pill-style-tip-btn" data-i18n="barStyleTip"></button><button type="button" class="pill-style-tip-close" id="pill-style-tip-close" data-i18n-aria="barStyleTipDismiss" title="">×</button>');
-    saveNote.after(pillStyleTip);
-    syncPillStyleTip();
     const cardGithubPop=document.createElement('section');cardGithubPop.className='card-github-popover';cardGithubPop.id='card-github-popover';cardGithubPop.hidden=true;cardGithubPop.setAttribute('role','dialog');cardGithubPop.setAttribute('aria-modal','false');
     const cardGithubPopLink=document.createElement('a');cardGithubPopLink.className='card-github-pop-link';cardGithubPopLink.href='https://github.com/wycocoyu/agy-context-dashboard';cardGithubPopLink.target='_blank';cardGithubPopLink.rel='noopener noreferrer';cardGithubPopLink.textContent='wycocoyu/agy-context-dashboard';
     const cardGithubPopBtn=document.createElement('button');cardGithubPopBtn.type='button';cardGithubPopBtn.className='card-github-pop-btn';cardGithubPopBtn.id='card-github-settings-btn';
@@ -2136,8 +2123,6 @@ module.exports = function installAgPulseInlineWidget() {
     $('live-sessions-chip')?.addEventListener('click',()=>show('live'));
     $('live-pin-btn')?.addEventListener('click',()=>{livePinned=!livePinned;renderLiveSessions();});
     $('live-settings-btn')?.addEventListener('click',e=>openSettingsModal(e.currentTarget,{focusSetting:'liveSessions'}));
-    $('pill-style-tip-btn')?.addEventListener('click',e=>{dismissPillStyleTip();openSettingsModal(e.currentTarget,{focusSetting:'barVisualStyle'});});
-    $('pill-style-tip-close')?.addEventListener('click',()=>{dismissPillStyleTip();position();});
     $('strip-toggle')?.addEventListener('click',()=>{hide({force:true});void stripMode.choose(stripMode.mode==='minimal'?'full':'minimal');});
     for(const button of root.querySelectorAll('[data-strip-mode-choice]'))button.addEventListener('click',()=>void stripMode.choose(button.dataset.stripModeChoice));
     for(const button of root.querySelectorAll('.refresh'))button.addEventListener('click',()=>refreshManually(false));
@@ -2227,7 +2212,7 @@ module.exports = function installAgPulseInlineWidget() {
       lastFooterHost=host;
       const target=$(cardIdFor(host));
       if(target&&languageRow&&saveNote){
-        target.append(languageRow,saveNote,...(pillStyleTip?[pillStyleTip]:[]));
+        target.append(languageRow,saveNote);
       }
     }
     for(const iconEl of root.querySelectorAll('[data-card-github-icon]')){
@@ -4104,11 +4089,6 @@ module.exports = function installAgPulseInlineWidget() {
     })();
     return refreshRequest;
   }
-  function syncPillStyleTip(){
-    if(!pillStyleTip)return;
-    const shouldHide=pillStyleTipDismissed||barVisualStyle.style!=='pill';
-    if(pillStyleTip.hidden!==shouldHide)pillStyleTip.hidden=shouldHide;
-  }
   return {
     get node(){return node;},
     get leftNode(){return leftNode;},
@@ -4143,8 +4123,7 @@ module.exports = function installAgPulseInlineWidget() {
     onStripModeChanged(){if(root){if(stripMode.mode==='minimal'&&cardName&&cardName!=='context')hide();localize();densityProbe=null;if(!parked&&composer){fit();position();}}},
     onBarPlacementChanged(){if(!root)return;stopDensityMotion();densityFrame=null;densityProbe=null;if(!parked&&composer)mountTo(composer);if(settingsOpen&&settingsDialog&&!settingsDialog.hidden)cardVisibility(settingsDialog,true);localize();if(settingsOpen)renderSettingsModal();if(!parked&&composer){render();fit();position();}},
     onQuotaMountChanged(){if(!root)return;stopDensityMotion();densityFrame=null;densityProbe=null;if(!parked&&composer)mountTo(composer);if(settingsOpen&&settingsDialog&&!settingsDialog.hidden)cardVisibility(settingsDialog,true);localize();if(settingsOpen)renderSettingsModal();if(!parked&&composer){render();fit();position();}},
-    onBarVisualStyleChanged(){if(!root)return;if(barVisualStyle.style!=='pill')dismissPillStyleTip();else syncPillStyleTip();stopDensityMotion();densityFrame=null;densityProbe=null;if(node)attribute(node,'data-visual-style',barVisualStyle.style);if(leftNode)attribute(leftNode,'data-visual-style',barVisualStyle.style);localize();if(settingsOpen)renderSettingsModal();if(!parked&&composer){render();fit();position();}},
-    syncPillStyleTip,
+    onBarVisualStyleChanged(){if(!root)return;stopDensityMotion();densityFrame=null;densityProbe=null;if(node)attribute(node,'data-visual-style',barVisualStyle.style);if(leftNode)attribute(leftNode,'data-visual-style',barVisualStyle.style);localize();if(settingsOpen)renderSettingsModal();if(!parked&&composer){render();fit();position();}},
     onTurnFooterChanged(){if(root){if(settingsOpen)renderSettingsModal();syncTurnFooters();}},
     syncTurnFooters,clearTurnFooters,hideTurnPopover,
     get isPrimary(){return isPrimary;},

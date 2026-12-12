@@ -641,8 +641,6 @@
   "barVisualStylePill": "Yuvarlak hap",
   "barVisualStyleClassic": "Klasik",
   "barVisualStyleSaveFailed": "Çubuk stili kaydedilemedi. Tekrar deneyin.",
-  "barStyleTip": "Yeni varsayılan: Yuvarlak hap · Klasiğe geç",
-  "barStyleTipDismiss": "Stil ipucunu kapat",
   "barGithub": "Kartlarda GitHub simgesini göster",
   "barGithubOn": "Açık",
   "barGithubOff": "Kapalı",
