@@ -54,6 +54,9 @@ try{
  assert.equal(await page.locator('.scroll-sec-head').first().isVisible(),false,'tabs mode hides accordion headers');
  assert.equal(await page.locator('.scroll-sec-head').count(),5,'five accordion headers exist in DOM');
  assert.equal(await page.locator('.widget').getAttribute('data-layout'),'tabs');
+ assert.equal(await page.locator('#panel-layout-toggle').isVisible(),true,'header layout toggle visible in tabs mode');
+ assert.equal((await page.locator('#panel-layout-toggle').textContent()).trim(),'Tabs','toggle label shows current mode');
+ assert.equal(await page.locator('#panel-layout-toggle').getAttribute('aria-label'),'Panel layout: Tabs');
 
  // 2. 外观弹层切到 scroll
  await page.locator('#panel-appearance-toggle').click();
@@ -62,6 +65,8 @@ try{
  await page.locator('[data-panel-layout-choice="scroll"]').click();
  await page.waitForFunction(()=>document.querySelector('.widget')?.dataset.layout==='scroll');
  assert.equal(await page.evaluate(()=>localStorage.getItem('ag-pulse-panel-layout')),'scroll','layout choice persists');
+ assert.equal((await page.locator('#panel-layout-toggle').textContent()).trim(),'Scroll','toggle label follows the mode');
+ assert.equal(await page.locator('#panel-layout-toggle').getAttribute('aria-label'),'Panel layout: Scroll');
 
  // 3. scroll 模式结构：页签隐藏，五区头可见，默认开合正确
  assert.equal(await page.locator('.panel-view-switch').isVisible(),false,'scroll mode hides the tab bar');
@@ -107,11 +112,10 @@ try{
  assert.equal(await expanded('requests'),'true','expanded state survives reload');
  assert.equal(await expanded('sessions'),'true');
 
- // 8. 切回 tabs：经典行为恢复
- await page.locator('#panel-appearance-toggle').click();
- await page.locator('[data-panel-layout-choice="tabs"]').click();
+ // 8. 切回 tabs：走头部布局钮（新主路径），经典行为恢复
+ await page.locator('#panel-layout-toggle').click();
  await page.waitForFunction(()=>document.querySelector('.widget')?.dataset.layout==='tabs');
- await page.locator('#panel-appearance-close').click();
+ assert.equal((await page.locator('#panel-layout-toggle').textContent()).trim(),'Tabs','toggle label flips back');
  assert.equal(await page.locator('.panel-view-switch').isVisible(),true,'tabs mode restores the tab bar');
  assert.equal(await page.locator('.scroll-sec-head').first().isVisible(),false);
  assert.equal(await page.locator('#session-status-strip').isVisible(),true,'session view visible in tabs mode');

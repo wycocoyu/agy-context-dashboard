@@ -429,8 +429,20 @@ function toggleScrollSection(view){
   if(next)enterScrollSection(view);
 }
 
+function syncLayoutToggle(){
+  const btn=$('panel-layout-toggle');
+  if(!btn)return;
+  const mode=t(panelLayout==='scroll'?'panelLayoutScroll':'panelLayoutTabs');
+  const hint=t('panelLayoutLabel');
+  if(btn.textContent!==mode)btn.textContent=mode;
+  const label=`${hint}: ${mode}`;
+  if(btn.getAttribute('aria-label')!==label)btn.setAttribute('aria-label',label);
+  if(btn.title!==label)btn.title=label;
+}
+
 function applyLayoutMode(){
   ensureScrollHeaders();
+  syncLayoutToggle();
   const widget=document.querySelector('.widget');
   if(widget)widget.dataset.layout=panelLayout;
   syncScrollHeaders();
@@ -568,6 +580,7 @@ for (const chip of chips) {
 }
 function localize(){
   document.documentElement.lang=language.language;
+  syncLayoutToggle();
   for(const e of document.querySelectorAll('[data-i18n]')){const value=t(e.dataset.i18n);if(e.textContent!==value)e.textContent=value;}
   for(const e of document.querySelectorAll('[data-i18n-aria]')){const value=t(e.dataset.i18nAria);if(e.getAttribute('aria-label')!==value)e.setAttribute('aria-label',value);}
   for(const e of document.querySelectorAll('[data-i18n-aria][title]')){const value=t(e.dataset.i18nAria);if(e.title!==value)e.title=value;}
@@ -3993,6 +4006,9 @@ window.addEventListener('message', event => {
   showCard(payload.focusCard === 'context' ? 'context' : 'cache');
   showPanelView('session');
   void refresh(false);
+});
+$('panel-layout-toggle')?.addEventListener('click',()=>{
+  setPanelLayout(panelLayout==='scroll'?'tabs':'scroll');
 });
 $('panel-appearance-toggle')?.addEventListener('click',event=>{
   event.stopPropagation();
