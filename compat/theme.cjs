@@ -291,6 +291,16 @@ module.exports = function createAgPulseTheme() {
         if(value){if(target.style.getPropertyValue(property)!==value)target.style.setProperty(property,value);}
         else if(target.style.getPropertyValue(property))target.style.removeProperty(property);
       }
+      const accentValues=rgb(values.accent||palettes[theme].accent);
+      if(accentValues){
+        const onAccent=contrast([255,255,255],accentValues)>=contrast([16,18,20],accentValues)?'#ffffff':'#101214';
+        if(target.style.getPropertyValue('--pulse-on-accent')!==onAccent)target.style.setProperty('--pulse-on-accent',onAccent);
+        const softSurface=rgb(values.card||palettes[theme].card)||(theme==='dark'?[42,44,47]:[255,255,255]);
+        const soft=mix(accentValues,softSurface,theme==='dark'?.84:.92);
+        const softCss=colorCss(soft),softText=readableColor(accentValues,[soft]);
+        if(target.style.getPropertyValue('--pulse-accent-soft')!==softCss)target.style.setProperty('--pulse-accent-soft',softCss);
+        if(target.style.getPropertyValue('--pulse-accent-soft-text')!==softText)target.style.setProperty('--pulse-accent-soft-text',softText);
+      }
       for(const [property,value] of [['--pulse-font',fonts.font],['--pulse-font-mono',fonts.fontMono]]){
         if(value){if(target.style.getPropertyValue(property)!==value)target.style.setProperty(property,value);}
         else if(target.style.getPropertyValue(property))target.style.removeProperty(property);

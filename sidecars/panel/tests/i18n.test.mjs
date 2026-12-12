@@ -19,12 +19,42 @@ test('all locales have matching translation keys and interpolation parameters',(
   }
 });
 
-test('Traditional locale has safe error fallback, valid remembered toggle and UTC+8 display',()=>{
+test('Traditional locale has safe error fallback, valid remembered toggle and labeled reset display',()=>{
   const language=create('zh-TW');
   assert.equal(language.errorMessage('未知错误'),language.t('panelUnavailable'));
   assert.equal(language.t('not-a-translation-key'),'not-a-translation-key');
-  assert.equal(language.resetDate('2026-10-06T17:15:00Z'),new Intl.DateTimeFormat('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'}).format(new Date('2026-10-06T17:15:00Z')));
+  const instant='2026-10-06T17:15:00Z',intlOptions={month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false};
+  assert.equal(language.resetDate(instant),new Intl.DateTimeFormat('zh-TW',intlOptions).format(new Date(instant)));
+  language.setResetTzLabel(true);
+  const labeled=new Intl.DateTimeFormat('zh-TW',{...intlOptions,timeZoneName:'shortOffset'}).format(new Date(instant)).replace(/GMT(?=[+-\u2212])/,'UTC');
+  assert.equal(language.resetDate(instant),labeled);
   language.setLanguage('invalid');assert.equal(language.language,'en');assert.equal(language.toggle(),'zh-TW');
+});
+
+test('resetDate labels use UTC terminology on demand and honor the reset zone override with safe fallback',()=>{
+  const language=create('en'),instant='2026-12-13T00:00:00Z';
+  const unlabeledOptions={month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false};
+  const labeledOptions={...unlabeledOptions,timeZoneName:'shortOffset'};
+  const utcExpected=value=>value.replace(/GMT(?=[+-\u2212])/,'UTC');
+  const unlabeledSystem=new Intl.DateTimeFormat(language.locale,unlabeledOptions).format(new Date(instant));
+  const labeledSystem=utcExpected(new Intl.DateTimeFormat(language.locale,labeledOptions).format(new Date(instant)));
+  assert.equal(language.resetDate(instant),unlabeledSystem,'default rendering carries no zone label');
+  assert.doesNotMatch(language.resetDate(instant),/GMT|UTC/);
+  language.setResetTzLabel(true);
+  assert.equal(language.resetDate(instant),labeledSystem);
+  assert.doesNotMatch(language.resetDate(instant),/GMT/,'rendered labels use UTC terminology');
+  assert.match(language.resetDate(instant),/UTC/);
+  assert.equal(language.setResetZone('Asia/Shanghai'),'Asia/Shanghai');
+  assert.equal(language.resetDate(instant),utcExpected(new Intl.DateTimeFormat(language.locale,{...labeledOptions,timeZone:'Asia/Shanghai'}).format(new Date(instant))));
+  assert.match(language.resetDate(instant),/UTC\+8/);
+  language.setResetTzLabel(false);
+  assert.equal(language.resetDate(instant),new Intl.DateTimeFormat(language.locale,{...unlabeledOptions,timeZone:'Asia/Shanghai'}).format(new Date(instant)));
+  language.setResetTzLabel(true);
+  assert.equal(language.setResetZone('bogus/zone'),'');
+  assert.equal(language.resetDate(instant),labeledSystem);
+  language.setResetZone('Asia/Shanghai');
+  assert.equal(language.setResetZone('auto'),'');
+  assert.equal(language.resetDate(instant),labeledSystem);
 });
 
 test('English is the first-use default, regardless of browser/host language',()=>{

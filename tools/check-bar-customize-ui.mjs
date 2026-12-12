@@ -124,9 +124,9 @@ try {
     return bar && getComputedStyle(bar).backgroundColor === 'rgba(0, 0, 0, 0)';
   });
 
-  // Open Context card: verify pill stays softly revealed while an inline card is expanded, and first-run tip jumps to Settings
+  // Open Context card: verify pill stays softly revealed while an inline card is expanded, and no migration banner exists
   await s.locator('[data-card=context]').click();
-  await s.locator('#pill-style-tip').waitFor({ state: 'visible' });
+  assert.equal(await s.locator('#pill-style-tip').count(), 0, 'the pill-style migration banner is removed');
   await page.mouse.move(4, 4);
   const expandedBar = await s.locator('.bar').evaluate(el => {
     const cs = getComputedStyle(el);
@@ -135,24 +135,22 @@ try {
   assert.notEqual(expandedBar.bg, 'rgba(0, 0, 0, 0)');
   assert.equal(expandedBar.borderTop, '0px');
   assert.equal(expandedBar.shadow, 'none');
-  if (!(await s.locator('#pill-style-tip-btn').isVisible())) {
-    await s.locator('[data-card=context]').click();
-    await s.locator('#pill-style-tip-btn').waitFor({ state: 'visible' });
-  }
-  await s.locator('#pill-style-tip-btn').evaluate(el => el.click());
-  await s.locator('#pulse-settings-dialog').waitFor({ state: 'visible' });
-  assert.equal(await s.locator('[data-setting-key="barVisualStyle"]').getAttribute('data-highlighted'), 'true');
-  assert.equal(await s.locator('#pill-style-tip').isVisible(), false);
-  await s.locator('#pulse-settings-close').click();
-  await s.locator('[data-card=context]').click();
-  assert.equal(await s.locator('#pill-style-tip').isVisible(), false);
   await s.locator('#pulse-settings-toggle').click();
   await s.locator('#pulse-settings-dialog').waitFor({ state: 'visible' });
+  assert.equal(await s.locator('[data-setting-key="barVisualStyle"]').isVisible(), true, 'Settings still exposes the bar style row');
   assert.equal(await s.locator('#pulse-settings-dialog').getAttribute('data-open'), 'true');
   assert.equal(await s.locator('#pulse-settings-dialog').getAttribute('aria-modal'), 'false');
   const box = await s.locator('#pulse-settings-dialog').boundingBox();
   const barBox = await s.locator('.bar').boundingBox();
   assert.ok(box && barBox && box.y + box.height <= barBox.y + 1, `settings panel (${box?.y}+${box?.height}) must stay above bar (${barBox?.y}) without covering it`);
+
+  // Feature-toggle segments must highlight in the theme accent with a contrast-safe foreground.
+  const segProbe = await s.locator('.language-button[aria-pressed="true"]').first().evaluate(el => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, fg: cs.color, label: (el.textContent || '').trim() };
+  });
+  assert.equal(segProbe.bg, 'rgb(227, 231, 241)', `active segment "${segProbe.label}" must fill with the soft accent tint, got ${segProbe.bg}`);
+  assert.equal(segProbe.fg, 'rgb(49, 95, 196)', `active segment "${segProbe.label}" must use the readable deep-accent foreground, got ${segProbe.fg}`);
 
   // Verify bar stays transparent once card closes, classic stays transparent on hover, and context ring renders visibly before/during/after customization
   assert.equal(await s.getAttribute('data-visual-style'), 'pill');

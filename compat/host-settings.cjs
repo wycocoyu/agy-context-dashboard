@@ -23,10 +23,12 @@ module.exports = function createHostSettings({
   barGithub,
   turnFooter,
   sidebarDashboard,
+  accountsTab,
   quotaFetch,
   liveSessions,
   accountSwitcher = null,
   accounts = null,
+  menuPatch = null,
   onNavigateConversation = null,
   getHostPreferences = null,
   onPanelPreferences = null,
@@ -334,10 +336,14 @@ module.exports = function createHostSettings({
       '.hs-row-label{display:flex;flex-direction:column;gap:2px;min-width:0;}',
       '.hs-row-title{font-size:13px;color:var(--pulse-foreground,#e1e3e7);}',
       '.hs-row-hint{font-size:11px;color:var(--pulse-muted,#adb2ba);}',
+      '.hs-menu-patch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
+      '.hs-menu-patch-status{font-size:11px;color:var(--pulse-muted,#adb2ba);}',
+      '.hs-menu-patch-status[data-tone="ok"]{color:var(--pulse-ok,#3fb950);}',
+      '.hs-menu-patch-status[data-tone="warn"]{color:var(--pulse-warn,#d29922);}',
       '.hs-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;background:var(--pulse-control,#383b3f);border:1px solid var(--pulse-separator,rgba(255,255,255,.08));flex:none;}',
       '.hs-seg-btn{border:0;border-radius:6px;padding:4px 9px;background:transparent;color:var(--pulse-control-text,#c2c7d1);font-size:12px;line-height:1.25;}',
       '.hs-seg-btn:hover{color:var(--pulse-foreground,#e1e3e7);}',
-      '.hs-seg-btn[aria-pressed="true"]{background:var(--pulse-selected,#444950);color:var(--pulse-foreground,#e1e3e7);font-weight:600;}',
+      '.hs-seg-btn[aria-pressed="true"]{background:var(--pulse-accent-soft,#e3ecfc);color:var(--pulse-accent-soft-text,var(--pulse-accent,#315fc4));font-weight:600;}',
       '.hs-seg-btn[data-save-failed="true"]{outline:1px solid var(--pulse-danger,#e99b9b);}',
       '[data-language-picker][data-save-failed="true"]{color:var(--pulse-warning)!important;text-decoration:underline dotted;}',
       '.hs-colors{display:flex;flex-direction:column;gap:8px;padding-top:4px;}',
@@ -409,14 +415,14 @@ module.exports = function createHostSettings({
       '.hs-acc-badge.is-free{background:var(--pulse-control,#383b3f);color:var(--pulse-muted,#adb2ba);}',
       '.hs-acc-sub{font-size:11px;color:var(--pulse-muted,#adb2ba);font-variant-numeric:tabular-nums;}',
       '.hs-acc-quota{display:flex;flex-direction:column;gap:5px;min-width:240px;flex:1.4 1 260px;}',
-      '.hs-acc-qrow{display:grid;grid-template-columns:76px minmax(56px,1fr) 56px minmax(46px,auto);align-items:center;gap:8px;font-size:11px;color:var(--pulse-muted,#adb2ba);font-variant-numeric:tabular-nums;}',
+      '.hs-acc-qrow{display:grid;grid-template-columns:76px minmax(20px,1fr) 56px minmax(46px,auto);align-items:center;gap:6px;font-size:11px;color:var(--pulse-muted,#adb2ba);font-variant-numeric:tabular-nums;}',
       '.hs-acc-qname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.hs-acc-track{width:100%;height:5px;border-radius:999px;background:var(--pulse-control,#383b3f);overflow:hidden;}',
       '.hs-acc-fill{height:100%;border-radius:999px;background:var(--pulse-bar-quota,var(--pulse-accent,#0284c7));transition:width .2s ease;}',
       '.hs-acc-fill.is-warn{background:#d97706;}',
       '.hs-acc-fill.is-low{background:#dc2626;}',
       '.hs-acc-qval{color:var(--pulse-foreground,#e1e3e7);font-weight:500;white-space:nowrap;text-align:right;}',
-      '.hs-acc-qcd{opacity:.78;white-space:nowrap;text-align:right;}',
+      '.hs-acc-qcd{opacity:.78;white-space:nowrap;text-align:right;font-size:10px;}',
       '.hs-acc-qempty{font-size:11px;color:var(--pulse-muted,#adb2ba);opacity:.82;}',
       '.hs-acc-qmeta{font-size:10px;color:var(--pulse-muted,#adb2ba);opacity:.78;}',
       '.hs-acc-login{display:flex;flex-direction:column;gap:8px;padding:11px 12px;border-radius:9px;border:1px solid var(--pulse-border,#41454d);background:var(--pulse-background,#1c1d1f);}',
@@ -450,6 +456,7 @@ module.exports = function createHostSettings({
     if (barGithub?.error) return t('barGithubSaveFailed');
     if (turnFooter?.error) return t('turnFooterSaveFailed');
     if (sidebarDashboard?.error) return t('sidebarDashboardSaveFailed');
+    if (accountsTab?.error) return t('accountsTabSaveFailed');
     if (quotaFetch?.error) return t('quotaFetchSaveFailed');
     if (liveSessions?.error) return t('liveSessionsSaveFailed');
     if (accountSwitcher?.error) return t('accountSwitcherSaveFailed');
@@ -857,7 +864,8 @@ module.exports = function createHostSettings({
     parent.appendChild(row);
   }
 
-  function renderWorkspaceShell(effectiveTab, showTabs) {
+  function renderWorkspaceShell(effectiveTab, visibleTabs) {
+    const showTabs = visibleTabs.length > 1;
     if (workspaceBarEl) {
       workspaceBarEl.hidden = !showTabs;
       if (showTabs) {
@@ -876,8 +884,8 @@ module.exports = function createHostSettings({
           });
           return btn;
         };
-        tabs.appendChild(makeTab('dashboard', t('workspaceTabDashboard')));
-        tabs.appendChild(makeTab('settings', t('workspaceTabSettings')));
+        const tabLabels = { dashboard: t('workspaceTabDashboard'), settings: t('workspaceTabSettings'), accounts: t('workspaceTabAccounts') };
+        for (const id of visibleTabs) tabs.appendChild(makeTab(id, tabLabels[id] || id));
         const nodes = [tabs];
         if (version) nodes.push(el('span', 'hs-ver', `v${version}`));
         if (typeof workspaceBarEl.replaceChildren === 'function') {
@@ -889,7 +897,7 @@ module.exports = function createHostSettings({
       }
     }
     if (dashWrapEl) {
-      const showDash = showTabs && effectiveTab === 'dashboard';
+      const showDash = effectiveTab === 'dashboard';
       dashWrapEl.hidden = !showDash;
       if (showDash && dashFrameEl) {
         const nextSrc = resolvePanelIframeUrl();
@@ -1154,6 +1162,10 @@ module.exports = function createHostSettings({
     return cleaned || 'Gemini';
   }
 
+  function quotaResetMode() {
+    try { const mode = win.localStorage?.getItem('ag-pulse-quota-reset-mode'); return mode === 'exact' || mode === 'exact-tz' ? mode : 'countdown'; } catch { return 'countdown'; }
+  }
+
   function buildQuotaBarRow(label, win) {
     const row = el('div', 'hs-acc-qrow');
     const nameEl = el('span', 'hs-acc-qname', label);
@@ -1169,7 +1181,15 @@ module.exports = function createHostSettings({
     track.appendChild(fill);
     row.appendChild(track);
     row.appendChild(el('span', 'hs-acc-qval', pctNum !== null ? t('accountsQuotaRemaining', { pct: `${pctNum}%` }) : '—'));
-    const cdText = win?.resetAt && typeof language?.countdown === 'function' ? language.countdown(win.resetAt) : '';
+    let cdText = win?.resetAt && typeof language?.countdown === 'function' ? language.countdown(win.resetAt) : '';
+    const resetMode = quotaResetMode();
+    if (resetMode !== 'countdown' && win?.resetAt && typeof language?.resetDate === 'function') {
+      const end = Date.parse(win.resetAt);
+      if (Number.isFinite(end) && end > Date.now()) {
+        language.setResetTzLabel?.(resetMode === 'exact-tz');
+        cdText = language.resetDate(win.resetAt);
+      }
+    }
     row.appendChild(el('span', 'hs-acc-qcd', cdText && cdText !== '—' ? cdText : ''));
     return row;
   }
@@ -1797,9 +1817,18 @@ module.exports = function createHostSettings({
     if (disposed || !panelRootEl) return;
     const panelBaseUrl = resolvePanelBaseUrl();
     const currentPanelBaseKey = panelBaseKey(panelBaseUrl);
-    const showTabs = sidebarDashboard?.enabled !== false && Boolean(panelBaseUrl);
-    const effectiveTab = showTabs ? (activeTab === 'settings' ? 'settings' : 'dashboard') : 'settings';
-    if (effectiveTab === 'settings' && isAccountSwitcherEnabled() && typeof accounts === 'function' && !accountState.loaded && !accountState.loading) {
+    const dashTabVisible = sidebarDashboard?.enabled !== false && Boolean(panelBaseUrl);
+    const accountsTabVisible = accountsTab?.enabled !== false && typeof accounts === 'function';
+    const visibleTabs = [...(dashTabVisible ? ['dashboard'] : []), 'settings', ...(accountsTabVisible ? ['accounts'] : [])];
+    const showTabs = visibleTabs.length > 1;
+    const effectiveTab = !showTabs ? 'settings'
+      : activeTab === 'settings' ? 'settings'
+      : activeTab === 'accounts' && accountsTabVisible ? 'accounts'
+      : activeTab === 'dashboard' && dashTabVisible ? 'dashboard'
+      : visibleTabs[0];
+    const accountsInline = typeof accounts === 'function' && !accountsTabVisible;
+    const accountsVisibleHere = effectiveTab === 'accounts' || (effectiveTab === 'settings' && accountsInline);
+    if (accountsVisibleHere && isAccountSwitcherEnabled() && typeof accounts === 'function' && !accountState.loaded && !accountState.loading) {
       void loadAccounts({ skipInitialRender: true });
     }
     const order = barPrefs?.order || ['speed', 'cache', 'quota', 'context'];
@@ -1856,11 +1885,20 @@ module.exports = function createHostSettings({
       barGithub?.enabled,
       turnFooter?.enabled,
       sidebarDashboard?.enabled,
+      accountsTab?.enabled,
       quotaFetch?.enabled,
       liveSessions?.enabled,
       accountSwitcher?.enabled,
       accountSwitcher?.error,
       accountSig,
+      menuPatch?.state?.state,
+      menuPatch?.state?.current,
+      menuPatch?.state?.supported,
+      menuPatch?.state?.error,
+      menuPatch?.busy,
+      menuPatch?.error,
+      menuPatch?.applied,
+      menuPatch?.manualCommand,
       err,
     ]);
     if (!force && sig === lastSig) return;
@@ -1871,7 +1909,7 @@ module.exports = function createHostSettings({
     const prevScrollTop = preserveScroll ? Number(settingsScrollEl.scrollTop) || 0 : 0;
     const prevPaneScrollTop = preserveScroll && mountedContentPane ? Number(mountedContentPane.scrollTop) || 0 : 0;
     panelHost?.setAttribute?.('lang', language?.language || 'en');
-    renderWorkspaceShell(effectiveTab, showTabs);
+    renderWorkspaceShell(effectiveTab, visibleTabs);
 
     // Header
     const head = el('header', 'hs-head');
@@ -1912,6 +1950,51 @@ module.exports = function createHostSettings({
       ]),
       t('hostUiLocalizationHint')
     );
+    if (menuPatch) {
+      menuPatch.ensure?.();
+      const mpState = menuPatch.state;
+      let statusKey = 'menuPatchStatusLoading';
+      let tone = '';
+      if (menuPatch.busy) {
+        statusKey = 'menuPatchWorking';
+      } else if (mpState) {
+        if (mpState.error || mpState.available === false) {
+          statusKey = 'menuPatchStatusUnavailable';
+        } else if (mpState.state === 'foreign') {
+          statusKey = 'menuPatchStatusForeign';
+        } else if (mpState.supported === false) {
+          statusKey = 'menuPatchStatusUnsupported';
+        } else if (mpState.state === 'patched') {
+          statusKey = mpState.current ? 'menuPatchStatusInstalled' : 'menuPatchStatusStale';
+          tone = mpState.current ? 'ok' : 'warn';
+        } else {
+          statusKey = 'menuPatchStatusMissing';
+        }
+      }
+      const ctrl = el('div', 'hs-menu-patch');
+      const statusEl = el('span', 'hs-menu-patch-status', t(statusKey));
+      if (tone) statusEl.setAttribute('data-tone', tone);
+      ctrl.appendChild(statusEl);
+      const actionable = !menuPatch.busy && mpState && !mpState.error && mpState.available !== false && mpState.supported !== false && mpState.state !== 'foreign';
+      const mkBtn = (labelKey, action, testId) => {
+        const b = el('button', 'hs-seg-btn', t(labelKey));
+        b.type = 'button';
+        b.setAttribute('data-testid', testId);
+        if (!actionable) b.disabled = true;
+        b.addEventListener('click', () => void menuPatch.act?.(action));
+        return b;
+      };
+      if (mpState && mpState.state === 'patched' && !mpState.error) {
+        if (!mpState.current) ctrl.appendChild(mkBtn('menuPatchUpdate', 'apply', 'menu-patch-update'));
+        ctrl.appendChild(mkBtn('menuPatchRestore', 'restore', 'menu-patch-restore'));
+      } else if (mpState && mpState.state === 'unpatched' && !mpState.error) {
+        ctrl.appendChild(mkBtn('menuPatchApply', 'apply', 'menu-patch-apply'));
+      }
+      let hint = t('menuPatchHint');
+      if (menuPatch.applied) hint += ' ' + t('menuPatchRelaunchHint');
+      if (menuPatch.error === 'eperm' && menuPatch.manualCommand) hint += ' ' + t('menuPatchManualHint') + menuPatch.manualCommand;
+      addRow(secCore, t('menuPatch'), ctrl, hint, 'menuPatch');
+    }
     const curCacheChipMode = cacheChipMode?.value || (inlineCacheHit?.enabled === false ? 'tokens' : 'both');
     const chooseCacheMode = mode => (cacheChipMode?.choose ? cacheChipMode.choose(mode) : inlineCacheHit?.choose?.(mode !== 'tokens'));
     addRow(
@@ -1967,6 +2050,29 @@ module.exports = function createHostSettings({
           },
         ]),
         t('sidebarDashboardHint')
+      );
+    }
+    if (typeof accounts === 'function') {
+      addRow(
+        secCore,
+        t('accountsTab'),
+        segGroup(t('accountsTab'), [
+          {
+            label: t('accountsTabOn'),
+            attrs: { 'data-accounts-tab-choice': 'true' },
+            active: accountsTab?.enabled !== false,
+            failed: Boolean(accountsTab?.error && accountsTab?.enabled !== false),
+            onClick: () => void accountsTab?.choose?.(true),
+          },
+          {
+            label: t('accountsTabOff'),
+            attrs: { 'data-accounts-tab-choice': 'false' },
+            active: accountsTab?.enabled === false,
+            failed: Boolean(accountsTab?.error && accountsTab?.enabled === false),
+            onClick: () => void accountsTab?.choose?.(false),
+          },
+        ]),
+        t('accountsTabHint')
       );
     }
 
@@ -2506,14 +2612,16 @@ module.exports = function createHostSettings({
 
     const footnote = el('p', 'hs-footnote', err);
     footnote.id = 'host-settings-save-note';
-    const sections = [
-      head,
-      ...(typeof accounts === 'function' ? [buildAccountsSection()] : []),
-      secCore,
-      secTheme,
-      secBar,
-      footnote,
-    ];
+    const sections = effectiveTab === 'accounts'
+      ? [head, buildAccountsSection(), footnote]
+      : [
+        head,
+        ...(accountsInline ? [buildAccountsSection()] : []),
+        secCore,
+        secTheme,
+        secBar,
+        footnote,
+      ];
     const activeInputEl = panelShadow?.activeElement || doc?.activeElement || null;
     const focusedAccountInputAttr = activeInputEl?.getAttribute?.('data-account-login-input') === 'true'
       ? 'data-account-login-input'

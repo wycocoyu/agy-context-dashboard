@@ -41,10 +41,14 @@ test('new locales save and restore through the serialized preference bridge',asy
   }
 });
 
-test('each locale formats UTC+8 dates and elapsed time without falling into Chinese',()=>{
+test('each locale formats reset dates and elapsed time without falling into Chinese',()=>{
   for(const code of codes){
     const language=create(code),date=new Date('2026-10-06T17:15:00Z');
-    assert.equal(language.resetDate(date.toISOString()),new Intl.DateTimeFormat(language.locale,{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'}).format(date));
+    const intlOptions={month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false};
+    assert.equal(language.resetDate(date.toISOString()),new Intl.DateTimeFormat(language.locale,intlOptions).format(date));
+    language.setResetTzLabel(true);
+    assert.equal(language.resetDate(date.toISOString()),new Intl.DateTimeFormat(language.locale,{...intlOptions,timeZoneName:'shortOffset'}).format(date).replace(/GMT(?=[+-\u2212])/,'UTC'));
+    assert.doesNotMatch(language.resetDate(date.toISOString()),/GMT/);
     assert.equal(language.resetDate('invalid'),'—');
     assert.equal(language.elapsed(NaN),'—');
     if(!['en','zh-CN','zh-TW'].includes(code)){

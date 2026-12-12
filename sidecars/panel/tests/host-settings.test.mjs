@@ -246,6 +246,7 @@ function makeControllers() {
   const barVisualStyle = language.connectBarVisualStyle({ write });
   const turnFooter = language.connectTurnFooter({ write });
   const sidebarDashboard = language.connectSidebarDashboard({ write });
+  const accountsTab = language.connectAccountsTab({ write, initial: false });
   const quotaFetch = language.connectQuotaFetch({ write });
   return {
     language,
@@ -266,6 +267,7 @@ function makeControllers() {
     barVisualStyle,
     turnFooter,
     sidebarDashboard,
+    accountsTab,
     quotaFetch,
     dispose() {
       preferences.dispose();
@@ -284,6 +286,7 @@ function makeControllers() {
       quotaMount.dispose();
       barVisualStyle.dispose();
       turnFooter.dispose();
+      accountsTab.dispose();
       sidebarDashboard.dispose();
       quotaFetch.dispose();
     },
@@ -667,6 +670,94 @@ test('host-settings opens unified Dashboard + Settings workspace when panelUrl i
   assert.equal(ctrls.sidebarDashboard.enabled, true);
   assert.equal(workspaceBar.hidden, false);
   assert.equal(panelHost.querySelector('[data-workspace-tab="settings"]').getAttribute('aria-selected'), 'true');
+});
+
+test('accounts management renders as its own workspace tab by default and merges inline when placement is off', async t => {
+  const { doc, win, MO, El } = createMinimalDom();
+  win.top = win;
+  win.location = {
+    pathname: '/c/11111111-2222-3333-4444-555555555555',
+    origin: 'https://127.0.0.1:50872',
+  };
+  const ctrls = makeControllers();
+  t.after(() => ctrls.dispose());
+  ctrls.accountsTab.choose(true);
+
+  const split = new El('div');
+  split.setAttribute('data-testid', 'sidebar-split');
+  const sidebar = new El('div');
+  sidebar.setAttribute('role', 'navigation');
+  const navItems = new El('div');
+  navItems.setAttribute('data-testid', 'sidebar-navigation-items');
+  const navCustomizations = new El('a');
+  navCustomizations.setAttribute('href', '/customizations');
+  navItems.appendChild(navCustomizations);
+  sidebar.appendChild(navItems);
+  const contentPane = new El('div');
+  contentPane.appendChild(new El('div'));
+  split.appendChild(sidebar);
+  split.appendChild(contentPane);
+  doc.body.appendChild(split);
+
+  const hs = createHostSettings({
+    ...ctrls,
+    accounts: async () => ({ ok: true, supported: true, accounts: [], active: null }),
+    panelUrl: 'plugin://antigravity-pulse--panel-51975/?token=abc123',
+    version: '1.0.10',
+    document: doc,
+    window: win,
+    MutationObserver: MO,
+  });
+  t.after(() => hs.dispose());
+
+  navItems.querySelector('[data-testid="sidebar-nav-item-antigravity-pulse"]').click();
+  await new Promise(r => setTimeout(r, 10));
+  hs.sync();
+  const panelHost = contentPane.querySelector('[data-ag-pulse-settings-panel="true"]');
+  const tabIds = () => [...panelHost.querySelectorAll('[data-workspace-tab]')].map(b => b.getAttribute('data-workspace-tab'));
+  assert.deepEqual(tabIds(), ['dashboard', 'settings', 'accounts'], 'accounts tab renders next to settings by default');
+  const workspaceBar = panelHost.querySelector('.hs-workspace-bar');
+  assert.equal(workspaceBar.hidden, false);
+
+  // Accounts tab carries the accounts section; settings tab does not
+  panelHost.querySelector('[data-workspace-tab="accounts"]').click();
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(panelHost.querySelector('[data-workspace-tab="accounts"]').getAttribute('aria-selected'), 'true');
+  assert.ok(panelHost.querySelector('[data-accounts-section="true"]'), 'accounts section renders inside the accounts tab');
+  assert.ok(panelHost.querySelector('[data-accounts-disabled-note="true"]'), 'default-off notice travels with the section');
+  panelHost.querySelector('[data-workspace-tab="settings"]').click();
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(panelHost.querySelector('[data-accounts-section="true"]'), null, 'settings tab no longer carries the accounts section');
+  assert.ok(panelHost.querySelector('[data-accounts-tab-choice="true"]'), 'placement control stays reachable inside settings');
+
+  // Placement off: tab disappears, section merges inline into settings
+  panelHost.querySelector('[data-accounts-tab-choice="false"]').click();
+  await new Promise(r => setTimeout(r, 10));
+  hs.sync();
+  assert.equal(ctrls.accountsTab.enabled, false);
+  assert.deepEqual(tabIds(), ['dashboard', 'settings'], 'accounts tab hidden when placement is off');
+  assert.ok(panelHost.querySelector('[data-accounts-section="true"]'), 'section merges inline into settings when placement is off');
+
+  // Placement on again: tab returns
+  panelHost.querySelector('[data-accounts-tab-choice="true"]').click();
+  await new Promise(r => setTimeout(r, 10));
+  hs.sync();
+  assert.equal(ctrls.accountsTab.enabled, true);
+  assert.deepEqual(tabIds(), ['dashboard', 'settings', 'accounts'], 'accounts tab returns when placement is on');
+
+  // Dashboard hidden while accounts visible: tab row still shows settings + accounts
+  panelHost.querySelector('[data-sidebar-dashboard-choice="false"]').click();
+  await new Promise(r => setTimeout(r, 10));
+  hs.sync();
+  assert.deepEqual(tabIds(), ['settings', 'accounts'], 'two visible tabs keep the tab row without the dashboard');
+  assert.equal(workspaceBar.hidden, false);
+
+  // Both hidden: solo settings without tab row
+  panelHost.querySelector('[data-accounts-tab-choice="false"]').click();
+  await new Promise(r => setTimeout(r, 10));
+  hs.sync();
+  assert.equal(workspaceBar.hidden, true, 'single remaining settings view renders solo without the tab row');
+  assert.ok(panelHost.querySelector('[data-accounts-section="true"]'), 'solo settings still carries the inline accounts section');
 });
 
 test('host-settings mounts on vertical sidebar-navigation-items below nested horizontal Plugins row on 2.38.0 (#192)', async t => {

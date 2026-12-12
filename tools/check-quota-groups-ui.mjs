@@ -18,8 +18,8 @@ const ideSurface=extract(await readFile(join(repo,'ide/surface.cjs'),'utf8'));
 const bundle=`window.__agPulseI18nFactory=(${extract(sources[0])});window.__agPulseThemeFactory=(${extract(sources[1])});(${extract(sources[2])})();`;
 let prefs={language:'en',languageGuideDismissed:true,revision:1};
 const quota=(id,name,value,weeklyOnly=false)=>({id,name,windows:Object.fromEntries(['5h','weekly'].map(key=>[key,weeklyOnly&&key==='5h'?{available:false}:{available:true,remaining:value,resetAt:new Date(Date.now()+(key==='weekly'?604800000:3600000)).toISOString()}]))});
-let groups,model;const reset=()=>{groups=[quota('gemini','Gemini',.8),quota('gemini-argon-wtu','Gemini 4 Argon',.2,true),quota('3p','Claude / GPT',.6)];model='Gemini 4 Argon';};reset();
-const sample=()=>({connection:'live',groups,quotaUpdatedAt:new Date().toISOString(),preferences:prefs,
+let groups,model,degradedError=null;const reset=()=>{groups=[quota('gemini','Gemini',.8),quota('gemini-argon-wtu','Gemini 4 Argon',.2,true),quota('3p','Claude / GPT',.6)];model='Gemini 4 Argon';degradedError=null;};reset();
+const sample=()=>({connection:'live',groups,quotaError:degradedError,quotaUpdatedAt:new Date().toISOString(),preferences:prefs,
  speed:trajectoryMetrics({trajectory:{cascadeId:'11111111-1111-1111-1111-111111111111',steps:[{type:'USER_INPUT'}],generatorMetadata:[{chatModel:{modelDisplayName:model,streamingDuration:'2.4s',timeToFirstToken:'.4s',usage:{messageId:'quota-preview',inputTokens:800,cacheReadTokens:200,outputTokens:100,responseOutputTokens:100,cacheWriteTokens:0,apiProvider:'API_PROVIDER_GOOGLE_GEMINI'},chatStartMetadata:{contextWindowMetadata:{estimatedTokensUsed:20000,maxContextTokens:100000}}}}]}})});
 const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
@@ -69,7 +69,21 @@ try{
    assert.match(countdownBefore,/^\d+d \d+h \d+m$|^\d+h \d+m$/);
    await scope.locator('[data-quota-reset-mode="exact"]').first().click();
    await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return !/\d+d \d+h/.test(root.getElementById('week-countdown')?.textContent||'');});
-   assert.match(await scope.locator('#week-countdown').textContent(),/^\d\d.\d\d.{1,3}\d\d:\d\d$/,'Exact reset mode shows the reset moment instead of a countdown');
+   const plainExact=await scope.locator('#week-countdown').textContent();
+   assert.match(plainExact,/^\d\d.\d\d.{0,3}\d\d:\d\d$/,'Plain exact reset mode shows the bare reset moment instead of a countdown');
+   assert.doesNotMatch(plainExact,/GMT|UTC/,'Plain exact reset mode carries no zone label');
+   await scope.locator('[data-quota-reset-mode="exact-tz"]').first().click();
+   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return /UTC[+-]\d/.test(root.getElementById('week-countdown')?.textContent||'');});
+   const labeledExact=await scope.locator('#week-countdown').textContent();
+   assert.match(labeledExact,/UTC[+-]\d{1,2}(:\d\d)?/,'Exact+zone reset mode shows the reset moment with a UTC offset label');
+   assert.doesNotMatch(labeledExact,/GMT/,'Rendered zone labels use UTC terminology');
+   await scope.locator('[data-quota-reset-tz="Asia/Shanghai"]').first().click();
+   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return /UTC\+8/.test(root.getElementById('week-countdown')?.textContent||'');});
+   assert.match(await scope.locator('#week-countdown').textContent(),/UTC\+8/,'Beijing override pins exact reset times to UTC+8 regardless of system zone');
+   await scope.locator('[data-quota-reset-tz=""]').first().click();
+   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return !/UTC\+8/.test(root.getElementById('week-countdown')?.textContent||'')||Intl.DateTimeFormat().resolvedOptions().timeZone==='Asia/Shanghai';});
+   await scope.locator('[data-quota-reset-mode="exact"]').first().click();
+   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return !/UTC[+-]\d/.test(root.getElementById('week-countdown')?.textContent||'')&&!/\d+d \d+h/.test(root.getElementById('week-countdown')?.textContent||'');});
    await scope.locator('[data-quota-bar-mode="used"]').first().click();
    await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return parseFloat(root.getElementById('week-pace')?.style.left)<1;});
    await scope.locator('[data-quota-bar-mode="remaining"]').first().click();
@@ -137,7 +151,9 @@ try{
    assert.match(await scope.locator('#active-group-name').textContent(),/Claude/);
    assert.equal(await scope.locator('#quota-siblings .quota-sibling').count(),2);
   }
-  results.push({mode,weeklyOnly:true,zeroDoesNotFallBack:true,sharedGeminiFallback:true,opaqueIds:true,modelSwitch:true,sameIdLabelRefresh:true,liveModelSwitchOverridesPreview:true});await page.close();
+  groups=[];degradedError='Antigravity 会话缺少账户身份，重启应用即可恢复额度显示';await refresh();
+  assert.equal(await page.locator('[data-card="quota"]').first().isVisible(),true,'A degraded session keeps the quota chip visible instead of hiding it');
+  results.push({mode,weeklyOnly:true,zeroDoesNotFallBack:true,sharedGeminiFallback:true,opaqueIds:true,modelSwitch:true,sameIdLabelRefresh:true,liveModelSwitchOverridesPreview:true,degradedKeepsChip:true});await page.close();
  }
  assert.deepEqual(errors,[]);console.log(JSON.stringify({results,pageErrors:errors}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

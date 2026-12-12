@@ -195,6 +195,7 @@ function rendererBridge(binding, allowNested = false) {
     compactChat: () => call('compact-chat', {}),
     getSessionAudit: input => call('session-audit', input),
     accounts: input => call('accounts', input),
+    menuPatch: input => call('menu-patch', input),
     report: input => { void call('diagnostic', input); },
   };
 }
@@ -221,8 +222,8 @@ const frameHref = frame => typeof frame?.url === 'string'
 
 export class RuntimeUi {
   constructor({ snapshot, source, profile = platformPaths().profile,
-    dataDir, preferences, onPreferencesSaved = null, overrideFiles = null, updater=null, sessionAudit=null, accounts=null, owner=null, owns=async()=>true, enabled = async () => true, discover = discoverTargets, diagnoseError = null, onTargets = null, onTargetInvalidated = null, targetOrigin = target => new URL(target.url).origin, sourceForTarget = () => source, connect = (url, options) => new CdpConnection(url, options), interval = 3000, onMissingDebugPort = null } = {}) {
-    this.snapshot = snapshot; this.source = source; this.profile = profile; this.dataDir = dataDir; this.enabled = enabled; this.sessionAudit = sessionAudit; this.accounts = accounts; this.onPreferencesSaved = onPreferencesSaved;
+    dataDir, preferences, onPreferencesSaved = null, overrideFiles = null, updater=null, sessionAudit=null, accounts=null, menuPatch=null, owner=null, owns=async()=>true, enabled = async () => true, discover = discoverTargets, diagnoseError = null, onTargets = null, onTargetInvalidated = null, targetOrigin = target => new URL(target.url).origin, sourceForTarget = () => source, connect = (url, options) => new CdpConnection(url, options), interval = 3000, onMissingDebugPort = null } = {}) {
+    this.snapshot = snapshot; this.source = source; this.profile = profile; this.dataDir = dataDir; this.enabled = enabled; this.sessionAudit = sessionAudit; this.accounts = accounts; this.menuPatch = menuPatch; this.onPreferencesSaved = onPreferencesSaved;
     this.discover = discover; this.diagnoseError = diagnoseError; this.onTargets = onTargets; this.onTargetInvalidated = onTargetInvalidated; this.connect = connect; this.interval = interval; this.sessions = new Map(); this.running = false;
     this.targetOrigin=targetOrigin;
     this.sourceForTarget=sourceForTarget;
@@ -350,7 +351,7 @@ export class RuntimeUi {
       }
       else if (input.type === 'preferences' && this.preferences) {
         const value=input.input;
-        if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['language','languageGuideDismissed','usageGuideDismissed','speedStyle','quotaDisplay','usageScope','autoRelaunchDebug','hostUiLocalization','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','quotaMount','barVisualStyle','barGithub','turnFooter','sidebarDashboard','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key))||Object.keys(value).some(key=>['quotaForecast','handoff','handoffSkill'].includes(key)))throw new Error('Invalid preferences request');
+        if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['language','languageGuideDismissed','usageGuideDismissed','speedStyle','quotaDisplay','usageScope','autoRelaunchDebug','hostUiLocalization','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','quotaMount','barVisualStyle','barGithub','turnFooter','sidebarDashboard','accountsTab','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key))||Object.keys(value).some(key=>['quotaForecast','handoff','handoffSkill'].includes(key)))throw new Error('Invalid preferences request');
         result=Object.keys(value).length?await this.preferences.set(value):await this.preferences.get();
         if(Object.keys(value).length&&result&&!result.error){
           try{await this.onPreferencesSaved?.(result);}catch{}
@@ -402,6 +403,31 @@ export class RuntimeUi {
               : { ok: false, code: 'ACCOUNT_SWITCHER_DISABLED', error: 'Local manual account switcher is turned off in Settings.' };
         } else {
           result = await this.accounts(payload);
+        }
+      }
+      else if (input.type === 'menu-patch') {
+        if (!await this.enabled()) {
+          result = { ok: false, error: 'disabled' };
+        } else if (!this.menuPatch) {
+          result = { ok: false, error: 'unavailable' };
+        } else {
+          const action = input.input && typeof input.input === 'object' ? input.input.action : null;
+          if (action === 'status') {
+            const outcome = await this.menuPatch.status();
+            result = outcome.payload || { ok: false, error: 'unavailable', detail: outcome.stderr || null };
+          } else if (action === 'apply' || action === 'restore') {
+            const outcome = action === 'apply' ? await this.menuPatch.apply() : await this.menuPatch.restore();
+            const status = (await this.menuPatch.status()).payload || null;
+            result = {
+              ok: outcome.payload && outcome.payload.ok === true,
+              error: (outcome.payload && outcome.payload.error) || (outcome.failed && !outcome.payload ? 'unavailable' : null),
+              message: (outcome.payload && outcome.payload.message) || null,
+              status,
+              manualCommand: this.menuPatch.manualCommand(action === 'apply' ? 'apply' : 'restore-latest'),
+            };
+          } else {
+            result = { ok: false, error: 'unsupported-action' };
+          }
         }
       }
       else if (input.type === 'diagnostic' && ['boot', 'mounted', 'mount-error'].includes(input.input?.stage)) {

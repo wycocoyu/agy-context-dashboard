@@ -77,12 +77,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       remoteFallbackUnconfigured:'Remote SSH ({host}): inline bar shows shared quota only. Open Antigravity Dashboard in the right sidebar for remote session stats, or configure SSH port forwarding in settings.json.',remoteFallbackUnreachable:'Remote SSH ({host}): remote bridge unreachable — showing shared quota only. Check SSH port forwarding or use the right sidebar.',remoteConnectedBadge:'SSH · {host}',remoteQuotaTitle:'Remote SSH ({host}) · Shared quota',
       stripMode:'Inline bar display',stripFull:'Full bar',stripMinimal:'Minimal bar',stripCollapse:'Collapse to minimal bar',stripExpand:'Expand full bar',stripModeSaveFailed:'Display mode could not be saved. Try again.',
       barPlacement:'Bar placement',barPlacementInline:'Inline',barPlacementFooter:'Bottom row',barPlacementTopbar:'Top bar',barPlacementSaveFailed:'Bar placement could not be saved. Try again.',quotaMount:'Quota position',quotaMountBar:'In status bar',quotaMountLeft:'Composer left',quotaMountSaveFailed:'Quota position could not be saved. Try again.',
-      barVisualStyle:'Bar style',barVisualStylePill:'Rounded pill',barVisualStyleClassic:'Classic',barVisualStyleSaveFailed:'Bar style could not be saved. Try again.',barStyleTip:'New default: Rounded pill · Switch to Classic',barStyleTipDismiss:'Dismiss style tip',
+      barVisualStyle:'Bar style',barVisualStylePill:'Rounded pill',barVisualStyleClassic:'Classic',barVisualStyleSaveFailed:'Bar style could not be saved. Try again.',
       barGithub:'Show GitHub icon on cards',barGithubOn:'On',barGithubOff:'Off',barGithubSaveFailed:'GitHub icon setting could not be saved. Try again.',barGithubTitle:'GitHub · wycocoyu/agy-context-dashboard (can be hidden in Settings)',barGithubHideInSettings:'Hide in Settings',settingsGithubTitle:'GitHub · wycocoyu/agy-context-dashboard',
       turnFooter:'Per-turn reply footer',turnFooterOn:'On',turnFooterOff:'Off',turnFooterSaveFailed:'Reply footer setting could not be saved. Try again.',turnFooterIn:'In',turnFooterOut:'Out',turnFooterCache:'Cache',turnFooterSpeed:'Avg',turnFooterDuration:'Took',turnPopTitle:'Turn {n}',turnPopDuration:'Duration',turnPopModel:'Model',turnPopTool:'Tools',turnPopOther:'Other',turnPopModelCallsLabel:'Model calls',turnPopToolCallsLabel:'Tool calls',turnPopCountUnit:'{n}',turnPopInput:'Input',turnPopNewLabel:'New',turnPopCacheWriteLabel:'Cache write',turnPopCacheHitLabel:'Cached',turnPopOutput:'Output',turnPopReplyLabel:'Reply',turnPopThinkingLabel:'Thinking',turnPopStatusError:'Error',turnPopStatusCancelled:'Interrupted',
       quotaFetch:'Quota data collection',quotaFetchHint:'Stop polling account quota RPCs in the background when off',quotaFetchOn:'Enable fetch',quotaFetchOff:'Disable fetch',quotaFetchDisabled:'Quota collection off',quotaFetchSaveFailed:'Quota collection setting could not be saved. Try again.',
-      workspaceTabDashboard:'Dashboard',workspaceTabSettings:'Settings',sidebarDashboard:'Sidebar dashboard',sidebarDashboardHint:'Show live dashboard tabs inside the left agy dashboard page',sidebarDashboardOn:'Unified',sidebarDashboardOff:'Settings only',sidebarDashboardSaveFailed:'Sidebar dashboard setting could not be saved. Try again.',
-      liveSessionsTitle:'Live running sessions',liveSessionsCount:'{n} running',liveSessionsBadge:'{n} live',liveSessionsBlocked:'{n} waiting',liveSessionsPin:'Pin',liveSessionsPinned:'Pinned',liveSessionsHere:'Current',liveSessionsDetail:'Details',liveSessionsJump:'Open chat',liveSessionsJumpTip:'Click to jump to this conversation',liveSessionsDetailTip:'Inspect token & context breakdown in Dashboard',liveSessionsCopyIdTip:'Click to copy full Conversation ID',liveSessionsIdLabel:'ID: {id}',liveSessionsIdCopied:'Copied',liveSessionsJumpCopied:'Cannot switch directly here — copied conversation link',liveSessionsJumpUnavailable:'Cannot switch directly in this window',liveSessionsStep:'Step {done}/{total}',liveSessionsEmpty:'No sessions running right now',liveActCommand:'Running command',liveActThinking:'Thinking',liveActStatus:'Updating status',liveActTool:'Running tool',liveActRunning:'Running',liveActWaiting:'Waiting for you',liveBlockerQuestion:'Question',liveBlockerApproval:'Needs approval',liveBgDaemon:'Daemon',liveBgCommand:'BG cmd',liveBgSchedule:'Timer',liveSubRunning:'Running',liveSubDone:'Done',liveSessionsToggle:'Live running sessions',liveSessionsOn:'On',liveSessionsOff:'Off',liveSessionsSaveFailed:'Live sessions setting could not be saved. Try again.',liveSessionsHideBtn:'Hide / Settings',liveSessionsHideTip:'Open Settings and highlight Live running sessions to hide or disable',quotaResetSummary:'Resets in {in} · {at}',quotaBarMode:'Quota bar mode',quotaBarRemaining:'Left',quotaBarUsed:'Used',quotaResetMode:'Reset time display',quotaResetRelative:'Countdown',quotaResetExact:'Exact time',paceMarkerTitle:'Time marker: {pct} of this cycle has elapsed',
+      workspaceTabDashboard:'Dashboard',workspaceTabSettings:'Settings',workspaceTabAccounts:'Accounts',accountsTab:'Accounts tab',accountsTabHint:'Show account management as its own tab or merged into settings',accountsTabOn:'Own tab',accountsTabOff:'Merged',accountsTabSaveFailed:'Accounts tab setting could not be saved. Try again.',sidebarDashboard:'Sidebar dashboard',sidebarDashboardHint:'Show live dashboard tabs inside the left agy dashboard page',sidebarDashboardOn:'Unified',sidebarDashboardOff:'Settings only',sidebarDashboardSaveFailed:'Sidebar dashboard setting could not be saved. Try again.',
+      liveSessionsTitle:'Live running sessions',liveSessionsCount:'{n} running',liveSessionsBadge:'{n} live',liveSessionsBlocked:'{n} waiting',liveSessionsPin:'Pin',liveSessionsPinned:'Pinned',liveSessionsHere:'Current',liveSessionsDetail:'Details',liveSessionsJump:'Open chat',liveSessionsJumpTip:'Click to jump to this conversation',liveSessionsDetailTip:'Inspect token & context breakdown in Dashboard',liveSessionsCopyIdTip:'Click to copy full Conversation ID',liveSessionsIdLabel:'ID: {id}',liveSessionsIdCopied:'Copied',liveSessionsJumpCopied:'Cannot switch directly here — copied conversation link',liveSessionsJumpUnavailable:'Cannot switch directly in this window',liveSessionsStep:'Step {done}/{total}',liveSessionsEmpty:'No sessions running right now',liveActCommand:'Running command',liveActThinking:'Thinking',liveActStatus:'Updating status',liveActTool:'Running tool',liveActRunning:'Running',liveActWaiting:'Waiting for you',liveBlockerQuestion:'Question',liveBlockerApproval:'Needs approval',liveBgDaemon:'Daemon',liveBgCommand:'BG cmd',liveBgSchedule:'Timer',liveSubRunning:'Running',liveSubDone:'Done',liveSessionsToggle:'Live running sessions',liveSessionsOn:'On',liveSessionsOff:'Off',liveSessionsSaveFailed:'Live sessions setting could not be saved. Try again.',liveSessionsHideBtn:'Hide / Settings',liveSessionsHideTip:'Open Settings and highlight Live running sessions to hide or disable',quotaResetSummary:'Resets in {in} · {at}',quotaBarMode:'Quota bar mode',quotaBarRemaining:'Left',quotaBarUsed:'Used',quotaResetMode:'Reset time display',quotaResetRelative:'Countdown',quotaResetExact:'Exact time',quotaResetTz:'Reset time zone',quotaResetTzAuto:'Auto',quotaResetTzUtc8:'UTC+8',quotaResetExactTz:'Exact + zone',paceMarkerTitle:'Time marker: {pct} of this cycle has elapsed',
 
       settingsSectionAccounts:'Accounts (Local Manual Switch)',accountsExperimentalBadge:'Experimental',accountsExperimentalTip:'Experimental feature: manual local keychain switch only; re-authorize if sign-in resets after host upgrades.',accountSwitcherToggle:'Account switcher (Experimental)',accountSwitcherOff:'Off',accountSwitcherOn:'On',accountSwitcherSaveFailed:'Account switcher setting could not be saved. Try again.',accountsDisabledNote:'Off by default (while disabled, the account module stays unmounted: zero OS keychain access, zero ~/.gemini or CLI scanning, and zero multi-account quota snapshot collection). Review the official Google Terms above and switch to "On" only for compliant personal/work manual separation.',accountsPolicyGoogleLabel:'Google Terms of Service ↗',accountsPolicyGoogleUrl:'https://policies.google.com/terms?hl=en',accountsPolicyAgyLabel:'Antigravity Additional Terms ↗',accountsPolicyAgyUrl:'https://antigravity.google/terms/',accountsComplianceNote:'Experimental · Manual switching for personal/work separation. Stored locally with OS keychain + AES-256-GCM; zero auto-rotation and zero background Google requests.',accountsRefresh:'Refresh',accountsAdd:'+ Add account',accountsImportBtn:'Import local',accountsImportTitle:'Import local credentials',accountsImportHint:'Reads local Antigravity token files directly on this machine and encrypts new entries into the local vault. Never modifies source files or OS keychain.',accountsImportNativeBtn:'Scan ~/.gemini',accountsImportBrowseBtn:'Browse file…',accountsImportBrowsing:'Choosing…',accountsImportScanBtn:'Preview',accountsImportPathPlaceholder:'Paste local JSON credential file path (supports ~/…)',accountsImportIdleHint:'Nothing is scanned or imported automatically. Choose a local JSON file or click "Scan ~/.gemini" to preview.',accountsImportScanning:'Scanning local credentials…',accountsImportNoneFound:'No readable Antigravity credentials found at {path}.',accountsImportFoundSummary:'Found {total} account(s) in {path} ({fresh} new).',accountsImportAllNew:'Import new ({n})',accountsImportOne:'Import',accountsImportAlreadySaved:'Saved',accountsImportNeedsReauth:'Needs sign-in',accountsImportDone:'Imported {imported} account(s) into encrypted local vault.',accountsImportDoneSkipped:'Imported {imported} new account(s), skipped {skipped} existing.',accountsImportNothingNew:'All detected accounts are already in your list.',accountsImportClose:'Close',accountsAddedDate:'Added {date}',accountsSwitchToCheckQuota:'Switch to this account to check quota',accountsQuota5hLabel:'{group} 5h',accountsQuotaWeekLabel:'{group} weekly',accountsQuotaRemaining:'{pct} left',accountsQuotaJustNow:'Just now',accountsQuotaLiveAge:'Live · {age}',accountsQuotaCachedAge:'Last snapshot · {age}',accountsRefreshQuotaTip:'Refresh quota for the active account',accountsStaleBadge:'Old token',accountsStaleTitle:'Backup token is older than 14 days or legacy format; if switching opens sign-in, click Re-auth.',accountsExpiredBadge:'Expired',accountsReauthBtn:'Re-auth',accountsCollectCurrent:'Collect current',accountsUncollectedHint:'Detected active login ({label}) not in list yet.',accountsStashedHint:'An uncollected login ({label}) was safely backed up before switching.',accountsStashedMultiHint:'Backed up uncollected login {label} (+{extra} more) before switching.',accountsGatewayHint:'Enterprise Gateway is enabled in ~/.gemini/config/config.json — Antigravity prioritizes the gateway over personal OAuth sign-ins.',accountsLoginInvalidPaste:'Paste the sign-in code shown on the auth page, or the full callback URL matching this sign-in state.',accountsReauthRequiredError:'This account credential has expired. Click Re-auth to sign in again.',accountsRestoreStashed:'Restore to list',accountsEmpty:'No saved accounts yet. Collect the current login or add another account.',accountsLoading:'Loading local accounts…',accountsUnsupported:'OS keychain backend is unavailable on this host.',accountsActiveBadge:'In use',accountsSwitch:'Switch',accountsSwitching:'Switching…',accountsRemove:'Remove',accountsRemoveConfirm:'Confirm remove',accountsRemoveTitle:'Deletes local copy only; does not sign out Antigravity.',accountsCancel:'Cancel',accountsQuotaCached:'Cached {five} 5h · {week} wk',accountsQuotaNoSnap:'No cached quota snapshot yet',accountsRestartTitle:'Credential switched — restart Antigravity to apply.',accountsSwitchIncomplete:'Previous switch did not finish cleanly; switch again or restart to verify.',accountsRelaunchBtn:'Relaunch Antigravity',accountsRelaunching:'Relaunching…',accountsRelaunchSent:'Relaunch scheduled — wait for Antigravity to reopen.',accountsRelaunchFailed:'Automatic relaunch unavailable; please quit and reopen Antigravity manually.',accountsLoginTitle:'Official Google sign-in (via local agy CLI)',accountsLoginHint:'1. Open the official link and finish sign-in. 2. Copy the callback URL or code and paste below.',accountsLoginOpen:'Open auth link',accountsLoginCopy:'Copy link',accountsLoginCopied:'Copied',accountsLoginPlaceholder:'Paste callback URL or authorization code…',accountsLoginSubmit:'Complete sign-in',accountsLoginSubmitting:'Verifying…',accountsLoginCancelRestore:'Cancel & restore',accountsCliFallbackTitle:'Add account via native Antigravity sign-in',accountsCliFallbackHint:'Local agy CLI was not found. Sign in with the target account in Antigravity or terminal, then click "Collect current" above.',accountsActionFailed:'Account action failed. Try again.',
     },
@@ -158,12 +158,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       remoteFallbackUnconfigured:'远程 SSH（{host}）：底栏仅显示共享额度；请在右侧辅助栏打开 Antigravity Dashboard 查看远程会话统计，或配置 SSH 端口转发以同步完整底栏。',remoteFallbackUnreachable:'远程 SSH（{host}）：未连上远程转发端点，底栏暂仅显示共享额度；请确认 SSH 端口转发已开启，或使用右侧辅助栏查看。',remoteConnectedBadge:'SSH · {host}',remoteQuotaTitle:'远程 SSH（{host}）· 共享额度',
       stripMode:'状态条显示模式',stripFull:'完整状态条',stripMinimal:'极简状态条',stripCollapse:'收起为极简状态条',stripExpand:'展开完整状态条',stripModeSaveFailed:'显示模式暂时无法保存，请重试。',
       barPlacement:'挂载位置',barPlacementInline:'输入框内嵌',barPlacementFooter:'底部独立一行',barPlacementTopbar:'顶部栏',barPlacementSaveFailed:'挂载位置暂时无法保存，请重试。',quotaMount:'额度挂载位置',quotaMountBar:'状态条内',quotaMountLeft:'输入框左侧',quotaMountSaveFailed:'额度挂载位置暂时无法保存，请重试。',
-      barVisualStyle:'胶囊样式',barVisualStylePill:'圆角药丸',barVisualStyleClassic:'经典平铺',barVisualStyleSaveFailed:'胶囊样式暂时无法保存，请重试。',barStyleTip:'新默认圆角药丸 · 点此切换经典样式',barStyleTipDismiss:'关闭样式提示',
+      barVisualStyle:'胶囊样式',barVisualStylePill:'圆角药丸',barVisualStyleClassic:'经典平铺',barVisualStyleSaveFailed:'胶囊样式暂时无法保存，请重试。',
       barGithub:'卡片显示 GitHub 图标',barGithubOn:'开启',barGithubOff:'关闭',barGithubSaveFailed:'GitHub 图标设置暂时无法保存，请重试。',barGithubTitle:'GitHub · wycocoyu/agy-context-dashboard（可在设置中关闭）',barGithubHideInSettings:'前往设置关闭',settingsGithubTitle:'GitHub · wycocoyu/agy-context-dashboard',
       turnFooter:'回复末尾统计条',turnFooterOn:'开启',turnFooterOff:'关闭',turnFooterSaveFailed:'统计条设置暂时无法保存，请重试。',turnFooterIn:'输入',turnFooterOut:'输出',turnFooterCache:'缓存',turnFooterSpeed:'均速',turnFooterDuration:'耗时',turnPopTitle:'第 {n} 轮',turnPopDuration:'总耗时',turnPopModel:'模型',turnPopTool:'工具',turnPopOther:'其他',turnPopModelCallsLabel:'模型调用',turnPopToolCallsLabel:'工具调用',turnPopCountUnit:'{n} 次',turnPopInput:'输入',turnPopNewLabel:'新输入',turnPopCacheWriteLabel:'写缓存',turnPopCacheHitLabel:'缓存命中',turnPopOutput:'输出',turnPopReplyLabel:'正文',turnPopThinkingLabel:'思考',turnPopStatusError:'异常',turnPopStatusCancelled:'已中断',
       quotaFetch:'额度数据抓取',quotaFetchHint:'关闭后底层不再抓取额度数据，仅保留其他指标',quotaFetchOn:'开启抓取',quotaFetchOff:'关闭抓取',quotaFetchDisabled:'已关闭额度抓取',quotaFetchSaveFailed:'额度抓取设置暂时无法保存，请重试。',
-      workspaceTabDashboard:'数据看板',workspaceTabSettings:'偏好设置',sidebarDashboard:'左侧入口整合看板',sidebarDashboardHint:'在左侧 agy 仪表盘内嵌完整数据看板（右侧插件栏仍保留）',sidebarDashboardOn:'看板+设置',sidebarDashboardOff:'仅设置',sidebarDashboardSaveFailed:'左侧看板设置暂时无法保存，请重试。',
-      liveSessionsTitle:'实时运行会话',liveSessionsCount:'{n} 个会话运行中',liveSessionsBadge:'{n} 运行中',liveSessionsBlocked:'{n} 待确认',liveSessionsPin:'固定',liveSessionsPinned:'已固定',liveSessionsHere:'本会话',liveSessionsDetail:'明细',liveSessionsJump:'跳转对话',liveSessionsJumpTip:'点击跳转到对应对话',liveSessionsDetailTip:'在仪表盘查看此会话的 Token 与上下文明细',liveSessionsCopyIdTip:'点击复制完整 Conversation ID',liveSessionsIdLabel:'会话 ID：{id}',liveSessionsIdCopied:'已复制',liveSessionsJumpCopied:'当前窗口无法直跳，已复制会话链接',liveSessionsJumpUnavailable:'当前窗口暂不支持直跳此对话',liveSessionsStep:'步骤 {done}/{total}',liveSessionsEmpty:'当前暂无运行中的会话',liveActCommand:'执行命令',liveActThinking:'推理中',liveActStatus:'更新状态',liveActTool:'调用工具',liveActRunning:'运行中',liveActWaiting:'等待你处理',liveBlockerQuestion:'问答待答',liveBlockerApproval:'等待确认',liveBgDaemon:'后台常驻',liveBgCommand:'后台命令',liveBgSchedule:'定时任务',liveSubRunning:'运行中',liveSubDone:'已完成',liveSessionsToggle:'实时运行会话',liveSessionsOn:'开启',liveSessionsOff:'关闭',liveSessionsSaveFailed:'实时会话设置暂时无法保存，请重试。',liveSessionsHideBtn:'隐藏 / 设置',liveSessionsHideTip:'打开设置并高亮「实时运行会话」开关，一键隐藏',quotaResetSummary:'{in} 后重置 · {at}',quotaBarMode:'额度条形模式',quotaBarRemaining:'剩余',quotaBarUsed:'已用',quotaResetMode:'重置时间显示',quotaResetRelative:'倒计时',quotaResetExact:'具体时间',paceMarkerTitle:'时间基准线：本周期已过 {pct}',
+      workspaceTabDashboard:'上下文看板',workspaceTabSettings:'偏好设置',workspaceTabAccounts:'账号管理',accountsTab:'账号管理标签页',accountsTabHint:'账号管理显示为独立标签页，或并入偏好设置',accountsTabOn:'独立标签页',accountsTabOff:'并入设置',accountsTabSaveFailed:'账号管理标签页设置暂时无法保存，请重试。',sidebarDashboard:'左侧入口整合看板',sidebarDashboardHint:'在左侧 agy 仪表盘内嵌完整上下文看板（右侧插件栏仍保留）',sidebarDashboardOn:'看板+设置',sidebarDashboardOff:'仅设置',sidebarDashboardSaveFailed:'左侧看板设置暂时无法保存，请重试。',
+      liveSessionsTitle:'实时运行会话',liveSessionsCount:'{n} 个会话运行中',liveSessionsBadge:'{n} 运行中',liveSessionsBlocked:'{n} 待确认',liveSessionsPin:'固定',liveSessionsPinned:'已固定',liveSessionsHere:'本会话',liveSessionsDetail:'明细',liveSessionsJump:'跳转对话',liveSessionsJumpTip:'点击跳转到对应对话',liveSessionsDetailTip:'在仪表盘查看此会话的 Token 与上下文明细',liveSessionsCopyIdTip:'点击复制完整 Conversation ID',liveSessionsIdLabel:'会话 ID：{id}',liveSessionsIdCopied:'已复制',liveSessionsJumpCopied:'当前窗口无法直跳，已复制会话链接',liveSessionsJumpUnavailable:'当前窗口暂不支持直跳此对话',liveSessionsStep:'步骤 {done}/{total}',liveSessionsEmpty:'当前暂无运行中的会话',liveActCommand:'执行命令',liveActThinking:'推理中',liveActStatus:'更新状态',liveActTool:'调用工具',liveActRunning:'运行中',liveActWaiting:'等待你处理',liveBlockerQuestion:'问答待答',liveBlockerApproval:'等待确认',liveBgDaemon:'后台常驻',liveBgCommand:'后台命令',liveBgSchedule:'定时任务',liveSubRunning:'运行中',liveSubDone:'已完成',liveSessionsToggle:'实时运行会话',liveSessionsOn:'开启',liveSessionsOff:'关闭',liveSessionsSaveFailed:'实时会话设置暂时无法保存，请重试。',liveSessionsHideBtn:'隐藏 / 设置',liveSessionsHideTip:'打开设置并高亮「实时运行会话」开关，一键隐藏',quotaResetSummary:'{in} 后重置 · {at}',quotaBarMode:'额度条形模式',quotaBarRemaining:'剩余',quotaBarUsed:'已用',quotaResetMode:'重置时间显示',quotaResetRelative:'倒计时',quotaResetExact:'具体时间',quotaResetTz:'重置时区',quotaResetTzAuto:'自动',quotaResetTzUtc8:'UTC+8',quotaResetExactTz:'具体时间+时区',paceMarkerTitle:'时间基准线：本周期已过 {pct}',
 
       settingsSectionAccounts:'账号管理（本地手动切换）',accountsExperimentalBadge:'实验功能版',accountsExperimentalTip:'实验功能版：仅在本机系统钥匙串与加密保险库之间手动切换，宿主大版本更新后若失效请重新授权。',accountSwitcherToggle:'账号管理（实验）',accountSwitcherOff:'关闭',accountSwitcherOn:'开启',accountSwitcherSaveFailed:'账号管理开关暂时无法保存，请重试。',accountsDisabledNote:'默认关闭（关闭期间底层不挂载账号模块：绝不读取系统钥匙串、不扫描 ~/.gemini 与本机凭据文件、不采集多账号额度快照）。请先查阅上方 Google 官方服务条款，确认仅用于个人/工作账号合规本地手动切换后再点击右上角「开启」。',accountsPolicyGoogleLabel:'Google 服务条款（中文） ↗',accountsPolicyGoogleUrl:'https://policies.google.com/terms?hl=zh-CN',accountsPolicyAgyLabel:'Antigravity 附加服务条款 ↗',accountsPolicyAgyUrl:'https://antigravity.google/terms/',accountsComplianceNote:'实验功能版 · 仅用于个人/工作账号本地手动切换：采用系统钥匙串 + AES-256-GCM 加密保存、不自动轮询切号、不向 Google 发额外网络请求。',accountsRefresh:'刷新',accountsAdd:'+ 添加账号',accountsImportBtn:'导入本机',accountsImportTitle:'导入本机已授权账号',accountsImportHint:'在本地直接解析原生凭据或本地 JSON 文件并加密存入保险库，绝不改动源文件或当前系统登录。',accountsImportNativeBtn:'扫描 ~/.gemini',accountsImportBrowseBtn:'选择文件…',accountsImportBrowsing:'选择中…',accountsImportScanBtn:'识别预览',accountsImportPathPlaceholder:'输入或粘贴本地凭据 JSON 文件路径（支持 ~/…）',accountsImportIdleHint:'不会自动扫描或导入任何凭据。请点击「选择文件…」/「扫描 ~/.gemini」或粘贴路径后点「识别预览」。',accountsImportScanning:'正在扫描本地凭据…',accountsImportNoneFound:'在 {path} 未识别到可用的 Antigravity 凭据。',accountsImportFoundSummary:'在 {path} 识别到 {total} 个账号（{fresh} 个未收录）。',accountsImportAllNew:'导入新账号 ({n})',accountsImportOne:'导入',accountsImportAlreadySaved:'已收录',accountsImportNeedsReauth:'需重登',accountsImportDone:'已加密导入 {imported} 个账号到本地保险库。',accountsImportDoneSkipped:'已导入 {imported} 个新账号，跳过 {skipped} 个已收录。',accountsImportNothingNew:'识别到的账号均已在列表中。',accountsImportClose:'收起',accountsAddedDate:'{date}添加',accountsSwitchToCheckQuota:'切到这个号后才能查额度',accountsQuota5hLabel:'{group} 5 小时',accountsQuotaWeekLabel:'{group} 每周',accountsQuotaRemaining:'剩余 {pct}',accountsQuotaJustNow:'刚刚',accountsQuotaLiveAge:'实时 · {age}',accountsQuotaCachedAge:'上次快照 · {age}',accountsRefreshQuotaTip:'仅刷新当前在用账号额度',accountsStaleBadge:'旧授权',accountsStaleTitle:'该备份凭据超过 14 天或为旧格式，若切号重启后跳回登录页请点「重新授权」。',accountsExpiredBadge:'已失效',accountsReauthBtn:'重新授权',accountsCollectCurrent:'收录当前账号',accountsUncollectedHint:'检测到当前系统已登录 {label}，尚未收录到本地列表。',accountsStashedHint:'上次切换前已自动备份未收录账号 {label}，可随时恢复。',accountsStashedMultiHint:'上次切换前已自动备份未收录账号 {label}（另有 {extra} 个备份），可随时逐一恢复。',accountsGatewayHint:'检测到 ~/.gemini/config/config.json 已启用 Enterprise Gateway，Antigravity 将优先走网关而非个人 OAuth 登录。',accountsLoginInvalidPaste:'请粘贴授权页面显示的授权码，或与本次登录 state 匹配的完整回调地址。',accountsReauthRequiredError:'该账号凭据已过期，请先点击「重新授权」完成登录。',accountsRestoreStashed:'恢复到列表',accountsEmpty:'暂未收录账号。点击「收录当前账号」或「添加账号」开始管理。',accountsLoading:'正在读取本地账号状态…',accountsUnsupported:'当前环境暂不可访问系统钥匙串，无法启用多账号切换。',accountsActiveBadge:'当前在用',accountsSwitch:'切换',accountsSwitching:'切换中…',accountsRemove:'移除',accountsRemoveConfirm:'确认移除',accountsRemoveTitle:'仅移除插件本地记录，不会退出当前系统登录。',accountsCancel:'取消',accountsQuotaCached:'上次快照 5h {five} · 周 {week}',accountsQuotaNoSnap:'暂无本地额度快照（切换使用后自动记录）',accountsRestartTitle:'系统凭据已切换，重启 Antigravity 后生效。',accountsSwitchIncomplete:'检测到上次切换未完整收尾，请重新切换或重启确认。',accountsRelaunchBtn:'一键重启 Antigravity',accountsRelaunching:'正在重启…',accountsRelaunchSent:'已发起重启，请稍候等待 Antigravity 重新打开。',accountsRelaunchFailed:'自动重启未能触发，请手动完全退出并重开 Antigravity。',accountsLoginTitle:'官方 Google 授权登录（调用本机 agy CLI）',accountsLoginHint:'1. 打开下方官方链接完成登录。2. 复制回调地址或授权码粘贴到输入框提交。',accountsLoginOpen:'打开授权页',accountsLoginCopy:'复制链接',accountsLoginCopied:'已复制',accountsLoginPlaceholder:'粘贴回调 URL 或授权码…',accountsLoginSubmit:'完成登录',accountsLoginSubmitting:'验证中…',accountsLoginCancelRestore:'取消并恢复原账号',accountsCliFallbackTitle:'通过原生登录收录新账号',accountsCliFallbackHint:'未检测到本机 agy CLI：请在 Antigravity 或终端内正常切换登录目标账号，再回到此处点击「收录当前账号」。',accountsActionFailed:'账号操作失败，请重试。',
     },
@@ -239,12 +239,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       remoteFallbackUnconfigured:'遠端 SSH（{host}）：底欄僅顯示共享額度；請在右側輔助欄開啟 Antigravity Dashboard 查看遠端工作階段統計，或設定 SSH 連接埠轉發以同步完整底欄。',remoteFallbackUnreachable:'遠端 SSH（{host}）：無法連線至遠端轉發端點，底欄暫僅顯示共享額度；請確認 SSH 連接埠轉發已開啟，或使用右側輔助欄查看。',remoteConnectedBadge:'SSH · {host}',remoteQuotaTitle:'遠端 SSH（{host}）· 共享額度',
       stripMode:'狀態列顯示模式',stripFull:'完整狀態列',stripMinimal:'極簡狀態列',stripCollapse:'收合為極簡狀態列',stripExpand:'展開完整狀態列',stripModeSaveFailed:'顯示模式暫時無法儲存，請重試。',
       barPlacement:'掛載位置',barPlacementInline:'輸入框內嵌',barPlacementFooter:'底部獨立一行',barPlacementTopbar:'頂部欄',barPlacementSaveFailed:'掛載位置暫時無法儲存，請再試一次。',quotaMount:'額度掛載位置',quotaMountBar:'狀態條內',quotaMountLeft:'輸入框左側',quotaMountSaveFailed:'額度掛載位置暫時無法儲存，請再試一次。',
-      barVisualStyle:'膠囊樣式',barVisualStylePill:'圓角藥丸',barVisualStyleClassic:'經典平鋪',barVisualStyleSaveFailed:'膠囊樣式暫時無法儲存，請再試一次。',barStyleTip:'新預設圓角藥丸 · 點此切換經典樣式',barStyleTipDismiss:'關閉樣式提示',
+      barVisualStyle:'膠囊樣式',barVisualStylePill:'圓角藥丸',barVisualStyleClassic:'經典平鋪',barVisualStyleSaveFailed:'膠囊樣式暫時無法儲存，請再試一次。',
       barGithub:'卡片顯示 GitHub 圖示',barGithubOn:'開啟',barGithubOff:'關閉',barGithubSaveFailed:'GitHub 圖示設定暫時無法儲存，請再試一次。',barGithubTitle:'GitHub · wycocoyu/agy-context-dashboard（可在設定中關閉）',barGithubHideInSettings:'前往設定關閉',settingsGithubTitle:'GitHub · wycocoyu/agy-context-dashboard',
       turnFooter:'回覆末尾統計列',turnFooterOn:'開啟',turnFooterOff:'關閉',turnFooterSaveFailed:'統計列設定暫時無法儲存，請再試一次。',turnFooterIn:'輸入',turnFooterOut:'輸出',turnFooterCache:'快取',turnFooterSpeed:'均速',turnFooterDuration:'耗時',turnPopTitle:'第 {n} 輪',turnPopDuration:'總耗時',turnPopModel:'模型',turnPopTool:'工具',turnPopOther:'其他',turnPopModelCallsLabel:'模型呼叫',turnPopToolCallsLabel:'工具呼叫',turnPopCountUnit:'{n} 次',turnPopInput:'輸入',turnPopNewLabel:'新輸入',turnPopCacheWriteLabel:'寫快取',turnPopCacheHitLabel:'快取命中',turnPopOutput:'輸出',turnPopReplyLabel:'正文',turnPopThinkingLabel:'思考',turnPopStatusError:'異常',turnPopStatusCancelled:'已中斷',
       quotaFetch:'配額資料抓取',quotaFetchHint:'關閉後底層不再抓取配額資料，僅保留其他指標',quotaFetchOn:'開啟抓取',quotaFetchOff:'關閉抓取',quotaFetchDisabled:'已關閉配額抓取',quotaFetchSaveFailed:'配額抓取設定暫時無法儲存，請再試一次。',
-      workspaceTabDashboard:'數據看板',workspaceTabSettings:'偏好設定',sidebarDashboard:'左側入口整合看板',sidebarDashboardHint:'在左側 agy 儀表板內嵌完整數據看板（右側外掛欄仍保留）',sidebarDashboardOn:'看板+設定',sidebarDashboardOff:'僅設定',sidebarDashboardSaveFailed:'左側看板設定暫時無法儲存，請再試一次。',
-      liveSessionsTitle:'即時執行工作階段',liveSessionsCount:'{n} 個工作階段執行中',liveSessionsBadge:'{n} 執行中',liveSessionsBlocked:'{n} 待確認',liveSessionsPin:'固定',liveSessionsPinned:'已固定',liveSessionsHere:'本工作階段',liveSessionsDetail:'明細',liveSessionsJump:'跳轉對話',liveSessionsJumpTip:'點擊跳轉到對應對話',liveSessionsDetailTip:'在儀表板檢視此工作階段的 Token 與上下文明細',liveSessionsCopyIdTip:'點擊複製完整 Conversation ID',liveSessionsIdLabel:'會話 ID：{id}',liveSessionsIdCopied:'已複製',liveSessionsJumpCopied:'目前視窗無法直跳，已複製工作階段連結',liveSessionsJumpUnavailable:'目前視窗暫不支援直跳此對話',liveSessionsStep:'步驟 {done}/{total}',liveSessionsEmpty:'目前暫無執行中的工作階段',liveActCommand:'執行指令',liveActThinking:'推理中',liveActStatus:'更新狀態',liveActTool:'呼叫工具',liveActRunning:'執行中',liveActWaiting:'等待你處理',liveBlockerQuestion:'問答待答',liveBlockerApproval:'等待確認',liveBgDaemon:'背景常駐',liveBgCommand:'背景指令',liveBgSchedule:'排程任務',liveSubRunning:'執行中',liveSubDone:'已完成',liveSessionsToggle:'即時執行工作階段',liveSessionsOn:'開啟',liveSessionsOff:'關閉',liveSessionsSaveFailed:'即時工作階段設定暫時無法儲存，請重試。',liveSessionsHideBtn:'隱藏 / 設定',liveSessionsHideTip:'開啟設定並高亮「即時執行工作階段」開關，一鍵隱藏',quotaResetSummary:'{in} 後重設 · {at}',quotaBarMode:'配額條形模式',quotaBarRemaining:'剩餘',quotaBarUsed:'已用',quotaResetMode:'重設時間顯示',quotaResetRelative:'倒數計時',quotaResetExact:'具體時間',paceMarkerTitle:'時間基準線：本週期已過 {pct}',
+      workspaceTabDashboard:'上下文看板',workspaceTabSettings:'偏好設定',workspaceTabAccounts:'帳號管理',accountsTab:'帳號管理標籤頁',accountsTabHint:'帳號管理顯示為獨立標籤頁，或併入偏好設定',accountsTabOn:'獨立標籤頁',accountsTabOff:'併入設定',accountsTabSaveFailed:'帳號管理標籤頁設定暫時無法儲存，請再試一次。',sidebarDashboard:'左側入口整合看板',sidebarDashboardHint:'在左側 agy 儀表板內嵌完整上下文看板（右側外掛欄仍保留）',sidebarDashboardOn:'看板+設定',sidebarDashboardOff:'僅設定',sidebarDashboardSaveFailed:'左側看板設定暫時無法儲存，請再試一次。',
+      liveSessionsTitle:'即時執行工作階段',liveSessionsCount:'{n} 個工作階段執行中',liveSessionsBadge:'{n} 執行中',liveSessionsBlocked:'{n} 待確認',liveSessionsPin:'固定',liveSessionsPinned:'已固定',liveSessionsHere:'本工作階段',liveSessionsDetail:'明細',liveSessionsJump:'跳轉對話',liveSessionsJumpTip:'點擊跳轉到對應對話',liveSessionsDetailTip:'在儀表板檢視此工作階段的 Token 與上下文明細',liveSessionsCopyIdTip:'點擊複製完整 Conversation ID',liveSessionsIdLabel:'會話 ID：{id}',liveSessionsIdCopied:'已複製',liveSessionsJumpCopied:'目前視窗無法直跳，已複製工作階段連結',liveSessionsJumpUnavailable:'目前視窗暫不支援直跳此對話',liveSessionsStep:'步驟 {done}/{total}',liveSessionsEmpty:'目前暫無執行中的工作階段',liveActCommand:'執行指令',liveActThinking:'推理中',liveActStatus:'更新狀態',liveActTool:'呼叫工具',liveActRunning:'執行中',liveActWaiting:'等待你處理',liveBlockerQuestion:'問答待答',liveBlockerApproval:'等待確認',liveBgDaemon:'背景常駐',liveBgCommand:'背景指令',liveBgSchedule:'排程任務',liveSubRunning:'執行中',liveSubDone:'已完成',liveSessionsToggle:'即時執行工作階段',liveSessionsOn:'開啟',liveSessionsOff:'關閉',liveSessionsSaveFailed:'即時工作階段設定暫時無法儲存，請重試。',liveSessionsHideBtn:'隱藏 / 設定',liveSessionsHideTip:'開啟設定並高亮「即時執行工作階段」開關，一鍵隱藏',quotaResetSummary:'{in} 後重設 · {at}',quotaBarMode:'配額條形模式',quotaBarRemaining:'剩餘',quotaBarUsed:'已用',quotaResetMode:'重設時間顯示',quotaResetRelative:'倒數計時',quotaResetExact:'具體時間',quotaResetTz:'重設時區',quotaResetTzAuto:'自動',quotaResetTzUtc8:'UTC+8',quotaResetExactTz:'具體時間+時區',paceMarkerTitle:'時間基準線：本週期已過 {pct}',
 
       settingsSectionAccounts:'帳號管理（本機手動切換）',accountsExperimentalBadge:'實驗功能版',accountsExperimentalTip:'實驗功能版：僅在本機系統鑰匙圈與加密保險庫之間手動切換，宿主大版本更新後若失效請重新授權。',accountSwitcherToggle:'帳號管理（實驗）',accountSwitcherOff:'關閉',accountSwitcherOn:'開啟',accountSwitcherSaveFailed:'帳號管理開關暫時無法儲存，請重試。',accountsDisabledNote:'預設關閉（關閉期間底層不掛載帳號模組：絕不讀取系統鑰匙圈、不掃描 ~/.gemini 與本機憑證檔案、不採集多帳號配額快照）。請先查閱上方 Google 官方服務條款，確認僅用於個人/工作帳號合規本機手動切換後再點擊右上角「開啟」。',accountsPolicyGoogleLabel:'Google 服務條款（中文） ↗',accountsPolicyGoogleUrl:'https://policies.google.com/terms?hl=zh-TW',accountsPolicyAgyLabel:'Antigravity 附加服務條款 ↗',accountsPolicyAgyUrl:'https://antigravity.google/terms/',accountsComplianceNote:'實驗功能版 · 僅用於個人/工作帳號本機手動切換：採用系統鑰匙圈 + AES-256-GCM 加密儲存、不自動輪詢切號、不向 Google 發送額外網路請求。',accountsRefresh:'重新整理',accountsAdd:'+ 新增帳號',accountsImportBtn:'匯入本機',accountsImportTitle:'匯入本機已授權帳號',accountsImportHint:'在本機直接解析原生憑證或本機 JSON 檔案並加密存入保險庫，絕不更動來源檔案或目前系統登入。',accountsImportNativeBtn:'掃描 ~/.gemini',accountsImportBrowseBtn:'選擇檔案…',accountsImportBrowsing:'選擇中…',accountsImportScanBtn:'辨識預覽',accountsImportPathPlaceholder:'輸入或貼上本機憑證 JSON 檔案路徑（支援 ~/…）',accountsImportIdleHint:'不會自動掃描或匯入任何憑證。請點擊「選擇檔案…」/「掃描 ~/.gemini」或貼上路徑後點「辨識預覽」。',accountsImportScanning:'正在掃描本機憑證…',accountsImportNoneFound:'在 {path} 未辨識到可用的 Antigravity 憑證。',accountsImportFoundSummary:'在 {path} 辨識到 {total} 個帳號（{fresh} 個未收錄）。',accountsImportAllNew:'匯入新帳號 ({n})',accountsImportOne:'匯入',accountsImportAlreadySaved:'已收錄',accountsImportNeedsReauth:'需重登',accountsImportDone:'已加密匯入 {imported} 個帳號至本機保險庫。',accountsImportDoneSkipped:'已匯入 {imported} 個新帳號，略過 {skipped} 個已收錄。',accountsImportNothingNew:'辨識到的帳號均已在清單中。',accountsImportClose:'收合',accountsAddedDate:'{date}新增',accountsSwitchToCheckQuota:'切到此帳號後才能查詢配額',accountsQuota5hLabel:'{group} 5 小時',accountsQuotaWeekLabel:'{group} 每週',accountsQuotaRemaining:'剩餘 {pct}',accountsQuotaJustNow:'剛剛',accountsQuotaLiveAge:'即時 · {age}',accountsQuotaCachedAge:'上次快照 · {age}',accountsRefreshQuotaTip:'僅重新整理目前使用中帳號配額',accountsStaleBadge:'舊授權',accountsStaleTitle:'此備份憑證超過 14 天或為舊格式，若切號重啟後跳回登入頁請點「重新授權」。',accountsExpiredBadge:'已失效',accountsReauthBtn:'重新授權',accountsCollectCurrent:'收錄目前帳號',accountsUncollectedHint:'偵測到目前系統已登入 {label}，尚未收錄至本機清單。',accountsStashedHint:'上次切換前已自動備份未收錄帳號 {label}，可隨時復原。',accountsStashedMultiHint:'上次切換前已自動備份未收錄帳號 {label}（另有 {extra} 個備份），可隨時逐一復原。',accountsGatewayHint:'偵測到 ~/.gemini/config/config.json 已啟用 Enterprise Gateway，Antigravity 將優先使用閘道而非個人 OAuth 登入。',accountsLoginInvalidPaste:'請貼上授權頁面顯示的授權碼，或與本次登入 state 相符的完整回呼網址。',accountsReauthRequiredError:'此帳號憑證已過期，請先點擊「重新授權」完成登入。',accountsRestoreStashed:'復原至清單',accountsEmpty:'尚未收錄帳號。點擊「收錄目前帳號」或「新增帳號」開始管理。',accountsLoading:'正在讀取本機帳號狀態…',accountsUnsupported:'目前環境暫無法存取系統鑰匙圈，無法啟用多帳號切換。',accountsActiveBadge:'目前使用中',accountsSwitch:'切換',accountsSwitching:'切換中…',accountsRemove:'移除',accountsRemoveConfirm:'確認移除',accountsRemoveTitle:'僅移除外掛本機記錄，不會登出目前系統登入。',accountsCancel:'取消',accountsQuotaCached:'上次快照 5h {five} · 週 {week}',accountsQuotaNoSnap:'暫無本機配額快照（切換使用後自動記錄）',accountsRestartTitle:'系統憑證已切換，重新啟動 Antigravity 後生效。',accountsSwitchIncomplete:'偵測到上次切換未完整結束，請重新切換或重啟確認。',accountsRelaunchBtn:'一鍵重啟 Antigravity',accountsRelaunching:'正在重啟…',accountsRelaunchSent:'已發起重啟，請稍候等待 Antigravity 重新開啟。',accountsRelaunchFailed:'自動重啟未能觸發，請手動完全結束並重開 Antigravity。',accountsLoginTitle:'官方 Google 授權登入（呼叫本機 agy CLI）',accountsLoginHint:'1. 開啟下方官方連結完成登入。2. 複製回呼網址或授權碼貼上至輸入框送出。',accountsLoginOpen:'開啟授權頁',accountsLoginCopy:'複製連結',accountsLoginCopied:'已複製',accountsLoginPlaceholder:'貼上回呼 URL 或授權碼…',accountsLoginSubmit:'完成登入',accountsLoginSubmitting:'驗證中…',accountsLoginCancelRestore:'取消並復原原帳號',accountsCliFallbackTitle:'透過原生登入收錄新帳號',accountsCliFallbackHint:'未偵測到本機 agy CLI：請在 Antigravity 或終端機內正常切換登入目標帳號，再回到此處點擊「收錄目前帳號」。',accountsActionFailed:'帳號操作失敗，請再試一次。',
     },
@@ -894,8 +894,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barVisualStylePill": "Abgerundete Kapsel",
       "barVisualStyleClassic": "Klassisch",
       "barVisualStyleSaveFailed": "Leistenstil konnte nicht gespeichert werden. Versuche es erneut.",
-      "barStyleTip": "Neuer Standard: Abgerundete Kapsel · Zu Klassisch wechseln",
-      "barStyleTipDismiss": "Stilhinweis ausblenden",
       "barGithub": "GitHub-Symbol auf Karten anzeigen",
       "barGithubOn": "An",
       "barGithubOff": "Aus",
@@ -937,6 +935,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaFetchSaveFailed": "Einstellung der Kontingenterfassung konnte nicht gespeichert werden. Versuche es erneut.",
       "workspaceTabDashboard": "Dashboard",
       "workspaceTabSettings": "Einstellungen",
+      "workspaceTabAccounts": "Konten",
+      "accountsTab": "Konten-Tab",
+      "accountsTabHint": "Kontoverwaltung als eigenen Tab oder in den Einstellungen anzeigen",
+      "accountsTabOn": "Eigener Tab",
+      "accountsTabOff": "Eingebettet",
+      "accountsTabSaveFailed": "Konten-Tab-Einstellung konnte nicht gespeichert werden. Bitte erneut versuchen.",
       "sidebarDashboard": "Seitenleisten-Dashboard",
       "sidebarDashboardHint": "Live-Dashboard-Tabs auf der linken agy-Dashboard-Seite anzeigen",
       "sidebarDashboardOn": "Vereint",
@@ -986,6 +990,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetMode": "Anzeige der Rücksetzzeit",
       "quotaResetRelative": "Countdown",
       "quotaResetExact": "Genaue Zeit",
+      "quotaResetTz": "Zeitzone der Rücksetzzeit",
+      "quotaResetTzAuto": "Auto",
+      "quotaResetTzUtc8": "UTC+8",
+      "quotaResetExactTz": "Genaue Zeit + Zone",
       "paceMarkerTitle": "Zeitmarke: {pct} dieses Zyklus sind vergangen",
       "settingsSectionAccounts": "Konten (lokaler manueller Wechsel)",
       "accountsExperimentalBadge": "Experimentell",
@@ -1199,7 +1207,22 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaMount": "Position des Kontingents",
       "quotaMountBar": "In der Statusleiste",
       "quotaMountLeft": "Links neben dem Eingabefeld",
-      "quotaMountSaveFailed": "Die Position des Kontingents konnte nicht gespeichert werden. Versuche es erneut."
+      "quotaMountSaveFailed": "Die Position des Kontingents konnte nicht gespeichert werden. Versuche es erneut.",
+      "menuPatch": "Kontextmenü auf Chinesisch",
+      "menuPatchHint": "Übersetzt das native Rechtsklick-Menü. Folgt dem Schalter Host-UI auf Chinesisch; Installieren oder Wiederherstellen schreibt in das App-Bundle und erfordert einen vollständigen Neustart.",
+      "menuPatchStatusLoading": "Prüfen…",
+      "menuPatchStatusMissing": "Nicht installiert",
+      "menuPatchStatusInstalled": "Installiert",
+      "menuPatchStatusStale": "Aktualisierung verfügbar",
+      "menuPatchStatusForeign": "Von anderem Werkzeug verwaltet",
+      "menuPatchStatusUnsupported": "Nicht unterstützter Host-Build",
+      "menuPatchStatusUnavailable": "Status nicht verfügbar",
+      "menuPatchApply": "Installieren",
+      "menuPatchUpdate": "Aktualisieren",
+      "menuPatchRestore": "Wiederherstellen",
+      "menuPatchRelaunchHint": "Antigravity vollständig beenden und neu öffnen, damit es wirkt.",
+      "menuPatchManualHint": "Das System hat den Schreibzugriff blockiert. Im Terminal ausführen: ",
+      "menuPatchWorking": "Verarbeitung…"
     },
     "en": {
       "usageGuideTitle": "About your token usage",
@@ -1324,7 +1347,22 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "updateProgressIncomplete": "Not completed. Retry available.",
       "usageCoverageSince": "{requests} requests recorded · since {date}",
       "usagePrevious": "Previous",
-      "usageNext": "Next"
+      "usageNext": "Next",
+      "menuPatch": "Context menu Chinese",
+      "menuPatchHint": "Translate the native right-click menu. Follows the Host UI Chinese toggle; installing or restoring writes to the app bundle and needs a full relaunch.",
+      "menuPatchStatusLoading": "Checking…",
+      "menuPatchStatusMissing": "Not installed",
+      "menuPatchStatusInstalled": "Installed",
+      "menuPatchStatusStale": "Update available",
+      "menuPatchStatusForeign": "Managed by another tool",
+      "menuPatchStatusUnsupported": "Unsupported host build",
+      "menuPatchStatusUnavailable": "Status unavailable",
+      "menuPatchApply": "Install",
+      "menuPatchUpdate": "Update",
+      "menuPatchRestore": "Restore",
+      "menuPatchRelaunchHint": "Fully quit and reopen Antigravity to take effect.",
+      "menuPatchManualHint": "The system blocked the write. Run this in a terminal: ",
+      "menuPatchWorking": "Working…"
     },
     "es": {
       "collectionBackgroundFailed": "No se pudo completar la recopilación en segundo plano. Se reintentará más tarde.",
@@ -1969,8 +2007,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barVisualStylePill": "Píldora redondeada",
       "barVisualStyleClassic": "Clásico",
       "barVisualStyleSaveFailed": "No se pudo guardar el estilo de la barra. Inténtalo de nuevo.",
-      "barStyleTip": "Nuevo valor predeterminado: Píldora redondeada · Cambia a Clásico",
-      "barStyleTipDismiss": "Descartar el consejo de estilo",
       "barGithub": "Mostrar el icono de GitHub en las tarjetas",
       "barGithubOn": "Activado",
       "barGithubOff": "Desactivado",
@@ -2012,6 +2048,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaFetchSaveFailed": "No se pudo guardar el ajuste de recopilación de cuota. Inténtalo de nuevo.",
       "workspaceTabDashboard": "Panel",
       "workspaceTabSettings": "Ajustes",
+      "workspaceTabAccounts": "Cuentas",
+      "accountsTab": "Pestaña de cuentas",
+      "accountsTabHint": "Mostrar la gestión de cuentas como pestaña propia o integrada en ajustes",
+      "accountsTabOn": "Pestaña propia",
+      "accountsTabOff": "Integrada",
+      "accountsTabSaveFailed": "No se pudo guardar el ajuste de la pestaña de cuentas. Inténtalo de nuevo.",
       "sidebarDashboard": "Panel de la barra lateral",
       "sidebarDashboardHint": "Mostrar las pestañas del panel en vivo dentro de la página del panel de agy a la izquierda",
       "sidebarDashboardOn": "Unificado",
@@ -2061,6 +2103,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetMode": "Visualización del reinicio",
       "quotaResetRelative": "Cuenta atrás",
       "quotaResetExact": "Hora exacta",
+      "quotaResetTz": "Zona horaria del reinicio",
+      "quotaResetTzAuto": "Auto",
+      "quotaResetTzUtc8": "UTC+8",
+      "quotaResetExactTz": "Hora exacta + zona",
       "paceMarkerTitle": "Marca de tiempo: ha transcurrido {pct} de este ciclo",
       "settingsSectionAccounts": "Cuentas (cambio manual local)",
       "accountsExperimentalBadge": "Experimental",
@@ -2274,7 +2320,22 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaMount": "Ubicación de la cuota",
       "quotaMountBar": "En la barra de estado",
       "quotaMountLeft": "A la izquierda del editor",
-      "quotaMountSaveFailed": "No se pudo guardar la ubicación de la cuota. Inténtalo de nuevo."
+      "quotaMountSaveFailed": "No se pudo guardar la ubicación de la cuota. Inténtalo de nuevo.",
+      "menuPatch": "Menú contextual en chino",
+      "menuPatchHint": "Traduce el menú contextual nativo. Sigue el interruptor de interfaz en chino; instalar o restaurar escribe en el paquete de la app y requiere un reinicio completo.",
+      "menuPatchStatusLoading": "Comprobando…",
+      "menuPatchStatusMissing": "No instalado",
+      "menuPatchStatusInstalled": "Instalado",
+      "menuPatchStatusStale": "Actualización disponible",
+      "menuPatchStatusForeign": "Gestionado por otra herramienta",
+      "menuPatchStatusUnsupported": "Versión del host no compatible",
+      "menuPatchStatusUnavailable": "Estado no disponible",
+      "menuPatchApply": "Instalar",
+      "menuPatchUpdate": "Actualizar",
+      "menuPatchRestore": "Restaurar",
+      "menuPatchRelaunchHint": "Cierra y vuelve a abrir Antigravity por completo para aplicar.",
+      "menuPatchManualHint": "El sistema bloqueó la escritura. Ejecuta en una terminal: ",
+      "menuPatchWorking": "Procesando…"
     },
     "fr": {
       "collectionBackgroundFailed": "La collecte en arrière-plan n’a pas pu aboutir. Une nouvelle tentative aura lieu plus tard.",
@@ -2919,8 +2980,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barVisualStylePill": "Pastille arrondie",
       "barVisualStyleClassic": "Classique",
       "barVisualStyleSaveFailed": "Impossible d’enregistrer le style de la barre. Réessayez.",
-      "barStyleTip": "Nouveau style par défaut : pastille arrondie · Passer au style classique",
-      "barStyleTipDismiss": "Masquer le conseil de style",
       "barGithub": "Afficher l’icône GitHub sur les cartes",
       "barGithubOn": "Activé",
       "barGithubOff": "Désactivé",
@@ -2962,6 +3021,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaFetchSaveFailed": "Impossible d’enregistrer le réglage de collecte du quota. Réessayez.",
       "workspaceTabDashboard": "Tableau de bord",
       "workspaceTabSettings": "Paramètres",
+      "workspaceTabAccounts": "Comptes",
+      "accountsTab": "Onglet comptes",
+      "accountsTabHint": "Afficher la gestion des comptes dans son propre onglet ou intégrée aux réglages",
+      "accountsTabOn": "Onglet dédié",
+      "accountsTabOff": "Intégrée",
+      "accountsTabSaveFailed": "Impossible d'enregistrer le réglage de l'onglet comptes. Réessayez.",
       "sidebarDashboard": "Tableau de bord latéral",
       "sidebarDashboardHint": "Afficher les onglets du tableau de bord en direct dans la page agy dashboard de gauche",
       "sidebarDashboardOn": "Unifié",
@@ -3011,6 +3076,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetMode": "Affichage de la réinitialisation",
       "quotaResetRelative": "Compte à rebours",
       "quotaResetExact": "Heure exacte",
+      "quotaResetTz": "Fuseau horaire de réinitialisation",
+      "quotaResetTzAuto": "Auto",
+      "quotaResetTzUtc8": "UTC+8",
+      "quotaResetExactTz": "Heure exacte + zone",
       "paceMarkerTitle": "Repère temporel : {pct} de ce cycle est écoulé",
       "settingsSectionAccounts": "Comptes (changement manuel local)",
       "accountsExperimentalBadge": "Expérimental",
@@ -3224,7 +3293,22 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaMount": "Emplacement du quota",
       "quotaMountBar": "Dans la barre d’état",
       "quotaMountLeft": "À gauche du champ de saisie",
-      "quotaMountSaveFailed": "L’emplacement du quota n’a pas pu être enregistré. Réessayez."
+      "quotaMountSaveFailed": "L’emplacement du quota n’a pas pu être enregistré. Réessayez.",
+      "menuPatch": "Menus contextuels en chinois",
+      "menuPatchHint": "Traduire le menu contextuel natif. Suit le commutateur Interface en chinois; l’installation ou la restauration écrit dans le bundle et exige un redémarrage complet.",
+      "menuPatchStatusLoading": "Vérification…",
+      "menuPatchStatusMissing": "Non installé",
+      "menuPatchStatusInstalled": "Installé",
+      "menuPatchStatusStale": "Mise à jour disponible",
+      "menuPatchStatusForeign": "Géré par un autre outil",
+      "menuPatchStatusUnsupported": "Version hôte non prise en charge",
+      "menuPatchStatusUnavailable": "État indisponible",
+      "menuPatchApply": "Installer",
+      "menuPatchUpdate": "Mettre à jour",
+      "menuPatchRestore": "Restaurer",
+      "menuPatchRelaunchHint": "Quittez puis rouvrez complètement Antigravity pour appliquer.",
+      "menuPatchManualHint": "Le système a bloqué l’écriture. Exécutez dans un terminal : ",
+      "menuPatchWorking": "Traitement…"
     },
     "ja": {
       "collectionBackgroundFailed": "バックグラウンドでの収集を完了できませんでした。後で再試行します。",
@@ -3869,8 +3953,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barVisualStylePill": "ピル型",
       "barVisualStyleClassic": "クラシック",
       "barVisualStyleSaveFailed": "バーのスタイルを保存できませんでした。再試行してください。",
-      "barStyleTip": "新しい既定スタイル：ピル型・クラシックに切り替えられます",
-      "barStyleTipDismiss": "スタイルのヒントを閉じる",
       "barGithub": "カードに GitHub アイコンを表示",
       "barGithubOn": "オン",
       "barGithubOff": "オフ",
@@ -3912,6 +3994,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaFetchSaveFailed": "利用枠の収集設定を保存できませんでした。再試行してください。",
       "workspaceTabDashboard": "ダッシュボード",
       "workspaceTabSettings": "設定",
+      "workspaceTabAccounts": "アカウント",
+      "accountsTab": "アカウントタブ",
+      "accountsTabHint": "アカウント管理を独立タブで表示するか設定に統合するか",
+      "accountsTabOn": "独立タブ",
+      "accountsTabOff": "設定に統合",
+      "accountsTabSaveFailed": "アカウントタブ設定を保存できませんでした。再試行してください。",
       "sidebarDashboard": "サイドバーのダッシュボード",
       "sidebarDashboardHint": "左側の agy ダッシュボードページ内にリアルタイムのダッシュボードタブを表示",
       "sidebarDashboardOn": "統合表示",
@@ -3961,6 +4049,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetMode": "リセット時刻の表示",
       "quotaResetRelative": "カウントダウン",
       "quotaResetExact": "正確な時刻",
+      "quotaResetTz": "リセット時刻のタイムゾーン",
+      "quotaResetTzAuto": "自動",
+      "quotaResetTzUtc8": "UTC+8",
+      "quotaResetExactTz": "正確な時刻+時間帯",
       "paceMarkerTitle": "時間マーカー：このサイクルの {pct} が経過",
       "settingsSectionAccounts": "アカウント（ローカルで手動切り替え）",
       "accountsExperimentalBadge": "試験的機能",
@@ -4174,7 +4266,22 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaMount": "クォータの配置",
       "quotaMountBar": "ステータスバー内",
       "quotaMountLeft": "入力ボックスの左側",
-      "quotaMountSaveFailed": "クォータの配置を保存できませんでした。再試行してください。"
+      "quotaMountSaveFailed": "クォータの配置を保存できませんでした。再試行してください。",
+      "menuPatch": "コンテキストメニュー中国語",
+      "menuPatchHint": "ネイティブ右クリックメニューを翻訳します。上のホストUI中国語トグルに従います。インストールや復元はアプリバンドルへ書き込み、完全な再起動が必要です。",
+      "menuPatchStatusLoading": "確認中…",
+      "menuPatchStatusMissing": "未インストール",
+      "menuPatchStatusInstalled": "インストール済み",
+      "menuPatchStatusStale": "更新あり",
+      "menuPatchStatusForeign": "他のツールが管理中",
+      "menuPatchStatusUnsupported": "非対応のホストビルド",
+      "menuPatchStatusUnavailable": "状態を取得できません",
+      "menuPatchApply": "インストール",
+      "menuPatchUpdate": "更新",
+      "menuPatchRestore": "復元",
+      "menuPatchRelaunchHint": "Antigravity を完全に終了して再起動すると有効になります。",
+      "menuPatchManualHint": "システムに書き込みがブロックされました。ターミナルで実行: ",
+      "menuPatchWorking": "処理中…"
     },
     "ko": {
       "collectionBackgroundFailed": "백그라운드 수집을 완료하지 못했습니다. 나중에 다시 시도합니다.",
@@ -4819,8 +4926,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barVisualStylePill": "둥근 캡슐형",
       "barVisualStyleClassic": "클래식",
       "barVisualStyleSaveFailed": "바 스타일을 저장하지 못했습니다. 다시 시도하세요.",
-      "barStyleTip": "새 기본값: 둥근 캡슐형 · 클래식으로 전환",
-      "barStyleTipDismiss": "스타일 안내 숨기기",
       "barGithub": "카드에 GitHub 아이콘 표시",
       "barGithubOn": "켬",
       "barGithubOff": "끔",
@@ -4862,6 +4967,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaFetchSaveFailed": "할당량 수집 설정을 저장하지 못했습니다. 다시 시도하세요.",
       "workspaceTabDashboard": "대시보드",
       "workspaceTabSettings": "설정",
+      "workspaceTabAccounts": "계정",
+      "accountsTab": "계정 탭",
+      "accountsTabHint": "계정 관리를 독립 탭으로 표시하거나 설정에 통합",
+      "accountsTabOn": "독립 탭",
+      "accountsTabOff": "설정에 통합",
+      "accountsTabSaveFailed": "계정 탭 설정을 저장하지 못했습니다. 다시 시도하세요.",
       "sidebarDashboard": "사이드바 대시보드",
       "sidebarDashboardHint": "왼쪽 agy 대시보드 페이지 안에 실시간 대시보드 탭 표시",
       "sidebarDashboardOn": "통합",
@@ -4911,6 +5022,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetMode": "초기화 시간 표시",
       "quotaResetRelative": "카운트다운",
       "quotaResetExact": "정확한 시각",
+      "quotaResetTz": "초기화 시간대",
+      "quotaResetTzAuto": "자동",
+      "quotaResetTzUtc8": "UTC+8",
+      "quotaResetExactTz": "정확한 시각+시간대",
       "paceMarkerTitle": "시간 표시선: 이 주기의 {pct} 경과",
       "settingsSectionAccounts": "계정(로컬 수동 전환)",
       "accountsExperimentalBadge": "실험적 기능",
@@ -5124,7 +5239,22 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaMount": "할당량 위치",
       "quotaMountBar": "상태 표시줄 안",
       "quotaMountLeft": "입력창 왼쪽",
-      "quotaMountSaveFailed": "할당량 위치를 저장하지 못했습니다. 다시 시도하세요."
+      "quotaMountSaveFailed": "할당량 위치를 저장하지 못했습니다. 다시 시도하세요.",
+      "menuPatch": "컨텍스트 메뉴 중국어화",
+      "menuPatchHint": "네이티브 우클릭 메뉴를 번역합니다. 위의 호스트 UI 중국어 토글을 따릅니다. 설치 또는 복원은 앱 번들에 기록되며 완전한 재시작이 필요합니다.",
+      "menuPatchStatusLoading": "확인 중…",
+      "menuPatchStatusMissing": "설치되지 않음",
+      "menuPatchStatusInstalled": "설치됨",
+      "menuPatchStatusStale": "업데이트 있음",
+      "menuPatchStatusForeign": "다른 도구가 관리 중",
+      "menuPatchStatusUnsupported": "지원되지 않는 호스트 빌드",
+      "menuPatchStatusUnavailable": "상태를 사용할 수 없음",
+      "menuPatchApply": "설치",
+      "menuPatchUpdate": "업데이트",
+      "menuPatchRestore": "복원",
+      "menuPatchRelaunchHint": "Antigravity를 완전히 종료하고 다시 열면 적용됩니다.",
+      "menuPatchManualHint": "시스템이 쓰기를 차단했습니다. 터미널에서 실행: ",
+      "menuPatchWorking": "처리 중…"
     },
     "pt-BR": {
       "collectionBackgroundFailed": "A coleta em segundo plano não foi concluída. Uma nova tentativa será feita mais tarde.",
@@ -5769,8 +5899,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barVisualStylePill": "Cápsula arredondada",
       "barVisualStyleClassic": "Clássico",
       "barVisualStyleSaveFailed": "Não foi possível salvar o estilo da barra. Tente novamente.",
-      "barStyleTip": "Novo padrão em cápsula arredondada · Mudar para o modo clássico",
-      "barStyleTipDismiss": "Dispensar dica de estilo",
       "barGithub": "Mostrar o ícone do GitHub nos cartões",
       "barGithubOn": "Ativado",
       "barGithubOff": "Desativado",
@@ -5812,6 +5940,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaFetchSaveFailed": "Não foi possível salvar a configuração de coleta da cota. Tente novamente.",
       "workspaceTabDashboard": "Painel",
       "workspaceTabSettings": "Configurações",
+      "workspaceTabAccounts": "Contas",
+      "accountsTab": "Aba de contas",
+      "accountsTabHint": "Mostrar o gerenciamento de contas em aba própria ou integrado às configurações",
+      "accountsTabOn": "Aba própria",
+      "accountsTabOff": "Integrado",
+      "accountsTabSaveFailed": "Não foi possível salvar a configuração da aba de contas. Tente novamente.",
       "sidebarDashboard": "Painel na barra lateral",
       "sidebarDashboardHint": "Mostra as abas do painel em tempo real na página do painel do agy à esquerda",
       "sidebarDashboardOn": "Unificado",
@@ -5861,6 +5995,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetMode": "Exibição da renovação",
       "quotaResetRelative": "Contagem regressiva",
       "quotaResetExact": "Hora exata",
+      "quotaResetTz": "Fuso horário da redefinição",
+      "quotaResetTzAuto": "Auto",
+      "quotaResetTzUtc8": "UTC+8",
+      "quotaResetExactTz": "Hora exata + fuso",
       "paceMarkerTitle": "Marcador de tempo: {pct} deste ciclo já passou",
       "settingsSectionAccounts": "Contas (troca manual local)",
       "accountsExperimentalBadge": "Experimental",
@@ -6074,7 +6212,22 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaMount": "Posição da cota",
       "quotaMountBar": "Na barra de status",
       "quotaMountLeft": "À esquerda do campo de entrada",
-      "quotaMountSaveFailed": "Não foi possível salvar a posição da cota. Tente novamente."
+      "quotaMountSaveFailed": "Não foi possível salvar a posição da cota. Tente novamente.",
+      "menuPatch": "Menu de contexto em chinês",
+      "menuPatchHint": "Traduz o menu de contexto nativo. Segue o interruptor de interface em chinês; instalar ou restaurar grava no pacote do app e exige reinício completo.",
+      "menuPatchStatusLoading": "Verificando…",
+      "menuPatchStatusMissing": "Não instalado",
+      "menuPatchStatusInstalled": "Instalado",
+      "menuPatchStatusStale": "Atualização disponível",
+      "menuPatchStatusForeign": "Gerenciado por outra ferramenta",
+      "menuPatchStatusUnsupported": "Versão do host não suportada",
+      "menuPatchStatusUnavailable": "Estado indisponível",
+      "menuPatchApply": "Instalar",
+      "menuPatchUpdate": "Atualizar",
+      "menuPatchRestore": "Restaurar",
+      "menuPatchRelaunchHint": "Saia e reabra completamente o Antigravity para aplicar.",
+      "menuPatchManualHint": "O sistema bloqueou a gravação. Execute em um terminal: ",
+      "menuPatchWorking": "Processando…"
     },
     "ru": {
       "collectionBackgroundFailed": "Фоновая сборка не завершилась. Повторная попытка будет выполнена позже.",
@@ -6719,8 +6872,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barVisualStylePill": "Скруглённая капсула",
       "barVisualStyleClassic": "Классический",
       "barVisualStyleSaveFailed": "Не удалось сохранить стиль полосы. Попробуйте ещё раз.",
-      "barStyleTip": "Новое по умолчанию: скруглённая капсула · переключитесь на классический",
-      "barStyleTipDismiss": "Скрыть подсказку о стиле",
       "barGithub": "Показывать значок GitHub на карточках",
       "barGithubOn": "Вкл.",
       "barGithubOff": "Выкл.",
@@ -6762,6 +6913,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaFetchSaveFailed": "Не удалось сохранить настройку сбора квоты. Попробуйте ещё раз.",
       "workspaceTabDashboard": "Панель",
       "workspaceTabSettings": "Настройки",
+      "workspaceTabAccounts": "Аккаунты",
+      "accountsTab": "Вкладка аккаунтов",
+      "accountsTabHint": "Показывать управление аккаунтами отдельной вкладкой или внутри настроек",
+      "accountsTabOn": "Отдельная вкладка",
+      "accountsTabOff": "В настройках",
+      "accountsTabSaveFailed": "Не удалось сохранить настройку вкладки аккаунтов. Повторите попытку.",
       "sidebarDashboard": "Панель в боковой области",
       "sidebarDashboardHint": "Показывать вкладки живой панели на странице панели agy слева",
       "sidebarDashboardOn": "Объединённо",
@@ -6811,6 +6968,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetMode": "Отображение времени сброса",
       "quotaResetRelative": "Обратный отсчёт",
       "quotaResetExact": "Точное время",
+      "quotaResetTz": "Часовой пояс сброса",
+      "quotaResetTzAuto": "Авто",
+      "quotaResetTzUtc8": "UTC+8",
+      "quotaResetExactTz": "Точное время + зона",
       "paceMarkerTitle": "Метка времени: прошло {pct} этого цикла",
       "settingsSectionAccounts": "Аккаунты (локальное ручное переключение)",
       "accountsExperimentalBadge": "Экспериментально",
@@ -7024,7 +7185,22 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaMount": "Расположение квоты",
       "quotaMountBar": "В строке состояния",
       "quotaMountLeft": "Слева от поля ввода",
-      "quotaMountSaveFailed": "Не удалось сохранить расположение квоты. Попробуйте ещё раз."
+      "quotaMountSaveFailed": "Не удалось сохранить расположение квоты. Попробуйте ещё раз.",
+      "menuPatch": "Контекстное меню на китайском",
+      "menuPatchHint": "Переводит нативное контекстное меню. Следует переключателю китайского интерфейса выше; установка или восстановление записывает в пакет приложения и требует полного перезапуска Antigravity.",
+      "menuPatchStatusLoading": "Проверка…",
+      "menuPatchStatusMissing": "Не установлено",
+      "menuPatchStatusInstalled": "Установлено",
+      "menuPatchStatusStale": "Доступно обновление",
+      "menuPatchStatusForeign": "Управляется другим инструментом",
+      "menuPatchStatusUnsupported": "Неподдерживаемая сборка хоста",
+      "menuPatchStatusUnavailable": "Статус недоступен",
+      "menuPatchApply": "Установить",
+      "menuPatchUpdate": "Обновить",
+      "menuPatchRestore": "Восстановить",
+      "menuPatchRelaunchHint": "Полностью выйдите из Antigravity и откройте снова, чтобы изменения вступили в силу.",
+      "menuPatchManualHint": "Система заблокировала запись. Выполните в терминале: ",
+      "menuPatchWorking": "Выполняется…"
     },
     "tr": {
       "collectionBackgroundFailed": "Arka plan toplaması tamamlanamadı. Daha sonra tekrar denenecek.",
@@ -7669,8 +7845,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barVisualStylePill": "Yuvarlak hap",
       "barVisualStyleClassic": "Klasik",
       "barVisualStyleSaveFailed": "Çubuk stili kaydedilemedi. Tekrar deneyin.",
-      "barStyleTip": "Yeni varsayılan: Yuvarlak hap · Klasiğe geç",
-      "barStyleTipDismiss": "Stil ipucunu kapat",
       "barGithub": "Kartlarda GitHub simgesini göster",
       "barGithubOn": "Açık",
       "barGithubOff": "Kapalı",
@@ -7712,6 +7886,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaFetchSaveFailed": "Kota toplama ayarı kaydedilemedi. Tekrar deneyin.",
       "workspaceTabDashboard": "Panel",
       "workspaceTabSettings": "Ayarlar",
+      "workspaceTabAccounts": "Hesaplar",
+      "accountsTab": "Hesaplar sekmesi",
+      "accountsTabHint": "Hesap yönetimini kendi sekmesinde veya ayarların içinde göster",
+      "accountsTabOn": "Kendi sekmesi",
+      "accountsTabOff": "Ayarlarda",
+      "accountsTabSaveFailed": "Hesaplar sekmesi ayarı kaydedilemedi. Tekrar deneyin.",
       "sidebarDashboard": "Kenar çubuğu paneli",
       "sidebarDashboardHint": "Sol agy paneli sayfasında canlı panel sekmelerini göster",
       "sidebarDashboardOn": "Birleşik",
@@ -7761,6 +7941,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetMode": "Sıfırlanma zamanı gösterimi",
       "quotaResetRelative": "Geri sayım",
       "quotaResetExact": "Tam saat",
+      "quotaResetTz": "Sıfırlama saat dilimi",
+      "quotaResetTzAuto": "Otomatik",
+      "quotaResetTzUtc8": "UTC+8",
+      "quotaResetExactTz": "Tam saat + dilim",
       "paceMarkerTitle": "Zaman işareti: bu döngünün {pct} kısmı geçti",
       "settingsSectionAccounts": "Hesaplar (Yerel Manuel Geçiş)",
       "accountsExperimentalBadge": "Deneysel",
@@ -7974,7 +8158,22 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaMount": "Kota konumu",
       "quotaMountBar": "Durum çubuğunda",
       "quotaMountLeft": "Giriş kutusunun solunda",
-      "quotaMountSaveFailed": "Kota konumu kaydedilemedi. Tekrar deneyin."
+      "quotaMountSaveFailed": "Kota konumu kaydedilemedi. Tekrar deneyin.",
+      "menuPatch": "Bağlam menüsü Çince",
+      "menuPatchHint": "Yerel sağ tık menüsünü çevirir. Ana bilgisayar Çince arayüz anahtarını izler; kurma veya geri yükleme uygulama paketine yazar ve tam yeniden başlatma gerektirir.",
+      "menuPatchStatusLoading": "Denetleniyor…",
+      "menuPatchStatusMissing": "Kurulu değil",
+      "menuPatchStatusInstalled": "Kuruldu",
+      "menuPatchStatusStale": "Güncelleme var",
+      "menuPatchStatusForeign": "Başka bir araç yönetiyor",
+      "menuPatchStatusUnsupported": "Desteklenmeyen ana sürüm",
+      "menuPatchStatusUnavailable": "Durum kullanılamıyor",
+      "menuPatchApply": "Kur",
+      "menuPatchUpdate": "Güncelle",
+      "menuPatchRestore": "Geri yükle",
+      "menuPatchRelaunchHint": "Etkinleşmesi için Antigravity’yi tamamen kapatıp yeniden açın.",
+      "menuPatchManualHint": "Sistem yazmayı engelledi. Terminalde çalıştırın: ",
+      "menuPatchWorking": "İşleniyor…"
     },
     "vi": {
       "collectionBackgroundFailed": "Không thể hoàn tất thu thập trong nền. Hệ thống sẽ thử lại sau.",
@@ -8619,8 +8818,6 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barVisualStylePill": "Bo tròn hai đầu",
       "barVisualStyleClassic": "Cổ điển",
       "barVisualStyleSaveFailed": "Không thể lưu kiểu thanh. Hãy thử lại.",
-      "barStyleTip": "Mặc định mới: Bo tròn hai đầu · Chuyển sang Cổ điển",
-      "barStyleTipDismiss": "Ẩn gợi ý về kiểu thanh",
       "barGithub": "Hiện biểu tượng GitHub trên thẻ",
       "barGithubOn": "Bật",
       "barGithubOff": "Tắt",
@@ -8662,6 +8859,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaFetchSaveFailed": "Không thể lưu cài đặt thu thập hạn mức. Hãy thử lại.",
       "workspaceTabDashboard": "Bảng điều khiển",
       "workspaceTabSettings": "Cài đặt",
+      "workspaceTabAccounts": "Tài khoản",
+      "accountsTab": "Tab tài khoản",
+      "accountsTabHint": "Hiển thị quản lý tài khoản ở tab riêng hoặc gộp trong cài đặt",
+      "accountsTabOn": "Tab riêng",
+      "accountsTabOff": "Gộp vào cài đặt",
+      "accountsTabSaveFailed": "Không thể lưu cài đặt tab tài khoản. Hãy thử lại.",
       "sidebarDashboard": "Bảng điều khiển ở thanh bên",
       "sidebarDashboardHint": "Hiển thị các thẻ thống kê trực tiếp trong trang agy dashboard ở thanh bên trái",
       "sidebarDashboardOn": "Tích hợp",
@@ -8711,6 +8914,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaResetMode": "Hiển thị thời điểm đặt lại",
       "quotaResetRelative": "Đếm ngược",
       "quotaResetExact": "Giờ chính xác",
+      "quotaResetTz": "Múi giờ đặt lại",
+      "quotaResetTzAuto": "Tự động",
+      "quotaResetTzUtc8": "UTC+8",
+      "quotaResetExactTz": "Giờ chính xác + múi",
       "paceMarkerTitle": "Vạch thời gian: đã qua {pct} chu kỳ này",
       "settingsSectionAccounts": "Tài khoản (chuyển thủ công trên thiết bị)",
       "accountsExperimentalBadge": "Thử nghiệm",
@@ -8924,7 +9131,22 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "quotaMount": "Vị trí hạn mức",
       "quotaMountBar": "Trong thanh trạng thái",
       "quotaMountLeft": "Bên trái hộp nhập",
-      "quotaMountSaveFailed": "Không thể lưu vị trí hạn mức. Hãy thử lại."
+      "quotaMountSaveFailed": "Không thể lưu vị trí hạn mức. Hãy thử lại.",
+      "menuPatch": "Trình đơn ngữ cảnh tiếng Trung",
+      "menuPatchHint": "Dịch menu chuột phải gốc. Theo công tắc giao diện tiếng Trung ở trên; cài đặt hoặc khôi phục sẽ ghi vào gói ứng dụng và cần khởi động lại hoàn toàn.",
+      "menuPatchStatusLoading": "Đang kiểm tra…",
+      "menuPatchStatusMissing": "Chưa cài đặt",
+      "menuPatchStatusInstalled": "Đã cài đặt",
+      "menuPatchStatusStale": "Có bản cập nhật",
+      "menuPatchStatusForeign": "Do công cụ khác quản lý",
+      "menuPatchStatusUnsupported": "Bản host không được hỗ trợ",
+      "menuPatchStatusUnavailable": "Không có trạng thái",
+      "menuPatchApply": "Cài đặt",
+      "menuPatchUpdate": "Cập nhật",
+      "menuPatchRestore": "Khôi phục",
+      "menuPatchRelaunchHint": "Thoát hẳn và mở lại Antigravity để có hiệu lực.",
+      "menuPatchManualHint": "Hệ thống đã chặn ghi. Chạy trong terminal: ",
+      "menuPatchWorking": "Đang xử lý…"
     },
     "zh-CN": {
       "usageGuideTitle": "先了解你的用量统计",
@@ -9049,7 +9271,22 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "updateProgressIncomplete": "操作未完成，可重试",
       "usageCoverageSince": "已记录 {requests} 次请求 · 始于 {date}",
       "usagePrevious": "上一个",
-      "usageNext": "下一个"
+      "usageNext": "下一个",
+      "menuPatch": "右键菜单汉化",
+      "menuPatchHint": "翻译宿主原生右键菜单，跟随上方宿主界面汉化开关；安装或还原会写入应用包，需完全退出并重开 Antigravity。",
+      "menuPatchStatusLoading": "检测中…",
+      "menuPatchStatusMissing": "未安装",
+      "menuPatchStatusInstalled": "已安装",
+      "menuPatchStatusStale": "有更新",
+      "menuPatchStatusForeign": "已由其他工具接管",
+      "menuPatchStatusUnsupported": "当前宿主版本不兼容",
+      "menuPatchStatusUnavailable": "状态不可用",
+      "menuPatchApply": "安装",
+      "menuPatchUpdate": "更新",
+      "menuPatchRestore": "还原",
+      "menuPatchRelaunchHint": "完全退出并重开 Antigravity 后生效。",
+      "menuPatchManualHint": "系统拦截了写入，请在终端运行：",
+      "menuPatchWorking": "处理中…"
     },
     "zh-TW": {
       "usageGuideTitle": "先了解您的用量統計",
@@ -9174,7 +9411,22 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "updateProgressIncomplete": "操作未完成，可重試",
       "usageCoverageSince": "已記錄 {requests} 次請求 · 起始於 {date}",
       "usagePrevious": "上一個",
-      "usageNext": "下一個"
+      "usageNext": "下一個",
+      "menuPatch": "右鍵選單中文化",
+      "menuPatchHint": "翻譯宿主原生右鍵選單，跟隨上方宿主介面中文化開關；安裝或還原會寫入應用套件，需完全結束並重開 Antigravity。",
+      "menuPatchStatusLoading": "檢測中…",
+      "menuPatchStatusMissing": "未安裝",
+      "menuPatchStatusInstalled": "已安裝",
+      "menuPatchStatusStale": "有更新",
+      "menuPatchStatusForeign": "已由其他工具接管",
+      "menuPatchStatusUnsupported": "目前宿主版本不相容",
+      "menuPatchStatusUnavailable": "狀態不可用",
+      "menuPatchApply": "安裝",
+      "menuPatchUpdate": "更新",
+      "menuPatchRestore": "還原",
+      "menuPatchRelaunchHint": "完全結束並重開 Antigravity 後生效。",
+      "menuPatchManualHint": "系統攔截了寫入，請在終端機執行：",
+      "menuPatchWorking": "處理中…"
     }
   })) dictionary[code] = {...dictionary[code], ...entries};
   // generated-locales:end
@@ -9226,8 +9478,20 @@ module.exports = function createDashboardI18n(initialLanguage) {
     if(language==='zh-TW')return `${h?`${h} 小時 `:''}${m} 分 ${s} 秒`;
     return `${h?`${h}小时`:''}${m}分${s}秒`;
   }
+  let resetZone='',resetTzLabel=false;
+  function setResetZone(value){
+    if(!value||value==='auto'){resetZone='';return resetZone;}
+    try{new Intl.DateTimeFormat('en',{timeZone:value});resetZone=String(value);}catch{resetZone='';}
+    return resetZone;
+  }
+  function setResetTzLabel(value){resetTzLabel=value===true;return resetTzLabel;}
   function resetDate(value){
-    const date=new Date(value);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat(localeName(),{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'}).format(date):'—';
+    const date=new Date(value);if(!Number.isFinite(date.getTime()))return '—';
+    const options={month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false};
+    if(resetTzLabel)options.timeZoneName='shortOffset';
+    if(resetZone)options.timeZone=resetZone;
+    const text=new Intl.DateTimeFormat(localeName(),options).format(date);
+    return resetTzLabel?text.replace(/GMT(?=[+-\u2212])/,'UTC'):text;
   }
   function errorMessage(value){
     if(!value)return '';
@@ -9236,6 +9500,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
     if(key)return t(key);
     const known={
       '请先打开 Antigravity':{tw:'請先開啟 Antigravity',en:'Open Antigravity to connect.'},
+      'Antigravity 会话缺少账户身份，重启应用即可恢复额度显示':{tw:'Antigravity 工作階段缺少帳戶身分，重新啟動應用程式即可恢復額度顯示',en:'Antigravity session is missing account identity. Restart the app to restore quota display.'},
       '当前采集适配器支持 Windows':{tw:'目前收集配接器僅支援 Windows',en:'This collector requires Windows.'},
       '检测到多个 Antigravity 实例，请保留一个':{tw:'偵測到多個 Antigravity 執行個體，請保留一個',en:'Multiple Antigravity instances detected. Keep one open.'},
       '未找到 Antigravity 桌面后台':{tw:'找不到 Antigravity 桌面背景程式',en:'Antigravity desktop backend was not found.'},
@@ -9370,6 +9635,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
   const BAR_GITHUBS=[true,false];
   const TURN_FOOTERS=[false,true];
   const SIDEBAR_DASHBOARDS=[true,false];
+  const ACCOUNTS_TABS=[true,false];
   const QUOTA_FETCHES=[true,false];
   const LIVE_SESSIONS=[true,false];
   const ACCOUNT_SWITCHERS=[false,true];
@@ -9394,6 +9660,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function normalizeBarGithub(value){return value!==false;}
   function normalizeTurnFooter(value){return value!==false;}
   function normalizeSidebarDashboard(value){return value!==false;}
+  function normalizeAccountsTab(value){return value!==false;}
   function normalizeQuotaFetch(value){return value!==false;}
   function normalizeLiveSessions(value){return value!==false;}
   function normalizeAccountSwitcher(value){return value===true;}
@@ -9499,6 +9766,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
   }
   function connectSidebarDashboard(options){
     const ctrl=connectChoicePreference({key:'sidebarDashboard',allowed:SIDEBAR_DASHBOARDS,fallback:true,...options});
+    return {sync:ctrl.sync,choose:value=>ctrl.choose(value!==false),get enabled(){return ctrl.value!==false;},get error(){return ctrl.error;},dispose:ctrl.dispose};
+  }
+  function connectAccountsTab(options){
+    const ctrl=connectChoicePreference({key:'accountsTab',allowed:ACCOUNTS_TABS,fallback:true,...options});
     return {sync:ctrl.sync,choose:value=>ctrl.choose(value!==false),get enabled(){return ctrl.value!==false;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectQuotaFetch(options){
@@ -9961,5 +10232,5 @@ module.exports = function createDashboardI18n(initialLanguage) {
     if(mode==='compact'&&show){const other=show==='5h'?wv:fv;if(other!==null&&other<=0.25)dot=other<=0.10?'danger':'warn';}
     return {five,week,min,show,arcValue,level,dot,dual,fiveLevel,weekLevel};
   }
-  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeHostUiLocalization,connectHostUiLocalization,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeQuotaMount,connectQuotaMount,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,countdown,elapsed,resetDate,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
+  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeHostUiLocalization,connectHostUiLocalization,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeQuotaMount,connectQuotaMount,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeAccountsTab,connectAccountsTab,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,countdown,elapsed,resetDate,setResetZone,setResetTzLabel,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
 };

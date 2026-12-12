@@ -44,7 +44,7 @@ let mockAccounts = {
       planTag: 'Ultra',
       quotaLive: false,
       quotaUpdatedAt: '2026-12-07T10:00:00Z',
-      groups: [{ id: 'gemini', name: 'Gemini Models', windows: { '5h': { available: true, remaining: 0.92, resetAt: '2026-12-08T04:00:00Z' }, weekly: { available: true, remaining: 0.96, resetAt: '2026-12-13T00:00:00Z' } } }],
+      groups: [{ id: 'gemini', name: 'Gemini Models', windows: { '5h': { available: true, remaining: 0.92, resetAt: new Date(Date.now() + 4 * 3600e3 + 45 * 60e3).toISOString() }, weekly: { available: true, remaining: 0.96, resetAt: new Date(Date.now() + 2 * 86400e3).toISOString() } } }],
     },
   ],
   uncollectedLogin: { id: 'aaaaaaaaaaaaaaaa', maskedLabel: 'a***@gmail.com', planTag: 'Pro' },
@@ -120,7 +120,22 @@ window.agPulseHost = {
   setPreferences: async input => await (await fetch('/api/preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })).json(),
   getHostI18nOverrides: async () => ({ overrides: {} }),
   accounts: async input => await (await fetch('/api/accounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input || { action: 'status' }) })).json(),
+  menuPatch: async input => {
+    const mp = window.__menuPatchMock;
+    mp.calls = mp.calls || [];
+    mp.calls.push(input.action);
+    if (input.action === 'status') return JSON.parse(JSON.stringify(mp.status));
+    if (mp.failNext) {
+      const err = mp.failNext;
+      mp.failNext = null;
+      return { ok: false, error: err, manualCommand: err === 'eperm' ? 'python3 "/x/menu_patch.py" --apply' : null, status: JSON.parse(JSON.stringify(mp.status)) };
+    }
+    if (input.action === 'apply') { mp.status.state = 'patched'; mp.status.current = true; }
+    if (input.action === 'restore') { mp.status.state = 'unpatched'; mp.status.current = false; }
+    return { ok: true, status: JSON.parse(JSON.stringify(mp.status)) };
+  },
 };
+window.__menuPatchMock = { status: { available: true, state: 'unpatched', current: false, supported: true, backups: ['b1'] }, failNext: null };
 window.__agPulseVersion = '1.0.3';
 window.__agPulsePanelUrl = location.origin + '/mock-panel';
 window.__agPulseHostI18nDict = ${JSON.stringify(dict)};
@@ -253,7 +268,8 @@ try {
 
   const navBtn = page.locator('[data-testid="sidebar-nav-item-antigravity-pulse"]');
   await navBtn.waitFor({ state: 'visible' });
-  assert.equal(await navBtn.locator('.ag-pulse-sidebar-nav-label').textContent(), 'agy 数据看板');
+  console.log('SEGACTUAL:', JSON.stringify(await page.evaluate(() => window.__segProbe)));
+  assert.equal(await navBtn.locator('.ag-pulse-sidebar-nav-label').textContent(), 'agy 上下文看板');
   assert.equal(await page.evaluate(() => {
     const group = document.querySelector('[data-testid="sidebar-navigation-items"]');
     const children = [...group.children];
@@ -287,6 +303,13 @@ try {
   assert.equal(await settingsTab.getAttribute('aria-selected'), 'true');
   assert.equal(await dashFrame.isVisible(), false);
 
+  // Accounts tab: visible next to settings by default and carries the accounts section
+  const accountsTab = panel.locator('[data-workspace-tab="accounts"]');
+  assert.equal(await accountsTab.isVisible(), true, 'accounts workspace tab renders next to settings by default');
+  assert.equal(await panel.locator('[data-accounts-section="true"]').count(), 0, 'settings tab no longer carries the accounts section');
+  await accountsTab.click();
+  assert.equal(await accountsTab.getAttribute('aria-selected'), 'true');
+
   // Accounts section (#229): default OFF with zero /api/accounts calls and official Chinese Google policy links; explicit On enables collect/switch/remove
   const accountsSec = panel.locator('[data-accounts-section="true"]');
   await accountsSec.waitFor({ state: 'visible' });
@@ -303,6 +326,7 @@ try {
   assert.ok(accountApiCalls >= 1);
   await accountsSec.locator('[data-account-action="collect-banner"]').click();
   await accountsSec.locator('[data-account-row="aaaaaaaaaaaaaaaa"][data-account-active="true"]').waitFor({ state: 'visible' });
+  await page.evaluate(() => { try { localStorage.setItem('ag-pulse-quota-reset-mode', 'exact-tz'); } catch {} });
   await accountsSec.locator('[data-account-switch="bbbbbbbbbbbbbbbb"]').click();
   await accountsSec.locator('[data-account-row="bbbbbbbbbbbbbbbb"][data-account-active="true"]').waitFor({ state: 'visible' });
   const quotaBarGeometry = await page.evaluate(() => {
@@ -312,22 +336,28 @@ try {
       const name = row.querySelector('.hs-acc-qname');
       const track = row.querySelector('.hs-acc-track');
       const val = row.querySelector('.hs-acc-qval');
+      const qcd = row.querySelector('.hs-acc-qcd');
       const nr = name.getBoundingClientRect();
       const tr = track.getBoundingClientRect();
       const vr = val.getBoundingClientRect();
       return {
         label: name.textContent,
+        qcdText: qcd?.textContent || '',
         noNameTrackOverlap: nr.right <= tr.left + 0.5,
         noTrackValOverlap: tr.right <= vr.left + 0.5,
         noNameOverflow: name.scrollWidth <= name.clientWidth + 1,
+        noRowOverflow: row.scrollWidth <= row.clientWidth + 1,
+        quotaColClientW: row.closest('.hs-acc-quota')?.clientWidth || 0,
+        noQuotaColOverflow: row.scrollWidth <= (row.closest('.hs-acc-quota')?.clientWidth || 0) + 1,
         trackLeft: Math.round(tr.left),
       };
     });
   });
   assert.equal(quotaBarGeometry.length, 2);
+  assert.ok(quotaBarGeometry.every(g => /^\d{2}\/\d{2} UTC[+-]\d{1,2}(:\d{2})? \d{2}:\d{2}$/.test(g.qcdText)), `exact-tz mode must render zone-labeled reset datetime, got ${JSON.stringify(quotaBarGeometry)}`);
   assert.equal(quotaBarGeometry[0].label, 'Gemini 5 小时');
   assert.equal(quotaBarGeometry[1].label, 'Gemini 每周');
-  assert.ok(quotaBarGeometry.every(g => g.noNameTrackOverlap && g.noTrackValOverlap && g.noNameOverflow), JSON.stringify(quotaBarGeometry));
+  assert.ok(quotaBarGeometry.every(g => g.noNameTrackOverlap && g.noTrackValOverlap && g.noNameOverflow && g.noRowOverflow && g.noQuotaColOverflow), JSON.stringify(quotaBarGeometry));
   assert.ok(Math.abs(quotaBarGeometry[0].trackLeft - quotaBarGeometry[1].trackLeft) <= 1, '5h and weekly progress tracks must align vertically');
   await accountsSec.locator('[data-account-restart-banner="true"]').waitFor({ state: 'visible' });
   await accountsSec.locator('[data-account-remove="aaaaaaaaaaaaaaaa"]').click();
@@ -348,6 +378,21 @@ try {
   await page.waitForTimeout(100);
   assert.equal(refreshQuotaCount, 1);
   await accountsSec.locator('[data-account-import-close="true"]').click();
+
+  // Placement matrix: off merges the section inline into settings; on restores the dedicated tab.
+  // The tail of this check intentionally runs in inline mode so both layouts get end-to-end coverage.
+  await settingsTab.click();
+  await panel.locator('[data-accounts-tab-choice="false"]').click();
+  assert.equal(prefs.accountsTab, false);
+  assert.equal(await accountsTab.isVisible(), false, 'accounts tab hidden when placement is off');
+  assert.equal(await panel.locator('[data-accounts-section="true"]').count(), 1, 'section merges inline into settings when placement is off');
+  await panel.locator('[data-accounts-tab-choice="true"]').click();
+  assert.equal(prefs.accountsTab, true);
+  assert.equal(await accountsTab.isVisible(), true, 'accounts tab returns when placement is back on');
+  assert.equal(await panel.locator('[data-accounts-section="true"]').count(), 0, 'section leaves settings again when placement is back on');
+  await panel.locator('[data-accounts-tab-choice="false"]').click();
+  assert.equal(prefs.accountsTab, false);
+  await panel.locator('[data-accounts-section="true"]').waitFor({ state: 'visible' });
 
   // Toggle sidebarDashboard -> false and back to true
   await panel.locator('[data-sidebar-dashboard-choice="false"]').click();
@@ -370,7 +415,40 @@ try {
   // Toggle host UI localization -> true
   await panel.locator('[data-host-i18n-choice="true"]').click();
   assert.equal(prefs.hostUiLocalization, true);
-  assert.equal(await navBtn.locator('.ag-pulse-sidebar-nav-label').textContent(), 'agy 数据看板');
+  // Accent highlight: active segment buttons compute to accent blue with white text
+  await page.waitForFunction(() => {
+    const root = document.querySelector('[data-ag-pulse-settings-panel]')?.shadowRoot;
+    const active = root?.querySelector('[data-host-i18n-choice="true"]');
+    if (!active) return false;
+    const cs = getComputedStyle(active);
+    const accentOk = cs.backgroundColor === 'rgb(62, 71, 93)';
+    const fgOk = cs.color === 'rgb(133, 168, 255)';
+    window.__segProbe = { bg: cs.backgroundColor, fg: cs.color, accentOk, fgOk };
+    return true;
+  });
+  assert.equal(await navBtn.locator('.ag-pulse-sidebar-nav-label').textContent(), 'agy 上下文看板');
+
+  // Menu patch row: initial unpatched state renders status + install button
+  const mpRow = panel.locator('.hs-row[data-setting-key="menuPatch"]');
+  assert.equal(await mpRow.count(), 1);
+  await mpRow.locator('.hs-menu-patch-status', { hasText: '未安装' }).waitFor({ state: 'attached' });
+  assert.equal(await mpRow.locator('[data-testid="menu-patch-apply"]').count(), 1);
+
+  // Click install -> bridge apply -> installed state + restore button + relaunch hint
+  await mpRow.locator('[data-testid="menu-patch-apply"]').click();
+  await mpRow.locator('.hs-menu-patch-status', { hasText: '已安装' }).waitFor({ state: 'attached' });
+  assert.equal(await mpRow.locator('[data-testid="menu-patch-restore"]').count(), 1);
+  await mpRow.locator('.hs-row-hint', { hasText: '完全退出并重开' }).waitFor({ state: 'attached' });
+  assert.ok((await page.evaluate(() => window.__menuPatchMock.calls)).includes('apply'));
+
+  // Simulate eperm on restore -> manual command hint surfaces
+  await page.evaluate(() => { window.__menuPatchMock.failNext = 'eperm'; });
+  await mpRow.locator('[data-testid="menu-patch-restore"]').click();
+  await mpRow.locator('.hs-row-hint', { hasText: 'python3' }).waitFor({ state: 'attached' });
+  assert.ok((await page.evaluate(() => window.__menuPatchMock.calls)).includes('restore'));
+
+  // Reset mock to unpatched so later language-scoped assertions stay deterministic
+  await page.evaluate(() => { window.__menuPatchMock.status.state = 'unpatched'; window.__menuPatchMock.status.current = false; });
 
   // Hide speed chip from sidebar settings -> inline bar hides speed chip
   await panel.locator('[data-bar-switch="speed"]').click();

@@ -65,6 +65,7 @@ export class MetricsStore {
   archivedCache = makeFoldCache({ maxEntries: 4, idleMs: 20_000 });
   archivedPending = new Map();
   identity = null;
+  quotaError = null;
   accountLabel = null;
   serverPid = null;
   summaries = [];
@@ -126,9 +127,13 @@ export class MetricsStore {
       const user = await this.client.call('GetUserStatus');
       if (!this.owned() || epoch !== this.epoch) throw new Error('后台已重新连接，请等待刷新');
       const email = user.userStatus?.email;
+      if (!email && user.userStatus?.planStatus?.planInfo?.planName) {
+        this.quotaError = 'Antigravity 会话缺少账户身份，重启应用即可恢复额度显示';
+        return;
+      }
       const identity = email ? createHash('sha256').update(email).digest('hex') : null;
       const accountLabel = maskAccountEmail(email);
-      if (identity !== this.identity) { this.background?.reset();this.delegated.reset();this.transcripts?.reset(); this.client.resetTrajectories?.(); this.quota = null; this.quotaAt = 0; this.accountCredits = null; this.accountLabel = null; this.tokenBase = null; this.tokenBaseAt = 0; this.tokenBaseFailedAt = 0; this.hostContextCache.clear(); this.hostContextFailedAt.clear(); this.archivedCache.clear(); this.sessions.clear(); this.summaries = []; this.summariesAt = 0;this.clearUsagePersistenceErrors(); }
+      if (identity !== this.identity) { this.background?.reset();this.delegated.reset();this.transcripts?.reset(); this.client.resetTrajectories?.(); this.quota = null; this.quotaAt = 0; this.quotaError = null; this.accountCredits = null; this.accountLabel = null; this.tokenBase = null; this.tokenBaseAt = 0; this.tokenBaseFailedAt = 0; this.hostContextCache.clear(); this.hostContextFailedAt.clear(); this.archivedCache.clear(); this.sessions.clear(); this.summaries = []; this.summariesAt = 0;this.clearUsagePersistenceErrors(); }
       this.identity = identity;
       this.accountLabel = accountLabel;
       this.accountCredits = extractAccountCredits(user?.userStatus);
@@ -145,6 +150,7 @@ export class MetricsStore {
       if (!this.owned() || epoch !== this.epoch || identity !== this.identity) throw new Error('后台已重新连接，请等待刷新');
       this.quota = quotaMetrics(response);
       this.quotaAt = Date.now();
+      this.quotaError = null;
       if (this.multiAccountQuotaEnabled && identity && this.quotaSnapshots && this.quota?.length) {
         void this.quotaSnapshots.save(identity, {
           label: this.accountLabel,
@@ -467,14 +473,14 @@ export class MetricsStore {
     const effectiveOrch = orchestratorSettings !== undefined ? orchestratorSettings : this.orchestratorSettings;
     let connection = 'live', error = null, speed = null, sessionError = null, collection = null;
     if (quotaFetch === false) {
-      this.quota = null; this.quotaAt = 0; this.accountCredits = null;
+      this.quota = null; this.quotaAt = 0; this.quotaError = null; this.accountCredits = null;
     }
     try {
       if (!this.owned()) throw new Error('后台已重新连接，请等待刷新');
       const server = await this.client.discover();
       if (!this.owned()) throw new Error('后台已重新连接，请等待刷新');
       if (server.pid !== this.serverPid) {
-        this.epoch++; this.background?.reset();this.delegated.reset();this.transcripts?.reset(); this.quota = null; this.quotaAt = 0; this.accountCredits = null; this.accountLabel = null; this.tokenBase = null; this.tokenBaseAt = 0; this.tokenBaseFailedAt = 0; this.hostContextCache.clear(); this.hostContextFailedAt.clear(); this.archivedCache.clear(); this.liveTailCache.clear(); this.liveTailPending.clear(); this.sessions.clear(); this.identity = null; this.summaries = []; this.summariesAt = 0; this.summariesPending = null; this.serverPid = server.pid;this.clearUsagePersistenceErrors();
+        this.epoch++; this.background?.reset();this.delegated.reset();this.transcripts?.reset(); this.quota = null; this.quotaAt = 0; this.quotaError = null; this.accountCredits = null; this.accountLabel = null; this.tokenBase = null; this.tokenBaseAt = 0; this.tokenBaseFailedAt = 0; this.hostContextCache.clear(); this.hostContextFailedAt.clear(); this.archivedCache.clear(); this.liveTailCache.clear(); this.liveTailPending.clear(); this.sessions.clear(); this.identity = null; this.summaries = []; this.summariesAt = 0; this.summariesPending = null; this.serverPid = server.pid;this.clearUsagePersistenceErrors();
       }
       if (quotaFetch !== false) {
         try { await this.refreshQuota(force || quotaRefresh); }
@@ -618,7 +624,7 @@ export class MetricsStore {
       ? (this.summaries.find(item => String(item?.id || '').toLowerCase() === targetId)?.title || null)
       : null;
     return {
-      connection, error, sessionError, collection, serverTime: new Date().toISOString(),
+      connection, error, quotaError: this.quotaError || null, sessionError, collection, serverTime: new Date().toISOString(),
       quotaUpdatedAt: this.quotaAt ? new Date(this.quotaAt).toISOString() : null,
       account, accountQuotas,
       groups: this.quota || [], accountCredits: this.accountCredits || null, speed, conversationTitle, conversations: selectLatest === false ? [] : this.summaries,

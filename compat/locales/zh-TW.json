@@ -121,5 +121,20 @@
   "updateProgressIncomplete": "操作未完成，可重試",
   "usageCoverageSince": "已記錄 {requests} 次請求 · 起始於 {date}",
   "usagePrevious": "上一個",
-  "usageNext": "下一個"
+  "usageNext": "下一個",
+  "menuPatch": "右鍵選單中文化",
+  "menuPatchHint": "翻譯宿主原生右鍵選單，跟隨上方宿主介面中文化開關；安裝或還原會寫入應用套件，需完全結束並重開 Antigravity。",
+  "menuPatchStatusLoading": "檢測中…",
+  "menuPatchStatusMissing": "未安裝",
+  "menuPatchStatusInstalled": "已安裝",
+  "menuPatchStatusStale": "有更新",
+  "menuPatchStatusForeign": "已由其他工具接管",
+  "menuPatchStatusUnsupported": "目前宿主版本不相容",
+  "menuPatchStatusUnavailable": "狀態不可用",
+  "menuPatchApply": "安裝",
+  "menuPatchUpdate": "更新",
+  "menuPatchRestore": "還原",
+  "menuPatchRelaunchHint": "完全結束並重開 Antigravity 後生效。",
+  "menuPatchManualHint": "系統攔截了寫入，請在終端機執行：",
+  "menuPatchWorking": "處理中…"
 }
