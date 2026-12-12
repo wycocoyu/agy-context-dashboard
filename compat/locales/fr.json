@@ -641,8 +641,6 @@
   "barVisualStylePill": "Pastille arrondie",
   "barVisualStyleClassic": "Classique",
   "barVisualStyleSaveFailed": "Impossible d’enregistrer le style de la barre. Réessayez.",
-  "barStyleTip": "Nouveau style par défaut : pastille arrondie · Passer au style classique",
-  "barStyleTipDismiss": "Masquer le conseil de style",
   "barGithub": "Afficher l’icône GitHub sur les cartes",
   "barGithubOn": "Activé",
   "barGithubOff": "Désactivé",

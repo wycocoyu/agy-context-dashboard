@@ -641,8 +641,6 @@
   "barVisualStylePill": "ピル型",
   "barVisualStyleClassic": "クラシック",
   "barVisualStyleSaveFailed": "バーのスタイルを保存できませんでした。再試行してください。",
-  "barStyleTip": "新しい既定スタイル：ピル型・クラシックに切り替えられます",
-  "barStyleTipDismiss": "スタイルのヒントを閉じる",
   "barGithub": "カードに GitHub アイコンを表示",
   "barGithubOn": "オン",
   "barGithubOff": "オフ",

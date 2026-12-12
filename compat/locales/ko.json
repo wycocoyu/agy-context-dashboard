@@ -641,8 +641,6 @@
   "barVisualStylePill": "둥근 캡슐형",
   "barVisualStyleClassic": "클래식",
   "barVisualStyleSaveFailed": "바 스타일을 저장하지 못했습니다. 다시 시도하세요.",
-  "barStyleTip": "새 기본값: 둥근 캡슐형 · 클래식으로 전환",
-  "barStyleTipDismiss": "스타일 안내 숨기기",
   "barGithub": "카드에 GitHub 아이콘 표시",
   "barGithubOn": "켬",
   "barGithubOff": "끔",

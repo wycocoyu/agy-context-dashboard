@@ -641,8 +641,6 @@
   "barVisualStylePill": "Скруглённая капсула",
   "barVisualStyleClassic": "Классический",
   "barVisualStyleSaveFailed": "Не удалось сохранить стиль полосы. Попробуйте ещё раз.",
-  "barStyleTip": "Новое по умолчанию: скруглённая капсула · переключитесь на классический",
-  "barStyleTipDismiss": "Скрыть подсказку о стиле",
   "barGithub": "Показывать значок GitHub на карточках",
   "barGithubOn": "Вкл.",
   "barGithubOff": "Выкл.",

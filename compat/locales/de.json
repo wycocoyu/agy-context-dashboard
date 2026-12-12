@@ -641,8 +641,6 @@
   "barVisualStylePill": "Abgerundete Kapsel",
   "barVisualStyleClassic": "Klassisch",
   "barVisualStyleSaveFailed": "Leistenstil konnte nicht gespeichert werden. Versuche es erneut.",
-  "barStyleTip": "Neuer Standard: Abgerundete Kapsel · Zu Klassisch wechseln",
-  "barStyleTipDismiss": "Stilhinweis ausblenden",
   "barGithub": "GitHub-Symbol auf Karten anzeigen",
   "barGithubOn": "An",
   "barGithubOff": "Aus",

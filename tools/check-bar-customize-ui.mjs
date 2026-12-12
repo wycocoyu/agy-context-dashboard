@@ -124,9 +124,9 @@ try {
     return bar && getComputedStyle(bar).backgroundColor === 'rgba(0, 0, 0, 0)';
   });
 
-  // Open Context card: verify pill stays softly revealed while an inline card is expanded, and first-run tip jumps to Settings
+  // Open Context card: verify pill stays softly revealed while an inline card is expanded, and no migration banner exists
   await s.locator('[data-card=context]').click();
-  await s.locator('#pill-style-tip').waitFor({ state: 'visible' });
+  assert.equal(await s.locator('#pill-style-tip').count(), 0, 'the pill-style migration banner is removed');
   await page.mouse.move(4, 4);
   const expandedBar = await s.locator('.bar').evaluate(el => {
     const cs = getComputedStyle(el);
@@ -135,19 +135,9 @@ try {
   assert.notEqual(expandedBar.bg, 'rgba(0, 0, 0, 0)');
   assert.equal(expandedBar.borderTop, '0px');
   assert.equal(expandedBar.shadow, 'none');
-  if (!(await s.locator('#pill-style-tip-btn').isVisible())) {
-    await s.locator('[data-card=context]').click();
-    await s.locator('#pill-style-tip-btn').waitFor({ state: 'visible' });
-  }
-  await s.locator('#pill-style-tip-btn').evaluate(el => el.click());
-  await s.locator('#pulse-settings-dialog').waitFor({ state: 'visible' });
-  assert.equal(await s.locator('[data-setting-key="barVisualStyle"]').getAttribute('data-highlighted'), 'true');
-  assert.equal(await s.locator('#pill-style-tip').isVisible(), false);
-  await s.locator('#pulse-settings-close').click();
-  await s.locator('[data-card=context]').click();
-  assert.equal(await s.locator('#pill-style-tip').isVisible(), false);
   await s.locator('#pulse-settings-toggle').click();
   await s.locator('#pulse-settings-dialog').waitFor({ state: 'visible' });
+  assert.equal(await s.locator('[data-setting-key="barVisualStyle"]').isVisible(), true, 'Settings still exposes the bar style row');
   assert.equal(await s.locator('#pulse-settings-dialog').getAttribute('data-open'), 'true');
   assert.equal(await s.locator('#pulse-settings-dialog').getAttribute('aria-modal'), 'false');
   const box = await s.locator('#pulse-settings-dialog').boundingBox();

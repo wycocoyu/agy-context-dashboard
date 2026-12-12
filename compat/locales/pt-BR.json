@@ -641,8 +641,6 @@
   "barVisualStylePill": "Cápsula arredondada",
   "barVisualStyleClassic": "Clássico",
   "barVisualStyleSaveFailed": "Não foi possível salvar o estilo da barra. Tente novamente.",
-  "barStyleTip": "Novo padrão em cápsula arredondada · Mudar para o modo clássico",
-  "barStyleTipDismiss": "Dispensar dica de estilo",
   "barGithub": "Mostrar o ícone do GitHub nos cartões",
   "barGithubOn": "Ativado",
   "barGithubOff": "Desativado",
