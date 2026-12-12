@@ -954,5 +954,20 @@
   "quotaMount": "Emplacement du quota",
   "quotaMountBar": "Dans la barre d’état",
   "quotaMountLeft": "À gauche du champ de saisie",
-  "quotaMountSaveFailed": "L’emplacement du quota n’a pas pu être enregistré. Réessayez."
+  "quotaMountSaveFailed": "L’emplacement du quota n’a pas pu être enregistré. Réessayez.",
+  "menuPatch": "Menus contextuels en chinois",
+  "menuPatchHint": "Traduire le menu contextuel natif. Suit le commutateur Interface en chinois; l’installation ou la restauration écrit dans le bundle et exige un redémarrage complet.",
+  "menuPatchStatusLoading": "Vérification…",
+  "menuPatchStatusMissing": "Non installé",
+  "menuPatchStatusInstalled": "Installé",
+  "menuPatchStatusStale": "Mise à jour disponible",
+  "menuPatchStatusForeign": "Géré par un autre outil",
+  "menuPatchStatusUnsupported": "Version hôte non prise en charge",
+  "menuPatchStatusUnavailable": "État indisponible",
+  "menuPatchApply": "Installer",
+  "menuPatchUpdate": "Mettre à jour",
+  "menuPatchRestore": "Restaurer",
+  "menuPatchRelaunchHint": "Quittez puis rouvrez complètement Antigravity pour appliquer.",
+  "menuPatchManualHint": "Le système a bloqué l’écriture. Exécutez dans un terminal : ",
+  "menuPatchWorking": "Traitement…"
 }

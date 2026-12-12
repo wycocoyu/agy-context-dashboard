@@ -954,5 +954,20 @@
   "quotaMount": "クォータの配置",
   "quotaMountBar": "ステータスバー内",
   "quotaMountLeft": "入力ボックスの左側",
-  "quotaMountSaveFailed": "クォータの配置を保存できませんでした。再試行してください。"
+  "quotaMountSaveFailed": "クォータの配置を保存できませんでした。再試行してください。",
+  "menuPatch": "コンテキストメニュー中国語",
+  "menuPatchHint": "ネイティブ右クリックメニューを翻訳します。上のホストUI中国語トグルに従います。インストールや復元はアプリバンドルへ書き込み、完全な再起動が必要です。",
+  "menuPatchStatusLoading": "確認中…",
+  "menuPatchStatusMissing": "未インストール",
+  "menuPatchStatusInstalled": "インストール済み",
+  "menuPatchStatusStale": "更新あり",
+  "menuPatchStatusForeign": "他のツールが管理中",
+  "menuPatchStatusUnsupported": "非対応のホストビルド",
+  "menuPatchStatusUnavailable": "状態を取得できません",
+  "menuPatchApply": "インストール",
+  "menuPatchUpdate": "更新",
+  "menuPatchRestore": "復元",
+  "menuPatchRelaunchHint": "Antigravity を完全に終了して再起動すると有効になります。",
+  "menuPatchManualHint": "システムに書き込みがブロックされました。ターミナルで実行: ",
+  "menuPatchWorking": "処理中…"
 }

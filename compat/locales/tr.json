@@ -954,5 +954,20 @@
   "quotaMount": "Kota konumu",
   "quotaMountBar": "Durum çubuğunda",
   "quotaMountLeft": "Giriş kutusunun solunda",
-  "quotaMountSaveFailed": "Kota konumu kaydedilemedi. Tekrar deneyin."
+  "quotaMountSaveFailed": "Kota konumu kaydedilemedi. Tekrar deneyin.",
+  "menuPatch": "Bağlam menüsü Çince",
+  "menuPatchHint": "Yerel sağ tık menüsünü çevirir. Ana bilgisayar Çince arayüz anahtarını izler; kurma veya geri yükleme uygulama paketine yazar ve tam yeniden başlatma gerektirir.",
+  "menuPatchStatusLoading": "Denetleniyor…",
+  "menuPatchStatusMissing": "Kurulu değil",
+  "menuPatchStatusInstalled": "Kuruldu",
+  "menuPatchStatusStale": "Güncelleme var",
+  "menuPatchStatusForeign": "Başka bir araç yönetiyor",
+  "menuPatchStatusUnsupported": "Desteklenmeyen ana sürüm",
+  "menuPatchStatusUnavailable": "Durum kullanılamıyor",
+  "menuPatchApply": "Kur",
+  "menuPatchUpdate": "Güncelle",
+  "menuPatchRestore": "Geri yükle",
+  "menuPatchRelaunchHint": "Etkinleşmesi için Antigravity’yi tamamen kapatıp yeniden açın.",
+  "menuPatchManualHint": "Sistem yazmayı engelledi. Terminalde çalıştırın: ",
+  "menuPatchWorking": "İşleniyor…"
 }

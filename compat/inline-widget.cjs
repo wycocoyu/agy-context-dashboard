@@ -237,8 +237,46 @@ module.exports = function installAgPulseInlineWidget() {
     write:async input=>{const value=await writeHostPreferences(input);syncGuide(value);return value;},
     cache:value=>localSet('ag-pulse-language',value),changed:()=>{for(const inst of instances)inst.onLocaleChanged();hostSettings?.sync();},
   });
+  const menuPatch=(()=>{
+    const bridge=typeof window.agPulseHost?.menuPatch==='function'?input=>window.agPulseHost.menuPatch(input):null;
+    if(!bridge)return null;
+    let inflight=null,actionBusy=false;
+    const obj={
+      state:null,busy:false,error:null,manualCommand:null,applied:false,
+      ensure(){
+        if(!bridge||obj.state||inflight)return;
+        inflight=(async()=>{
+          try{
+            const r=await bridge({action:'status'});
+            if(disposed)return;
+            obj.state=r&&typeof r==='object'&&r.available!==undefined?r:{error:'unavailable'};
+          }catch{obj.state={error:'unavailable'};}
+          finally{inflight=null;if(!disposed)hostSettings?.sync();}
+        })();
+      },
+      async act(action){
+        if(!bridge||actionBusy)return;
+        actionBusy=true;obj.busy=true;obj.error=null;obj.manualCommand=null;obj.applied=false;
+        hostSettings?.sync();
+        try{
+          const r=await bridge({action});
+          if(disposed)return;
+          if(r&&typeof r==='object'){
+            if(r.status&&typeof r.status==='object')obj.state=r.status;
+            if(r.ok===true){obj.applied=true;obj.error=null;obj.manualCommand=null;}
+            else{obj.error=r.error||'error';obj.manualCommand=typeof r.manualCommand==='string'?r.manualCommand:null;}
+          }else{obj.error='error';}
+        }catch{obj.error='error';}
+        finally{actionBusy=false;obj.busy=false;if(!disposed)hostSettings?.sync();}
+      },
+      refresh(){obj.state=null;obj.applied=false;obj.error=null;obj.manualCommand=null;obj.ensure();},
+      dispose(){obj.state=null;},
+    };
+    return obj;
+  })();
   hostSettings=typeof window.__agPulseHostSettingsFactory==='function'?window.__agPulseHostSettingsFactory({
     language,theme,preferences,barPrefs,barColorsPref,themeModePref,panelThemePref,panelWallpaperPref,cacheHitTone,cacheHitTiers,inlineCacheHit,cacheChipMode,quotaDisplay,speedStyle,hostUiLocalization,stripMode,barPlacement,quotaMount,barVisualStyle,barGithub,turnFooter,sidebarDashboard,accountsTab,quotaFetch,liveSessions,accountSwitcher,
+    menuPatch,
     accounts:typeof window.agPulseHost?.accounts==='function'?input=>window.agPulseHost.accounts(input):null,
     onNavigateConversation:cid=>navigateConversationById(cid),
     getHostPreferences:()=>latestHostPrefs,
@@ -4214,7 +4252,7 @@ module.exports = function installAgPulseInlineWidget() {
   const timerId=setInterval(()=>{mount();if(!instances.length)pollHostPrefs();for(const inst of instances)inst.poll();},1000);
   window.__agPulseDispose=()=>{
     disposed=true;hostI18nEpoch++;
-    clearInterval(timerId);clearTimeout(turnFooterTimer);if(layoutFrame!==null)cancelAnimationFrame(layoutFrame);observer.disconnect();preferences.dispose();hostUiLocalization.dispose();inlineCacheHit.dispose();cacheChipMode.dispose();barColorsPref.dispose();themeModePref.dispose();cacheHitTone.dispose();barPrefs.dispose();stripMode.dispose();barPlacement.dispose();quotaMount.dispose();barGithub.dispose();turnFooter.dispose();sidebarDashboard.dispose();accountsTab.dispose();quotaFetch.dispose();liveSessions.dispose();accountSwitcher.dispose();hostI18n?.dispose();hostSettings?.dispose();delete window.__agPulseOnPreferences;
+    clearInterval(timerId);clearTimeout(turnFooterTimer);if(layoutFrame!==null)cancelAnimationFrame(layoutFrame);observer.disconnect();preferences.dispose();hostUiLocalization.dispose();inlineCacheHit.dispose();cacheChipMode.dispose();barColorsPref.dispose();themeModePref.dispose();cacheHitTone.dispose();barPrefs.dispose();stripMode.dispose();barPlacement.dispose();quotaMount.dispose();barGithub.dispose();turnFooter.dispose();sidebarDashboard.dispose();accountsTab.dispose();quotaFetch.dispose();liveSessions.dispose();accountSwitcher.dispose();hostI18n?.dispose();hostSettings?.dispose();menuPatch?.dispose?.();delete window.__agPulseOnPreferences;
     for(const el of document.querySelectorAll('[data-ag-pulse-turn-footer]'))el.remove();
     document.getElementById('ag-pulse-turn-footer-style')?.remove();
     for(const inst of instances.splice(0))inst.dispose();

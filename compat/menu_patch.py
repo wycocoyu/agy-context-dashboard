@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import struct
+import sys
 import importlib.util
 
 HERE = Path(__file__).resolve().parent
@@ -68,6 +69,8 @@ BASE_MENU_MAP = {
     'Pin Workspace': '置顶工作区',
     'Unpin Workspace': '取消置顶工作区',
     'Open in Side Panel': '在侧边面板中打开',
+    'Fork Conversation': '派生会话',
+    'Fork conversation in this folder': '在此文件夹中派生会话',
 }
 
 
@@ -137,8 +140,22 @@ def build_injection(menu_map):
     return (
         f'{MENU_MARKER_START}\n'
         f'const {MAP_VAR} = {table};\n'
+        f'function __agPulseMenuPrefsPath() {{\n'
+        f'  const os = require("os"), path = require("path");\n'
+        f'  const home = os.homedir();\n'
+        f'  if (process.platform === "win32") return path.join(process.env.LOCALAPPDATA || path.join(home, "AppData", "Local"), "AntigravityPulse", "preferences.json");\n'
+        f'  if (process.platform === "darwin") return path.join(home, "Library", "Application Support", "AntigravityPulse", "preferences.json");\n'
+        f'  return path.join(process.env.XDG_DATA_HOME || path.join(home, ".local", "share"), "AntigravityPulse", "preferences.json");\n'
+        f'}}\n'
+        f'function __agPulseMenuI18nEnabled() {{\n'
+        f'  try {{\n'
+        f'    const prefs = JSON.parse(require("fs").readFileSync(__agPulseMenuPrefsPath(), "utf8"));\n'
+        f'    return Boolean(prefs && prefs.hostUiLocalization === true);\n'
+        f'  }} catch (_) {{ return false; }}\n'
+        f'}}\n'
         f'function {TRANSLATOR_FN}(lbl) {{\n'
         f'  if (!lbl || typeof lbl !== "string") return lbl;\n'
+        f'  if (!__agPulseMenuI18nEnabled()) return lbl;\n'
         f'  return {MAP_VAR}[lbl] || lbl;\n'
         f'}}\n'
         f'{MENU_MARKER_END}\n'
@@ -220,6 +237,74 @@ def build(data, menu_map):
     return repack(header, base, data, bodies)
 
 
+def read_ipc_source(path):
+    """Read only dist/ipcHandlers.js without loading the whole archive."""
+    with open(path, 'rb') as fh:
+        sizes = struct.unpack('<4I', fh.read(16))
+        header = json.loads(fh.read(sizes[3]))
+        base = 8 + sizes[1]
+        entry = header.get('files', {}).get('dist', {}).get('files', {}).get('ipcHandlers.js')
+        if not entry or 'offset' not in entry:
+            return None
+        fh.seek(base + int(entry['offset']))
+        return fh.read(entry['size']).decode('utf-8', errors='replace')
+
+
+def injection_block(ipc_source):
+    """Extract the injected block including markers, or None when absent."""
+    start = ipc_source.find(MENU_MARKER_START)
+    end = ipc_source.find(MENU_MARKER_END)
+    if start == -1 or end == -1 or end < start:
+        return None
+    return ipc_source[start:end + len(MENU_MARKER_END) + 1]
+
+
+def status_report(app=None, backups=None):
+    """Machine-readable patch state for CLI and sidecar surfaces.
+
+    Cheap by design: reads only the ipcHandlers.js region instead of the
+    whole archive, so settings surfaces can poll it freely.
+    """
+    app = Path(app) if app is not None else APP
+    backups = Path(backups) if backups is not None else BACKUPS
+    report = {
+        'available': False,
+        'state': 'none',
+        'current': False,
+        'supported': False,
+        'backups': [],
+        'app': str(app),
+    }
+    if not app.is_file():
+        report['error'] = 'host-app-missing'
+        return report
+    report['available'] = True
+    try:
+        ipc = read_ipc_source(app)
+    except (OSError, ValueError, struct.error) as error:
+        report['error'] = 'unreadable-archive'
+        report['detail'] = str(error)
+        return report
+    if ipc is None:
+        report['error'] = 'ipc-handlers-missing'
+        return report
+    state = detect_state(ipc)
+    report['state'] = state
+    pristine = strip_patch(ipc) if state == 'patched' else ipc
+    report['supported'] = TEMPLATE_ANCHOR in pristine and LABEL_ANCHOR in pristine
+    if state == 'patched':
+        block = injection_block(ipc)
+        expected = build_injection(load_menu_map())
+        report['current'] = block == expected and LABEL_ANCHOR not in ipc
+    if backups.is_dir():
+        for directory in sorted(backups.iterdir(), reverse=True):
+            if len(report['backups']) >= 5:
+                break
+            if (directory / 'menu-patch.json').is_file() and (directory / 'app.asar').is_file():
+                report['backups'].append(directory.name)
+    return report
+
+
 def is_already_current(data):
     header, base = archive(data)
     entry = header.get('files', {}).get('dist', {}).get('files', {}).get('ipcHandlers.js')
@@ -268,6 +353,25 @@ def restore_backup(backup, app=None):
     atomic_write(app, original)
 
 
+def latest_backup(backups=None):
+    backups = Path(backups) if backups is not None else BACKUPS
+    if not backups.is_dir():
+        return None
+    candidates = [
+        directory for directory in sorted(backups.iterdir(), reverse=True)
+        if (directory / 'menu-patch.json').is_file() and (directory / 'app.asar').is_file()
+    ]
+    return candidates[0] if candidates else None
+
+
+def restore_latest_backup(backups=None, app=None):
+    backup = latest_backup(backups)
+    if backup is None:
+        raise RuntimeError('No backup is available to restore from.')
+    restore_backup(backup, app)
+    return backup
+
+
 def apply_patch(app=None, backups=None, menu_map=None):
     """Backup the pristine archive and write the patched one atomically.
 
@@ -310,27 +414,53 @@ def main():
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--check', action='store_true')
+    group.add_argument('--status-json', action='store_true')
     group.add_argument('--apply', action='store_true')
     group.add_argument('--restore', type=Path)
+    group.add_argument('--restore-latest', action='store_true')
+    parser.add_argument('--json', action='store_true', help='emit machine-readable JSON output')
     args = parser.parse_args()
-    if args.restore:
-        restore_backup(args.restore)
-        print('Restored original Antigravity archive.')
-        return
-    if args.check:
-        current = APP.read_bytes()
-        original = unpatched_original(current)
-        menu_map = load_menu_map()
-        build(original, menu_map)
-        print('Validated: menu translation injection, offsets, and SHA256 integrity. Entries:', len(menu_map))
-        print('Dry run only. No application files modified.')
-        return
-    state, backup = apply_patch()
-    if state == 'current':
-        print('Antigravity menu localization is already current.')
-        return
-    print('Menu localization installed. Fully quit and reopen Antigravity to activate.')
-    print('Original archive backup:', backup)
+    try:
+        if args.status_json:
+            print(json.dumps(status_report(), ensure_ascii=False))
+            return
+        if args.restore or args.restore_latest:
+            backup = restore_latest_backup() if args.restore_latest else args.restore
+            if args.restore:
+                restore_backup(backup)
+            if args.json:
+                print(json.dumps({'ok': True, 'action': 'restore', 'backup': str(backup)}, ensure_ascii=False))
+            else:
+                print('Restored original Antigravity archive.')
+            return
+        if args.check:
+            current = APP.read_bytes()
+            original = unpatched_original(current)
+            menu_map = load_menu_map()
+            build(original, menu_map)
+            if args.json:
+                print(json.dumps({'ok': True, 'action': 'check', 'entries': len(menu_map)}, ensure_ascii=False))
+            else:
+                print('Validated: menu translation injection, offsets, and SHA256 integrity. Entries:', len(menu_map))
+                print('Dry run only. No application files modified.')
+            return
+        state, backup = apply_patch()
+        if args.json:
+            print(json.dumps({'ok': True, 'action': 'apply', 'state': state, 'backup': str(backup) if backup else None}, ensure_ascii=False))
+            return
+        if state == 'current':
+            print('Antigravity menu localization is already current.')
+            return
+        print('Menu localization installed. Fully quit and reopen Antigravity to activate.')
+        print('Original archive backup:', backup)
+    except Exception as error:
+        cause = getattr(error, '__cause__', None)
+        cls = 'eperm' if isinstance(cause, PermissionError) or isinstance(error, PermissionError) else 'error'
+        if args.json:
+            print(json.dumps({'ok': False, 'error': cls, 'message': str(error)}, ensure_ascii=False))
+        else:
+            print(f'Error: {error}', file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == '__main__':

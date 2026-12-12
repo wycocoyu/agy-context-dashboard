@@ -120,7 +120,22 @@ window.agPulseHost = {
   setPreferences: async input => await (await fetch('/api/preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })).json(),
   getHostI18nOverrides: async () => ({ overrides: {} }),
   accounts: async input => await (await fetch('/api/accounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input || { action: 'status' }) })).json(),
+  menuPatch: async input => {
+    const mp = window.__menuPatchMock;
+    mp.calls = mp.calls || [];
+    mp.calls.push(input.action);
+    if (input.action === 'status') return JSON.parse(JSON.stringify(mp.status));
+    if (mp.failNext) {
+      const err = mp.failNext;
+      mp.failNext = null;
+      return { ok: false, error: err, manualCommand: err === 'eperm' ? 'python3 "/x/menu_patch.py" --apply' : null, status: JSON.parse(JSON.stringify(mp.status)) };
+    }
+    if (input.action === 'apply') { mp.status.state = 'patched'; mp.status.current = true; }
+    if (input.action === 'restore') { mp.status.state = 'unpatched'; mp.status.current = false; }
+    return { ok: true, status: JSON.parse(JSON.stringify(mp.status)) };
+  },
 };
+window.__menuPatchMock = { status: { available: true, state: 'unpatched', current: false, supported: true, backups: ['b1'] }, failNext: null };
 window.__agPulseVersion = '1.0.3';
 window.__agPulsePanelUrl = location.origin + '/mock-panel';
 window.__agPulseHostI18nDict = ${JSON.stringify(dict)};
@@ -400,6 +415,28 @@ try {
   await panel.locator('[data-host-i18n-choice="true"]').click();
   assert.equal(prefs.hostUiLocalization, true);
   assert.equal(await navBtn.locator('.ag-pulse-sidebar-nav-label').textContent(), 'agy 上下文看板');
+
+  // Menu patch row: initial unpatched state renders status + install button
+  const mpRow = panel.locator('.hs-row[data-setting-key="menuPatch"]');
+  assert.equal(await mpRow.count(), 1);
+  await mpRow.locator('.hs-menu-patch-status', { hasText: '未安装' }).waitFor({ state: 'attached' });
+  assert.equal(await mpRow.locator('[data-testid="menu-patch-apply"]').count(), 1);
+
+  // Click install -> bridge apply -> installed state + restore button + relaunch hint
+  await mpRow.locator('[data-testid="menu-patch-apply"]').click();
+  await mpRow.locator('.hs-menu-patch-status', { hasText: '已安装' }).waitFor({ state: 'attached' });
+  assert.equal(await mpRow.locator('[data-testid="menu-patch-restore"]').count(), 1);
+  await mpRow.locator('.hs-row-hint', { hasText: '完全退出并重开' }).waitFor({ state: 'attached' });
+  assert.ok((await page.evaluate(() => window.__menuPatchMock.calls)).includes('apply'));
+
+  // Simulate eperm on restore -> manual command hint surfaces
+  await page.evaluate(() => { window.__menuPatchMock.failNext = 'eperm'; });
+  await mpRow.locator('[data-testid="menu-patch-restore"]').click();
+  await mpRow.locator('.hs-row-hint', { hasText: 'python3' }).waitFor({ state: 'attached' });
+  assert.ok((await page.evaluate(() => window.__menuPatchMock.calls)).includes('restore'));
+
+  // Reset mock to unpatched so later language-scoped assertions stay deterministic
+  await page.evaluate(() => { window.__menuPatchMock.status.state = 'unpatched'; window.__menuPatchMock.status.current = false; });
 
   // Hide speed chip from sidebar settings -> inline bar hides speed chip
   await panel.locator('[data-bar-switch="speed"]').click();

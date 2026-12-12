@@ -28,6 +28,7 @@ module.exports = function createHostSettings({
   liveSessions,
   accountSwitcher = null,
   accounts = null,
+  menuPatch = null,
   onNavigateConversation = null,
   getHostPreferences = null,
   onPanelPreferences = null,
@@ -335,6 +336,10 @@ module.exports = function createHostSettings({
       '.hs-row-label{display:flex;flex-direction:column;gap:2px;min-width:0;}',
       '.hs-row-title{font-size:13px;color:var(--pulse-foreground,#e1e3e7);}',
       '.hs-row-hint{font-size:11px;color:var(--pulse-muted,#adb2ba);}',
+      '.hs-menu-patch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
+      '.hs-menu-patch-status{font-size:11px;color:var(--pulse-muted,#adb2ba);}',
+      '.hs-menu-patch-status[data-tone="ok"]{color:var(--pulse-ok,#3fb950);}',
+      '.hs-menu-patch-status[data-tone="warn"]{color:var(--pulse-warn,#d29922);}',
       '.hs-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;background:var(--pulse-control,#383b3f);border:1px solid var(--pulse-separator,rgba(255,255,255,.08));flex:none;}',
       '.hs-seg-btn{border:0;border-radius:6px;padding:4px 9px;background:transparent;color:var(--pulse-control-text,#c2c7d1);font-size:12px;line-height:1.25;}',
       '.hs-seg-btn:hover{color:var(--pulse-foreground,#e1e3e7);}',
@@ -1887,6 +1892,14 @@ module.exports = function createHostSettings({
       accountSwitcher?.enabled,
       accountSwitcher?.error,
       accountSig,
+      menuPatch?.state?.state,
+      menuPatch?.state?.current,
+      menuPatch?.state?.supported,
+      menuPatch?.state?.error,
+      menuPatch?.busy,
+      menuPatch?.error,
+      menuPatch?.applied,
+      menuPatch?.manualCommand,
       err,
     ]);
     if (!force && sig === lastSig) return;
@@ -1938,6 +1951,51 @@ module.exports = function createHostSettings({
       ]),
       t('hostUiLocalizationHint')
     );
+    if (menuPatch) {
+      menuPatch.ensure?.();
+      const mpState = menuPatch.state;
+      let statusKey = 'menuPatchStatusLoading';
+      let tone = '';
+      if (menuPatch.busy) {
+        statusKey = 'menuPatchWorking';
+      } else if (mpState) {
+        if (mpState.error || mpState.available === false) {
+          statusKey = 'menuPatchStatusUnavailable';
+        } else if (mpState.state === 'foreign') {
+          statusKey = 'menuPatchStatusForeign';
+        } else if (mpState.supported === false) {
+          statusKey = 'menuPatchStatusUnsupported';
+        } else if (mpState.state === 'patched') {
+          statusKey = mpState.current ? 'menuPatchStatusInstalled' : 'menuPatchStatusStale';
+          tone = mpState.current ? 'ok' : 'warn';
+        } else {
+          statusKey = 'menuPatchStatusMissing';
+        }
+      }
+      const ctrl = el('div', 'hs-menu-patch');
+      const statusEl = el('span', 'hs-menu-patch-status', t(statusKey));
+      if (tone) statusEl.setAttribute('data-tone', tone);
+      ctrl.appendChild(statusEl);
+      const actionable = !menuPatch.busy && mpState && !mpState.error && mpState.available !== false && mpState.supported !== false && mpState.state !== 'foreign';
+      const mkBtn = (labelKey, action, testId) => {
+        const b = el('button', 'hs-seg-btn', t(labelKey));
+        b.type = 'button';
+        b.setAttribute('data-testid', testId);
+        if (!actionable) b.disabled = true;
+        b.addEventListener('click', () => void menuPatch.act?.(action));
+        return b;
+      };
+      if (mpState && mpState.state === 'patched' && !mpState.error) {
+        if (!mpState.current) ctrl.appendChild(mkBtn('menuPatchUpdate', 'apply', 'menu-patch-update'));
+        ctrl.appendChild(mkBtn('menuPatchRestore', 'restore', 'menu-patch-restore'));
+      } else if (mpState && mpState.state === 'unpatched' && !mpState.error) {
+        ctrl.appendChild(mkBtn('menuPatchApply', 'apply', 'menu-patch-apply'));
+      }
+      let hint = t('menuPatchHint');
+      if (menuPatch.applied) hint += ' ' + t('menuPatchRelaunchHint');
+      if (menuPatch.error === 'eperm' && menuPatch.manualCommand) hint += ' ' + t('menuPatchManualHint') + menuPatch.manualCommand;
+      addRow(secCore, t('menuPatch'), ctrl, hint, 'menuPatch');
+    }
     const curCacheChipMode = cacheChipMode?.value || (inlineCacheHit?.enabled === false ? 'tokens' : 'both');
     const chooseCacheMode = mode => (cacheChipMode?.choose ? cacheChipMode.choose(mode) : inlineCacheHit?.choose?.(mode !== 'tokens'));
     addRow(

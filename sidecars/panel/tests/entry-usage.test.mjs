@@ -40,6 +40,7 @@ async function entryFixture(host,url,selection=false){
     'remote-ssh.mjs':{sanitizeRemoteHost:()=>null,resolveRemoteEndpoint:()=>null,fetchRemoteMetrics:async()=>({ok:false}),mergeRemoteMetrics:x=>x,buildRemoteFallbackMetrics:x=>x,validateBridgePort:()=>null,startRemoteBridgeServer:()=>null,createUnreachableTracker:()=>({isCoolingDown:()=>false,markFailed(){},markOk(){}}),normalizeRendererTrajectory:x=>x},
     'sidecar-owner.mjs':{SidecarOwner:Owner},'host-theme.mjs':{readHostTheme:async()=>({})},
     'host-orchestrator.mjs':{readHostOrchestrator:async()=>({orchestratorModel:null,orchestratorExecutorModel:null})},
+    'menu-patch-client.mjs':{createMenuPatchClient:()=>({status:async()=>({payload:null,failed:true,stderr:''}),apply:async()=>({payload:null,failed:true,stderr:''}),restore:async()=>({payload:null,failed:true,stderr:''}),manualCommand:()=>''})},
     'panel-source.mjs':{panelAppSource:()=>'',panelPageSource:()=>''},
     'i18n.cjs':{default:()=>({languages:[{code:'en',name:'English',locale:'en-GB'}],isLanguage:value=>value==='en'})},
     'updater.mjs':{AppUpdater:class{},releaseRuntimeDirectory(){},removeLegacyBridgeEntries(){}},

@@ -954,5 +954,20 @@
   "quotaMount": "Vị trí hạn mức",
   "quotaMountBar": "Trong thanh trạng thái",
   "quotaMountLeft": "Bên trái hộp nhập",
-  "quotaMountSaveFailed": "Không thể lưu vị trí hạn mức. Hãy thử lại."
+  "quotaMountSaveFailed": "Không thể lưu vị trí hạn mức. Hãy thử lại.",
+  "menuPatch": "Trình đơn ngữ cảnh tiếng Trung",
+  "menuPatchHint": "Dịch menu chuột phải gốc. Theo công tắc giao diện tiếng Trung ở trên; cài đặt hoặc khôi phục sẽ ghi vào gói ứng dụng và cần khởi động lại hoàn toàn.",
+  "menuPatchStatusLoading": "Đang kiểm tra…",
+  "menuPatchStatusMissing": "Chưa cài đặt",
+  "menuPatchStatusInstalled": "Đã cài đặt",
+  "menuPatchStatusStale": "Có bản cập nhật",
+  "menuPatchStatusForeign": "Do công cụ khác quản lý",
+  "menuPatchStatusUnsupported": "Bản host không được hỗ trợ",
+  "menuPatchStatusUnavailable": "Không có trạng thái",
+  "menuPatchApply": "Cài đặt",
+  "menuPatchUpdate": "Cập nhật",
+  "menuPatchRestore": "Khôi phục",
+  "menuPatchRelaunchHint": "Thoát hẳn và mở lại Antigravity để có hiệu lực.",
+  "menuPatchManualHint": "Hệ thống đã chặn ghi. Chạy trong terminal: ",
+  "menuPatchWorking": "Đang xử lý…"
 }
