@@ -954,5 +954,20 @@
   "quotaMount": "Расположение квоты",
   "quotaMountBar": "В строке состояния",
   "quotaMountLeft": "Слева от поля ввода",
-  "quotaMountSaveFailed": "Не удалось сохранить расположение квоты. Попробуйте ещё раз."
+  "quotaMountSaveFailed": "Не удалось сохранить расположение квоты. Попробуйте ещё раз.",
+  "menuPatch": "Контекстное меню на китайском",
+  "menuPatchHint": "Переводит нативное контекстное меню. Следует переключателю китайского интерфейса выше; установка или восстановление записывает в пакет приложения и требует полного перезапуска Antigravity.",
+  "menuPatchStatusLoading": "Проверка…",
+  "menuPatchStatusMissing": "Не установлено",
+  "menuPatchStatusInstalled": "Установлено",
+  "menuPatchStatusStale": "Доступно обновление",
+  "menuPatchStatusForeign": "Управляется другим инструментом",
+  "menuPatchStatusUnsupported": "Неподдерживаемая сборка хоста",
+  "menuPatchStatusUnavailable": "Статус недоступен",
+  "menuPatchApply": "Установить",
+  "menuPatchUpdate": "Обновить",
+  "menuPatchRestore": "Восстановить",
+  "menuPatchRelaunchHint": "Полностью выйдите из Antigravity и откройте снова, чтобы изменения вступили в силу.",
+  "menuPatchManualHint": "Система заблокировала запись. Выполните в терминале: ",
+  "menuPatchWorking": "Выполняется…"
 }

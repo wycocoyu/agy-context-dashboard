@@ -11,6 +11,8 @@ Python 3.10+ 仅用于生命周期，无 pip 依赖；后台使用宿主 Node，
 
 2026-10-28 补充：Windows 11 / 桌面 App **2.28.0** 已实机验证修复后的单份控件、历史会话速率／Token／上下文恢复、详情卡、用量窗口、额度和会话往返切换。延迟回调与重复挂载的浏览器回归纳入三系统 CI；这不等同于 Linux/macOS 2.28.0 或新版独立 IDE 的登录后实机验收。安装后需要完整退出并重开宿主一次。
 
+2026-12-12 / **右键菜单汉化纳入宿主汉化开关统一管理**：asar 补丁的注入翻译器升级为**菜单打开时实时读取 `hostUiLocalization` 偏好**——补丁只需打一次，宿主界面汉化开关同时管住 DOM 与原生菜单（关→英文原样，开→中文），无需重打补丁或重启宿主即可切换。偏好路径按平台解析（macOS `~/Library/Application Support/AntigravityPulse/preferences.json`），读取失败安全回退英文。偏好设置「核心模块与语言」区新增右键菜单管理行：状态检测（未安装/已安装/有更新/他工具接管/不兼容）、安装/更新/还原按钮直调 sidecar 桥（CDP `menu-patch` 分发到 `compat/menu_patch.py` 结构化 CLI），macOS 权限拦截时给出可复制的终端命令；还原不接受客户端路径参数，恒取最新指纹校验备份。
+
 2026-12-11 / **原生右键菜单汉化（opt-in asar 补丁）**（[`#311`](https://github.com/wycocoyu/agy-context-dashboard/issues/311)）：会话列表右键菜单是宿主主进程构建的 **Electron 原生菜单**（WindowServer 独立窗口、AX 树零元素、渲染进程零 DOM 痕迹），渲染层 DOM 汉化物理上无法触达。新增 `python3 manage.py host-menu-patch` 命令复刻社区参照工具的成熟路径：重写 `app.asar` 内 `dist/ipcHandlers.js` 的菜单模板构造函数，让标签先经翻译表再渲染。设计要点：
 - **opt-in 手动命令**，与默认安装"不修改应用归档"的立场互不干扰；补丁仅在用户显式执行时写入。
 - **锚点检测而非版本锁定**：缺失 `buildContextMenuTemplate` 或标签锚点时拒绝补丁并明确报错，跨版本 fail-safe；幂等可重复执行，词典更新后重跑即替换旧注入。

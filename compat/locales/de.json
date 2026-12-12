@@ -954,5 +954,20 @@
   "quotaMount": "Position des Kontingents",
   "quotaMountBar": "In der Statusleiste",
   "quotaMountLeft": "Links neben dem Eingabefeld",
-  "quotaMountSaveFailed": "Die Position des Kontingents konnte nicht gespeichert werden. Versuche es erneut."
+  "quotaMountSaveFailed": "Die Position des Kontingents konnte nicht gespeichert werden. Versuche es erneut.",
+  "menuPatch": "Kontextmenü auf Chinesisch",
+  "menuPatchHint": "Übersetzt das native Rechtsklick-Menü. Folgt dem Schalter Host-UI auf Chinesisch; Installieren oder Wiederherstellen schreibt in das App-Bundle und erfordert einen vollständigen Neustart.",
+  "menuPatchStatusLoading": "Prüfen…",
+  "menuPatchStatusMissing": "Nicht installiert",
+  "menuPatchStatusInstalled": "Installiert",
+  "menuPatchStatusStale": "Aktualisierung verfügbar",
+  "menuPatchStatusForeign": "Von anderem Werkzeug verwaltet",
+  "menuPatchStatusUnsupported": "Nicht unterstützter Host-Build",
+  "menuPatchStatusUnavailable": "Status nicht verfügbar",
+  "menuPatchApply": "Installieren",
+  "menuPatchUpdate": "Aktualisieren",
+  "menuPatchRestore": "Wiederherstellen",
+  "menuPatchRelaunchHint": "Antigravity vollständig beenden und neu öffnen, damit es wirkt.",
+  "menuPatchManualHint": "Das System hat den Schreibzugriff blockiert. Im Terminal ausführen: ",
+  "menuPatchWorking": "Verarbeitung…"
 }

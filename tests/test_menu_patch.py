@@ -145,5 +145,120 @@ class MenuPatchTests(unittest.TestCase):
         patched = menu_patch.build(fixture(), MAP)
         self.assertTrue(menu_patch.is_already_current(patched))
 
+
+class InjectionRuntimeTests(unittest.TestCase):
+    """在隔离 HOME 下用 node 真实执行注入翻译器，验证运行时偏好开关语义。
+
+    纪律：绝不触碰真实用户偏好路径——所有驱动强制 HOME 指向临时目录。
+    回归背景：2026-12-12 初版验证脚本直接 eval 生产路径函数，误删用户
+    preferences.json。此处路径隔离守卫是防复发的物理门禁。
+    """
+
+    def run_driver(self, extra_js):
+        import subprocess, tempfile, os, shutil
+        home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, home, True)
+        injection = menu_patch.build_injection({"Rename": "重命名"})
+        driver = injection + extra_js
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+            f.write(driver)
+            tmp = f.name
+        self.addCleanup(os.unlink, tmp)
+        env = dict(os.environ)
+        env["HOME"] = home
+        result = subprocess.run(["node", tmp], capture_output=True, text=True, env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.strip(), home
+
+    WRITE_PREFS = (
+        "const fs=require(\"fs\"),path=require(\"path\");"
+        "const p=__agPulseMenuPrefsPath();"
+        "fs.mkdirSync(path.dirname(p),{recursive:true});"
+        "fs.writeFileSync(p,PAYLOAD);"
+    )
+
+    def test_enabled_preference_translates(self):
+        out, _ = self.run_driver(self.WRITE_PREFS.replace("PAYLOAD", "JSON.stringify({hostUiLocalization:true})")
+            + "console.log(__agPulseTranslateMenuLabel__(\"Rename\"));\n")
+        self.assertEqual(out, "重命名")
+
+    def test_disabled_preference_passes_through(self):
+        out, _ = self.run_driver(self.WRITE_PREFS.replace("PAYLOAD", "JSON.stringify({hostUiLocalization:false})")
+            + "console.log(__agPulseTranslateMenuLabel__(\"Rename\"));\n")
+        self.assertEqual(out, "Rename")
+
+    def test_missing_file_passes_through(self):
+        out, _ = self.run_driver("console.log(__agPulseTranslateMenuLabel__(\"Rename\"));\n")
+        self.assertEqual(out, "Rename")
+
+    def test_corrupt_file_passes_through(self):
+        out, _ = self.run_driver(self.WRITE_PREFS.replace("PAYLOAD", "'corrupt{'")
+            + "console.log(__agPulseTranslateMenuLabel__(\"Rename\"));\n")
+        self.assertEqual(out, "Rename")
+
+    def test_path_resolution_stays_inside_isolated_home(self):
+        """防复发守卫：偏好路径解析必须落在隔离 HOME 内，永不触碰真实用户目录。"""
+        out, home = self.run_driver("console.log(__agPulseMenuPrefsPath());\n")
+        self.assertTrue(out.startswith(home), f"path escapes isolated HOME: {out}")
+
+
+
+class StatusReportTests(unittest.TestCase):
+    """status_report 的机器可读状态：CLI 与 sidecar 共用的事实源。"""
+
+    def write_archive(self, tmp, data):
+        path = Path(tmp) / 'app.asar'
+        path.write_bytes(data)
+        return path
+
+    def test_missing_host_reports_unavailable(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            report = menu_patch.status_report(app=Path(tmp) / 'nope.asar', backups=Path(tmp) / 'b')
+        self.assertFalse(report['available'])
+        self.assertEqual(report['error'], 'host-app-missing')
+
+    def test_unpatched_host_reports_none_state(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            app = self.write_archive(tmp, fixture())
+            report = menu_patch.status_report(app=app, backups=Path(tmp) / 'b')
+        self.assertEqual(report['state'], 'unpatched')
+        self.assertTrue(report['supported'])
+        self.assertFalse(report['current'])
+
+    def test_fresh_patch_reports_current(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            patched = menu_patch.build(fixture(), menu_patch.load_menu_map())
+            app = self.write_archive(tmp, patched)
+            report = menu_patch.status_report(app=app, backups=Path(tmp) / 'b')
+        self.assertEqual(report['state'], 'patched')
+        self.assertTrue(report['current'], 'freshly built patch must report current')
+
+    def test_stale_injection_reports_not_current(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            stale = menu_patch.build(fixture(), {'Rename': '旧译'})
+            app = self.write_archive(tmp, stale)
+            report = menu_patch.status_report(app=app, backups=Path(tmp) / 'b')
+        self.assertEqual(report['state'], 'patched')
+        self.assertFalse(report['current'], 'stale dictionary injection must be detected')
+
+    def test_backups_listed_newest_first(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            backups = Path(tmp) / 'backups'
+            for name in ('20261211-224050-menu', '20261211-225446-menu'):
+                directory = backups / name
+                directory.mkdir(parents=True)
+                (directory / 'app.asar').write_bytes(b'x')
+                (directory / 'menu-patch.json').write_text('{}')
+            (backups / 'stray-file').write_text('junk')
+            app = self.write_archive(tmp, fixture())
+            report = menu_patch.status_report(app=app, backups=backups)
+        self.assertEqual(report['backups'], ['20261211-225446-menu', '20261211-224050-menu'])
+
+
 if __name__ == '__main__':
     unittest.main()

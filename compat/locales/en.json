@@ -121,5 +121,20 @@
   "updateProgressIncomplete": "Not completed. Retry available.",
   "usageCoverageSince": "{requests} requests recorded · since {date}",
   "usagePrevious": "Previous",
-  "usageNext": "Next"
+  "usageNext": "Next",
+  "menuPatch": "Context menu Chinese",
+  "menuPatchHint": "Translate the native right-click menu. Follows the Host UI Chinese toggle; installing or restoring writes to the app bundle and needs a full relaunch.",
+  "menuPatchStatusLoading": "Checking…",
+  "menuPatchStatusMissing": "Not installed",
+  "menuPatchStatusInstalled": "Installed",
+  "menuPatchStatusStale": "Update available",
+  "menuPatchStatusForeign": "Managed by another tool",
+  "menuPatchStatusUnsupported": "Unsupported host build",
+  "menuPatchStatusUnavailable": "Status unavailable",
+  "menuPatchApply": "Install",
+  "menuPatchUpdate": "Update",
+  "menuPatchRestore": "Restore",
+  "menuPatchRelaunchHint": "Fully quit and reopen Antigravity to take effect.",
+  "menuPatchManualHint": "The system blocked the write. Run this in a terminal: ",
+  "menuPatchWorking": "Working…"
 }

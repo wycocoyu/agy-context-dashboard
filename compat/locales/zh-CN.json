@@ -121,5 +121,20 @@
   "updateProgressIncomplete": "操作未完成，可重试",
   "usageCoverageSince": "已记录 {requests} 次请求 · 始于 {date}",
   "usagePrevious": "上一个",
-  "usageNext": "下一个"
+  "usageNext": "下一个",
+  "menuPatch": "右键菜单汉化",
+  "menuPatchHint": "翻译宿主原生右键菜单，跟随上方宿主界面汉化开关；安装或还原会写入应用包，需完全退出并重开 Antigravity。",
+  "menuPatchStatusLoading": "检测中…",
+  "menuPatchStatusMissing": "未安装",
+  "menuPatchStatusInstalled": "已安装",
+  "menuPatchStatusStale": "有更新",
+  "menuPatchStatusForeign": "已由其他工具接管",
+  "menuPatchStatusUnsupported": "当前宿主版本不兼容",
+  "menuPatchStatusUnavailable": "状态不可用",
+  "menuPatchApply": "安装",
+  "menuPatchUpdate": "更新",
+  "menuPatchRestore": "还原",
+  "menuPatchRelaunchHint": "完全退出并重开 Antigravity 后生效。",
+  "menuPatchManualHint": "系统拦截了写入，请在终端运行：",
+  "menuPatchWorking": "处理中…"
 }

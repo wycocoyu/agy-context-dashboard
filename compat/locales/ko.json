@@ -954,5 +954,20 @@
   "quotaMount": "할당량 위치",
   "quotaMountBar": "상태 표시줄 안",
   "quotaMountLeft": "입력창 왼쪽",
-  "quotaMountSaveFailed": "할당량 위치를 저장하지 못했습니다. 다시 시도하세요."
+  "quotaMountSaveFailed": "할당량 위치를 저장하지 못했습니다. 다시 시도하세요.",
+  "menuPatch": "컨텍스트 메뉴 중국어화",
+  "menuPatchHint": "네이티브 우클릭 메뉴를 번역합니다. 위의 호스트 UI 중국어 토글을 따릅니다. 설치 또는 복원은 앱 번들에 기록되며 완전한 재시작이 필요합니다.",
+  "menuPatchStatusLoading": "확인 중…",
+  "menuPatchStatusMissing": "설치되지 않음",
+  "menuPatchStatusInstalled": "설치됨",
+  "menuPatchStatusStale": "업데이트 있음",
+  "menuPatchStatusForeign": "다른 도구가 관리 중",
+  "menuPatchStatusUnsupported": "지원되지 않는 호스트 빌드",
+  "menuPatchStatusUnavailable": "상태를 사용할 수 없음",
+  "menuPatchApply": "설치",
+  "menuPatchUpdate": "업데이트",
+  "menuPatchRestore": "복원",
+  "menuPatchRelaunchHint": "Antigravity를 완전히 종료하고 다시 열면 적용됩니다.",
+  "menuPatchManualHint": "시스템이 쓰기를 차단했습니다. 터미널에서 실행: ",
+  "menuPatchWorking": "처리 중…"
 }
