@@ -28,7 +28,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       compositionViewList:'List',compositionViewBar:'Bar',compositionViewPie:'Pie',compositionViewMap:'Map',compositionConfigGroup:'Other & config ({n})',compositionViewToggle:'Composition view',compositionValueToggle:'Switch composition values: percent / tokens / both',compositionValuePct:'Percent',compositionValueTokens:'Tokens',compositionValueBoth:'Both',compositionTopItems:'Top items',compositionCopyReport:'Copy /context',compositionCopied:'Copied',compositionCopyFailed:'Copy failed',compositionGroupRules:'Rules',compositionGroupSkills:'Skills',compositionGroupSubagents:'Subagents',compositionGroupMcpTools:'MCP tools',compositionExactTag:'exact',compositionEstimateTag:'estimate',compositionWindowShare:'{pct}% of window',avgCacheHitRate:'Avg cache hit rate',
       tokenBaseDrilldown:'Rules & skills config',tokenBaseCustomBudget:'Total config budget',tokenBaseSkillsToolsBudget:'Skills & MCP budget',tokenBaseRulesBudget:'Rules budget',tokenBaseTruncatedShort:'{n} truncated',tokenBaseTruncatedTitle:'{n} config entries exceeded budget and were truncated/demoted by AGY',tokenBaseEmpty:'No loaded config entries reported.',drilldownShowMore:'Show {n} more',drilldownShowLess:'Show less',
       trendTitle:'Context trend',trendBasis:'Per-request input tokens (uncached + cache read + cache write); dashed lines mark compaction/checkpoint events.',trendSample:'{n} requests',trendCompaction:'Compaction',trendCheckpoint:'Checkpoint',trendModeToggle:'Trend mode',trendModeTotal:'Total',trendModeDelta:'Delta',trendReclaimed:'-{tokens} reclaimed',trendRef200k:'200K ref',trendRef200kTitle:'200K long-context reference guide (informational only; not an official compaction threshold)',
-      panelViewSwitch:'Panel view',panelViewSession:'Session',panelViewInspectedSession:'Selected session',panelViewSessions:'Sessions',panelViewRequests:'Requests',panelViewActivity:'Daily/Weekly',panelViewModels:'By model',panelViewInsights:'Insights',panelResetSession:'Return to active session',panelInspectingBadge:'Inspecting',panelActiveSessionBadge:'Active chat',panelBackToActive:'Back to active',panelJumpToChat:'Open chat',
+      panelViewSwitch:'Panel view',panelViewSession:'Session',panelViewInspectedSession:'Selected session',panelViewSessions:'Sessions',panelViewRequests:'Requests',panelViewActivity:'Daily/Weekly',panelViewModels:'By model',panelViewInsights:'Insights',panelResetSession:'Return to active session',panelInspectingBadge:'Inspecting',panelActiveSessionBadge:'Active chat',panelBackToActive:'Back to active',panelJumpToChat:'Open chat',panelLayoutLabel:'Panel layout',panelLayoutTabs:'Tabs',panelLayoutScroll:'Scroll',
       requestsScopeSession:'Current session',requestsScopeLocal:'All local',requestsScopeAccount:'Current account',requestsAllModels:'All models',requestsAllRoles:'All roles',requestsRoleMain:'Main agent',requestsRoleWorker:'Subagent / Worker',requestsCount:'{n} requests',requestsLoading:'Loading request logs…',requestsEmpty:'No model requests recorded for this filter.',requestsAccountUnavailable:'Sign in to filter by current account.',requestsUnavailable:'Request logs temporarily unavailable.',
       reqColTime:'Time',reqColModel:'Model',reqColCost:'Est. cost',reqColInput:'New input',reqColOutput:'Output',reqColCache:'Cache hit',reqColSpeed:'Speed',reqColTtft:'TTFT',
       reqDetailTitle:'Request details',reqDetailClose:'Close',reqDetailTokens:'Token breakdown',reqDetailTiming:'Timing & speed',reqDetailCost:'API-equivalent estimate',reqDetailCostNote:'Public API reference estimate; separate from subscription billing or quota deduction.',reqDetailUnpriced:'Model pricing unknown (not estimated)',reqDetailCacheFormula:'Cache hit rate = cache read ÷ (new input + cache read + cache write)',reqDetailVisibleThinking:'Visible / thinking',reqDetailDuration:'Streaming duration',reqDetailRateBasis:'Speed basis',reqRateOk:'Qualified decode sample',reqRateShort:'Excluded (<1s or <30 out tok)',reqRateBuffered:'Buffered burst excluded',reqRateUnavailable:'Timing not recorded',reqDetailTimeBasis:'Timestamp basis',reqTimeRequestStart:'Request start',reqTimePlannerCreated:'Planner step created',reqTimeUnknown:'Timestamp unavailable',reqDetailSession:'Session',reqInspectSession:'Inspect session',reqPageInfo:'Page {page} / {totalPages} · {from}–{to} of {total}',reqPrevPage:'Prev',reqNextPage:'Next',reqRoleBadgeMain:'Main',reqRoleBadgeWorker:'Worker',reqRoleBadgeMonitor:'Monitor',reqRoleBadgeSidecar:'Sidecar',
@@ -112,7 +112,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       compositionViewList:'清单',compositionViewBar:'条形',compositionViewPie:'饼图',compositionViewMap:'网格',compositionConfigGroup:'配置与系统 ({n}项)',compositionViewToggle:'构成视图',compositionValueToggle:'切换构成数值：百分比 / Token / 两者',compositionValuePct:'百分比',compositionValueTokens:'Token',compositionValueBoth:'两者',compositionTopItems:'Top 占用项',compositionCopyReport:'复制 /context',compositionCopied:'已复制',compositionCopyFailed:'复制失败',compositionGroupRules:'规则',compositionGroupSkills:'技能',compositionGroupSubagents:'子代理',compositionGroupMcpTools:'MCP 工具',compositionExactTag:'精确',compositionEstimateTag:'估算',compositionWindowShare:'占窗口 {pct}%',avgCacheHitRate:'平均缓存命中率',
       tokenBaseDrilldown:'规则与技能配置',tokenBaseCustomBudget:'配置总预算',tokenBaseSkillsToolsBudget:'技能与工具预算',tokenBaseRulesBudget:'规则预算',tokenBaseTruncatedShort:'截断 {n} 项',tokenBaseTruncatedTitle:'已有 {n} 项规则或技能超预算被 AGY 静默降级/截断',tokenBaseEmpty:'暂无规则与技能配置明细。',drilldownShowMore:'展开其余 {n} 项',drilldownShowLess:'收起',
       trendTitle:'上下文趋势',trendBasis:'逐请求输入 Token（未缓存 + 缓存读 + 写）；虚线标记压缩/检查点事件。',trendSample:'{n} 次请求',trendCompaction:'压缩',trendCheckpoint:'检查点',trendModeToggle:'趋势口径',trendModeTotal:'总计',trendModeDelta:'增量',trendReclaimed:'回收 {tokens}',trendRef200k:'200K 参考',trendRef200kTitle:'200K 长上下文参考线（仅作量级参考，非官方压缩触发阈值）',
-      panelViewSwitch:'面板视图',panelViewSession:'当前会话',panelViewInspectedSession:'已选会话',panelViewSessions:'会话列表',panelViewRequests:'请求日志',panelViewActivity:'每日/每周活动',panelViewModels:'模型用量',panelViewInsights:'全局洞察',panelResetSession:'返回当前激活会话',panelInspectingBadge:'正在查看',panelActiveSessionBadge:'当前对话',panelBackToActive:'返回当前会话',panelJumpToChat:'跳转此对话',
+      panelViewSwitch:'面板视图',panelViewSession:'当前会话',panelViewInspectedSession:'已选会话',panelViewSessions:'会话列表',panelViewRequests:'请求日志',panelViewActivity:'每日/每周活动',panelViewModels:'模型用量',panelViewInsights:'全局洞察',panelResetSession:'返回当前激活会话',panelInspectingBadge:'正在查看',panelActiveSessionBadge:'当前对话',panelBackToActive:'返回当前会话',panelJumpToChat:'跳转此对话',panelLayoutLabel:'面板布局',panelLayoutTabs:'页签',panelLayoutScroll:'滚动',
       requestsScopeSession:'当前会话',requestsScopeLocal:'本机全部',requestsScopeAccount:'当前账号',requestsAllModels:'全部模型',requestsAllRoles:'全部角色',requestsRoleMain:'主 Agent',requestsRoleWorker:'子代理 / Worker',requestsCount:'{n} 条请求',requestsLoading:'正在读取请求日志…',requestsEmpty:'当前筛选条件下暂无模型请求记录。',requestsAccountUnavailable:'登录账号后可按当前账号筛选。',requestsUnavailable:'请求日志暂时不可用。',
       reqColTime:'时间',reqColModel:'模型',reqColCost:'预估成本',reqColInput:'新增输入',reqColOutput:'输出',reqColCache:'缓存命中',reqColSpeed:'速度',reqColTtft:'首字',
       reqDetailTitle:'请求详情',reqDetailClose:'关闭',reqDetailTokens:'Token 明细',reqDetailTiming:'耗时与速率',reqDetailCost:'API 等价估算',reqDetailCostNote:'按公开 API 单价估算，非订阅扣费或实际额度消耗。',reqDetailUnpriced:'该模型暂无公开单价（未估算）',reqDetailCacheFormula:'缓存命中率 = 缓存读取 ÷（新增输入 + 缓存读取 + 缓存写入）',reqDetailVisibleThinking:'正文 / 思考',reqDetailDuration:'流式时长',reqDetailRateBasis:'速率有效性',reqRateOk:'有效流式样本',reqRateShort:'短样本已隔离（<1s 或 <30 输出）',reqRateBuffered:'缓冲突发已隔离',reqRateUnavailable:'历史记录未含耗时',reqDetailTimeBasis:'时间依据',reqTimeRequestStart:'请求开始时间',reqTimePlannerCreated:'回复步骤时间',reqTimeUnknown:'时间未记录',reqDetailSession:'所属会话',reqInspectSession:'查看此会话',reqPageInfo:'第 {page} / {totalPages} 页 · 第 {from}–{to} / 共 {total} 条',reqPrevPage:'上一页',reqNextPage:'下一页',reqRoleBadgeMain:'主',reqRoleBadgeWorker:'子',reqRoleBadgeMonitor:'监',reqRoleBadgeSidecar:'侧',
@@ -193,7 +193,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       compositionViewList:'清單',compositionViewBar:'條形',compositionViewPie:'圓餅圖',compositionViewMap:'網格',compositionConfigGroup:'設定與系統 ({n}項)',compositionViewToggle:'構成檢視',compositionValueToggle:'切換構成數值：百分比 / Token / 兩者',compositionValuePct:'百分比',compositionValueTokens:'Token',compositionValueBoth:'兩者',compositionTopItems:'Top 佔用項',compositionCopyReport:'複製 /context',compositionCopied:'已複製',compositionCopyFailed:'複製失敗',compositionGroupRules:'規則',compositionGroupSkills:'技能',compositionGroupSubagents:'子代理',compositionGroupMcpTools:'MCP 工具',compositionExactTag:'精確',compositionEstimateTag:'估算',compositionWindowShare:'佔視窗 {pct}%',avgCacheHitRate:'平均快取命中率',
       tokenBaseDrilldown:'規則與技能設定',tokenBaseCustomBudget:'設定總預算',tokenBaseSkillsToolsBudget:'技能與工具預算',tokenBaseRulesBudget:'規則預算',tokenBaseTruncatedShort:'截斷 {n} 項',tokenBaseTruncatedTitle:'已有 {n} 項規則或技能超預算被 AGY 靜默降級/截斷',tokenBaseEmpty:'暫無規則與技能設定明細。',drilldownShowMore:'展開其餘 {n} 項',drilldownShowLess:'收合',
       trendTitle:'上下文趨勢',trendBasis:'逐請求輸入 Token（未快取 + 快取讀 + 寫）；虛線標記壓縮/檢查點事件。',trendSample:'{n} 次請求',trendCompaction:'壓縮',trendCheckpoint:'檢查點',trendModeToggle:'趨勢口徑',trendModeTotal:'總計',trendModeDelta:'增量',trendReclaimed:'回收 {tokens}',trendRef200k:'200K 參考',trendRef200kTitle:'200K 長上下文參考線（僅作量級參考，非官方壓縮觸發門檻）',
-      panelViewSwitch:'面板檢視',panelViewSession:'目前工作階段',panelViewInspectedSession:'已選工作階段',panelViewSessions:'工作階段列表',panelViewRequests:'請求日誌',panelViewActivity:'每日/每週活動',panelViewModels:'依模型用量',panelViewInsights:'全域洞察',panelResetSession:'返回目前啟用對話',panelInspectingBadge:'正在檢視',panelActiveSessionBadge:'目前對話',panelBackToActive:'返回目前工作階段',panelJumpToChat:'跳轉此對話',
+      panelViewSwitch:'面板檢視',panelViewSession:'目前工作階段',panelViewInspectedSession:'已選工作階段',panelViewSessions:'工作階段列表',panelViewRequests:'請求日誌',panelViewActivity:'每日/每週活動',panelViewModels:'依模型用量',panelViewInsights:'全域洞察',panelResetSession:'返回目前啟用對話',panelInspectingBadge:'正在檢視',panelActiveSessionBadge:'目前對話',panelBackToActive:'返回目前工作階段',panelJumpToChat:'跳轉此對話',panelLayoutLabel:'面板佈局',panelLayoutTabs:'頁籤',panelLayoutScroll:'捲動',
       requestsScopeSession:'目前工作階段',requestsScopeLocal:'本機全部',requestsScopeAccount:'目前帳號',requestsAllModels:'全部模型',requestsAllRoles:'全部角色',requestsRoleMain:'主 Agent',requestsRoleWorker:'子代理 / Worker',requestsCount:'{n} 筆請求',requestsLoading:'正在讀取請求日誌…',requestsEmpty:'目前篩選條件下暫無模型請求記錄。',requestsAccountUnavailable:'登入帳號後可依目前帳號篩選。',requestsUnavailable:'請求日誌暫時無法使用。',
       reqColTime:'時間',reqColModel:'模型',reqColCost:'預估成本',reqColInput:'新增輸入',reqColOutput:'輸出',reqColCache:'快取命中',reqColSpeed:'速度',reqColTtft:'首字',
       reqDetailTitle:'請求詳情',reqDetailClose:'關閉',reqDetailTokens:'Token 明細',reqDetailTiming:'耗時與速率',reqDetailCost:'API 等價估算',reqDetailCostNote:'依公開 API 單價估算，非訂閱扣費或實際額度消耗。',reqDetailUnpriced:'該模型暫無公開單價（未估算）',reqDetailCacheFormula:'快取命中率 = 快取讀取 ÷（新增輸入 + 快取讀取 + 快取寫入）',reqDetailVisibleThinking:'內文 / 思考',reqDetailDuration:'串流時長',reqDetailRateBasis:'速率有效性',reqRateOk:'有效串流樣本',reqRateShort:'短樣本已隔離（<1s 或 <30 輸出）',reqRateBuffered:'緩衝突發已隔離',reqRateUnavailable:'歷史記錄未含耗時',reqDetailTimeBasis:'時間依據',reqTimeRequestStart:'請求開始時間',reqTimePlannerCreated:'回覆步驟時間',reqTimeUnknown:'時間未記錄',reqDetailSession:'所屬對話',reqInspectSession:'檢視此對話',reqPageInfo:'第 {page} / {totalPages} 頁 · 第 {from}–{to} / 共 {total} 筆',reqPrevPage:'上一頁',reqNextPage:'下一頁',reqRoleBadgeMain:'主',reqRoleBadgeWorker:'子',reqRoleBadgeMonitor:'監',reqRoleBadgeSidecar:'側',
@@ -1222,7 +1222,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchRestore": "Wiederherstellen",
       "menuPatchRelaunchHint": "Antigravity vollständig beenden und neu öffnen, damit es wirkt.",
       "menuPatchManualHint": "Das System hat den Schreibzugriff blockiert. Im Terminal ausführen: ",
-      "menuPatchWorking": "Verarbeitung…"
+      "menuPatchWorking": "Verarbeitung…",
+      "panelLayoutLabel": "Panel-Layout",
+      "panelLayoutTabs": "Tabs",
+      "panelLayoutScroll": "Scrollen"
     },
     "en": {
       "usageGuideTitle": "About your token usage",
@@ -2335,7 +2338,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchRestore": "Restaurar",
       "menuPatchRelaunchHint": "Cierra y vuelve a abrir Antigravity por completo para aplicar.",
       "menuPatchManualHint": "El sistema bloqueó la escritura. Ejecuta en una terminal: ",
-      "menuPatchWorking": "Procesando…"
+      "menuPatchWorking": "Procesando…",
+      "panelLayoutLabel": "Diseño del panel",
+      "panelLayoutTabs": "Pestañas",
+      "panelLayoutScroll": "Desplazamiento"
     },
     "fr": {
       "collectionBackgroundFailed": "La collecte en arrière-plan n’a pas pu aboutir. Une nouvelle tentative aura lieu plus tard.",
@@ -3308,7 +3314,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchRestore": "Restaurer",
       "menuPatchRelaunchHint": "Quittez puis rouvrez complètement Antigravity pour appliquer.",
       "menuPatchManualHint": "Le système a bloqué l’écriture. Exécutez dans un terminal : ",
-      "menuPatchWorking": "Traitement…"
+      "menuPatchWorking": "Traitement…",
+      "panelLayoutLabel": "Disposition du panneau",
+      "panelLayoutTabs": "Onglets",
+      "panelLayoutScroll": "Défilement"
     },
     "ja": {
       "collectionBackgroundFailed": "バックグラウンドでの収集を完了できませんでした。後で再試行します。",
@@ -4281,7 +4290,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchRestore": "復元",
       "menuPatchRelaunchHint": "Antigravity を完全に終了して再起動すると有効になります。",
       "menuPatchManualHint": "システムに書き込みがブロックされました。ターミナルで実行: ",
-      "menuPatchWorking": "処理中…"
+      "menuPatchWorking": "処理中…",
+      "panelLayoutLabel": "パネルレイアウト",
+      "panelLayoutTabs": "タブ",
+      "panelLayoutScroll": "スクロール"
     },
     "ko": {
       "collectionBackgroundFailed": "백그라운드 수집을 완료하지 못했습니다. 나중에 다시 시도합니다.",
@@ -5254,7 +5266,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchRestore": "복원",
       "menuPatchRelaunchHint": "Antigravity를 완전히 종료하고 다시 열면 적용됩니다.",
       "menuPatchManualHint": "시스템이 쓰기를 차단했습니다. 터미널에서 실행: ",
-      "menuPatchWorking": "처리 중…"
+      "menuPatchWorking": "처리 중…",
+      "panelLayoutLabel": "패널 레이아웃",
+      "panelLayoutTabs": "탭",
+      "panelLayoutScroll": "스크롤"
     },
     "pt-BR": {
       "collectionBackgroundFailed": "A coleta em segundo plano não foi concluída. Uma nova tentativa será feita mais tarde.",
@@ -6227,7 +6242,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchRestore": "Restaurar",
       "menuPatchRelaunchHint": "Saia e reabra completamente o Antigravity para aplicar.",
       "menuPatchManualHint": "O sistema bloqueou a gravação. Execute em um terminal: ",
-      "menuPatchWorking": "Processando…"
+      "menuPatchWorking": "Processando…",
+      "panelLayoutLabel": "Layout do painel",
+      "panelLayoutTabs": "Abas",
+      "panelLayoutScroll": "Rolagem"
     },
     "ru": {
       "collectionBackgroundFailed": "Фоновая сборка не завершилась. Повторная попытка будет выполнена позже.",
@@ -7200,7 +7218,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchRestore": "Восстановить",
       "menuPatchRelaunchHint": "Полностью выйдите из Antigravity и откройте снова, чтобы изменения вступили в силу.",
       "menuPatchManualHint": "Система заблокировала запись. Выполните в терминале: ",
-      "menuPatchWorking": "Выполняется…"
+      "menuPatchWorking": "Выполняется…",
+      "panelLayoutLabel": "Компоновка панели",
+      "panelLayoutTabs": "Вкладки",
+      "panelLayoutScroll": "Прокрутка"
     },
     "tr": {
       "collectionBackgroundFailed": "Arka plan toplaması tamamlanamadı. Daha sonra tekrar denenecek.",
@@ -8173,7 +8194,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchRestore": "Geri yükle",
       "menuPatchRelaunchHint": "Etkinleşmesi için Antigravity’yi tamamen kapatıp yeniden açın.",
       "menuPatchManualHint": "Sistem yazmayı engelledi. Terminalde çalıştırın: ",
-      "menuPatchWorking": "İşleniyor…"
+      "menuPatchWorking": "İşleniyor…",
+      "panelLayoutLabel": "Panel düzeni",
+      "panelLayoutTabs": "Sekmeler",
+      "panelLayoutScroll": "Kaydırma"
     },
     "vi": {
       "collectionBackgroundFailed": "Không thể hoàn tất thu thập trong nền. Hệ thống sẽ thử lại sau.",
@@ -9146,7 +9170,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchRestore": "Khôi phục",
       "menuPatchRelaunchHint": "Thoát hẳn và mở lại Antigravity để có hiệu lực.",
       "menuPatchManualHint": "Hệ thống đã chặn ghi. Chạy trong terminal: ",
-      "menuPatchWorking": "Đang xử lý…"
+      "menuPatchWorking": "Đang xử lý…",
+      "panelLayoutLabel": "Bố cục bảng",
+      "panelLayoutTabs": "Thẻ",
+      "panelLayoutScroll": "Cuộn"
     },
     "zh-CN": {
       "usageGuideTitle": "先了解你的用量统计",

@@ -519,3 +519,28 @@ dl{margin:0}.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr
 .ap-slider-head strong{color:var(--pulse-foreground)}
 .ap-slider input[type=range]{width:100%;margin:0;accent-color:var(--pulse-accent);cursor:pointer}
 .ap-err{margin:0;font-size:10.5px;color:var(--pulse-danger)}
+
+/* scroll layout mode: accordion sections */
+.scroll-sec-head{display:none}
+.widget[data-layout="scroll"] .panel-view-switch{display:none}
+.widget[data-layout="scroll"] .scroll-sec-head{display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;margin:10px 0 0;padding:7px 12px;border:0;border-top:1px solid var(--pulse-separator);background:transparent;color:var(--pulse-foreground);font:inherit;font-size:12.5px;font-weight:600;text-align:left;cursor:pointer;scroll-margin-top:calc(var(--panel-sticky-height,74px) + 4px)}
+.widget[data-layout="scroll"] .scroll-sec-head:hover{background:var(--pulse-hover)}
+.widget[data-layout="scroll"] .scroll-sec-head:focus-visible{outline:2px solid var(--pulse-accent);outline-offset:-2px}
+.scroll-sec-title{flex:1;min-width:0}
+.scroll-sec-chev{flex:none;width:14px;height:14px;color:var(--pulse-muted,var(--pulse-foreground));opacity:.65;transition:transform 160ms ease}
+.scroll-sec-head[aria-expanded="true"] .scroll-sec-chev{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.scroll-sec-chev{transition:none}}
+.widget[data-layout="scroll"] [data-scroll-section="session"]{order:10}
+.widget[data-layout="scroll"] #session-context-bar{order:10}
+.widget[data-layout="scroll"] #session-usage-overview{order:10}
+.widget[data-layout="scroll"] #session-status-strip{order:10}
+.widget[data-layout="scroll"] #session-card-stage{order:10}
+.widget[data-layout="scroll"] [data-scroll-section="sessions"]{order:20}
+.widget[data-layout="scroll"] #sessions-view{order:20}
+.widget[data-layout="scroll"] [data-scroll-section="requests"]{order:30}
+.widget[data-layout="scroll"] #requests-view{order:30}
+.widget[data-layout="scroll"] [data-scroll-section="insights"]{order:40}
+.widget[data-layout="scroll"] #insights-view{order:40}
+.widget[data-layout="scroll"] [data-scroll-section="models"]{order:50}
+.widget[data-layout="scroll"] #usage-panel-view{order:50}
+.widget[data-layout="scroll"] #sessions-view,.widget[data-layout="scroll"] #requests-view,.widget[data-layout="scroll"] #insights-view,.widget[data-layout="scroll"] #usage-panel-view{padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--pulse-separator) 55%,transparent)}

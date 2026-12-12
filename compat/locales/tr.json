@@ -969,5 +969,8 @@
   "menuPatchRestore": "Geri yükle",
   "menuPatchRelaunchHint": "Etkinleşmesi için Antigravity’yi tamamen kapatıp yeniden açın.",
   "menuPatchManualHint": "Sistem yazmayı engelledi. Terminalde çalıştırın: ",
-  "menuPatchWorking": "İşleniyor…"
+  "menuPatchWorking": "İşleniyor…",
+  "panelLayoutLabel": "Panel düzeni",
+  "panelLayoutTabs": "Sekmeler",
+  "panelLayoutScroll": "Kaydırma"
 }

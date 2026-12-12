@@ -969,5 +969,8 @@
   "menuPatchRestore": "Восстановить",
   "menuPatchRelaunchHint": "Полностью выйдите из Antigravity и откройте снова, чтобы изменения вступили в силу.",
   "menuPatchManualHint": "Система заблокировала запись. Выполните в терминале: ",
-  "menuPatchWorking": "Выполняется…"
+  "menuPatchWorking": "Выполняется…",
+  "panelLayoutLabel": "Компоновка панели",
+  "panelLayoutTabs": "Вкладки",
+  "panelLayoutScroll": "Прокрутка"
 }

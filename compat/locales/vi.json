@@ -969,5 +969,8 @@
   "menuPatchRestore": "Khôi phục",
   "menuPatchRelaunchHint": "Thoát hẳn và mở lại Antigravity để có hiệu lực.",
   "menuPatchManualHint": "Hệ thống đã chặn ghi. Chạy trong terminal: ",
-  "menuPatchWorking": "Đang xử lý…"
+  "menuPatchWorking": "Đang xử lý…",
+  "panelLayoutLabel": "Bố cục bảng",
+  "panelLayoutTabs": "Thẻ",
+  "panelLayoutScroll": "Cuộn"
 }

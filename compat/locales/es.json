@@ -969,5 +969,8 @@
   "menuPatchRestore": "Restaurar",
   "menuPatchRelaunchHint": "Cierra y vuelve a abrir Antigravity por completo para aplicar.",
   "menuPatchManualHint": "El sistema bloqueó la escritura. Ejecuta en una terminal: ",
-  "menuPatchWorking": "Procesando…"
+  "menuPatchWorking": "Procesando…",
+  "panelLayoutLabel": "Diseño del panel",
+  "panelLayoutTabs": "Pestañas",
+  "panelLayoutScroll": "Desplazamiento"
 }
