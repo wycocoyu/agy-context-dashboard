@@ -1,6 +1,6 @@
 {
   "name": "agy-context-dashboard",
-  "version": "1.0.31",
+  "version": "1.0.32",
   "private": true,
   "description": "Compact Antigravity token throughput and quota widget",
   "license": "MIT",
