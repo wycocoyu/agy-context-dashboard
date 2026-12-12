@@ -291,6 +291,11 @@ module.exports = function createAgPulseTheme() {
         if(value){if(target.style.getPropertyValue(property)!==value)target.style.setProperty(property,value);}
         else if(target.style.getPropertyValue(property))target.style.removeProperty(property);
       }
+      const accentValues=rgb(values.accent||palettes[theme].accent);
+      if(accentValues){
+        const onAccent=contrast([255,255,255],accentValues)>=contrast([16,18,20],accentValues)?'#ffffff':'#101214';
+        if(target.style.getPropertyValue('--pulse-on-accent')!==onAccent)target.style.setProperty('--pulse-on-accent',onAccent);
+      }
       for(const [property,value] of [['--pulse-font',fonts.font],['--pulse-font-mono',fonts.fontMono]]){
         if(value){if(target.style.getPropertyValue(property)!==value)target.style.setProperty(property,value);}
         else if(target.style.getPropertyValue(property))target.style.removeProperty(property);
