@@ -55,6 +55,19 @@ BASE_MENU_MAP = {
     'Replace with New': '替换为新会话',
     'Move to Group': '移动到分组',
     'Reveal in Finder': '在访达中显示',
+    'Fork in Current Folder': '派生到当前文件夹',
+    'Fork in Current Workspace': '派生到当前工作区',
+    'Fork in New Git Worktree': '派生到新 Git 工作树',
+    'Fork in New Workspace': '派生到新工作区',
+    'Fork in Shared Workspace': '派生到共享工作区',
+    'Copy Workspace Name': '复制工作区名称',
+    'Copy Conversation Link': '复制会话链接',
+    'Copy Project Link': '复制项目链接',
+    'Pin Project': '置顶项目',
+    'Unpin Project': '取消置顶项目',
+    'Pin Workspace': '置顶工作区',
+    'Unpin Workspace': '取消置顶工作区',
+    'Open in Side Panel': '在侧边面板中打开',
 }
 
 
