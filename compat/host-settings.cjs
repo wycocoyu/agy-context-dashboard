@@ -343,7 +343,7 @@ module.exports = function createHostSettings({
       '.hs-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;background:var(--pulse-control,#383b3f);border:1px solid var(--pulse-separator,rgba(255,255,255,.08));flex:none;}',
       '.hs-seg-btn{border:0;border-radius:6px;padding:4px 9px;background:transparent;color:var(--pulse-control-text,#c2c7d1);font-size:12px;line-height:1.25;}',
       '.hs-seg-btn:hover{color:var(--pulse-foreground,#e1e3e7);}',
-      '.hs-seg-btn[aria-pressed="true"]{background:var(--pulse-accent,#315fc4);color:var(--pulse-on-accent,#fff);font-weight:600;}',
+      '.hs-seg-btn[aria-pressed="true"]{background:var(--pulse-accent-soft,#e3ecfc);color:var(--pulse-accent-soft-text,var(--pulse-accent,#315fc4));font-weight:600;}',
       '.hs-seg-btn[data-save-failed="true"]{outline:1px solid var(--pulse-danger,#e99b9b);}',
       '[data-language-picker][data-save-failed="true"]{color:var(--pulse-warning)!important;text-decoration:underline dotted;}',
       '.hs-colors{display:flex;flex-direction:column;gap:8px;padding-top:4px;}',

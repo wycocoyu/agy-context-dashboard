@@ -1922,7 +1922,7 @@ module.exports = function installAgPulseInlineWidget() {
       .language-options{display:flex;gap:2px;padding:2px;border-radius:6px;background:var(--pulse-control);flex:none}
       .language-options .language-button{border:0;background:none;font-size:11px;padding:2px 6px;margin:0;border-radius:4px;color:var(--pulse-muted);line-height:16px;cursor:pointer;transition:background-color 140ms ease,color 140ms ease,transform 120ms ease}
       .language-options .language-button:hover{color:var(--pulse-hover-text);background:var(--pulse-hover)}
-      .language-options .language-button[aria-pressed=true]{color:var(--pulse-on-accent,#fff);background:var(--pulse-accent,#315fc4);box-shadow:0 1px 2px var(--pulse-shadow);font-weight:600}
+      .language-options .language-button[aria-pressed=true]{color:var(--pulse-accent-soft-text,var(--pulse-accent,#315fc4));background:var(--pulse-accent-soft,#e3ecfc);box-shadow:0 1px 2px var(--pulse-shadow);font-weight:600}
       .language-options .language-button:active{transform:scale(.97)}.language-button[data-save-failed=true],[data-language-picker][data-save-failed=true]{color:var(--pulse-warning)!important;text-decoration:underline dotted}
       .bar-customize-btn{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border:1px solid var(--pulse-border);border-radius:5px;background:var(--pulse-background);color:var(--pulse-label);font:inherit;font-size:10.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background-color 120ms ease,color 120ms ease,border-color 120ms ease}
       .bar-customize-btn:hover{background:var(--pulse-hover);color:var(--pulse-foreground);border-color:var(--pulse-accent)}
