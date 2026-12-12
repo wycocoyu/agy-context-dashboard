@@ -1,4 +1,4 @@
-> **问题联系 / Contact**：weiyu9484@gmail.com ｜ **提示**：当前为独立简体中文页；也可直接访问 [**双语首页（英文优先 + 下滑即中文）**](README.md) 或 [**English**](README.en.md)
+> **问题联系 / Contact**：quynhgiap381@gmail.com ｜ **提示**：当前为独立简体中文页；也可直接访问 [**双语首页（英文优先 + 下滑即中文）**](README.md) 或 [**English**](README.en.md)
 
 <div align="center">
 
