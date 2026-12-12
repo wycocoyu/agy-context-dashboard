@@ -1,6 +1,6 @@
 > ### 中文用户提示：划到下方即可直接查看完整简体中文说明、无需跳转到 `README.zh-CN.md`
 >
-> #### （[**点此直达本页中文部分 ↓**](#readme-zh-cn)） · **Contact / 问题联系**：weiyu9484@gmail.com
+> #### （[**点此直达本页中文部分 ↓**](#readme-zh-cn)） · **Contact / 问题联系**：quynhgiap381@gmail.com
 
 <div align="center">
 
