@@ -969,5 +969,8 @@
   "menuPatchRestore": "Restaurar",
   "menuPatchRelaunchHint": "Saia e reabra completamente o Antigravity para aplicar.",
   "menuPatchManualHint": "O sistema bloqueou a gravação. Execute em um terminal: ",
-  "menuPatchWorking": "Processando…"
+  "menuPatchWorking": "Processando…",
+  "panelLayoutLabel": "Layout do painel",
+  "panelLayoutTabs": "Abas",
+  "panelLayoutScroll": "Rolagem"
 }

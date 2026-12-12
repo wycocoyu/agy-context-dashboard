@@ -136,9 +136,25 @@ Run from the project folder (`python3` on Linux / macOS):
 | Install or update | `python manage.py install` | Deploy or update runtime, keeping settings and history (`--panel-only` for panel only) |
 | Disable / enable | `python manage.py disable` / `enable` | Hide or restore the strip on next poll without restarting the App |
 | Inspect | `python manage.py status` | Check installation, enabled state, `debugPortAvailable`, and conflict diagnostics |
+| Health diagnostics | `python manage.py doctor` | Read-only checks across runtime, installation, sidecar, files, updates, CLI and platform, each with evidence and a fix command |
 | Uninstall | `python manage.py uninstall` | Remove plugin and owned launcher, keeping saved stats and backups (`./uninstall.ps1` supported) |
 
 First install, plugin updates, and uninstall require a full App restart. Manual in-app update check: **Context details → bottom-right Check for updates** (verifies release archive & SHA-256; see [docs/UPDATES.md](docs/UPDATES.md)).
+
+### Health diagnostics (doctor)
+
+`python manage.py doctor` walks the runtime, installation, sidecar, filesystem, update, CLI and platform layers and prints one line per check with its evidence and a runnable fix command. It is read-only end to end: no user data is written, no process is started or stopped, lifecycle locks and backups are only probed non-blockingly (never deleted), only 127.0.0.1 endpoints are contacted, and the output never contains emails, credentials or conversation text.
+
+```sh
+python manage.py doctor                 # human readable, 32 checks by default
+python manage.py doctor --scope all     # add the ide/release/dev scopes, 36 checks
+python manage.py doctor --json          # one schema v1 document for scripts and reports
+python manage.py doctor --strict        # let warn rows count as a failure
+python manage.py doctor --check fs.integration-state,sidecar.http
+python manage.py doctor --output report.json --timeout 20
+```
+
+`--scope` accepts a comma-separated mix of `core,desktop,cli,update,ide,release,dev` or `all`. `--quiet` prints only fail/warn rows plus the summary, `--no-color` (or `NO_COLOR` / `TERM=dumb`) turns off ANSI colors, and `--no-logs` skips the host log readability check. Exit codes: `0` with no failures, `1` when a check fails (with `--strict`, also on warnings), `2` for an unsupported platform, a bad argument, an internal error, or an output write failure. `npm run doctor` runs the same command. A missing tool (such as `lsof` / `netstat`) is recorded as `skip` with a reason instead of a false failure, and an ambiguous multi-instance setup is refused rather than guessed. Field definitions and acceptance criteria: [docs/health-check-diagnostics-requirements.md](docs/health-check-diagnostics-requirements.md).
 
 <details>
 <summary>Remote SSH Window Support (zero-setup by default; expand for optional tunneling)</summary>

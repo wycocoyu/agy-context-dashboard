@@ -969,5 +969,8 @@
   "menuPatchRestore": "복원",
   "menuPatchRelaunchHint": "Antigravity를 완전히 종료하고 다시 열면 적용됩니다.",
   "menuPatchManualHint": "시스템이 쓰기를 차단했습니다. 터미널에서 실행: ",
-  "menuPatchWorking": "처리 중…"
+  "menuPatchWorking": "처리 중…",
+  "panelLayoutLabel": "패널 레이아웃",
+  "panelLayoutTabs": "탭",
+  "panelLayoutScroll": "스크롤"
 }

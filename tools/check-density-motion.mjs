@@ -77,7 +77,11 @@ try{
    });assert.equal(continuity.density,'full',JSON.stringify({continuity,errors}));if(reducedMotion==='no-preference')assert.ok(Math.abs(continuity.after-continuity.before)<1,JSON.stringify(continuity));
    await page.evaluate(()=>{window.motionTestClock.restore();delete window.motionTestClock;});
    for(const kind of ['icons','full','icons','full']){await mode(page,kind);await nativeSafe(page);await page.waitForTimeout(25);}
-   await page.waitForTimeout(350);assert.equal((await page.evaluate(sample)).stage,false,'No orphan snapshots after a rapid reversal');
+   // Wait out the cleanup instead of sampling at a fixed wall-clock deadline:
+   // finish callbacks are frame-serviced and a busy CI runner can starve frames
+   // well past the 240ms animation plus slack. A genuine orphan still fails here.
+   await page.waitForFunction(()=>{const w=document.getElementById('ag-pulse-status-bar');return !!w&&!w.shadowRoot.querySelector('.density-stage');},null,{timeout:4000});
+   assert.equal((await page.evaluate(sample)).stage,false,'No orphan snapshots after a rapid reversal');
    await page.waitForTimeout(1150);assert.equal((await page.evaluate(sample)).animations,0,'Metrics/heartbeat must not replay density motion');
    assert.equal(await page.locator('.model-branch').getAttribute('style'),hostStyle,'Native layout styles remain untouched');
    await mode(page,'icons');await strip.locator('[data-card="context"]').click();await strip.locator('#context-card').waitFor({state:'visible'});await page.keyboard.press('Escape');

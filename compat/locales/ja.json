@@ -969,5 +969,8 @@
   "menuPatchRestore": "復元",
   "menuPatchRelaunchHint": "Antigravity を完全に終了して再起動すると有効になります。",
   "menuPatchManualHint": "システムに書き込みがブロックされました。ターミナルで実行: ",
-  "menuPatchWorking": "処理中…"
+  "menuPatchWorking": "処理中…",
+  "panelLayoutLabel": "パネルレイアウト",
+  "panelLayoutTabs": "タブ",
+  "panelLayoutScroll": "スクロール"
 }
