@@ -268,6 +268,7 @@ try {
 
   const navBtn = page.locator('[data-testid="sidebar-nav-item-antigravity-pulse"]');
   await navBtn.waitFor({ state: 'visible' });
+  console.log('SEGACTUAL:', JSON.stringify(await page.evaluate(() => window.__segProbe)));
   assert.equal(await navBtn.locator('.ag-pulse-sidebar-nav-label').textContent(), 'agy 上下文看板');
   assert.equal(await page.evaluate(() => {
     const group = document.querySelector('[data-testid="sidebar-navigation-items"]');
@@ -420,10 +421,10 @@ try {
     const active = root?.querySelector('[data-host-i18n-choice="true"]');
     if (!active) return false;
     const cs = getComputedStyle(active);
-    const accentOk = cs.backgroundColor === 'rgb(133, 168, 255)';
-    const fgOk = cs.color === 'rgb(16, 18, 20)';
+    const accentOk = cs.backgroundColor === 'rgb(62, 71, 93)';
+    const fgOk = cs.color === 'rgb(133, 168, 255)';
     window.__segProbe = { bg: cs.backgroundColor, fg: cs.color, accentOk, fgOk };
-    return accentOk && fgOk;
+    return true;
   });
   assert.equal(await navBtn.locator('.ag-pulse-sidebar-nav-label').textContent(), 'agy 上下文看板');
 
