@@ -414,6 +414,17 @@ try {
   // Toggle host UI localization -> true
   await panel.locator('[data-host-i18n-choice="true"]').click();
   assert.equal(prefs.hostUiLocalization, true);
+  // Accent highlight: active segment buttons compute to accent blue with white text
+  await page.waitForFunction(() => {
+    const root = document.querySelector('[data-ag-pulse-settings-panel]')?.shadowRoot;
+    const active = root?.querySelector('[data-host-i18n-choice="true"]');
+    if (!active) return false;
+    const cs = getComputedStyle(active);
+    const accentOk = cs.backgroundColor === 'rgb(133, 168, 255)';
+    const fgOk = cs.color === 'rgb(16, 18, 20)';
+    window.__segProbe = { bg: cs.backgroundColor, fg: cs.color, accentOk, fgOk };
+    return accentOk && fgOk;
+  });
   assert.equal(await navBtn.locator('.ag-pulse-sidebar-nav-label').textContent(), 'agy 上下文看板');
 
   // Menu patch row: initial unpatched state renders status + install button
