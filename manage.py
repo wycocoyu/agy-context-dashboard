@@ -925,6 +925,14 @@ def status():
         )
     print(json.dumps(payload, indent=2))
 
+def doctor(scope=None, checks=None, as_json=False, strict=False, timeout=60, output=None, quiet=False,
+           no_logs=False, color=None):
+    module = _load_local_module('pulse_doctor', SOURCE / 'compat' / 'doctor.py')
+    return module.doctor_main(platform=sys.platform, home=str(HOME), env=dict(os.environ), source=str(SOURCE),
+                              scope=scope, checks=checks, as_json=as_json, strict=strict, timeout=timeout,
+                              output=output, quiet=quiet, no_logs=no_logs, color=color)
+
+
 def package(output=None):
     version = json_read(SOURCE / 'plugin.json')['version']
     output = Path(output) if output else SOURCE / 'dist' / f'antigrative-dashboard-{version}.zip'
@@ -982,6 +990,16 @@ def main():
     p.add_argument('host', help='Remote SSH host label (or "*") to remove')
     p = sub.add_parser('status')
     p.add_argument('--app-path', type=Path, help='Path to the desktop app resources/app.asar for a custom installation')
+    p = sub.add_parser('doctor', help='Read-only health diagnostics with stable JSON output and exit codes')
+    p.add_argument('--json', action='store_true', dest='as_json', help='Print one schema v1 JSON document and nothing else')
+    p.add_argument('--scope', help='Comma separated scopes (core,desktop,cli,update,ide,release,dev) or all')
+    p.add_argument('--check', action='append', help='Run only these check ids; repeatable and accepts commas')
+    p.add_argument('--strict', action='store_true', help='Make warn rows count as failure for the exit code')
+    p.add_argument('--timeout', type=float, default=60, help='Overall seconds budget (default 60)')
+    p.add_argument('--output', help='Also write the JSON document to this path (the only file doctor writes)')
+    p.add_argument('--quiet', action='store_true', help='Print only fail/warn rows and the summary')
+    p.add_argument('--no-color', action='store_true', help='Disable ANSI foreground colors')
+    p.add_argument('--no-logs', action='store_true', help='Skip the host log readability check entirely')
     p = sub.add_parser('install-launcher', help='Install a desktop launcher shortcut that enables the loopback debug port')
     p.add_argument('--app-path', type=Path, help='Path to the desktop app resources/app.asar for a custom installation')
     sub.add_parser('uninstall-launcher', help='Remove the desktop debug-port launcher shortcut')
@@ -1029,6 +1047,10 @@ def main():
         elif args.action == 'disable': disable()
         elif args.action == 'uninstall': uninstall()
         elif args.action == 'status': status()
+        elif args.action == 'doctor':
+            return doctor(scope=args.scope, checks=args.check, as_json=args.as_json, strict=args.strict,
+                          timeout=args.timeout, output=args.output, quiet=args.quiet, no_logs=args.no_logs,
+                          color=False if args.no_color else None)
         elif args.action == 'package': package(args.output)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f'Antigravity Dashboard: {error}', file=sys.stderr)
