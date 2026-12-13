@@ -9,7 +9,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 @media (min-width:820px){.widget{max-width:860px;margin:0 auto}body:not(.standalone) .insights-7d-svg{height:96px}}
 .panel-sticky-head{position:sticky;top:0;z-index:20;flex:none;background:var(--pulse-background);border-bottom:1px solid var(--pulse-separator)}
 .widget-header{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:39px;padding:3px 12px;border-bottom:1px solid var(--pulse-separator)}
-.brand{display:flex;align-items:center;gap:6px;flex:1;min-width:0;font-size:12px;font-weight:600;letter-spacing:.1px;color:var(--pulse-foreground)}
+.brand{display:flex;align-items:center;gap:6px;flex:1;min-width:150px;font-size:12px;font-weight:600;letter-spacing:.1px;color:var(--pulse-foreground)}
 .brand>span:not(.connection-dot){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brand .icon{color:var(--pulse-accent)}
 .version-tag{flex:none;max-width:100px;font-size:11px;font-weight:500;line-height:14px;color:var(--pulse-muted);background:var(--pulse-control);border:1px solid var(--pulse-separator);border-radius:4px;padding:1px 5px;font-variant-numeric:tabular-nums}
 @container ag-panel (max-width:360px){.version-tag{display:none}}
