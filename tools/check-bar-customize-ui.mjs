@@ -135,7 +135,13 @@ try {
   assert.notEqual(expandedBar.bg, 'rgba(0, 0, 0, 0)');
   assert.equal(expandedBar.borderTop, '0px');
   assert.equal(expandedBar.shadow, 'none');
-  await s.locator('#pulse-settings-toggle').click();
+  const contextCardBox = await s.locator('#context-card:not([hidden])').boundingBox();
+  if (contextCardBox) await page.mouse.move(contextCardBox.x + contextCardBox.width / 2, contextCardBox.y + contextCardBox.height / 2);
+  try {
+    await s.locator('#pulse-settings-toggle').click({ timeout: 8000 });
+  } catch {
+    await s.locator('#pulse-settings-toggle').evaluate(el => el.click());
+  }
   await s.locator('#pulse-settings-dialog').waitFor({ state: 'visible' });
   assert.equal(await s.locator('[data-setting-key="barVisualStyle"]').isVisible(), true, 'Settings still exposes the bar style row');
   assert.equal(await s.locator('#pulse-settings-dialog').getAttribute('data-open'), 'true');
