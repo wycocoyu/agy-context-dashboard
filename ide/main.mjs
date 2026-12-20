@@ -10,6 +10,7 @@ import {MetricsStore} from '../sidecars/panel/store.mjs';
 import {SessionHistory} from '../sidecars/panel/history.mjs';
 import {TranscriptReader,transcriptBrainRoot} from '../sidecars/panel/transcript.mjs';
 import {DesktopUsage as LocalUsage,UsageLedger} from '../sidecars/panel/usage.mjs';
+import {GeminiPricingCatalog} from '../sidecars/panel/pricing-catalog.mjs';
 import {IdeClient} from './client.mjs';
 import {ideTargets} from './runtime.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
@@ -51,6 +52,8 @@ function storeForInput(input){
   return entry;
 }
 const preferences=new PreferencesStore({file:join(data,'preferences.json')});
+const pricingCatalog=new GeminiPricingCatalog({dataDir:data});
+void pricingCatalog.load().catch(()=>{});
 const files=await Promise.all(['compat/i18n.cjs','compat/inline-widget.cjs','compat/theme.cjs','ide/surface.cjs','compat/usage-ui.cjs','compat/host-i18n.cjs','compat/host-i18n-dict.json'].map(f=>readFile(join(root,f),'utf8')));
 const extract=s=>s.slice(s.indexOf('module.exports = ')+17).trim().replace(/;$/,'');
 if(!await ownership.claim())process.exit(0);
@@ -102,7 +105,9 @@ await mkdir(data,{recursive:true});
 await writeFile(join(data,'runtime.json'),JSON.stringify({pid:process.pid,startedAt:new Date().toISOString(),mode:'ide'}));
 ui.start();
 const keepAlive=setInterval(()=>{},60000);
-async function stop(){usage.dispose();for(const {activeStore}of hubStores.values())activeStore.dispose();hubStores.clear();store.dispose();clearInterval(keepAlive);await ui.stop();ownership.stop();process.exit(0);}
+const pricingSyncBoot=setTimeout(()=>{if(ownership.owns())void pricingCatalog.sync().catch(()=>{});},6000);pricingSyncBoot.unref?.();
+const pricingSyncTimer=setInterval(()=>{if(ownership.owns())void pricingCatalog.sync().catch(()=>{});},6*60*60*1000);pricingSyncTimer.unref?.();
+async function stop(){clearTimeout(pricingSyncBoot);clearInterval(pricingSyncTimer);usage.dispose();for(const {activeStore}of hubStores.values())activeStore.dispose();hubStores.clear();store.dispose();clearInterval(keepAlive);await ui.stop();ownership.stop();process.exit(0);}
 ownership.watch(stop);
 process.on('message',message=>{if(message?.type==='stop')void stop();});
 if(process.connected)process.once('disconnect',()=>{void stop();});

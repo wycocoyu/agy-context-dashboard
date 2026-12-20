@@ -296,9 +296,28 @@ test('matches renamed Gemini Neon/Carbon/Hydrogen/Argon labels without the 4 pre
     ['gemini-hydrogen-medium', 'gemini-4-hydrogen'],
     ['Gemini Argon (High)', 'gemini-4-argon'],
     ['gemini-argon-high', 'gemini-4-argon'],
+    ['Gemini Helium (High)', 'gemini-helium'],
+    ['Gemini Helium (XHigh)', 'gemini-helium'],
+    ['Gemini Helium (Medium)', 'gemini-helium'],
+    ['Gemini Helium (Low)', 'gemini-helium'],
+    ['Gemini Helium', 'gemini-helium'],
+    ['gemini-helium-xhigh', 'gemini-helium'],
+    ['MODEL_PLACEHOLDER_M556', 'gemini-helium'],
+    ['MODEL_PLACEHOLDER_M557', 'gemini-helium'],
+    ['MODEL_PLACEHOLDER_M558', 'gemini-helium'],
+    ['MODEL_PLACEHOLDER_M559', 'gemini-helium'],
   ]) {
     assert.equal(modelPricingRule(name)?.key, expectedKey, name);
   }
+
+  const heliumCost = estimateTokenCost('Gemini Helium (High)', {
+    uncached: 1_000_000,
+    cacheRead: 1_000_000,
+    cacheWrite: 1_000_000,
+    output: 1_000_000,
+  });
+  assert.equal(heliumCost.rateKey, 'gemini-helium');
+  assert.ok(Math.abs(heliumCost.totalUsd - (1.50 + 0.075 + 7.50)) < 1e-9);
 
   const neonCost = estimateTokenCost('Gemini Neon (High)', {
     uncached: 1_000_000,

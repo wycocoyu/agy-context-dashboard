@@ -44,6 +44,7 @@ async function entryFixture(host,url,selection=false){
     'panel-source.mjs':{panelAppSource:()=>'',panelPageSource:()=>''},
     'i18n.cjs':{default:()=>({languages:[{code:'en',name:'English',locale:'en-GB'}],isLanguage:value=>value==='en'})},
     'updater.mjs':{AppUpdater:class{},releaseRuntimeDirectory(){},removeLegacyBridgeEntries(){}},
+    'pricing-catalog.mjs':{GeminiPricingCatalog:class{async load(){return 0;}async sync(){return {synced:false,loadedCount:0};}status(){return {loadedCount:0};}}},
     'account-manager.mjs':{AccountManager:class{constructor(){state.accountManagerConstructed=(state.accountManagerConstructed||0)+1;}async request(){return {ok:true,supported:false,accounts:[]};}dispose(){}}},
     'wallpaper-store.mjs':{WallpaperStore:class{async read(){return null;}async saveFromBase64(){return {ok:true,mime:'image/png',bytes:12,rev:1};}async remove(){return {ok:true};}},MAX_WALLPAPER_BYTES:4*1024*1024},
     'quota-snapshots.mjs':{extractAccountPlanTag:()=>null},

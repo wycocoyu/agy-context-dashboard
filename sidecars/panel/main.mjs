@@ -21,6 +21,7 @@ import { readHostOrchestrator } from '../../compat/host-orchestrator.mjs';
 import { createMenuPatchClient } from '../../compat/menu-patch-client.mjs';
 import { panelAppSource,panelPageSource } from './panel-source.mjs';
 import { AppUpdater, releaseRuntimeDirectory, removeLegacyBridgeEntries } from './updater.mjs';
+import { GeminiPricingCatalog } from './pricing-catalog.mjs';
 import { WallpaperStore, MAX_WALLPAPER_BYTES } from './wallpaper-store.mjs';
 import { extractAccountPlanTag } from './quota-snapshots.mjs';
 import { scheduleHostRelaunch } from '../../compat/debug-relaunch.mjs';
@@ -117,6 +118,8 @@ const handleWallpaperPost = async (data = {}) => {
   return { status: 400, body: { ok: false, error: 'Invalid wallpaper action' } };
 };
 const updater=new AppUpdater({pluginDir:join(HERE,'..','..'),dataDir:paths.data});
+const pricingCatalog=new GeminiPricingCatalog({dataDir:paths.data});
+void pricingCatalog.load().catch(()=>{});
 const makeDisabledAccountStatus = () => ({
   ok: true,
   enabled: false,
@@ -605,8 +608,11 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
     : null;
   const passiveUpdateBoot=setTimeout(()=>{if(owns()&&typeof updater?.checkPassive==='function')void updater.checkPassive().catch(()=>{});},4000);passiveUpdateBoot.unref?.();
   const passiveUpdateTimer=setInterval(()=>{if(owns()&&typeof updater?.checkPassive==='function')void updater.checkPassive().catch(()=>{});},5*60*1000);passiveUpdateTimer.unref?.();
+  const pricingSyncBoot=setTimeout(()=>{if(owns())void pricingCatalog.sync().catch(()=>{});},6000);pricingSyncBoot.unref?.();
+  const pricingSyncTimer=setInterval(()=>{if(owns())void pricingCatalog.sync().catch(()=>{});},6*60*60*1000);pricingSyncTimer.unref?.();
   const shutdown=async()=>{
     clearTimeout(passiveUpdateBoot);clearInterval(passiveUpdateTimer);
+    clearTimeout(pricingSyncBoot);clearInterval(pricingSyncTimer);
     try { remoteBridge?.close(); } catch {}
     teardownAccountManager();
     auditService.dispose();insightsScanner.dispose();usage.dispose();store.dispose();
@@ -773,5 +779,8 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
     if (!file) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': `${file[1]}; charset=utf-8` }); res.end(url.pathname==='/'?panelPageSource():readFileSync(join(HERE, file[0])));
   });
-  server.listen(port, '127.0.0.1', () => console.log(`Antigravity Dashboard: http://127.0.0.1:${port}`));
+  server.listen(port, '127.0.0.1', () => {
+    console.log(`Antigravity Dashboard: http://127.0.0.1:${port}`);
+    void pricingCatalog.sync().catch(() => {});
+  });
 }
