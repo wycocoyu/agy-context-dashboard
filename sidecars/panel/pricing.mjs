@@ -111,10 +111,10 @@ function normalizePricingDay(date) {
 
 // Public reference rates in USD per 1M tokens. Always marked estimated.
 const PUBLIC_PRICE_RULES = [
-  { key: 'gemini-4-hydrogen', test: s => /gemini[-._\s]*4[-._\s]*hydrogen|gemini-flash-worker|model_placeholder_m(?:432|433|434|525|526|527|528|529|530|531|578|669)\b/.test(s), input: 1.50, cacheRead: 0.075, cacheWrite: 0, output: 7.50 },
-  { key: 'gemini-4-neon', test: s => /gemini[-._\s]*4[-._\s]*neon|orchestrator[-._\s()]*neon|model_placeholder_m(?:465|466|467|468|532|533|534|535|536|537)\b/.test(s), input: 3.00, cacheRead: 0.15, cacheWrite: 0, output: 15.00 },
-  { key: 'gemini-4-argon', test: s => /gemini[-._\s]*4[-._\s]*argon|orchestrator[-._\s()]*argon|gemini-pro-orchestrator-g1-pro|model_placeholder_m(?:417|418|419|681)\b/.test(s), input: 2.00, cacheRead: 0.10, cacheWrite: 0, output: 10.00, scheduledFrom: '2026-12-01', scheduled: { input: 4.00, cacheRead: 0.20, cacheWrite: 0, output: 20.00 } },
-  { key: 'gemini-4-carbon', test: s => /gemini[-._\s]*4[-._\s]*carbon|orchestrator|model_placeholder_m(?:420|421|427|437|438|667|668|670)\b/.test(s), input: 2.00, cacheRead: 0.10, cacheWrite: 0, output: 10.00, scheduledFrom: '2026-12-01', scheduled: { input: 4.00, cacheRead: 0.20, cacheWrite: 0, output: 20.00 } },
+  { key: 'gemini-4-hydrogen', test: s => /gemini[-._\s]*(?:4[-._\s]*)?hydrogen(?![a-z0-9])|gemini-flash-worker|model_placeholder_m(?:432|433|434|525|526|527|528|529|530|531|578|669)\b/.test(s), input: 1.50, cacheRead: 0.075, cacheWrite: 0, output: 7.50 },
+  { key: 'gemini-4-neon', test: s => /gemini[-._\s]*(?:4[-._\s]*)?neon(?![a-z0-9])|orchestrator[-._\s()]*neon|model_placeholder_m(?:465|466|467|468|532|533|534|535|536|537)\b/.test(s), input: 3.00, cacheRead: 0.15, cacheWrite: 0, output: 15.00 },
+  { key: 'gemini-4-argon', test: s => /gemini[-._\s]*(?:4[-._\s]*)?argon(?![a-z0-9])|orchestrator[-._\s()]*argon|gemini-pro-orchestrator-g1-pro|model_placeholder_m(?:417|418|419|681)\b/.test(s), input: 2.00, cacheRead: 0.10, cacheWrite: 0, output: 10.00, scheduledFrom: '2026-12-01', scheduled: { input: 4.00, cacheRead: 0.20, cacheWrite: 0, output: 20.00 } },
+  { key: 'gemini-4-carbon', test: s => /gemini[-._\s]*(?:4[-._\s]*)?carbon(?![a-z0-9])|orchestrator|model_placeholder_m(?:420|421|427|437|438|667|668|670)\b/.test(s), input: 2.00, cacheRead: 0.10, cacheWrite: 0, output: 10.00, scheduledFrom: '2026-12-01', scheduled: { input: 4.00, cacheRead: 0.20, cacheWrite: 0, output: 20.00 } },
   { key: 'gemini-3.5-flash-lite', test: s => /gemini[-._\s]*3[._-]5[-._\s]*flash[-._\s]*lite/.test(s), input: 0.30, cacheRead: 0.03, cacheWrite: 0, output: 2.50 },
   { key: 'gemini-3.1-flash-lite', test: s => /gemini[-._\s]*3[._-]1[-._\s]*flash[-._\s]*lite/.test(s), input: 0.25, cacheRead: 0.025, cacheWrite: 0, output: 1.50 },
   { key: 'gemini-2.5-flash-lite', test: s => /gemini[-._\s]*2[._-]5[-._\s]*flash[-._\s]*lite/.test(s), input: 0.10, cacheRead: 0.01, cacheWrite: 0, output: 0.40 },
