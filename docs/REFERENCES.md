@@ -13,9 +13,10 @@
 | [n2ns/antigravity-panel](https://github.com/n2ns/antigravity-panel) | VS Code / Open VSX 扩展 | IDE 侧竞品（不覆盖桌面 App 内嵌） |
 | [nkjDSLcvanv/antigravity-codex-theme](https://github.com/nkjDSLcvanv/antigravity-codex-theme) | CDP 运行时注入（主题 / 汉化 / 轻统计） | 参考项目（同款注入路线的工程实践） |
 | [Anarcadia/chuanban-antigravity-theme-patch](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) | CDP 运行时注入（美化 / 字体 / 汉化） | 参考项目（上表 codex-theme 的参考来源） |
-| [yiheng8023/antigravity-chinese](https://github.com/yiheng8023/antigravity-chinese) | Antigravity 全生态中文本地化套件（MIT） | **宿主汉化直接来源**（合并 2.34.0 主词库与正则） |
-| [antigravity-cn-community/Antigravity-Chinese-Localization](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization) | Antigravity 一键深度汉化包（MIT） | **宿主汉化补充来源**（合并设置、账号与远程短语） |
-| [ruxiayu/antigravity-zh-cn](https://github.com/ruxiayu/antigravity-zh-cn) | Antigravity 简体中文动态 DOM 引擎（MIT） | **宿主汉化机制与限定词来源**（`scoped` 词表 + 分裂节点匹配） |
+| [yiheng8023/antigravity-chinese](https://github.com/yiheng8023/antigravity-chinese) | Antigravity 全生态中文本地化套件（MIT） | **宿主汉化直接来源**（合并 2.34.0 主词库与正则；已适配 `2.42.0`） |
+| [antigravity-cn-community/Antigravity-Chinese-Localization](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization) | Antigravity 一键深度汉化包（MIT） | **宿主汉化补充来源**（合并设置、账号与远程短语；持续跟进 `2.41.3+`） |
+| [ruxiayu/antigravity-zh-cn](https://github.com/ruxiayu/antigravity-zh-cn) | Antigravity 简体中文动态 DOM 引擎（MIT） | **宿主汉化机制与限定词来源**（`scoped` 词表 + 分裂节点；`2.42.0` 已融合官方 `zh-CN.json`） |
+| [qqxpee/antigravity2-cn](https://github.com/qqxpee/antigravity2-cn) | Antigravity 2.x 零依赖三语汉化套件（MIT） | **Swarm/Sidecar 面板与 `2.42.0` 汉化参考**（深度隔离代码/正文、支持 Swarm 面板与原生菜单） |
 | [farion1231/cc-switch](https://github.com/farion1231/cc-switch) | 跨工具 AI CLI / 桌面配置与请求日志助手（Tauri） | **统计口径对照标杆**（对齐 `agy` 缓存命中率定义与列表呈现） |
 | [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism) | Zero-ASAR CDP 多模块融合套件（GPL-3.0-only） | **同路线参考项目**（CDP Channel 4、多插件自动礼让与上游整合） |
 | [0DNANCY/agy-claude-style](https://github.com/0DNANCY/agy-claude-style) | Antigravity 主题与交互增强（MIT） | **界面与动效参考**（配色、弹簧动画、WebGL2 波纹、像素宠物与打包器） |
@@ -41,7 +42,14 @@ DSH = **DeepSeek Harness**（DeepSeek 的 agent harness，npm 包 `@deepseek-ai/
 
 ### ATtacK030130/antigrative-dashboard
 
-紧凑型 Token 吞吐与配额监控 widget，形态与我们几乎一致（`manage.py install` + Node sidecar + 回环调试端口内联挂载，不动 `app.asar`，本地采集）。三端适配（桌面 ZIP / IDE VSIX / CLI statusLine）。`v0.9.6` 起我们持续同步其上下文 UI 与探测加固改动（如 `v0.9.9`–`v0.9.10` 的压缩徽标、租约保活、报错脱敏）。最新 `v0.9.11` 修复 `2.34.0+` 额度 / TPS 采集并把 Neon 模型映射进 Gemini 配额组——**同步上游时优先看它的 release notes**。
+紧凑型 Token 吞吐与配额监控 widget，形态与我们几乎一致（`manage.py install` + Node sidecar + 回环调试端口内联挂载，不动 `app.asar`，本地采集）。三端适配（桌面 ZIP / IDE VSIX / CLI statusLine）。`v0.9.6` 起我们持续同步其上下文 UI 与探测加固改动。截至 `2026-12-20` 最新版本已到 **`v0.9.32`**，近期值得对照的变更包括：
+
+- **`v0.9.32`（`2026-12-20`）**：统一去掉 `4` 后的 Gemini 代号（合并 `Gemini 4 Neon` / `Gemini Neon` / `Orchestrator (Neon)` 为单行 `Neon`，`Gemini Helium` 简写为 `Helium` 并归入 Gemini 额度组）、跨厂商模型名归一化，以及桌面 sidecar 只读整合本机 CLI 转录（`~/.gemini/antigravity-cli/brain/`）到用量看板独立 CLI scope。
+- **`v0.9.31`（`2026-12-17`）**：侧边面板撑满可用高度、在缓存卡片展示今日本月总量与直达用量图按钮、宽屏居中及高面板趋势图。
+- **`v0.9.30`（`2026-12-16`）**：打开内置浏览器侧栏时上下文检查器自动居中避让并支持窄屏堆叠 / 底抽屉。
+- **`v0.9.29`（`2026-12-15`）**：更深 React 树 `/btw` Side Question 发现，以及桌面端 `CHECKPOINT` 压缩后仅在下降超过 10% 时采信估值。
+
+**同步上游时优先看它的 release notes**。
 
 ### elviscjn-cjn/antigravity-context-viewer
 
@@ -67,9 +75,10 @@ CDP 实时注入的 Codex 风格主题 + 1,900 条汉化 + 轻量会话统计，
 
 在 [`#43`](https://github.com/wycocoyu/agy-context-dashboard/issues/43)（`25c1cfc`）改造无侵入宿主汉化（`compat/host-i18n.cjs` + `compat/host-i18n-dict.json`，从 72 条 / 3 条正则扩充至 **4,693** 条精确词条与 **406** 条动态正则）时，直接整合并留痕了以下 3 个 **MIT** 开源汉化仓，**显式排除** `app.asar` 补丁、皮肤与侧栏布局改写：
 
-- **[yiheng8023/antigravity-chinese](https://github.com/yiheng8023/antigravity-chinese)**（MIT）：合并经 Antigravity `2.34.0` 校对的主词条与 400+ 动态正则、以及设置侧栏用户项目名与自定义卡片的防误译保护边界。
-- **[antigravity-cn-community/Antigravity-Chinese-Localization](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)**（MIT）：补充合并 Desktop / 远程连接与 `2.34.0` 设置/账号/模型提示长句。
-- **[ruxiayu/antigravity-zh-cn](https://github.com/ruxiayu/antigravity-zh-cn)**（MIT）：吸收其上下文限定词与分裂文本节点匹配思路，在本仓沉淀为 `scoped.modelMenu` / `scoped.badge`（把 `Low`/`Medium`/`High`/`Extra High`/`New`/`Notice`/`Unavailable` 限定在模型菜单与角标中生效，避免污染正文）及多 `TextNode` 跨节点匹配与顺序无关句末标点处理。
+- **[yiheng8023/antigravity-chinese](https://github.com/yiheng8023/antigravity-chinese)**（MIT）：合并经 Antigravity `2.34.0` 校对的主词条与 400+ 动态正则、以及设置侧栏用户项目名与自定义卡片的防误译保护边界；`2026-12-18` 已适配 `2.42.0` 导航、插件卡片与混合语言显示。
+- **[antigravity-cn-community/Antigravity-Chinese-Localization](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)**（MIT）：补充合并 Desktop / 远程连接与 `2.34.0` 设置/账号/模型提示长句；`2026-12-19` 补齐 `2.41.3` 本地权限文案、自动化日期与 ICU 窄空格/引号加固。
+- **[ruxiayu/antigravity-zh-cn](https://github.com/ruxiayu/antigravity-zh-cn)**（MIT）：吸收其上下文限定词与分裂文本节点匹配思路，在本仓沉淀为 `scoped.modelMenu` / `scoped.badge`（把 `Low`/`Medium`/`High`/`Extra High`/`New`/`Notice`/`Unavailable` 限定在模型菜单与角标中生效，避免污染正文）及多 `TextNode` 跨节点匹配与顺序无关句末标点处理；`2026-12-19` 已融合官方内置 `zh-CN.json`（+1,996 条 → 9,325 条）并适配 `v2.42.0`。
+- **[qqxpee/antigravity2-cn](https://github.com/qqxpee/antigravity2-cn)**（MIT，`2026-12-21` 更新至 `v2.42.0_001`）：零依赖纯 Node.js 三语汉化套件（简/繁/EN），支持 Swarm / Sidecar 面板、悬浮提示与原生菜单，严格隔离代码与对话正文，并带 `v2.42.0` 分区设置卡片适配与 ICU 规则，可作为本仓 Swarm 外框汉化与词库补齐的高活跃 MIT 对照源。
 - 同批审阅对照的备选参考（未直接合入）：[renkeshui/antigravity-chinese-locale](https://github.com/renkeshui/antigravity-chinese-locale)（MIT，参考 WebContents 生命周期守卫与 React 受控组件桥接思路）、[joker124zx/antigravity-full-zh-theme-skill](https://github.com/joker124zx/antigravity-full-zh-theme-skill)（MIT，聚焦右键菜单与暖色主题，因不做皮肤边界未引入）。
 
 ### farion1231/cc-switch
