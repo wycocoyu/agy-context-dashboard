@@ -75,8 +75,10 @@ function identify(model){
  if(match)return {key:'gemini-3.8-flash',display:'Gemini 3.8 Flash'+formatEffort(match[1])};
  match=normalized.match(/^gemini-2\.5-(pro|flash)(?:-(n|high|medium|low))?$/);
  if(match)return {key:`gemini-2.5-${match[1]}`,display:`Gemini 2.5 ${cap(match[1])}`+formatEffort(match[2])};
- match=normalized.match(new RegExp(`^gemini-4-(hydrogen|argon|carbon|neon)(?:-(trial))?(?:-(${EFFORT}))?(?:-(trial))?$`));
+ match=normalized.match(new RegExp(`^gemini-(?:4-)?(hydrogen|argon|carbon|neon)(?:-(trial))?(?:-(${EFFORT}))?(?:-(trial))?$`));
  if(match){const trial=match[2]||match[4]?' (Trial)':'';return {key:`gemini-4-${match[1]}`,display:`Gemini 4 ${cap(match[1])}`+formatEffort(match[3])+trial};}
+ match=normalized.match(new RegExp(`^gemini-(?:4-)?helium(?:-(trial))?(?:-(${EFFORT}))?(?:-(trial))?$`));
+ if(match){const trial=match[1]||match[3]?' (Trial)':'';return {key:'gemini-helium',display:'Gemini Helium'+formatEffort(match[2])+trial};}
  match=normalized.match(new RegExp(`^orchestrator-(argon|carbon|neon)(?:-(${EFFORT}))?$`));
  if(match)return {key:null,display:`Orchestrator (${cap(match[1])})`+formatEffort(match[2])};
  match=normalized.match(new RegExp(`^claude-(sonnet|opus|haiku)-(4\\.5|4\\.6|4\\.7|4\\.8|5\\.5)(?:-\\d{8})?(?:-(${EFFORT}))?(?:-\\d{8})?$`));
@@ -111,7 +113,7 @@ export function quotaPoolForModel(model,apiProvider=''){
  const text=raw+' '+resolved;
  if(/(?:^|[^a-z0-9])(?:local|byok|byom|ollama|lm[-_]?studio|vllm|llama[-_.]?cpp|llamacpp)(?:$|[^a-z0-9])/i.test(text+' '+prov))return 'local';
  if(/claude|sonnet|opus|haiku|anthropic|gpt|openai|perplexity|fable/i.test(text)||/(?:^|[^a-z0-9])o[134](?:$|[^a-z0-9])/i.test(text)||/^3p(?:$|[-_])/i.test(raw))return '3p';
- if(/gemini|hydrogen|carbon|argon|neon|orchestrator/i.test(text))return 'gemini';
+ if(/gemini|hydrogen|helium|carbon|argon|neon|orchestrator/i.test(text))return 'gemini';
  if(/anthropic|openai/i.test(prov))return '3p';
  if(/gemini|google/i.test(prov))return 'gemini';
  return 'other';
