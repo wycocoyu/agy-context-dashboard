@@ -948,6 +948,8 @@ function renderQuota(window, prefix, now = Date.now() + serverOffset) {
   const remaining = language.quotaRemaining(bucket);
   const ratio = typeof remaining === 'number' ? (quotaBarMode === 'used' ? Math.max(0, Math.min(1, 1 - remaining)) : remaining) : null;
   $(`${prefix}-balance`).textContent = bucket?.disabled?t('unavailableQuota'):percent(ratio);
+  const forecastEnabled = snapshot?.preferences?.quotaForecast === true;
+  const forecast = forecastEnabled ? language.quotaForecast(bucket, window, now, { dailyWorkHours: snapshot?.usage?.dailyWorkHours }) : null;
   const barBg = remaining !== null && remaining < .05 ? 'var(--pulse-danger)' : '';
   const fill = $(`${prefix}-fill`), track = $(`${prefix}-track`);
   fill.style.width = typeof ratio === 'number' ? `${ratio * 100}%` : '0%';
@@ -959,18 +961,27 @@ function renderQuota(window, prefix, now = Date.now() + serverOffset) {
     else track.removeAttribute('title');
   }
   const forecastRow = $(`${prefix}-forecast`), forecastMain = $(`${prefix}-forecast-text`), usageHint = $(`${prefix}-usage`);
+  const showForecast = Boolean(forecastEnabled && forecast && typeof forecast.timeRemaining === 'number');
   const resetTs = bucket?.available && !bucket?.disabled ? (bucket?.resetAt || bucket?.resetTime || null) : null;
   const resetAt = resetTs ? language.resetDate(resetTs) : '';
   const resetIn = resetTs ? language.countdown(resetTs, now) : '';
-  const resetLine = resetIn && resetIn !== '—' ? (resetIn === t('waiting') ? resetIn : (resetAt && resetAt !== '—' ? t('quotaResetSummary', { in: resetIn, at: resetAt }) : resetIn)) : '';
-  const showLine = Boolean(resetLine);
+  const resetLine = !forecastEnabled && resetIn && resetIn !== '—' ? (resetIn === t('waiting') ? resetIn : (resetAt && resetAt !== '—' ? t('quotaResetSummary', { in: resetIn, at: resetAt }) : resetIn)) : '';
+  const showLine = showForecast || Boolean(resetLine);
   const winUsage = group?.id && !bucket?.disabled && bucket?.available ? snapshot?.usage?.quotaWindows?.[`${group.id}:${window}`] : null;
   const showUsage = Boolean(winUsage && typeof winUsage.observedTokens === 'number' && winUsage.observedTokens > 0);
   if (forecastRow) {
     hidden(`${prefix}-forecast`, !showLine && !showUsage);
     if (forecastMain) {
       forecastMain.hidden = !showLine;
-      if (resetLine) {
+      if (showForecast) {
+        if (forecast.willExhaust) {
+          forecastMain.textContent = t('forecastDepletes', { eta: language.shortEta(forecast.exhaustInMs), early: language.shortEta(forecast.earlyByMs) });
+          forecastMain.setAttribute('data-alert', 'true');
+        } else {
+          forecastMain.removeAttribute('data-alert');
+          forecastMain.textContent = forecast.warmingUp ? t('forecastWarming', { pct: percent(forecast.used) }) : t('forecastLeft', { pct: percent(forecast.projectedRemaining) });
+        }
+      } else if (resetLine) {
         forecastMain.removeAttribute('data-alert');
         forecastMain.textContent = resetLine;
       } else {
@@ -978,7 +989,8 @@ function renderQuota(window, prefix, now = Date.now() + serverOffset) {
         forecastMain.textContent = '';
       }
     }
-    if (resetAt && resetAt !== '—') forecastRow.title = `${t('resetTime')}: ${resetAt}`;
+    if (showForecast) forecastRow.title = forecast.dailyWorkHours < 24 ? t('forecastBasisWork', { remaining: percent(forecast.remaining), time: percent(forecast.timeRemaining), hours: forecast.dailyWorkHours }) : t('forecastBasis', { remaining: percent(forecast.remaining), time: percent(forecast.timeRemaining) });
+    else if (resetAt && resetAt !== '—') forecastRow.title = `${t('resetTime')}: ${resetAt}`;
     else forecastRow.removeAttribute('title');
   }
   if (typeof remaining === 'number') { track.setAttribute('aria-valuenow', String(remaining * 100)); track.setAttribute('aria-valuemin','0'); track.setAttribute('aria-valuemax','100'); }
@@ -3111,6 +3123,18 @@ function render() {
   if (panelSpot) {
     text('panel-group-name', group ? groupLabel(group) : '—');
     hidden('panel-active-group', !group);
+    const forecastEnabled = snapshot?.preferences?.quotaForecast === true;
+    const pace = forecastEnabled && group ? language.groupQuotaPace(group, now, { dailyWorkHours: snapshot?.usage?.dailyWorkHours }) : null;
+    const badge = $('panel-quota-pace');
+    if (badge) {
+      hidden('panel-quota-pace', !pace);
+      if (pace) {
+        text('panel-quota-pace-text', pace.label);
+        badge.dataset.pace = pace.pace;
+        if (pace.critical) badge.dataset.critical = 'true'; else badge.removeAttribute('data-critical');
+        badge.title = pace.title;
+      }
+    }
   }
   const visibleQuotaWindows=language.quotaWindows(group),isArgon=language.quotaGroupKind(group)==='gemini-argon';
   for(const [key,prefix]of[['5h','five'],['weekly','week']]){

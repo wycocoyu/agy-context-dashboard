@@ -42,6 +42,7 @@ The standalone IDE extension stores its own copy in its own data directory; ask 
 | `quotaDisplay` | `"both"`, `"auto"`, `"compact"`, `"weekly"` | Quota windows shown on bar |
 | `quotaMount` | `"bar"`, `"left"` | Quota ring position (default `"bar"`; `"left"` mounts it at the composer left) |
 | `quotaFetch` | `true`, `false` | `false` stops host quota requests |
+| `quotaForecast` | `true`, `false` | Depletion-pace forecast badge |
 | `themeMode` | `"auto"`, `"light"`, `"dark"` | Dashboard theme |
 | `panelTheme` | `"host"`, `"tokyo-night"`, `"catppuccin"`, `"nord"`, `"warm-paper"`, `"matcha"` | Side-panel color palette preset |
 | `panelWallpaper` | `{type, id?, scrim?, blur?, cardOpacity?, rev?}` | Side-panel lightweight wallpaper & frost settings (`type`: `"none"`, `"preset"`, `"custom"`; `id`: `"aurora"`, `"dawn"`, `"nebula"`, `"paper-grain"`) |
@@ -57,7 +58,7 @@ The standalone IDE extension stores its own copy in its own data directory; ask 
 | `sidebarDashboard` | `true`, `false` | Sidebar dashboard entry |
 | `accountSwitcher` | `true`, `false` | Opt-in local manual account switcher (Experimental, default `false`) |
 
-`quotaForecast`, `handoff`, and `handoffSkill` are deprecated beta-only experiment keys: writes are rejected on stable branches and stale values in existing preference files are ignored and dropped on the next successful write.
+`handoff` and `handoffSkill` are deprecated beta-only experiment keys: writes are rejected on stable branches and stale values in existing preference files are ignored and dropped on the next successful write.
 
 ## Bar layout and custom colors
 

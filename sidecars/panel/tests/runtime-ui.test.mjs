@@ -203,7 +203,9 @@ test('trusted runtime bindings persist all locales without collapsing to English
   const saved=await ui.preferences.get();
   for(const language of ['xx','__proto__','fr-FR',null]){await request('preferences',{language});assert.deepEqual(await ui.preferences.get(),saved);}
   await request('preferences',{language:'en'},9);assert.deepEqual(await ui.preferences.get(),saved);
-  for(const key of ['quotaForecast','handoff','handoffSkill']){await request('preferences',{[key]:true});assert.deepEqual(await ui.preferences.get(),saved);}
+  await request('preferences',{quotaForecast:true});assert.equal((await ui.preferences.get()).quotaForecast,true);
+  await request('preferences',{quotaForecast:false});assert.equal((await ui.preferences.get()).quotaForecast,false);
+  for(const key of ['handoff','handoffSkill']){await request('preferences',{[key]:true});assert.equal((await ui.preferences.get()).quotaForecast,false);assert.equal(Object.hasOwn(await ui.preferences.get(),key),false);}
 });
 test('navigation to a remote origin cannot obtain metrics before the next discovery tick', async () => {
   const { ui, state, connections } = fixture(); await ui.tick(); const c = connections[0];

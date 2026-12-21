@@ -31,6 +31,7 @@ module.exports = function createHostSettings({
   accountsTab,
   quotaFetch,
   liveSessions,
+  quotaForecast,
   accountSwitcher = null,
   accounts = null,
   menuPatch = null,
@@ -471,6 +472,7 @@ module.exports = function createHostSettings({
     if (accountsTab?.error) return t('accountsTabSaveFailed');
     if (quotaFetch?.error) return t('quotaFetchSaveFailed');
     if (liveSessions?.error) return t('liveSessionsSaveFailed');
+    if (quotaForecast?.error) return t('quotaForecastSaveFailed');
     if (accountSwitcher?.error) return t('accountSwitcherSaveFailed');
     if (quotaDisplay?.error) return t('quotaDisplaySaveFailed');
     if (speedStyle?.error) return t('styleSaveFailed');
@@ -540,6 +542,7 @@ module.exports = function createHostSettings({
     void sidebarDashboard?.choose?.(true);
     void quotaFetch?.choose?.(true);
     void liveSessions?.choose?.(true);
+    void quotaForecast?.choose?.(false);
     if (accountSwitcher?.choose) {
       resetAccountSwitcherUiState();
       void accountSwitcher.choose(false);
@@ -1935,6 +1938,7 @@ module.exports = function createHostSettings({
       accountsTab?.enabled,
       quotaFetch?.enabled,
       liveSessions?.enabled,
+      quotaForecast?.enabled,
       accountSwitcher?.enabled,
       accountSwitcher?.error,
       accountSig,
@@ -2730,6 +2734,26 @@ module.exports = function createHostSettings({
           active: liveSessions?.enabled !== false,
           failed: Boolean(liveSessions?.error && liveSessions?.enabled !== false),
           onClick: () => void liveSessions?.choose?.(true),
+        },
+      ])
+    );
+    addRow(
+      secBar,
+      t('quotaForecastToggle'),
+      segGroup(t('quotaForecastToggle'), [
+        {
+          label: t('quotaForecastOff'),
+          attrs: { 'data-quota-forecast-choice': 'false' },
+          active: quotaForecast?.enabled !== true,
+          failed: Boolean(quotaForecast?.error && quotaForecast?.enabled !== true),
+          onClick: () => void quotaForecast?.choose?.(false),
+        },
+        {
+          label: t('quotaForecastOn'),
+          attrs: { 'data-quota-forecast-choice': 'true' },
+          active: quotaForecast?.enabled === true,
+          failed: Boolean(quotaForecast?.error && quotaForecast?.enabled === true),
+          onClick: () => void quotaForecast?.choose?.(true),
         },
       ])
     );
