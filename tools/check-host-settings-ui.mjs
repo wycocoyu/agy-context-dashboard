@@ -607,7 +607,7 @@ try {
     });
   });
   assert.equal(quotaBarGeometry.length, 2);
-  assert.ok(quotaBarGeometry.every(g => /^\d{2}\/\d{2} UTC[+-]\d{1,2}(:\d{2})? \d{2}:\d{2}$/.test(g.qcdText)), `exact-tz mode must render zone-labeled reset datetime, got ${JSON.stringify(quotaBarGeometry)}`);
+  assert.ok(quotaBarGeometry.every(g => /^\d{2}\/\d{2} UTC\+8 \d{2}:\d{2}$/.test(g.qcdText)), `exact-tz mode must render China TZ (UTC+8) reset datetime, got ${JSON.stringify(quotaBarGeometry)}`);
   assert.equal(quotaBarGeometry[0].label, 'Gemini 5 小时');
   assert.equal(quotaBarGeometry[1].label, 'Gemini 每周');
   assert.ok(quotaBarGeometry.every(g => g.noNameTrackOverlap && g.noTrackValOverlap && g.noNameOverflow && g.noRowOverflow && g.noQuotaColOverflow), JSON.stringify(quotaBarGeometry));
@@ -694,6 +694,17 @@ try {
   // Toggle host UI localization -> true
   await panel.locator('[data-host-i18n-choice="true"]').click();
   assert.equal(prefs.hostUiLocalization, true);
+
+  // Toggle swarm board localization independently (#360): it persists its own
+  // key without touching hostUiLocalization, and flips back off losslessly.
+  await panel.locator('[data-host-swarm-choice="true"]').click();
+  assert.equal(prefs.hostSwarmLocalization, true);
+  await panel.locator('[data-host-swarm-choice="true"][aria-pressed="true"]').waitFor();
+  assert.equal(prefs.hostUiLocalization, true, 'swarm toggle never clobbers the host overlay preference');
+  await panel.locator('[data-host-swarm-choice="false"]').click();
+  assert.equal(prefs.hostSwarmLocalization, false);
+  await panel.locator('[data-host-swarm-choice="true"]').click();
+  assert.equal(prefs.hostSwarmLocalization, true);
   // Accent highlight: active segment buttons compute to accent blue with white text
   await page.waitForFunction(() => {
     const root = document.querySelector('[data-ag-pulse-settings-panel]')?.shadowRoot;
@@ -756,7 +767,15 @@ try {
   // Issue #275: experimental handoff controls are absent outside beta; settings rerender must preserve scroll.
   assert.equal(await panel.locator('[data-handoff-choice]').count(), 0);
   assert.equal(await panel.locator('[data-handoff-skill-choice]').count(), 0);
-  assert.equal(await panel.locator('[data-quota-forecast-choice]').count(), 0);
+  // Quota exhaustion forecast is a supported opt-in toggle that defaults Off.
+  assert.equal(await panel.locator('[data-quota-forecast-choice]').count(), 2);
+  assert.equal(await panel.locator('[data-quota-forecast-choice="false"][aria-pressed="true"]').count(), 1);
+  await panel.locator('[data-quota-forecast-choice="true"]').click();
+  await panel.locator('[data-quota-forecast-choice="true"][aria-pressed="true"]').waitFor();
+  assert.equal(prefs.quotaForecast, true);
+  await panel.locator('[data-quota-forecast-choice="false"]').click();
+  await panel.locator('[data-quota-forecast-choice="false"][aria-pressed="true"]').waitFor();
+  assert.equal(prefs.quotaForecast, false);
   const beforeScrollTop = await panel.locator('.hs-settings-scroll').evaluate(el => { el.scrollTop = 260; return el.scrollTop; });
   assert.ok(beforeScrollTop > 100, `expected settings scroll container to scroll (${beforeScrollTop})`);
   await panel.locator('[data-live-sessions-choice="false"]').click();

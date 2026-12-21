@@ -477,7 +477,9 @@ try {
   await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-toggle').click();
   assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-handoff-choice]').count(), 0);
   assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-handoff-skill-choice]').count(), 0);
-  assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-quota-forecast-choice]').count(), 0);
+  // Quota exhaustion forecast is a supported opt-in toggle that defaults Off.
+  assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-quota-forecast-choice]').count(), 2);
+  assert.equal(await page.locator('#ag-pulse-status-bar').locator('[data-quota-forecast-choice="false"][aria-pressed="true"]').count(), 1);
   await page.locator('#ag-pulse-status-bar').locator('#pulse-settings-close').click();
 
   // 8. Composition segment colors stay distinct per category in both themes (#196)

@@ -281,6 +281,14 @@ dl{margin:0}.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr
 .other-acct-gname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .other-acct-vals{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;color:var(--pulse-foreground)}
 .other-acct-expired{color:var(--pulse-warning);font-size:9.5px;font-weight:500}
+.pace-badge{display:inline-flex;align-items:center;gap:5px;margin-left:auto;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:500;line-height:15px;white-space:nowrap;flex:none;color:var(--pulse-label);background:var(--pulse-control);font-variant-numeric:tabular-nums}
+.pace-badge[hidden]{display:none}
+.pace-dot{width:5px;height:5px;border-radius:50%;background:var(--pulse-muted);flex:none}
+.pace-badge[data-pace=exhaust]{color:var(--pulse-warning);background:color-mix(in srgb,var(--pulse-warning) 14%,transparent)}
+.pace-badge[data-pace=exhaust] .pace-dot,.pace-badge[data-pace=tight] .pace-dot{background:var(--pulse-warning)}
+.pace-badge[data-critical=true]{color:var(--pulse-danger);background:color-mix(in srgb,var(--pulse-danger) 14%,transparent)}
+.pace-badge[data-critical=true] .pace-dot{background:var(--pulse-danger)}
+.pace-badge[data-pace=ok] .pace-dot{background:var(--pulse-success)}
 .quota-details{margin-top:6px}.quota-section+.quota-section{border-top:1px solid var(--pulse-separator);margin-top:7px;padding-top:7px}
 .quota-line{display:flex;align-items:center;gap:8px;font-size:11px}.quota-name{display:inline-flex;align-items:center;gap:5px;color:var(--pulse-label);margin-right:auto;min-width:0}.quota-balance{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 .quota-meta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pulse-muted);font-variant-numeric:tabular-nums}.dim{color:var(--pulse-muted)}.reset-countdown{font-weight:500;color:var(--pulse-emphasis)}.quota-section .quota-track{position:relative;height:5px;overflow:hidden;margin:5px 0 4px}.quota-section .card-footnote{margin-top:4px}

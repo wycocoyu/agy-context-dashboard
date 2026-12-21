@@ -348,15 +348,15 @@ test('autoExpandBlocks and autoExpandKinds are omitted when unset, validate subs
   kindCtrl.dispose();
 });
 
-test('runtime preference bridges whitelist sidebarDashboard, quotaFetch and auto-expand preferences alongside PreferencesStore',async t=>{
+test('runtime preference bridges whitelist sidebarDashboard, quotaFetch, quotaForecast and auto-expand preferences alongside PreferencesStore',async t=>{
   const {file,store}=await fixture(t);
-  await store.set({sidebarDashboard:false,quotaFetch:false,autoExpandBlocks:true,autoExpandKinds:['thinking']});
+  await store.set({sidebarDashboard:false,quotaFetch:false,quotaForecast:true,autoExpandBlocks:true,autoExpandKinds:['thinking']});
   const saved=await new PreferencesStore({file}).get();
-  assert.equal(saved.sidebarDashboard,false);assert.equal(saved.quotaFetch,false);assert.equal(saved.autoExpandBlocks,true);assert.deepEqual(saved.autoExpandKinds,['thinking']);
+  assert.equal(saved.sidebarDashboard,false);assert.equal(saved.quotaFetch,false);assert.equal(saved.quotaForecast,true);assert.equal(saved.autoExpandBlocks,true);assert.deepEqual(saved.autoExpandKinds,['thinking']);
 
   for(const rel of ['../../../compat/ipc-host.cjs','../../../compat/runtime-ui.mjs','../../../compat/preferences.mjs']){
     const src=await readFile(new URL(rel,import.meta.url),'utf8');
-    for(const key of ['sidebarDashboard','quotaFetch','autoExpandBlocks','autoExpandKinds']){
+    for(const key of ['sidebarDashboard','quotaFetch','quotaForecast','autoExpandBlocks','autoExpandKinds']){
       assert.ok(src.includes(`'${key}'`),`${rel} should whitelist ${key}`);
     }
   }
@@ -404,14 +404,45 @@ test('removed thinkingStatus, thinkingLoader, and activityMiniGame keys are reje
 });
 
 
-test('Issue 275 deprecated experiment preference keys are rejected and never read back or rewritten',async t=>{
+test('quotaForecast is an opt-in boolean that validates strictly and persists independently',async t=>{
+  const {file,store}=await fixture(t);
+  const language=create(null);
+  assert.equal(language.normalizeQuotaForecast(undefined),false);
+  assert.equal(language.normalizeQuotaForecast(true),true);
+  assert.equal(language.normalizeQuotaForecast(false),false);
+  assert.equal(language.normalizeQuotaForecast('yes'),false);
+  const initial=await store.get();
+  assert.equal(Object.hasOwn(initial,'quotaForecast'),false);
+  await store.set({language:'en'});
+  assert.equal(Object.hasOwn(JSON.parse(await readFile(file,'utf8')),'quotaForecast'),false);
+  for(const bad of [{quotaForecast:'true'},{quotaForecast:1},{quotaForecast:0},{quotaForecast:null},{quotaForecast:{}},{quotaForecast:true,handoff:true},{quotaForecast:false,handoffSkill:true}])await assert.rejects(store.set(bad));
+  await store.set({quotaForecast:true});
+  assert.equal((await new PreferencesStore({file}).get()).quotaForecast,true);
+  await store.set({language:'zh-CN'});
+  assert.equal((await store.get()).quotaForecast,true);
+  await store.set({quotaForecast:false});
+  assert.equal((await new PreferencesStore({file}).get()).quotaForecast,false);
+  await writeFile(file,JSON.stringify({schema:1,language:'en',quotaForecast:'yes',revision:5}));
+  assert.equal(Object.hasOwn(await store.get(),'quotaForecast'),false);
+  let revision=1,fail=false;
+  const ctrl=language.connectQuotaForecast({initial:false,write:async input=>{if(fail)throw Error('io');return {language:null,quotaForecast:input.quotaForecast,revision:++revision};}});
+  assert.equal(ctrl.enabled,false);
+  await ctrl.choose(true);assert.equal(ctrl.enabled,true);assert.equal(ctrl.error,false);
+  ctrl.sync({language:null,quotaForecast:false,revision:1});assert.equal(ctrl.enabled,true);
+  fail=true;await ctrl.choose(false);assert.equal(ctrl.enabled,false);assert.equal(ctrl.error,true);
+  ctrl.dispose();
+});
+
+test('deprecated handoff experiment keys are rejected and never read back or rewritten',async t=>{
   const {file}=await fixture(t);
   await writeFile(file,JSON.stringify({schema:1,language:'en',quotaForecast:true,handoff:true,handoffSkill:true,revision:3})+'\n','utf8');
   const store=new PreferencesStore({file});
   const initial=await store.get();
-  for(const key of ['quotaForecast','handoff','handoffSkill'])assert.equal(Object.hasOwn(initial,key),false);
-  for(const key of ['quotaForecast','handoff','handoffSkill'])await assert.rejects(store.set({[key]:true}));
+  assert.equal(initial.quotaForecast,true);
+  for(const key of ['handoff','handoffSkill'])assert.equal(Object.hasOwn(initial,key),false);
+  for(const key of ['handoff','handoffSkill'])await assert.rejects(store.set({[key]:true}));
   const saved=await store.set({language:'zh-CN'});assert.equal(saved.language,'zh-CN');
   const raw=JSON.parse(await readFile(file,'utf8'));
-  for(const key of ['quotaForecast','handoff','handoffSkill'])assert.equal(Object.hasOwn(raw,key),false);
+  assert.equal(raw.quotaForecast,true);
+  for(const key of ['handoff','handoffSkill'])assert.equal(Object.hasOwn(raw,key),false);
 });

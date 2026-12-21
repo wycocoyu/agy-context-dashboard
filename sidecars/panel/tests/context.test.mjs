@@ -239,6 +239,27 @@ test('2.34.0 Spec A catalog, Orchestrator Hydrogen 1M ref, Neon/Trial/2.5, and q
  assert.equal(quotaPoolForModel('MODEL_PLACEHOLDER_M999','API_PROVIDER_ANTHROPIC_VERTEX'),'3p');
 });
 
+test('unversioned Gemini codenames merge into canonical Gemini 4 rows and Gemini Helium normalizes cleanly',()=>{
+ for(const [raw,expected,refTokens,pool]of [
+  ['Gemini Neon (High)','Gemini 4 Neon (High)',1048576,'gemini'],
+  ['gemini-neon-medium','Gemini 4 Neon (Medium)',1048576,'gemini'],
+  ['Gemini Neon Extra High','Gemini 4 Neon (XHigh)',1048576,'gemini'],
+  ['Gemini Carbon (High)','Gemini 4 Carbon (High)',1048576,'gemini'],
+  ['Gemini Hydrogen (Low)','Gemini 4 Hydrogen (Low)',1048576,'gemini'],
+  ['Gemini Argon (Trial)','Gemini 4 Argon (Trial)',1048576,'gemini'],
+  ['Gemini Helium (High)','Gemini Helium (High)',null,'gemini'],
+  ['gemini-helium-xhigh','Gemini Helium (XHigh)',null,'gemini'],
+  ['Gemini 4 Helium (Low)','Gemini Helium (Low)',null,'gemini'],
+ ]){
+  assert.equal(formatModelName(raw),expected,raw);
+  assert.equal(usageModelKey(raw),expected,raw);
+  assert.equal(modelContextCapacity(raw),refTokens,raw);
+  assert.equal(quotaPoolForModel(raw),pool,raw);
+ }
+ assert.equal(usageModelKey('Gemini Neon (High)'),usageModelKey('Gemini 4 Neon (High)'));
+ assert.equal(quotaPoolForModel('Helium'),'gemini');
+});
+
 test('settled usage calibrates Gemini overestimate and Claude underestimate; aborted tail carries forward safely',async t=>{
  // 1. Gemini pre-request overestimate (568,304 vs actual 511,991 on 512K window)
  const geminiOver=trajectoryMetrics({trajectory:{cascadeId:id,generatorMetadata:[{chatModel:{

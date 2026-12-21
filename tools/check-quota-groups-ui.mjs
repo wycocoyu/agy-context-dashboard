@@ -16,7 +16,7 @@ const sources=await Promise.all(['i18n.cjs','theme.cjs','inline-widget.cjs'].map
 const extract=s=>s.slice(s.indexOf('module.exports = ')+17).trim().replace(/;$/,'');
 const ideSurface=extract(await readFile(join(repo,'ide/surface.cjs'),'utf8'));
 const bundle=`window.__agPulseI18nFactory=(${extract(sources[0])});window.__agPulseThemeFactory=(${extract(sources[1])});(${extract(sources[2])})();`;
-let prefs={language:'en',languageGuideDismissed:true,revision:1};
+let prefs={language:'en',languageGuideDismissed:true,quotaForecast:true,revision:1};
 const quota=(id,name,value,weeklyOnly=false)=>({id,name,windows:Object.fromEntries(['5h','weekly'].map(key=>[key,weeklyOnly&&key==='5h'?{available:false}:{available:true,remaining:value,resetAt:new Date(Date.now()+(key==='weekly'?604800000:3600000)).toISOString()}]))});
 let groups,model,degradedError=null;const reset=()=>{groups=[quota('gemini','Gemini',.8),quota('gemini-argon-wtu','Gemini 4 Argon',.2,true),quota('3p','Claude / GPT',.6)];model='Gemini 4 Argon';degradedError=null;};reset();
 const sample=()=>({connection:'live',groups,quotaError:degradedError,quotaUpdatedAt:new Date().toISOString(),preferences:prefs,
@@ -57,7 +57,7 @@ try{
   await balance.filter({hasText:'20.0%'}).waitFor();
   assert.equal(await five.isVisible(),false,'A weekly-only group has no invented five-hour card');
   assert.match(await scope.locator(mode==='panel'?'#week-quota-title':'#week-quota-title').textContent(),/Argon/);
-  assert.equal(await scope.locator(mode==='panel'?'#panel-quota-pace':'#quota-pace').count(),0,'predictive pace badge must be removed outside beta');
+  assert.equal(await scope.locator(mode==='panel'?'#panel-quota-pace':'#quota-pace').isVisible(),true,'The predictive pace badge is visible when quota forecast is enabled');
   assert.equal(await scope.locator('#week-pace-tick').count(),0,'The time-pace tick should not exist');
   const paceLeft=async id=>parseFloat(await scope.locator(id).evaluate(e=>e.style.left));
   assert.equal(await scope.locator('#week-pace').isVisible(),true,'The weekly track carries an in-track cycle pace marker');
@@ -67,21 +67,17 @@ try{
   if(mode!=='ide'){
    const countdownBefore=await scope.locator('#week-countdown').textContent();
    assert.match(countdownBefore,/^\d+d \d+h \d+m$|^\d+h \d+m$/);
+   assert.equal(await scope.locator('[data-quota-reset-tz]').count(),0,'Timezone override is folded into the single 3-item reset control');
    await scope.locator('[data-quota-reset-mode="exact"]').first().click();
    await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return !/\d+d \d+h/.test(root.getElementById('week-countdown')?.textContent||'');});
    const plainExact=await scope.locator('#week-countdown').textContent();
    assert.match(plainExact,/^\d\d.\d\d.{0,3}\d\d:\d\d$/,'Plain exact reset mode shows the bare reset moment instead of a countdown');
-   assert.doesNotMatch(plainExact,/GMT|UTC/,'Plain exact reset mode carries no zone label');
+   assert.doesNotMatch(plainExact,/GMT|UTC/,'Exact time (Auto TZ) carries no zone label');
    await scope.locator('[data-quota-reset-mode="exact-tz"]').first().click();
-   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return /UTC[+-]\d/.test(root.getElementById('week-countdown')?.textContent||'');});
-   const labeledExact=await scope.locator('#week-countdown').textContent();
-   assert.match(labeledExact,/UTC[+-]\d{1,2}(:\d\d)?/,'Exact+zone reset mode shows the reset moment with a UTC offset label');
-   assert.doesNotMatch(labeledExact,/GMT/,'Rendered zone labels use UTC terminology');
-   await scope.locator('[data-quota-reset-tz="Asia/Shanghai"]').first().click();
    await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return /UTC\+8/.test(root.getElementById('week-countdown')?.textContent||'');});
-   assert.match(await scope.locator('#week-countdown').textContent(),/UTC\+8/,'Beijing override pins exact reset times to UTC+8 regardless of system zone');
-   await scope.locator('[data-quota-reset-tz=""]').first().click();
-   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return !/UTC\+8/.test(root.getElementById('week-countdown')?.textContent||'')||Intl.DateTimeFormat().resolvedOptions().timeZone==='Asia/Shanghai';});
+   const labeledExact=await scope.locator('#week-countdown').textContent();
+   assert.match(labeledExact,/UTC\+8/,'Exact time + China TZ pins exact reset times to UTC+8 regardless of system zone');
+   assert.doesNotMatch(labeledExact,/GMT/,'Rendered zone labels use UTC terminology');
    await scope.locator('[data-quota-reset-mode="exact"]').first().click();
    await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return !/UTC[+-]\d/.test(root.getElementById('week-countdown')?.textContent||'')&&!/\d+d \d+h/.test(root.getElementById('week-countdown')?.textContent||'');});
    await scope.locator('[data-quota-bar-mode="used"]').first().click();
@@ -128,7 +124,7 @@ try{
   groups.at(-1).windows.weekly={...groups.at(-1).windows.weekly,disabled:true,remaining:1};await refresh();
   await balance.filter({hasText:'Quota unavailable'}).waitFor();
   assert.equal(await scope.locator('#week-track').getAttribute('aria-valuenow'),null);
-  assert.equal(await scope.locator(mode==='panel'?'#panel-quota-pace':'#quota-pace').count(),0,'predictive pace badge must remain absent');
+  assert.equal(await scope.locator(mode==='panel'?'#panel-quota-pace':'#quota-pace').isVisible(),false,'The predictive pace badge stays hidden for disabled quota');
   assert.equal(await scope.locator('#week-projected-fill').count(),0);
   assert.equal(await scope.locator('#week-forecast').isVisible(),false);
   assert.equal(await five.isVisible(),false);

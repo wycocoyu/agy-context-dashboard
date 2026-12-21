@@ -111,10 +111,11 @@ function normalizePricingDay(date) {
 
 // Public reference rates in USD per 1M tokens. Always marked estimated.
 const PUBLIC_PRICE_RULES = [
-  { key: 'gemini-4-hydrogen', test: s => /gemini[-._\s]*4[-._\s]*hydrogen|gemini-flash-worker|model_placeholder_m(?:432|433|434|525|526|527|528|529|530|531|578|669)\b/.test(s), input: 1.50, cacheRead: 0.075, cacheWrite: 0, output: 7.50 },
-  { key: 'gemini-4-neon', test: s => /gemini[-._\s]*4[-._\s]*neon|orchestrator[-._\s()]*neon|model_placeholder_m(?:465|466|467|468|532|533|534|535|536|537)\b/.test(s), input: 3.00, cacheRead: 0.15, cacheWrite: 0, output: 15.00 },
-  { key: 'gemini-4-argon', test: s => /gemini[-._\s]*4[-._\s]*argon|orchestrator[-._\s()]*argon|gemini-pro-orchestrator-g1-pro|model_placeholder_m(?:417|418|419|681)\b/.test(s), input: 2.00, cacheRead: 0.10, cacheWrite: 0, output: 10.00, scheduledFrom: '2026-12-01', scheduled: { input: 4.00, cacheRead: 0.20, cacheWrite: 0, output: 20.00 } },
-  { key: 'gemini-4-carbon', test: s => /gemini[-._\s]*4[-._\s]*carbon|orchestrator|model_placeholder_m(?:420|421|427|437|438|667|668|670)\b/.test(s), input: 2.00, cacheRead: 0.10, cacheWrite: 0, output: 10.00, scheduledFrom: '2026-12-01', scheduled: { input: 4.00, cacheRead: 0.20, cacheWrite: 0, output: 20.00 } },
+  { key: 'gemini-4-hydrogen', test: s => /gemini[-._\s]*(?:4[-._\s]*)?hydrogen(?![a-z0-9])|gemini-flash-worker|model_placeholder_m(?:432|433|434|525|526|527|528|529|530|531|578|669)\b/.test(s), input: 1.50, cacheRead: 0.075, cacheWrite: 0, output: 7.50 },
+  { key: 'gemini-helium', test: s => /gemini[-._\s]*(?:4[-._\s]*)?helium(?![a-z0-9])|model_placeholder_m(?:556|557|558|559)\b/.test(s), input: 1.50, cacheRead: 0.075, cacheWrite: 0, output: 7.50 },
+  { key: 'gemini-4-neon', test: s => /gemini[-._\s]*(?:4[-._\s]*)?neon(?![a-z0-9])|orchestrator[-._\s()]*neon|model_placeholder_m(?:465|466|467|468|532|533|534|535|536|537)\b/.test(s), input: 3.00, cacheRead: 0.15, cacheWrite: 0, output: 15.00 },
+  { key: 'gemini-4-argon', test: s => /gemini[-._\s]*(?:4[-._\s]*)?argon(?![a-z0-9])|orchestrator[-._\s()]*argon|gemini-pro-orchestrator-g1-pro|model_placeholder_m(?:417|418|419|681)\b/.test(s), input: 2.00, cacheRead: 0.10, cacheWrite: 0, output: 10.00, scheduledFrom: '2026-12-01', scheduled: { input: 4.00, cacheRead: 0.20, cacheWrite: 0, output: 20.00 } },
+  { key: 'gemini-4-carbon', test: s => /gemini[-._\s]*(?:4[-._\s]*)?carbon(?![a-z0-9])|orchestrator|model_placeholder_m(?:420|421|427|437|438|667|668|670)\b/.test(s), input: 2.00, cacheRead: 0.10, cacheWrite: 0, output: 10.00, scheduledFrom: '2026-12-01', scheduled: { input: 4.00, cacheRead: 0.20, cacheWrite: 0, output: 20.00 } },
   { key: 'gemini-3.5-flash-lite', test: s => /gemini[-._\s]*3[._-]5[-._\s]*flash[-._\s]*lite/.test(s), input: 0.30, cacheRead: 0.03, cacheWrite: 0, output: 2.50 },
   { key: 'gemini-3.1-flash-lite', test: s => /gemini[-._\s]*3[._-]1[-._\s]*flash[-._\s]*lite/.test(s), input: 0.25, cacheRead: 0.025, cacheWrite: 0, output: 1.50 },
   { key: 'gemini-2.5-flash-lite', test: s => /gemini[-._\s]*2[._-]5[-._\s]*flash[-._\s]*lite/.test(s), input: 0.10, cacheRead: 0.01, cacheWrite: 0, output: 0.40 },
@@ -146,6 +147,134 @@ const PUBLIC_PRICE_RULES = [
   { key: 'o4-mini', test: s => /^o4-mini(?:-|$)/.test(s), input: 1.10, cacheRead: 0.275, cacheWrite: 1.10, output: 4.40 },
 ];
 
+const MAX_DYNAMIC_PRICE_RULES = 64;
+const MAX_INPUT_RATE_USD = 200;
+const MAX_OUTPUT_RATE_USD = 500;
+const EXCLUDED_DYNAMIC_MEDIA_RE = /\b(?:tts|image|live|transcribe|omni|embedding|lyria|genie|decision|robotics|nano-banana)\b/;
+const DYNAMIC_SUFFIX_RE = /-(?:n|xhigh|extra-high|extrahigh|extra|high|medium|low|max|thinking|trial|tiered|orchestrator)$/;
+
+/**
+ * Normalize a Gemini model name or slug into a canonical lookup key without
+ * effort/tier suffixes. Used for exact Set/Map lookup (never dynamic regexes).
+ */
+export function normalizePricingLookupKey(value) {
+  let s = cleanText(value, 128).toLowerCase();
+  if (!s) return '';
+  s = s
+    .replace(/^word\//, '')
+    .replace(/@(?:default|\d{8})(?=$|[-_\s()])/g, '')
+    .replace(/(\d)[._-](\d)/g, '$1.$2')
+    .replace(/[^a-z0-9.]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  for (let i = 0; i < 4; i++) {
+    const next = s.replace(DYNAMIC_SUFFIX_RE, '');
+    if (next === s) break;
+    s = next;
+  }
+  return s;
+}
+
+const validRate = (value, max) => typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= max;
+const validCacheRate = (value, maxInput) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= maxInput;
+
+function sanitizeRateTier(tier) {
+  if (!tier || typeof tier !== 'object' || Array.isArray(tier)) return null;
+  if (!validRate(tier.input, MAX_INPUT_RATE_USD) || !validRate(tier.output, MAX_OUTPUT_RATE_USD)) return null;
+  const cacheRead = tier.cacheRead === undefined || tier.cacheRead === null ? 0 : tier.cacheRead;
+  if (!validCacheRate(cacheRead, tier.input)) return null;
+  return { input: tier.input, cacheRead, cacheWrite: 0, output: tier.output };
+}
+
+/**
+ * Validate and sanitize a single dynamic Gemini pricing entry from cache or
+ * official documentation. Rejects malformed, non-Gemini, or out-of-bounds data.
+ */
+export function sanitizeDynamicPricingRule(entry) {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+  const key = normalizePricingLookupKey(entry.key || '');
+  if (!/^gemini-[a-z0-9][a-z0-9._-]{1,63}$/.test(key) || EXCLUDED_DYNAMIC_MEDIA_RE.test(key)) return null;
+
+  const base = sanitizeRateTier(entry);
+  if (!base) return null;
+
+  const rawMatchKeys = Array.isArray(entry.matchKeys) ? entry.matchKeys : [key];
+  const matchKeys = [];
+  const seen = new Set();
+  const addKey = candidate => {
+    const norm = normalizePricingLookupKey(candidate);
+    if (!/^gemini-[a-z0-9][a-z0-9._-]{1,63}$/.test(norm) || EXCLUDED_DYNAMIC_MEDIA_RE.test(norm) || seen.has(norm)) return;
+    if (matchKeys.length >= 16) return;
+    seen.add(norm);
+    matchKeys.push(norm);
+  };
+  addKey(key);
+  for (const item of rawMatchKeys) addKey(item);
+  if (!matchKeys.length) return null;
+
+  const out = { key, matchKeys, ...base };
+  if (entry.longAt !== undefined && entry.long !== undefined) {
+    const longAt = countOrNull(entry.longAt);
+    const longTier = sanitizeRateTier(entry.long);
+    if (longAt !== null && longAt >= 10_000 && longAt <= 10_000_000 && longTier) {
+      out.longAt = longAt;
+      out.long = longTier;
+    }
+  }
+  if (typeof entry.scheduledFrom === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.scheduledFrom) && entry.scheduled !== undefined) {
+    const scheduledTier = sanitizeRateTier(entry.scheduled);
+    if (scheduledTier) {
+      out.scheduledFrom = entry.scheduledFrom;
+      out.scheduled = scheduledTier;
+    }
+  }
+  return out;
+}
+
+let dynamicPricingRules = [];
+let dynamicPricingIndex = new Map();
+
+/**
+ * Replace the active in-memory dynamic Gemini pricing catalog with validated entries.
+ */
+export function setDynamicPricingRules(entries) {
+  const nextRules = [];
+  const nextIndex = new Map();
+  if (Array.isArray(entries)) {
+    for (const rawEntry of entries) {
+      if (nextRules.length >= MAX_DYNAMIC_PRICE_RULES) break;
+      const rule = sanitizeDynamicPricingRule(rawEntry);
+      if (!rule) continue;
+      nextRules.push(rule);
+      for (const mk of rule.matchKeys) {
+        if (!nextIndex.has(mk)) nextIndex.set(mk, rule);
+      }
+    }
+  }
+  dynamicPricingRules = nextRules;
+  dynamicPricingIndex = nextIndex;
+  return nextRules.length;
+}
+
+export function getDynamicPricingRules() {
+  return dynamicPricingRules.map(rule => ({
+    ...rule,
+    matchKeys: [...rule.matchKeys],
+    ...(rule.long ? { long: { ...rule.long } } : {}),
+    ...(rule.scheduled ? { scheduled: { ...rule.scheduled } } : {}),
+  }));
+}
+
+export function clearDynamicPricingRules() {
+  dynamicPricingRules = [];
+  dynamicPricingIndex = new Map();
+}
+
+function applyScheduledCutover(rule, day) {
+  return rule.scheduledFrom && rule.scheduled && day >= rule.scheduledFrom
+    ? { ...rule, ...rule.scheduled }
+    : rule;
+}
+
 /**
  * Resolve public reference pricing rates for a known model, or null if unknown.
  */
@@ -157,9 +286,15 @@ export function modelPricingRule(modelName, options = {}) {
   const day = normalizePricingDay(options?.date);
   for (const rule of PUBLIC_PRICE_RULES) {
     if (!candidates.some(candidate => rule.test(candidate))) continue;
-    return rule.scheduledFrom && rule.scheduled && day >= rule.scheduledFrom
-      ? { ...rule, ...rule.scheduled }
-      : rule;
+    return applyScheduledCutover(rule, day);
+  }
+  if (dynamicPricingIndex.size > 0) {
+    for (const candidate of candidates) {
+      const lookup = normalizePricingLookupKey(candidate);
+      if (!lookup) continue;
+      const dynamicRule = dynamicPricingIndex.get(lookup);
+      if (dynamicRule) return applyScheduledCutover(dynamicRule, day);
+    }
   }
   return null;
 }

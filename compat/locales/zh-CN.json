@@ -149,5 +149,12 @@
   "autoExpandKindWork": "Worked for",
   "autoExpandKindTools": "工具分组",
   "autoExpandKindCommands": "Ran/命令与系统行",
-  "autoExpandKindThinking": "思考过程"
+  "autoExpandKindThinking": "思考过程",
+  "hostSwarmLocalization": "Swarm 面板汉化",
+  "hostSwarmLocalizationHint": "将 Swarm 面板界面汉化为简体中文；未单独设置时跟随宿主界面汉化",
+  "hostSwarmLocalizationOn": "开启",
+  "hostSwarmLocalizationOff": "关闭",
+  "hostSwarmLocalizationSaveFailed": "Swarm 面板汉化设置暂时无法保存，请重试。",
+  "hostSwarmLocalizationEnableAction": "开启 Swarm 面板汉化",
+  "hostSwarmLocalizationDisableAction": "关闭 Swarm 面板汉化"
 }

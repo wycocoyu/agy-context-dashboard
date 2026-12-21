@@ -6,6 +6,7 @@ import { homedir } from 'node:os';
 import { platformPaths } from './platform.mjs';
 import { createHash } from 'node:crypto';
 import { sanitizeRemoteHost, buildRendererTrajectoryProbe } from './remote-ssh.mjs';
+import { isSwarmLocalizationEnabled } from './preferences.mjs';
 
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
@@ -75,6 +76,14 @@ export function validTarget(target, port) {
   } catch { return false; }
 }
 
+export function validSwarmTarget(target, port) {
+  try {
+    const page = new URL(target.url), ws = new URL(target.webSocketDebuggerUrl);
+    return target.type === 'iframe' && page.protocol === 'plugin:' && page.pathname === '/'
+      && ws.protocol === 'ws:' && LOOPBACK.has(ws.hostname) && Number(ws.port) === port;
+  } catch { return false; }
+}
+
 export function validatedInput(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid metrics request');
   if (value.conversationId != null && !GUID.test(value.conversationId)) throw new Error('Invalid conversation ID');
@@ -117,7 +126,10 @@ export async function discoverTargets(profile) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid renderer port');
   const targets = await jsonGet(port, '/json/list');
   if (!Array.isArray(targets)) throw new Error('Invalid renderer discovery response');
-  return targets.filter(target => validTarget(target, port));
+  return [
+    ...targets.filter(target => validTarget(target, port)),
+    ...targets.filter(target => validSwarmTarget(target, port)).map(target => ({ ...target, swarmFrame: true })),
+  ];
 }
 
 export class CdpConnection {
@@ -196,8 +208,101 @@ function rendererBridge(binding, allowNested = false) {
     getSessionAudit: input => call('session-audit', input),
     accounts: input => call('accounts', input),
     menuPatch: input => call('menu-patch', input),
+    nativeI18n: input => call('native-i18n', input),
     report: input => { void call('diagnostic', input); },
   };
+}
+
+// Swarm board frames are cross-origin plugin:// documents: the Hub page cannot
+// reach them, so the sidecar pushes this narrow translation-only bootstrap into
+// the frame tree. It renders no widget, opens no data channel and never reads
+// page content; it only rewrites fixed chrome text through host-i18n. The
+// enable signal is a plain global boolean pushed through CDP: window.name was
+// rejected because iframe replacement inherits it at creation time only, the
+// hub cannot rewrite it afterwards, and writing it on the hub itself collides
+// with the host's own use of window.name.
+export const SWARM_I18N_FLAG = '__agPulseSwarmI18nOn';
+
+function swarmFrameBootstrap(flagName, version) {
+  if (window === window.top) return;
+  if (typeof location !== 'object' || location.protocol !== 'plugin:') return;
+  if (window.__agPulseSwarmI18nInstalled && window.__agPulseSwarmI18nVersion === version) return;
+  try { window.__agPulseSwarmI18nDispose?.(); } catch {}
+  if (window.__agPulseSwarmI18nTimer) { clearInterval(window.__agPulseSwarmI18nTimer); window.__agPulseSwarmI18nTimer = null; }
+  window.__agPulseSwarmI18nInstalled = true;
+  window.__agPulseSwarmI18nVersion = version;
+  let ctrl = null;
+  const isSwarmDocument = () => {
+    if (document.title === 'Swarm') return true;
+    const root = document.body || document.documentElement;
+    if (!root || typeof root.querySelector !== 'function') return false;
+    try { return Boolean(root.querySelector('[data-testid="swarm-board"],[data-testid="swarm-loading"],[data-testid="swarm-empty-state"]')); }
+    catch { return false; }
+  };
+  const sync = () => {
+    if (!ctrl) {
+      if (!isSwarmDocument()) return;
+      if (typeof window.__agPulseHostI18nFactory !== 'function') return;
+      ctrl = window.__agPulseHostI18nFactory({
+        dictionary: window.__agPulseHostI18nDict || {},
+        swarmContext: true,
+        allowNested: true,
+        enabled: false,
+      });
+      window.__agPulseSwarmI18nDispose = () => {
+        if (window.__agPulseSwarmI18nTimer) { clearInterval(window.__agPulseSwarmI18nTimer); window.__agPulseSwarmI18nTimer = null; }
+        try { ctrl?.dispose(); } catch {}
+        ctrl = null;
+        window.__agPulseSwarmI18nInstalled = false;
+      };
+    }
+    ctrl.setEnabled(window[flagName] === true);
+  };
+  try { sync(); } catch { ctrl = null; }
+  window.__agPulseSwarmI18nTimer = setInterval(() => { try { sync(); } catch { /* A hostile document must not kill later syncs. */ } }, 1500);
+}
+
+// The frame document gate mirrored in Node for attach-time validation through
+// Runtime.evaluate. Kept as a plain expression string so the sidecar can probe
+// candidate plugin iframes without installing anything first.
+export const SWARM_I18N_PROBE = '(document.title==="Swarm")||Boolean((document.body||document.documentElement)?.querySelector?.(\'[data-testid="swarm-board"],[data-testid="swarm-loading"],[data-testid="swarm-empty-state"]\'))';
+
+export function makeSwarmI18nSource(hostI18nModuleSource, dictionary = null) {
+  const prefix = 'module.exports = ';
+  const index = hostI18nModuleSource.indexOf(prefix);
+  if (index < 0) throw new Error('Host i18n source format changed');
+  const factory = hostI18nModuleSource.slice(index + prefix.length).trim().replace(/;$/, '');
+  const dict = dictionary && typeof dictionary === 'object' && !Array.isArray(dictionary) ? dictionary : {};
+  const dictJson = JSON.stringify(dict);
+  const bootstrapSrc = swarmFrameBootstrap.toString();
+  const version = createHash('sha256').update(factory + dictJson + bootstrapSrc).digest('hex');
+  return 'window.__agPulseHostI18nDict=' + dictJson + ';window.__agPulseHostI18nFactory=(' + factory + ');(' + bootstrapSrc + ')(' + JSON.stringify(SWARM_I18N_FLAG) + ',' + JSON.stringify(version) + ');';
+}
+
+// Preload-only gate for the experimental native i18n feature. Antigravity's
+// bundled workbench consults jetski.developer.customFlagOverrides["enable-i18n"]
+// only while window.__APP_CONFIG__.devMode is truthy, and the language server
+// injects that config object into the served HTML before main.js runs. A
+// document-start MutationObserver applies the devMode bit in the microtask gap
+// before the external bundle executes. It runs only when the user explicitly
+// enabled the experimental toggle (baked in), only in the top frame, and it
+// never touches any other config field. Blast radius of devMode=true inside
+// the renderer: reading user-owned custom flag overrides (this feature), plus
+// inert mock-credential query params that no normal window URL carries.
+export function nativeI18nBootstrapSource() {
+  return `(function(){
+if(window!==window.top||window.__agPulseNativeI18nBoot)return;
+window.__agPulseNativeI18nBoot=true;
+var patch=function(){
+  var cfg=window.__APP_CONFIG__;
+  if(cfg&&typeof cfg==='object'&&!cfg.devMode){try{cfg.devMode=true;}catch(e){}}
+  return Boolean(cfg&&typeof cfg==='object'&&cfg.devMode);
+};
+if(patch())return;
+if(typeof MutationObserver!=='function'||!document.documentElement)return;
+var observer=new MutationObserver(function(){if(patch())observer.disconnect();});
+observer.observe(document.documentElement,{childList:true,subtree:true});
+})();`;
 }
 
 export function makeRendererSource(i18n, widget, theme = '', owner = null, generation = 0, extraSource = '', {allowNested = false} = {}) {
@@ -222,8 +327,8 @@ const frameHref = frame => typeof frame?.url === 'string'
 
 export class RuntimeUi {
   constructor({ snapshot, source, profile = platformPaths().profile,
-    dataDir, preferences, onPreferencesSaved = null, overrideFiles = null, updater=null, sessionAudit=null, accounts=null, menuPatch=null, owner=null, owns=async()=>true, enabled = async () => true, discover = discoverTargets, diagnoseError = null, onTargets = null, onTargetInvalidated = null, targetOrigin = target => new URL(target.url).origin, sourceForTarget = () => source, connect = (url, options) => new CdpConnection(url, options), interval = 3000, onMissingDebugPort = null } = {}) {
-    this.snapshot = snapshot; this.source = source; this.profile = profile; this.dataDir = dataDir; this.enabled = enabled; this.sessionAudit = sessionAudit; this.accounts = accounts; this.menuPatch = menuPatch; this.onPreferencesSaved = onPreferencesSaved;
+    dataDir, preferences, onPreferencesSaved = null, overrideFiles = null, updater=null, sessionAudit=null, accounts=null, menuPatch=null, nativeI18n=null, owner=null, owns=async()=>true, enabled = async () => true, discover = discoverTargets, diagnoseError = null, onTargets = null, onTargetInvalidated = null, targetOrigin = target => new URL(target.url).origin, sourceForTarget = () => source, connect = (url, options) => new CdpConnection(url, options), interval = 3000, onMissingDebugPort = null, swarmI18nSource = null } = {}) {
+    this.snapshot = snapshot; this.source = source; this.profile = profile; this.dataDir = dataDir; this.enabled = enabled; this.sessionAudit = sessionAudit; this.accounts = accounts; this.menuPatch = menuPatch; this.onPreferencesSaved = onPreferencesSaved; this.nativeI18n = nativeI18n;
     this.discover = discover; this.diagnoseError = diagnoseError; this.onTargets = onTargets; this.onTargetInvalidated = onTargetInvalidated; this.connect = connect; this.interval = interval; this.sessions = new Map(); this.running = false;
     this.targetOrigin=targetOrigin;
     this.sourceForTarget=sourceForTarget;
@@ -233,6 +338,8 @@ export class RuntimeUi {
     this.updater=updater;
     this.owner=owner;this.owns=owns;
     this.onMissingDebugPort=onMissingDebugPort;
+    this.swarmI18nSource=typeof swarmI18nSource==='string'&&swarmI18nSource?swarmI18nSource:null;
+    this.nonSwarmFrames=new Set();
     this.binding=owner?BINDING+'_'+owner.replaceAll('-',''):BINDING;
     this.rendererTheme={};
     this._lastHealthKey='';
@@ -249,13 +356,31 @@ export class RuntimeUi {
   async pushPreferences(prefs, { exclude = null } = {}) {
     if (this.stopping || !prefs || typeof prefs !== 'object' || prefs.error || !await this.owns()) return;
     const expression = this.rendererGuard('window.__agPulseOnPreferences?.(' + JSON.stringify(prefs) + ');');
+    const swarmKeys = typeof prefs.hostUiLocalization === 'boolean' || typeof prefs.hostSwarmLocalization === 'boolean';
+    const broadcast = swarmKeys ? this.swarmI18nBroadcast(isSwarmLocalizationEnabled(prefs)) : null;
     for (const connection of this.sessions.values()) {
       if (connection === exclude || connection.closed || connection.revoked || !connection.contexts.size) continue;
-      const contextId = connection.ideWebview ? [...connection.contexts][0] : undefined;
+      const contextId = connection.ideWebview || connection.swarmFrame ? [...connection.contexts][0] : undefined;
       try {
         await connection.command('Runtime.evaluate', { expression, ...(contextId === undefined ? {} : { contextId }) });
+        if (broadcast && this.swarmI18nSource) {
+          await connection.command('Runtime.evaluate', { expression: broadcast, ...(contextId === undefined ? {} : { contextId }) });
+        }
       } catch { /* Best-effort immediate push; polling resynchronizes on recovery. */ }
     }
+  }
+  swarmI18nBroadcast(on, { seed = false } = {}) {
+    const flag = 'try{window.' + SWARM_I18N_FLAG + '=' + (on === true ? 'true' : 'false') + ';}catch{}';
+    return seed ? 'if(!window.__agPulseSwarmI18nInstalled){' + this.swarmI18nSource + '};' + flag : flag;
+  }
+  async seedSwarmI18n(connection, contextId, { evaluateBootstrap = false } = {}) {
+    if (!this.swarmI18nSource || !this.preferences) return;
+    let on = false;
+    try { on = isSwarmLocalizationEnabled(await this.preferences.get()); } catch { return; }
+    const scoped = contextId === undefined ? {} : { contextId };
+    try {
+      await connection.command('Runtime.evaluate', { expression: this.swarmI18nBroadcast(on, { seed: evaluateBootstrap }), ...scoped });
+    } catch { /* The poll loop resynchronizes. */ }
   }
   async setHealth(state, message, extra = {}) {
     const allowed = {};
@@ -300,11 +425,12 @@ export class RuntimeUi {
       if(p.context?.auxData?.isDefault){
         connection.contextCandidates.set(p.context.id,{frameId:p.context.auxData.frameId,origin:p.context.origin});
         if(connection.contextCandidates.size>32)connection.contextCandidates.delete(connection.contextCandidates.keys().next().value);
-        if(p.context.auxData.frameId===connection.frameId&&p.context.origin===connection.origin)connection.contexts.add(p.context.id);
+        const acceptedOrigin=connection.swarmFrame?(p.context.origin.startsWith('plugin:')||p.context.origin==='null'):p.context.origin===connection.origin;
+        if(p.context.auxData.frameId===connection.frameId&&acceptedOrigin)connection.contexts.add(p.context.id);
       }
       return;
     }
-    if (message.method === 'Runtime.executionContextsCleared') { connection.generation++;connection.contexts.clear();connection.contextCandidates.clear();connection.mounted=false;return; }
+    if (message.method === 'Runtime.executionContextsCleared') { connection.generation++;connection.contexts.clear();connection.contextCandidates.clear();connection.mounted=false;if(connection.swarmFrame)connection.revoked=true;return; }
     if (message.method === 'Runtime.executionContextDestroyed') { if(connection.contexts.has(p.executionContextId))connection.generation++;connection.contexts.delete(p.executionContextId);connection.contextCandidates.delete(p.executionContextId);return; }
     if (message.method !== 'Runtime.bindingCalled' || p.name !== this.binding || !connection.contexts.has(p.executionContextId)) return;
     if(!await this.owns()||connection.closed||connection.revoked||!connection.contexts.has(p.executionContextId))return;
@@ -351,12 +477,21 @@ export class RuntimeUi {
       }
       else if (input.type === 'preferences' && this.preferences) {
         const value=input.input;
-        if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['language','languageGuideDismissed','usageGuideDismissed','speedStyle','quotaDisplay','usageScope','autoRelaunchDebug','hostUiLocalization','autoExpandBlocks','autoExpandKinds','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','quotaMount','barVisualStyle','barGithub','turnFooter','sidebarDashboard','accountsTab','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key))||Object.keys(value).some(key=>['quotaForecast','handoff','handoffSkill'].includes(key)))throw new Error('Invalid preferences request');
+        if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['language','languageGuideDismissed','usageGuideDismissed','speedStyle','quotaDisplay','usageScope','autoRelaunchDebug','hostUiLocalization','hostSwarmLocalization','hostNativeChinese','autoExpandBlocks','autoExpandKinds','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','quotaMount','barVisualStyle','barGithub','turnFooter','sidebarDashboard','accountsTab','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key))||Object.keys(value).some(key=>['handoff','handoffSkill'].includes(key)))throw new Error('Invalid preferences request');
         result=Object.keys(value).length?await this.preferences.set(value):await this.preferences.get();
         if(Object.keys(value).length&&result&&!result.error){
-          try{await this.onPreferencesSaved?.(result);}catch{}
-          void this.pushPreferences(result,{exclude:connection});
+          try{
+            const merged=await this.onPreferencesSaved?.(result,value);
+            if(merged&&typeof merged==='object')result=merged;
+          }catch{result={...result,error:'storage-error'};}
+          if(!result.error)void this.pushPreferences(result,{exclude:connection});
         }
+      }
+      else if (input.type === 'native-i18n' && typeof this.nativeI18n === 'function') {
+        const payload = input.input && typeof input.input === 'object' && !Array.isArray(input.input) ? input.input : {};
+        result = await this.enabled()
+          ? await this.nativeI18n(payload)
+          : { ok: false, error: 'disabled' };
       }
       else if (input.type === 'host-i18n') {
         result = await this.enabled()
@@ -471,6 +606,7 @@ export class RuntimeUi {
     connection = this.connect(target.webSocketDebuggerUrl, { onEvent: message => { void this.event(connection, message); } });
     connection.origin = this.targetOrigin(target);
     connection.ideWebview=target.ideWebview===true;
+    connection.swarmFrame=target.swarmFrame===true&&this.swarmI18nSource!==null;
     connection.parentFrameId=target.expectedParentId;
     connection.proofKey=target.ideWebview?JSON.stringify([target.expectedFrameId,target.expectedParentId,target.expectedUrl,target.workbenchId]):null;
     connection.generation=0;connection.revoked=false;
@@ -486,8 +622,38 @@ export class RuntimeUi {
       await connection.command('Page.enable');
       await connection.command('Runtime.enable');
       if(connection.ideWebview&&(connection.revoked||connection.closed))throw new Error('IDE Agent context changed during attachment');
-      await connection.command('Runtime.addBinding', { name: this.binding });
       connection.target=target;
+      // Swarm translation targets are translation-only attachments: no binding,
+      // no widget preload, just the narrow host-i18n bootstrap evaluated into
+      // the frame's own context plus the enable flag.
+      if(connection.swarmFrame){
+        if(!this.swarmI18nSource)throw new Error('Swarm translation source unavailable');
+        await new Promise(r=>setTimeout(r,400));
+        let contextId=[...connection.contexts][0];
+        if(contextId===undefined){
+          await connection.command('Runtime.disable');
+          await connection.command('Runtime.enable');
+          contextId=[...connection.contexts][0];
+        }
+        if(contextId===undefined)throw new Error('Swarm frame execution context unavailable');
+        // Every plugin iframe candidate must prove it hosts the swarm board
+        // before anything is injected into it. A loading document is retried
+        // briefly; anything else is not a swarm frame and stays untouched.
+        const deadline=Date.now()+2500;
+        for(;;){
+          let probe;
+          try{
+            probe=await connection.command('Runtime.evaluate',{expression:SWARM_I18N_PROBE,returnByValue:true,contextId});
+          }catch{probe=null;}
+          if(probe?.result?.value===true)break;
+          if(Date.now()>=deadline)throw new Error('Not a swarm board frame');
+          await new Promise(r=>setTimeout(r,300));
+        }
+        await this.seedSwarmI18n(connection,contextId,{evaluateBootstrap:true});
+        connection.swarmLastSeed=Date.now();
+        return connection;
+      }
+      await connection.command('Runtime.addBinding', { name: this.binding });
       const rawSource=this.sourceForTarget(target);
       connection.rawSource=rawSource;
       const guardedSource=this.buildGuardedSource(connection,rawSource);
@@ -527,16 +693,41 @@ export class RuntimeUi {
       this.onTargets?.(targets);
       if (this.stopping||!await this.owns()) return;
       for (const [url, connection] of this.sessions) if (!active.has(url) || connection.closed || connection.revoked) { await this.detach(connection); this.sessions.delete(url); }
+      for (const url of this.nonSwarmFrames) if (!active.has(url)) this.nonSwarmFrames.delete(url);
       for (const target of targets) {
         const connection = this.sessions.get(target.webSocketDebuggerUrl);
         const proofKey=target.ideWebview?JSON.stringify([target.expectedFrameId,target.expectedParentId,target.expectedUrl,target.workbenchId]):null;
         if (connection && (connection.origin !== this.targetOrigin(target)||connection.proofKey!==proofKey)) { await this.detach(connection); this.sessions.delete(target.webSocketDebuggerUrl); }
       }
-      for (const target of targets) if (!this.sessions.has(target.webSocketDebuggerUrl)) this.sessions.set(target.webSocketDebuggerUrl, await this.attach(target));
+      for (const target of targets) {
+        // A plugin iframe without a translation source is never attachable:
+        // falling through to widget injection would hand it the data channel.
+        if (target.swarmFrame === true && (!this.swarmI18nSource || this.nonSwarmFrames.has(target.webSocketDebuggerUrl))) continue;
+        if (this.sessions.has(target.webSocketDebuggerUrl)) continue;
+        if (target.swarmFrame === true) {
+          try {
+            this.sessions.set(target.webSocketDebuggerUrl, await this.attach(target));
+          } catch (error) {
+            if (error?.message === 'Not a swarm board frame') this.nonSwarmFrames.add(target.webSocketDebuggerUrl);
+          }
+          continue;
+        }
+        this.sessions.set(target.webSocketDebuggerUrl, await this.attach(target));
+      }
       if (this.stopping||!await this.owns()) { await this.detachAll(); return; }
       let sampledTheme={};
       for (const [url, connection] of this.sessions) {
         try {
+          // Translation-only swarm frames have no widget lifecycle: refreshing
+          // the enable flag is their entire heartbeat maintenance.
+          if(connection.swarmFrame){
+            if(connection.closed||connection.revoked||!connection.contexts.size){await this.detach(connection);this.sessions.delete(url);continue;}
+            if(!connection.swarmLastSeed||Date.now()-connection.swarmLastSeed>15000){
+              await this.seedSwarmI18n(connection,[...connection.contexts][0]);
+              connection.swarmLastSeed=Date.now();
+            }
+            continue;
+          }
           // Cold-start navigation may replace the top frame or lose its context
           // events while hooks still exist. Resynchronize on the same socket.
           if(!connection.contexts.size){
@@ -638,6 +829,15 @@ export class RuntimeUi {
   async detach(connection, { preserveUi = false } = {}) {
     if (connection?.ideWebview) {
       this.onTargetInvalidated?.(connection.target ? { ...connection.target, ideWebview: true } : { ideWebview: true });
+    }
+    if(connection?.swarmFrame){
+      // Dropping the socket is most of the teardown; the dispose call restores
+      // the original English chrome before the socket dies. Frames that outlive
+      // a crashed sidecar keep their last state, matching the hub widget.
+      const contextId=[...new Set([...connection.contexts,...connection.retiredContexts])][0];
+      try{await connection.command('Runtime.evaluate',{expression:'try{window.__agPulseSwarmI18nDispose?.();}catch{}',...(contextId===undefined?{}:{contextId})});}catch{}
+      connection.close();
+      return;
     }
     // Retired contexts remain cleanup-only: a same-document route change can
     // leave timers and pending bridge calls alive after authorization is revoked.

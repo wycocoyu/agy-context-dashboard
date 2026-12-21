@@ -44,7 +44,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       strip:'Antigravity Dashboard statistics',session:'Session statistics',cache:'Cache hit',cacheTitle:'Token usage',five:'Five-hour quota',week:'Weekly quota',weekShort:'Wk',
       modelTime:'Model time',toolTime:'Tool time',ttft:'Session P50 TTFT',ttftShort:'TTFT (P50 / Last)',ttftBasis:'TTFT (time to first streamed token; some 3p models may buffer thinking) · Session P50: {p50} · Latest: {latest}',latestSpeed:'Latest decode',latestSpeedTip:'Streaming decode speed of the latest qualified request (total output including thinking ÷ streaming time; excludes < 1s or < 30 output token short windows).',shortSpeedTip:'Short sample ({tokens} tok / {dur}), excluded from decode avg & peak (< 1s or < 30 output tokens).',bufferedSpeedTip:'Buffered burst ({tokens} tok flushed in {dur}), excluded from decode avg & peak.',latestTipE2e:' · E2E {e2e} tok/s',latestTipPrev:' · Prior qualified {prev} tok/s',shortSublineRef:'{tokens} tok · {dur} · prior {prev} tok/s',shortSubline:'{tokens} tok · {dur} · excluded',bufferedSublineE2e:'{tokens} tok · {dur} · E2E {e2e} tok/s',sessionAvg:'Session decode',e2eSpeed:'E2E speed',e2eShort:'E2E',e2eBasis:'End-to-end effective speed: total output tokens ÷ (TTFT + streaming time) across qualified requests.',peakSpeed:'Peak decode',peakBasis:'Peak streaming decode speed across qualified requests (excludes < 1s or < 30 output token bursts).',basisShortResponse:'Response only',basisShortAll:'Output + thinking',sessionTps:'Session decode TPS',latest:'Last request',tokens:'Response / thinking',remaining:'remaining',
       resetIn:'Resets in',resetTime:'Reset time (UTC+8)',group:'Quota group',selectGroup:'Select quota group',refresh:'Refresh quota',refreshStats:'Refresh statistics',refreshing:'Refreshing…',
-      speedStyle:'Speed card style',styleMinimal:'Minimal',styleBolt:'Lightning',styleSaveFailed:'Style could not be saved. Try again.',
+      speedStyle:'Speed card style',styleMinimal:'Minimal',styleBolt:'Lightning',styleSaveFailed:'Style could not be saved. Try again.',outlookOk:'Comfortable',outlookTight:'Tight',outlookExhaust:'Runs out early',paceIdle:'Unused',forecastLeft:'~{pct} left at reset',forecastDepletes:'Runs out in ~{eta}, {early} before reset',forecastWarming:'Used {pct} · warming up',forecastBasis:'{remaining} quota left · {time} of the window left · linear projection from this window\'s average usage',forecastBasisWork:'{remaining} quota left · {time} of the window left · projected from today\'s active conversation time ({hours}h)',
       waiting:'Waiting for refresh',connecting:'Connecting to Antigravity…',waitingApp:'Waiting for Antigravity',waitingModel:'Waiting for a model request',waitingRequest:'No requests yet',
       hover:'Hover over the strip for details',autoConnect:'Open the app to connect automatically',loadingQuota:'Loading quota…',unavailableQuota:'Quota unavailable',
       live:'Connected to Antigravity Dashboard',stale:'Showing last available quota',offline:'Antigravity Dashboard is offline',
@@ -66,7 +66,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       orchestrationOverhead:'Orchestration',workerExecution:'Workers',cacheMissSurge:'{n} cache-miss surge ({tokens})',
       contextBreakdown:'Context & tool breakdown',breakdownUser:'User',breakdownReply:'Reply',breakdownThinking:'Thinking',breakdownTools:'Tool results',breakdownToolCalls:'Tool args',breakdownSystem:'System',
       topTools:'Heavy tool calls',bloatBadge:'{n} bloat',bloatWarningLine:'{tool} #{step}: {tokens}',bloatHint:'Single payload >= 20K (critical >= 50K)',
-      hostUiLocalization:'Host UI Chinese',hostUiLocalizationHint:'Translate Antigravity desktop UI labels into Simplified Chinese (restart-free)',hostUiLocalizationOn:'On',hostUiLocalizationOff:'Off',hostUiLocalizationSaveFailed:'Host localization setting could not be saved. Try again.',hostUiLocalizationEnableAction:'Enable Host UI Chinese',hostUiLocalizationDisableAction:'Disable Host UI Chinese',
+      hostUiLocalization:'Host UI Chinese',hostUiLocalizationHint:'Translate Antigravity desktop UI labels into Simplified Chinese (restart-free)',hostUiLocalizationOn:'On',hostUiLocalizationOff:'Off',hostUiLocalizationSaveFailed:'Host localization setting could not be saved. Try again.',hostUiLocalizationEnableAction:'Enable Host UI Chinese',hostUiLocalizationDisableAction:'Disable Host UI Chinese',hostSwarmLocalization:'Swarm board Chinese',hostSwarmLocalizationHint:'Translate the Swarm board interface into Simplified Chinese; when unset it follows Host UI Chinese',hostSwarmLocalizationOn:'On',hostSwarmLocalizationOff:'Off',hostSwarmLocalizationSaveFailed:'Swarm localization setting could not be saved. Try again.',hostSwarmLocalizationEnableAction:'Enable Swarm board Chinese',hostSwarmLocalizationDisableAction:'Disable Swarm board Chinese',
+      hostNativeChinese:'Native Chinese UI (experimental)',hostNativeChineseHint:'Uses Antigravity\'s built-in Simplified Chinese catalog (does not modify the app package). Reload the host window to apply; complements the plugin translation above.',hostNativeChineseOn:'On',hostNativeChineseOff:'Off',hostNativeChineseSaveFailed:'Native Chinese setting could not be applied to host storage. Try again.',hostNativeChineseEnableAction:'Enable native Chinese UI',hostNativeChineseDisableAction:'Disable native Chinese UI',hostNativeChineseRestore:'Restore backup',hostNativeChineseRestoreDone:'Backup restored. Reload the host window.',hostNativeChineseNoBackup:'No backup snapshot yet',hostNativeChineseRestoreFailed:'Backup restore failed',
       inlineCacheHit:'Inline cache hit',inlineCacheHitOn:'On',inlineCacheHitOff:'Off',inlineCacheHitSaveFailed:'Display setting could not be saved. Try again.',
       cacheChipMode:'Cache display',cacheChipModeTokens:'Tokens',cacheChipModeBoth:'Both',cacheChipModeHit:'Hit rate',cacheChipModeSaveFailed:'Cache display could not be saved. Try again.',
       taskSwarm:'Swarm ({n} members)',swarmDetails:'Swarm & models',swarmRoster:'Swarm roster',swarmShowAll:'Show all {n}',swarmShowLess:'Collapse',swarmStatusKilled:'Ended',swarmStatusActive:'Active',swarmStatusAll:'All',
@@ -82,7 +83,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       turnFooter:'Per-turn reply footer',turnFooterOn:'On',turnFooterOff:'Off',turnFooterSaveFailed:'Reply footer setting could not be saved. Try again.',turnFooterIn:'In',turnFooterOut:'Out',turnFooterCache:'Cache',turnFooterSpeed:'Avg',turnFooterDuration:'Took',turnPopTitle:'Turn {n}',turnPopDuration:'Duration',turnPopModel:'Model',turnPopTool:'Tools',turnPopOther:'Other',turnPopModelCallsLabel:'Model calls',turnPopToolCallsLabel:'Tool calls',turnPopCountUnit:'{n}',turnPopInput:'Input',turnPopNewLabel:'New',turnPopCacheWriteLabel:'Cache write',turnPopCacheHitLabel:'Cached',turnPopOutput:'Output',turnPopReplyLabel:'Reply',turnPopThinkingLabel:'Thinking',turnPopStatusError:'Error',turnPopStatusCancelled:'Interrupted',
       quotaFetch:'Quota data collection',quotaFetchHint:'Stop polling account quota RPCs in the background when off',quotaFetchOn:'Enable fetch',quotaFetchOff:'Disable fetch',quotaFetchDisabled:'Quota collection off',quotaFetchSaveFailed:'Quota collection setting could not be saved. Try again.',
       workspaceTabDashboard:'Dashboard',workspaceTabSettings:'Settings',workspaceTabAccounts:'Accounts',accountsTab:'Accounts tab',accountsTabHint:'Show account management as its own tab or merged into settings',accountsTabOn:'Own tab',accountsTabOff:'Merged',accountsTabSaveFailed:'Accounts tab setting could not be saved. Try again.',sidebarDashboard:'Sidebar dashboard',sidebarDashboardHint:'Show live dashboard tabs inside the left agy dashboard page',sidebarDashboardOn:'Unified',sidebarDashboardOff:'Settings only',sidebarDashboardSaveFailed:'Sidebar dashboard setting could not be saved. Try again.',
-      liveSessionsTitle:'Live running sessions',liveSessionsCount:'{n} running',liveSessionsBadge:'{n} live',liveSessionsBlocked:'{n} waiting',liveSessionsPin:'Pin',liveSessionsPinned:'Pinned',liveSessionsHere:'Current',liveSessionsDetail:'Details',liveSessionsJump:'Open chat',liveSessionsJumpTip:'Click to jump to this conversation',liveSessionsDetailTip:'Inspect token & context breakdown in Dashboard',liveSessionsCopyIdTip:'Click to copy full Conversation ID',liveSessionsIdLabel:'ID: {id}',liveSessionsIdCopied:'Copied',liveSessionsJumpCopied:'Cannot switch directly here — copied conversation link',liveSessionsJumpUnavailable:'Cannot switch directly in this window',liveSessionsStep:'Step {done}/{total}',liveSessionsEmpty:'No sessions running right now',liveActCommand:'Running command',liveActThinking:'Thinking',liveActStatus:'Updating status',liveActTool:'Running tool',liveActRunning:'Running',liveActWaiting:'Waiting for you',liveBlockerQuestion:'Question',liveBlockerApproval:'Needs approval',liveBgDaemon:'Daemon',liveBgCommand:'BG cmd',liveBgSchedule:'Timer',liveSubRunning:'Running',liveSubDone:'Done',liveSessionsToggle:'Live running sessions',liveSessionsOn:'On',liveSessionsOff:'Off',liveSessionsSaveFailed:'Live sessions setting could not be saved. Try again.',liveSessionsHideBtn:'Hide / Settings',liveSessionsHideTip:'Open Settings and highlight Live running sessions to hide or disable',quotaResetSummary:'Resets in {in} · {at}',quotaBarMode:'Quota bar mode',quotaBarRemaining:'Left',quotaBarUsed:'Used',quotaResetMode:'Reset time display',quotaResetRelative:'Countdown',quotaResetExact:'Exact time',quotaResetTz:'Reset time zone',quotaResetTzAuto:'Auto',quotaResetTzUtc8:'UTC+8',quotaResetExactTz:'Exact + zone',paceMarkerTitle:'Time marker: {pct} of this cycle has elapsed',
+      liveSessionsTitle:'Live running sessions',liveSessionsCount:'{n} running',liveSessionsBadge:'{n} live',liveSessionsBlocked:'{n} waiting',liveSessionsPin:'Pin',liveSessionsPinned:'Pinned',liveSessionsHere:'Current',liveSessionsDetail:'Details',liveSessionsJump:'Open chat',liveSessionsJumpTip:'Click to jump to this conversation',liveSessionsDetailTip:'Inspect token & context breakdown in Dashboard',liveSessionsCopyIdTip:'Click to copy full Conversation ID',liveSessionsIdLabel:'ID: {id}',liveSessionsIdCopied:'Copied',liveSessionsJumpCopied:'Cannot switch directly here — copied conversation link',liveSessionsJumpUnavailable:'Cannot switch directly in this window',liveSessionsStep:'Step {done}/{total}',liveSessionsEmpty:'No sessions running right now',liveActCommand:'Running command',liveActThinking:'Thinking',liveActStatus:'Updating status',liveActTool:'Running tool',liveActRunning:'Running',liveActWaiting:'Waiting for you',liveBlockerQuestion:'Question',liveBlockerApproval:'Needs approval',liveBgDaemon:'Daemon',liveBgCommand:'BG cmd',liveBgSchedule:'Timer',liveSubRunning:'Running',liveSubDone:'Done',liveSessionsToggle:'Live running sessions',liveSessionsOn:'On',liveSessionsOff:'Off',liveSessionsSaveFailed:'Live sessions setting could not be saved. Try again.',liveSessionsHideBtn:'Hide / Settings',liveSessionsHideTip:'Open Settings and highlight Live running sessions to hide or disable',quotaForecastToggle:'Quota depletion forecast',quotaForecastOn:'On',quotaForecastOff:'Off',quotaForecastSaveFailed:'Quota forecast setting could not be saved. Try again.',quotaResetSummary:'Resets in {in} · {at}',quotaBarMode:'Quota bar mode',quotaBarRemaining:'Left',quotaBarUsed:'Used',quotaResetMode:'Reset time display',quotaResetRelative:'Countdown',quotaResetExact:'Exact time (Auto TZ)',quotaResetTz:'Reset time zone',quotaResetTzAuto:'Auto',quotaResetTzUtc8:'UTC+8',quotaResetExactTz:'Exact time + China TZ',paceMarkerTitle:'Time marker: {pct} of this cycle has elapsed',
 
       settingsSectionAccounts:'Accounts (Local Manual Switch)',accountsExperimentalBadge:'Experimental',accountsExperimentalTip:'Experimental feature: manual local keychain switch only; re-authorize if sign-in resets after host upgrades.',accountSwitcherToggle:'Account switcher (Experimental)',accountSwitcherOff:'Off',accountSwitcherOn:'On',accountSwitcherSaveFailed:'Account switcher setting could not be saved. Try again.',accountsDisabledNote:'Off by default (while disabled, the account module stays unmounted: zero OS keychain access, zero ~/.gemini or CLI scanning, and zero multi-account quota snapshot collection). Review the official Google Terms above and switch to "On" only for compliant personal/work manual separation.',accountsPolicyGoogleLabel:'Google Terms of Service ↗',accountsPolicyGoogleUrl:'https://policies.google.com/terms?hl=en',accountsPolicyAgyLabel:'Antigravity Additional Terms ↗',accountsPolicyAgyUrl:'https://antigravity.google/terms/',accountsComplianceNote:'Experimental · Manual switching for personal/work separation. Stored locally with OS keychain + AES-256-GCM; zero auto-rotation and zero background Google requests.',accountsRefresh:'Refresh',accountsAdd:'+ Add account',accountsImportBtn:'Import local',accountsImportTitle:'Import local credentials',accountsImportHint:'Reads local Antigravity token files directly on this machine and encrypts new entries into the local vault. Never modifies source files or OS keychain.',accountsImportNativeBtn:'Scan ~/.gemini',accountsImportBrowseBtn:'Browse file…',accountsImportBrowsing:'Choosing…',accountsImportScanBtn:'Preview',accountsImportPathPlaceholder:'Paste local JSON credential file path (supports ~/…)',accountsImportIdleHint:'Nothing is scanned or imported automatically. Choose a local JSON file or click "Scan ~/.gemini" to preview.',accountsImportScanning:'Scanning local credentials…',accountsImportNoneFound:'No readable Antigravity credentials found at {path}.',accountsImportFoundSummary:'Found {total} account(s) in {path} ({fresh} new).',accountsImportAllNew:'Import new ({n})',accountsImportOne:'Import',accountsImportAlreadySaved:'Saved',accountsImportNeedsReauth:'Needs sign-in',accountsImportDone:'Imported {imported} account(s) into encrypted local vault.',accountsImportDoneSkipped:'Imported {imported} new account(s), skipped {skipped} existing.',accountsImportNothingNew:'All detected accounts are already in your list.',accountsImportClose:'Close',accountsAddedDate:'Added {date}',accountsSwitchToCheckQuota:'Switch to this account to check quota',accountsQuota5hLabel:'{group} 5h',accountsQuotaWeekLabel:'{group} weekly',accountsQuotaRemaining:'{pct} left',accountsQuotaJustNow:'Just now',accountsQuotaLiveAge:'Live · {age}',accountsQuotaCachedAge:'Last snapshot · {age}',accountsRefreshQuotaTip:'Refresh quota for the active account',accountsStaleBadge:'Old token',accountsStaleTitle:'Backup token is older than 14 days or legacy format; if switching opens sign-in, click Re-auth.',accountsExpiredBadge:'Expired',accountsUnifiedBadge:'Legacy format',accountsUnifiedBadgeTitle:'Saved before Antigravity 2.40 unified sign-in; click Re-auth to capture it again.',accountsUnifiedNotice:'Antigravity 2.40+ uses unified sign-in. Accounts marked Legacy format predate that migration and cannot be switched into; click Re-auth to capture them again.',accountsReauthBtn:'Re-auth',accountsCollectCurrent:'Collect current',accountsUncollectedHint:'Detected active login ({label}) not in list yet.',accountsStashedHint:'An uncollected login ({label}) was safely backed up before switching.',accountsStashedMultiHint:'Backed up uncollected login {label} (+{extra} more) before switching.',accountsGatewayHint:'Enterprise Gateway is enabled in ~/.gemini/config/config.json — Antigravity prioritizes the gateway over personal OAuth sign-ins.',accountsLoginInvalidPaste:'Paste the sign-in code shown on the auth page, or the full callback URL matching this sign-in state.',accountsReauthRequiredError:'This account credential has expired. Click Re-auth to sign in again.',accountsRestoreStashed:'Restore to list',accountsEmpty:'No saved accounts yet. Collect the current login or add another account.',accountsLoading:'Loading local accounts…',accountsUnsupported:'OS keychain backend is unavailable on this host.',accountsActiveBadge:'In use',accountsSwitch:'Switch',accountsSwitching:'Switching…',accountsRemove:'Remove',accountsRemoveConfirm:'Confirm remove',accountsRemoveTitle:'Deletes local copy only; does not sign out Antigravity.',accountsCancel:'Cancel',accountsQuotaCached:'Cached {five} 5h · {week} wk',accountsQuotaNoSnap:'No cached quota snapshot yet',accountsRestartTitle:'Credential switched — restart Antigravity to apply.',accountsSwitchIncomplete:'Previous switch did not finish cleanly; switch again or restart to verify.',accountsRelaunchBtn:'Relaunch Antigravity',accountsRelaunching:'Relaunching…',accountsRelaunchSent:'Relaunch scheduled — wait for Antigravity to reopen.',accountsRelaunchFailed:'Automatic relaunch unavailable; please quit and reopen Antigravity manually.',accountsLoginTitle:'Official Google sign-in (via local agy CLI)',accountsLoginHint:'1. Open the official link and finish sign-in. 2. Copy the callback URL or code and paste below.',accountsLoginOpen:'Open auth link',accountsLoginCopy:'Copy link',accountsLoginCopied:'Copied',accountsLoginPlaceholder:'Paste callback URL or authorization code…',accountsLoginSubmit:'Complete sign-in',accountsLoginSubmitting:'Verifying…',accountsLoginCancelRestore:'Cancel & restore',accountsCliFallbackTitle:'Add account via native Antigravity sign-in',accountsCliFallbackHint:'Local agy CLI was not found. Sign in with the target account in Antigravity or terminal, then click "Collect current" above.',accountsActionFailed:'Account action failed. Try again.',
     },
@@ -128,7 +129,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       strip:'Antigravity Dashboard 会话与额度状态条',session:'会话统计',cache:'缓存命中',cacheTitle:'Token 用量',five:'5h 额度',week:'周额度',weekShort:'周',
       modelTime:'模型调用用时',toolTime:'工具调用用时',ttft:'首字延迟 P50 (TTFT)',ttftShort:'首字 (P50 / 最新)',ttftBasis:'首字延迟 TTFT（到首个流式输出，部分第三方模型可能含思考缓冲）· 会话 P50：{p50} · 最新：{latest}',latestSpeed:'最新解码',latestSpeedTip:'最近一条合格请求的纯流式解码速度（总输出含思考 ÷ 流式时长；已隔离 < 1s 或 < 30 输出 Token 的短窗口样本）。',shortSpeedTip:'短样本（{tokens} tok / {dur}），因不足 1s 或 30 输出 Token 未计入均速与峰值。',bufferedSpeedTip:'缓冲突发（{tokens} tok 在 {dur} 内集中刷出），已从均速与峰值排除。',latestTipE2e:' · 本次端到端 {e2e} tok/s',latestTipPrev:' · 同模型上次合格 {prev} tok/s',shortSublineRef:'{tokens} tok · {dur} · 上次 {prev} tok/s',shortSubline:'{tokens} tok · {dur} · 未计入均速',bufferedSublineE2e:'{tokens} tok · {dur} · 端到端 {e2e} tok/s',sessionAvg:'会话解码',e2eSpeed:'端到端速率',e2eShort:'端到端',e2eBasis:'端到端有效速率：合格请求总输出 Token ÷（首字延迟 + 流式时长），反映计入等待后的综合效率。',peakSpeed:'解码峰值',peakBasis:'合格样本中的纯流式解码峰值（已隔离 < 1s 或 < 30 输出 Token 的短窗口突发）。',basisShortResponse:'仅正文输出',basisShortAll:'总输出（含思考）',sessionTps:'会话解码速率（TPS）',latest:'最近一次请求',tokens:'正文 / 思考输出',remaining:'剩余',
       resetIn:'重置倒计时',resetTime:'重置时间（北京时间）',group:'额度组',selectGroup:'选择额度组',refresh:'刷新额度',refreshStats:'刷新统计',refreshing:'正在刷新…',
-      speedStyle:'速度卡样式',styleMinimal:'简约',styleBolt:'闪电',styleSaveFailed:'样式设置暂时无法保存，请重试。',
+      speedStyle:'速度卡样式',styleMinimal:'简约',styleBolt:'闪电',styleSaveFailed:'样式设置暂时无法保存，请重试。',outlookOk:'额度充裕',outlookTight:'额度偏紧',outlookExhaust:'重置前耗尽',paceIdle:'暂未消耗',forecastLeft:'预计重置时剩 ~{pct}',forecastDepletes:'预计 {eta} 后耗尽、比重置早 {early}',forecastWarming:'已耗 {pct} · 采样预热中',forecastBasis:'剩余额度 {remaining} · 剩余时间 {time} · 按本窗口平均消耗线性推算',forecastBasisWork:'剩余额度 {remaining} · 剩余时间 {time} · 按当日总对话时长（{hours}h）推算',
       waiting:'等待刷新',connecting:'连接 Antigravity…',waitingApp:'等待 Antigravity',waitingModel:'等待模型生成',waitingRequest:'尚无请求',hover:'悬停状态条，查看详细统计',autoConnect:'打开应用后自动连接',loadingQuota:'读取额度…',unavailableQuota:'额度暂不可用',
       live:'已连接 Antigravity Dashboard',stale:'显示上次成功读取的额度',offline:'Antigravity Dashboard 暂未连接',
       responseBasis:'纯流式解码速度：正文 Token ÷ 流式时长（缺少总输出计数）；会话 TPS 按总时长加权。',allBasis:'纯流式解码速度：总输出 Token（含思考）÷ 流式时长；会话 TPS 按合格样本总时长加权。',
@@ -147,7 +148,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       orchestrationOverhead:'协调开销',workerExecution:'子代理执行',cacheMissSurge:'{n} 次缓存未命中峰值（{tokens}）',
       contextBreakdown:'上下文与工具构成',breakdownUser:'用户',breakdownReply:'回复',breakdownThinking:'思考',breakdownTools:'工具返回',breakdownToolCalls:'工具入参',breakdownSystem:'系统',
       topTools:'高占用工具',bloatBadge:'{n} 项膨胀',bloatWarningLine:'{tool} #{step}: {tokens}',bloatHint:'单次负载 ≥ 20K（严重 ≥ 50K）',
-      hostUiLocalization:'宿主界面汉化',hostUiLocalizationHint:'将 Antigravity 宿主界面菜单与按钮汉化为简体中文（热切换无需重启）',hostUiLocalizationOn:'开启',hostUiLocalizationOff:'关闭',hostUiLocalizationSaveFailed:'宿主汉化设置暂时无法保存，请重试。',hostUiLocalizationEnableAction:'开启宿主界面汉化',hostUiLocalizationDisableAction:'关闭宿主界面汉化',
+      hostUiLocalization:'宿主界面汉化',hostUiLocalizationHint:'将 Antigravity 宿主界面菜单与按钮汉化为简体中文（热切换无需重启）',hostUiLocalizationOn:'开启',hostUiLocalizationOff:'关闭',hostUiLocalizationSaveFailed:'宿主汉化设置暂时无法保存，请重试。',hostUiLocalizationEnableAction:'开启宿主界面汉化',hostUiLocalizationDisableAction:'关闭宿主界面汉化',hostSwarmLocalization:'Swarm 面板汉化',hostSwarmLocalizationHint:'将 Swarm 面板界面汉化为简体中文；未单独设置时跟随宿主界面汉化',hostSwarmLocalizationOn:'开启',hostSwarmLocalizationOff:'关闭',hostSwarmLocalizationSaveFailed:'Swarm 面板汉化设置暂时无法保存，请重试。',hostSwarmLocalizationEnableAction:'开启 Swarm 面板汉化',hostSwarmLocalizationDisableAction:'关闭 Swarm 面板汉化',
+      hostNativeChinese:'原生简体中文界面（实验）',hostNativeChineseHint:'启用 Antigravity 内置简体中文语言包（不修改原程序包）；需重载宿主窗口生效，可与上方插件汉化叠加互补。',hostNativeChineseOn:'开启',hostNativeChineseOff:'关闭',hostNativeChineseSaveFailed:'原生中文设置未能写入宿主存储，请重试。',hostNativeChineseEnableAction:'开启原生简体中文',hostNativeChineseDisableAction:'关闭原生简体中文',hostNativeChineseRestore:'恢复备份',hostNativeChineseRestoreDone:'备份已恢复，请重载宿主窗口。',hostNativeChineseNoBackup:'暂无备份快照',hostNativeChineseRestoreFailed:'备份恢复失败',
       inlineCacheHit:'底栏显示命中率',inlineCacheHitOn:'开启',inlineCacheHitOff:'关闭',inlineCacheHitSaveFailed:'显示设置暂时无法保存，请重试。',
       cacheChipMode:'缓存显示',cacheChipModeTokens:'仅总量',cacheChipModeBoth:'总量+命中率',cacheChipModeHit:'仅命中率',cacheChipModeSaveFailed:'缓存显示设置暂时无法保存，请重试。',
       taskSwarm:'Swarm（{n} 成员）',swarmDetails:'Swarm 协同与模型',swarmRoster:'Swarm 成员',swarmShowAll:'展开全部 {n} 个',swarmShowLess:'收起',swarmStatusKilled:'已结束',swarmStatusActive:'活跃',swarmStatusAll:'全部',
@@ -163,7 +165,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       turnFooter:'回复末尾统计条',turnFooterOn:'开启',turnFooterOff:'关闭',turnFooterSaveFailed:'统计条设置暂时无法保存，请重试。',turnFooterIn:'输入',turnFooterOut:'输出',turnFooterCache:'缓存',turnFooterSpeed:'均速',turnFooterDuration:'耗时',turnPopTitle:'第 {n} 轮',turnPopDuration:'总耗时',turnPopModel:'模型',turnPopTool:'工具',turnPopOther:'其他',turnPopModelCallsLabel:'模型调用',turnPopToolCallsLabel:'工具调用',turnPopCountUnit:'{n} 次',turnPopInput:'输入',turnPopNewLabel:'新输入',turnPopCacheWriteLabel:'写缓存',turnPopCacheHitLabel:'缓存命中',turnPopOutput:'输出',turnPopReplyLabel:'正文',turnPopThinkingLabel:'思考',turnPopStatusError:'异常',turnPopStatusCancelled:'已中断',
       quotaFetch:'额度数据抓取',quotaFetchHint:'关闭后底层不再抓取额度数据，仅保留其他指标',quotaFetchOn:'开启抓取',quotaFetchOff:'关闭抓取',quotaFetchDisabled:'已关闭额度抓取',quotaFetchSaveFailed:'额度抓取设置暂时无法保存，请重试。',
       workspaceTabDashboard:'上下文看板',workspaceTabSettings:'偏好设置',workspaceTabAccounts:'账号管理',accountsTab:'账号管理标签页',accountsTabHint:'账号管理显示为独立标签页，或并入偏好设置',accountsTabOn:'独立标签页',accountsTabOff:'并入设置',accountsTabSaveFailed:'账号管理标签页设置暂时无法保存，请重试。',sidebarDashboard:'左侧入口整合看板',sidebarDashboardHint:'在左侧 agy 仪表盘内嵌完整上下文看板（右侧插件栏仍保留）',sidebarDashboardOn:'看板+设置',sidebarDashboardOff:'仅设置',sidebarDashboardSaveFailed:'左侧看板设置暂时无法保存，请重试。',
-      liveSessionsTitle:'实时运行会话',liveSessionsCount:'{n} 个会话运行中',liveSessionsBadge:'{n} 运行中',liveSessionsBlocked:'{n} 待确认',liveSessionsPin:'固定',liveSessionsPinned:'已固定',liveSessionsHere:'本会话',liveSessionsDetail:'明细',liveSessionsJump:'跳转对话',liveSessionsJumpTip:'点击跳转到对应对话',liveSessionsDetailTip:'在仪表盘查看此会话的 Token 与上下文明细',liveSessionsCopyIdTip:'点击复制完整 Conversation ID',liveSessionsIdLabel:'会话 ID：{id}',liveSessionsIdCopied:'已复制',liveSessionsJumpCopied:'当前窗口无法直跳，已复制会话链接',liveSessionsJumpUnavailable:'当前窗口暂不支持直跳此对话',liveSessionsStep:'步骤 {done}/{total}',liveSessionsEmpty:'当前暂无运行中的会话',liveActCommand:'执行命令',liveActThinking:'推理中',liveActStatus:'更新状态',liveActTool:'调用工具',liveActRunning:'运行中',liveActWaiting:'等待你处理',liveBlockerQuestion:'问答待答',liveBlockerApproval:'等待确认',liveBgDaemon:'后台常驻',liveBgCommand:'后台命令',liveBgSchedule:'定时任务',liveSubRunning:'运行中',liveSubDone:'已完成',liveSessionsToggle:'实时运行会话',liveSessionsOn:'开启',liveSessionsOff:'关闭',liveSessionsSaveFailed:'实时会话设置暂时无法保存，请重试。',liveSessionsHideBtn:'隐藏 / 设置',liveSessionsHideTip:'打开设置并高亮「实时运行会话」开关，一键隐藏',quotaResetSummary:'{in} 后重置 · {at}',quotaBarMode:'额度条形模式',quotaBarRemaining:'剩余',quotaBarUsed:'已用',quotaResetMode:'重置时间显示',quotaResetRelative:'倒计时',quotaResetExact:'具体时间',quotaResetTz:'重置时区',quotaResetTzAuto:'自动',quotaResetTzUtc8:'UTC+8',quotaResetExactTz:'具体时间+时区',paceMarkerTitle:'时间基准线：本周期已过 {pct}',
+      liveSessionsTitle:'实时运行会话',liveSessionsCount:'{n} 个会话运行中',liveSessionsBadge:'{n} 运行中',liveSessionsBlocked:'{n} 待确认',liveSessionsPin:'固定',liveSessionsPinned:'已固定',liveSessionsHere:'本会话',liveSessionsDetail:'明细',liveSessionsJump:'跳转对话',liveSessionsJumpTip:'点击跳转到对应对话',liveSessionsDetailTip:'在仪表盘查看此会话的 Token 与上下文明细',liveSessionsCopyIdTip:'点击复制完整 Conversation ID',liveSessionsIdLabel:'会话 ID：{id}',liveSessionsIdCopied:'已复制',liveSessionsJumpCopied:'当前窗口无法直跳，已复制会话链接',liveSessionsJumpUnavailable:'当前窗口暂不支持直跳此对话',liveSessionsStep:'步骤 {done}/{total}',liveSessionsEmpty:'当前暂无运行中的会话',liveActCommand:'执行命令',liveActThinking:'推理中',liveActStatus:'更新状态',liveActTool:'调用工具',liveActRunning:'运行中',liveActWaiting:'等待你处理',liveBlockerQuestion:'问答待答',liveBlockerApproval:'等待确认',liveBgDaemon:'后台常驻',liveBgCommand:'后台命令',liveBgSchedule:'定时任务',liveSubRunning:'运行中',liveSubDone:'已完成',liveSessionsToggle:'实时运行会话',liveSessionsOn:'开启',liveSessionsOff:'关闭',liveSessionsSaveFailed:'实时会话设置暂时无法保存，请重试。',liveSessionsHideBtn:'隐藏 / 设置',liveSessionsHideTip:'打开设置并高亮「实时运行会话」开关，一键隐藏',quotaForecastToggle:'额度耗尽预测',quotaForecastOn:'开启',quotaForecastOff:'关闭',quotaForecastSaveFailed:'额度预测设置暂时无法保存，请重试。',quotaResetSummary:'{in} 后重置 · {at}',quotaBarMode:'额度条形模式',quotaBarRemaining:'剩余',quotaBarUsed:'已用',quotaResetMode:'重置时间显示',quotaResetRelative:'倒计时',quotaResetExact:'具体时间（自动时区）',quotaResetTz:'重置时区',quotaResetTzAuto:'自动',quotaResetTzUtc8:'UTC+8',quotaResetExactTz:'具体时间+中国时区',paceMarkerTitle:'时间基准线：本周期已过 {pct}',
 
       settingsSectionAccounts:'账号管理（本地手动切换）',accountsExperimentalBadge:'实验功能版',accountsExperimentalTip:'实验功能版：仅在本机系统钥匙串与加密保险库之间手动切换，宿主大版本更新后若失效请重新授权。',accountSwitcherToggle:'账号管理（实验）',accountSwitcherOff:'关闭',accountSwitcherOn:'开启',accountSwitcherSaveFailed:'账号管理开关暂时无法保存，请重试。',accountsDisabledNote:'默认关闭（关闭期间底层不挂载账号模块：绝不读取系统钥匙串、不扫描 ~/.gemini 与本机凭据文件、不采集多账号额度快照）。请先查阅上方 Google 官方服务条款，确认仅用于个人/工作账号合规本地手动切换后再点击右上角「开启」。',accountsPolicyGoogleLabel:'Google 服务条款（中文） ↗',accountsPolicyGoogleUrl:'https://policies.google.com/terms?hl=zh-CN',accountsPolicyAgyLabel:'Antigravity 附加服务条款 ↗',accountsPolicyAgyUrl:'https://antigravity.google/terms/',accountsComplianceNote:'实验功能版 · 仅用于个人/工作账号本地手动切换：采用系统钥匙串 + AES-256-GCM 加密保存、不自动轮询切号、不向 Google 发额外网络请求。',accountsRefresh:'刷新',accountsAdd:'+ 添加账号',accountsImportBtn:'导入本机',accountsImportTitle:'导入本机已授权账号',accountsImportHint:'在本地直接解析原生凭据或本地 JSON 文件并加密存入保险库，绝不改动源文件或当前系统登录。',accountsImportNativeBtn:'扫描 ~/.gemini',accountsImportBrowseBtn:'选择文件…',accountsImportBrowsing:'选择中…',accountsImportScanBtn:'识别预览',accountsImportPathPlaceholder:'输入或粘贴本地凭据 JSON 文件路径（支持 ~/…）',accountsImportIdleHint:'不会自动扫描或导入任何凭据。请点击「选择文件…」/「扫描 ~/.gemini」或粘贴路径后点「识别预览」。',accountsImportScanning:'正在扫描本地凭据…',accountsImportNoneFound:'在 {path} 未识别到可用的 Antigravity 凭据。',accountsImportFoundSummary:'在 {path} 识别到 {total} 个账号（{fresh} 个未收录）。',accountsImportAllNew:'导入新账号 ({n})',accountsImportOne:'导入',accountsImportAlreadySaved:'已收录',accountsImportNeedsReauth:'需重登',accountsImportDone:'已加密导入 {imported} 个账号到本地保险库。',accountsImportDoneSkipped:'已导入 {imported} 个新账号，跳过 {skipped} 个已收录。',accountsImportNothingNew:'识别到的账号均已在列表中。',accountsImportClose:'收起',accountsAddedDate:'{date}添加',accountsSwitchToCheckQuota:'切到这个号后才能查额度',accountsQuota5hLabel:'{group} 5 小时',accountsQuotaWeekLabel:'{group} 每周',accountsQuotaRemaining:'剩余 {pct}',accountsQuotaJustNow:'刚刚',accountsQuotaLiveAge:'实时 · {age}',accountsQuotaCachedAge:'上次快照 · {age}',accountsRefreshQuotaTip:'仅刷新当前在用账号额度',accountsStaleBadge:'旧授权',accountsStaleTitle:'该备份凭据超过 14 天或为旧格式，若切号重启后跳回登录页请点「重新授权」。',accountsExpiredBadge:'已失效',accountsUnifiedBadge:'旧版格式',accountsUnifiedBadgeTitle:'该凭据收录于 Antigravity 2.40 unified 登录迁移之前，请点击「重新授权」重新收录。',accountsUnifiedNotice:'Antigravity 2.40+ 已切换到 unified 登录体系。标记为「旧版格式」的账号收录于迁移之前，无法再切换生效，请点击「重新授权」重新收录。',accountsReauthBtn:'重新授权',accountsCollectCurrent:'收录当前账号',accountsUncollectedHint:'检测到当前系统已登录 {label}，尚未收录到本地列表。',accountsStashedHint:'上次切换前已自动备份未收录账号 {label}，可随时恢复。',accountsStashedMultiHint:'上次切换前已自动备份未收录账号 {label}（另有 {extra} 个备份），可随时逐一恢复。',accountsGatewayHint:'检测到 ~/.gemini/config/config.json 已启用 Enterprise Gateway，Antigravity 将优先走网关而非个人 OAuth 登录。',accountsLoginInvalidPaste:'请粘贴授权页面显示的授权码，或与本次登录 state 匹配的完整回调地址。',accountsReauthRequiredError:'该账号凭据已过期，请先点击「重新授权」完成登录。',accountsRestoreStashed:'恢复到列表',accountsEmpty:'暂未收录账号。点击「收录当前账号」或「添加账号」开始管理。',accountsLoading:'正在读取本地账号状态…',accountsUnsupported:'当前环境暂不可访问系统钥匙串，无法启用多账号切换。',accountsActiveBadge:'当前在用',accountsSwitch:'切换',accountsSwitching:'切换中…',accountsRemove:'移除',accountsRemoveConfirm:'确认移除',accountsRemoveTitle:'仅移除插件本地记录，不会退出当前系统登录。',accountsCancel:'取消',accountsQuotaCached:'上次快照 5h {five} · 周 {week}',accountsQuotaNoSnap:'暂无本地额度快照（切换使用后自动记录）',accountsRestartTitle:'系统凭据已切换，重启 Antigravity 后生效。',accountsSwitchIncomplete:'检测到上次切换未完整收尾，请重新切换或重启确认。',accountsRelaunchBtn:'一键重启 Antigravity',accountsRelaunching:'正在重启…',accountsRelaunchSent:'已发起重启，请稍候等待 Antigravity 重新打开。',accountsRelaunchFailed:'自动重启未能触发，请手动完全退出并重开 Antigravity。',accountsLoginTitle:'官方 Google 授权登录（调用本机 agy CLI）',accountsLoginHint:'1. 打开下方官方链接完成登录。2. 复制回调地址或授权码粘贴到输入框提交。',accountsLoginOpen:'打开授权页',accountsLoginCopy:'复制链接',accountsLoginCopied:'已复制',accountsLoginPlaceholder:'粘贴回调 URL 或授权码…',accountsLoginSubmit:'完成登录',accountsLoginSubmitting:'验证中…',accountsLoginCancelRestore:'取消并恢复原账号',accountsCliFallbackTitle:'通过原生登录收录新账号',accountsCliFallbackHint:'未检测到本机 agy CLI：请在 Antigravity 或终端内正常切换登录目标账号，再回到此处点击「收录当前账号」。',accountsActionFailed:'账号操作失败，请重试。',
     },
@@ -209,7 +211,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       strip:'Antigravity Dashboard 對話與配額狀態列',session:'工作階段統計',cache:'快取命中',cacheTitle:'Token 用量',five:'5 小時配額',week:'每週配額',weekShort:'週',
       modelTime:'模型呼叫耗時',toolTime:'工具呼叫耗時',ttft:'首字延遲 P50 (TTFT)',ttftShort:'首字 (P50 / 最新)',ttftBasis:'首字延遲 TTFT（至首個串流輸出，部分第三方模型可能含思考緩衝）· 階段 P50：{p50} · 最新：{latest}',latestSpeed:'最新解碼',latestSpeedTip:'最近一筆合格請求的純串流解碼速度（總輸出含思考 ÷ 串流耗時；已隔離 < 1s 或 < 30 輸出 Token 的短視窗樣本）。',shortSpeedTip:'短樣本（{tokens} tok / {dur}），因不足 1s 或 30 輸出 Token 未計入均速與峰值。',bufferedSpeedTip:'緩衝突發（{tokens} tok 於 {dur} 內集中刷出），已從均速與峰值排除。',latestTipE2e:' · 本次端對端 {e2e} tok/s',latestTipPrev:' · 同模型上次合格 {prev} tok/s',shortSublineRef:'{tokens} tok · {dur} · 上次 {prev} tok/s',shortSubline:'{tokens} tok · {dur} · 未計入均速',bufferedSublineE2e:'{tokens} tok · {dur} · 端對端 {e2e} tok/s',sessionAvg:'階段解碼',e2eSpeed:'端對端速率',e2eShort:'端對端',e2eBasis:'端對端有效速率：合格請求總輸出 Token ÷（首字延遲 + 串流耗時），反映計入等待後的綜合效率。',peakSpeed:'解碼峰值',peakBasis:'合格樣本中的純串流解碼峰值（已隔離 < 1s 或 < 30 輸出 Token 的短視窗突發）。',basisShortResponse:'僅回覆輸出',basisShortAll:'總輸出（含思考）',sessionTps:'連線階段解碼速率 (TPS)',latest:'最近一次請求',tokens:'回覆內文 / 思考輸出',remaining:'剩餘',
       resetIn:'重設倒數',resetTime:'重設時間 (UTC+8)',group:'配額群組',selectGroup:'選取配額群組',refresh:'重新整理配額',refreshStats:'重新整理統計',refreshing:'正在重新整理…',
-      speedStyle:'速度卡樣式',styleMinimal:'簡約',styleBolt:'閃電',styleSaveFailed:'樣式設定暫時無法儲存，請重試。',
+      speedStyle:'速度卡樣式',styleMinimal:'簡約',styleBolt:'閃電',styleSaveFailed:'樣式設定暫時無法儲存，請重試。',outlookOk:'配額充裕',outlookTight:'配額偏緊',outlookExhaust:'重設前耗盡',paceIdle:'暫未消耗',forecastLeft:'預計重設時剩 ~{pct}',forecastDepletes:'預計 {eta} 後耗盡、比重設早 {early}',forecastWarming:'已耗 {pct} · 取樣預熱中',forecastBasis:'剩餘配額 {remaining} · 剩餘時間 {time} · 依本週期平均消耗線性推算',forecastBasisWork:'剩餘配額 {remaining} · 剩餘時間 {time} · 依當日總對話時長（{hours}h）推算',
       waiting:'等待重新整理',connecting:'連線至 Antigravity…',waitingApp:'等待 Antigravity',waitingModel:'等待模型生成',waitingRequest:'尚無請求',hover:'將游標移至狀態列可檢視詳細統計',autoConnect:'開啟應用程式後將自動連線',loadingQuota:'讀取配額中…',unavailableQuota:'配額暫時無法取得',
       live:'已連線至 Antigravity Dashboard',stale:'顯示前次成功讀取的配額',offline:'Antigravity Dashboard 尚未連線',
       responseBasis:'純串流解碼速度：回覆 Token ÷ 串流耗時（缺少總輸出計數）；階段 TPS 依總時長加權。',allBasis:'純串流解碼速度：總輸出 Token（含思考）÷ 串流耗時；階段 TPS 依合格樣本總時長加權。',
@@ -228,7 +230,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       orchestrationOverhead:'協調開銷',workerExecution:'子代理執行',cacheMissSurge:'{n} 次快取未命中峰值（{tokens}）',
       contextBreakdown:'上下文與工具組成',breakdownUser:'使用者',breakdownReply:'回覆',breakdownThinking:'思考',breakdownTools:'工具回傳',breakdownToolCalls:'工具參數',breakdownSystem:'系統',
       topTools:'高佔用工具',bloatBadge:'{n} 項膨脹',bloatWarningLine:'{tool} #{step}: {tokens}',bloatHint:'單次負載 ≥ 20K（嚴重 ≥ 50K）',
-      hostUiLocalization:'宿主介面漢化',hostUiLocalizationHint:'將 Antigravity 宿主介面選單與按鈕翻譯為簡體中文（熱切換無需重啟）',hostUiLocalizationOn:'開啟',hostUiLocalizationOff:'關閉',hostUiLocalizationSaveFailed:'宿主漢化設定暫時無法儲存，請重試。',hostUiLocalizationEnableAction:'開啟宿主介面漢化',hostUiLocalizationDisableAction:'關閉宿主介面漢化',
+      hostUiLocalization:'宿主介面漢化',hostUiLocalizationHint:'將 Antigravity 宿主介面選單與按鈕翻譯為簡體中文（熱切換無需重啟）',hostUiLocalizationOn:'開啟',hostUiLocalizationOff:'關閉',hostUiLocalizationSaveFailed:'宿主漢化設定暫時無法儲存，請重試。',hostUiLocalizationEnableAction:'開啟宿主介面漢化',hostUiLocalizationDisableAction:'關閉宿主介面漢化',hostSwarmLocalization:'Swarm 面板漢化',hostSwarmLocalizationHint:'將 Swarm 面板介面漢化為簡體中文；未單獨設定時跟隨宿主介面漢化',hostSwarmLocalizationOn:'開啟',hostSwarmLocalizationOff:'關閉',hostSwarmLocalizationSaveFailed:'Swarm 面板漢化設定暫時無法儲存，請重試。',hostSwarmLocalizationEnableAction:'開啟 Swarm 面板漢化',hostSwarmLocalizationDisableAction:'關閉 Swarm 面板漢化',
+      hostNativeChinese:'原生簡體中文介面（實驗）',hostNativeChineseHint:'啟用 Antigravity 內建簡體中文語言包（不修改原程式包）；需重新載入宿主視窗生效，可與上方外掛漢化疊加互補。',hostNativeChineseOn:'開啟',hostNativeChineseOff:'關閉',hostNativeChineseSaveFailed:'原生中文設定未能寫入宿主儲存，請重試。',hostNativeChineseEnableAction:'開啟原生簡體中文',hostNativeChineseDisableAction:'關閉原生簡體中文',hostNativeChineseRestore:'還原備份',hostNativeChineseRestoreDone:'備份已還原，請重新載入宿主視窗。',hostNativeChineseNoBackup:'尚無備份快照',hostNativeChineseRestoreFailed:'備份還原失敗',
       inlineCacheHit:'底欄顯示命中率',inlineCacheHitOn:'開啟',inlineCacheHitOff:'關閉',inlineCacheHitSaveFailed:'顯示設定暫時無法儲存，請再試一次。',
       cacheChipMode:'快取顯示',cacheChipModeTokens:'僅總量',cacheChipModeBoth:'總量+命中率',cacheChipModeHit:'僅命中率',cacheChipModeSaveFailed:'快取顯示設定暫時無法儲存，請再試一次。',
       taskSwarm:'Swarm（{n} 成員）',swarmDetails:'Swarm 協同與模型',swarmRoster:'Swarm 成員',swarmShowAll:'展開全部 {n} 個',swarmShowLess:'收合',swarmStatusKilled:'已結束',swarmStatusActive:'活躍',swarmStatusAll:'全部',
@@ -244,7 +247,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       turnFooter:'回覆末尾統計列',turnFooterOn:'開啟',turnFooterOff:'關閉',turnFooterSaveFailed:'統計列設定暫時無法儲存，請再試一次。',turnFooterIn:'輸入',turnFooterOut:'輸出',turnFooterCache:'快取',turnFooterSpeed:'均速',turnFooterDuration:'耗時',turnPopTitle:'第 {n} 輪',turnPopDuration:'總耗時',turnPopModel:'模型',turnPopTool:'工具',turnPopOther:'其他',turnPopModelCallsLabel:'模型呼叫',turnPopToolCallsLabel:'工具呼叫',turnPopCountUnit:'{n} 次',turnPopInput:'輸入',turnPopNewLabel:'新輸入',turnPopCacheWriteLabel:'寫快取',turnPopCacheHitLabel:'快取命中',turnPopOutput:'輸出',turnPopReplyLabel:'正文',turnPopThinkingLabel:'思考',turnPopStatusError:'異常',turnPopStatusCancelled:'已中斷',
       quotaFetch:'配額資料抓取',quotaFetchHint:'關閉後底層不再抓取配額資料，僅保留其他指標',quotaFetchOn:'開啟抓取',quotaFetchOff:'關閉抓取',quotaFetchDisabled:'已關閉配額抓取',quotaFetchSaveFailed:'配額抓取設定暫時無法儲存，請再試一次。',
       workspaceTabDashboard:'上下文看板',workspaceTabSettings:'偏好設定',workspaceTabAccounts:'帳號管理',accountsTab:'帳號管理標籤頁',accountsTabHint:'帳號管理顯示為獨立標籤頁，或併入偏好設定',accountsTabOn:'獨立標籤頁',accountsTabOff:'併入設定',accountsTabSaveFailed:'帳號管理標籤頁設定暫時無法儲存，請再試一次。',sidebarDashboard:'左側入口整合看板',sidebarDashboardHint:'在左側 agy 儀表板內嵌完整上下文看板（右側外掛欄仍保留）',sidebarDashboardOn:'看板+設定',sidebarDashboardOff:'僅設定',sidebarDashboardSaveFailed:'左側看板設定暫時無法儲存，請再試一次。',
-      liveSessionsTitle:'即時執行工作階段',liveSessionsCount:'{n} 個工作階段執行中',liveSessionsBadge:'{n} 執行中',liveSessionsBlocked:'{n} 待確認',liveSessionsPin:'固定',liveSessionsPinned:'已固定',liveSessionsHere:'本工作階段',liveSessionsDetail:'明細',liveSessionsJump:'跳轉對話',liveSessionsJumpTip:'點擊跳轉到對應對話',liveSessionsDetailTip:'在儀表板檢視此工作階段的 Token 與上下文明細',liveSessionsCopyIdTip:'點擊複製完整 Conversation ID',liveSessionsIdLabel:'會話 ID：{id}',liveSessionsIdCopied:'已複製',liveSessionsJumpCopied:'目前視窗無法直跳，已複製工作階段連結',liveSessionsJumpUnavailable:'目前視窗暫不支援直跳此對話',liveSessionsStep:'步驟 {done}/{total}',liveSessionsEmpty:'目前暫無執行中的工作階段',liveActCommand:'執行指令',liveActThinking:'推理中',liveActStatus:'更新狀態',liveActTool:'呼叫工具',liveActRunning:'執行中',liveActWaiting:'等待你處理',liveBlockerQuestion:'問答待答',liveBlockerApproval:'等待確認',liveBgDaemon:'背景常駐',liveBgCommand:'背景指令',liveBgSchedule:'排程任務',liveSubRunning:'執行中',liveSubDone:'已完成',liveSessionsToggle:'即時執行工作階段',liveSessionsOn:'開啟',liveSessionsOff:'關閉',liveSessionsSaveFailed:'即時工作階段設定暫時無法儲存，請重試。',liveSessionsHideBtn:'隱藏 / 設定',liveSessionsHideTip:'開啟設定並高亮「即時執行工作階段」開關，一鍵隱藏',quotaResetSummary:'{in} 後重設 · {at}',quotaBarMode:'配額條形模式',quotaBarRemaining:'剩餘',quotaBarUsed:'已用',quotaResetMode:'重設時間顯示',quotaResetRelative:'倒數計時',quotaResetExact:'具體時間',quotaResetTz:'重設時區',quotaResetTzAuto:'自動',quotaResetTzUtc8:'UTC+8',quotaResetExactTz:'具體時間+時區',paceMarkerTitle:'時間基準線：本週期已過 {pct}',
+      liveSessionsTitle:'即時執行工作階段',liveSessionsCount:'{n} 個工作階段執行中',liveSessionsBadge:'{n} 執行中',liveSessionsBlocked:'{n} 待確認',liveSessionsPin:'固定',liveSessionsPinned:'已固定',liveSessionsHere:'本工作階段',liveSessionsDetail:'明細',liveSessionsJump:'跳轉對話',liveSessionsJumpTip:'點擊跳轉到對應對話',liveSessionsDetailTip:'在儀表板檢視此工作階段的 Token 與上下文明細',liveSessionsCopyIdTip:'點擊複製完整 Conversation ID',liveSessionsIdLabel:'會話 ID：{id}',liveSessionsIdCopied:'已複製',liveSessionsJumpCopied:'目前視窗無法直跳，已複製工作階段連結',liveSessionsJumpUnavailable:'目前視窗暫不支援直跳此對話',liveSessionsStep:'步驟 {done}/{total}',liveSessionsEmpty:'目前暫無執行中的工作階段',liveActCommand:'執行指令',liveActThinking:'推理中',liveActStatus:'更新狀態',liveActTool:'呼叫工具',liveActRunning:'執行中',liveActWaiting:'等待你處理',liveBlockerQuestion:'問答待答',liveBlockerApproval:'等待確認',liveBgDaemon:'背景常駐',liveBgCommand:'背景指令',liveBgSchedule:'排程任務',liveSubRunning:'執行中',liveSubDone:'已完成',liveSessionsToggle:'即時執行工作階段',liveSessionsOn:'開啟',liveSessionsOff:'關閉',liveSessionsSaveFailed:'即時工作階段設定暫時無法儲存，請重試。',liveSessionsHideBtn:'隱藏 / 設定',liveSessionsHideTip:'開啟設定並高亮「即時執行工作階段」開關，一鍵隱藏',quotaForecastToggle:'配額耗盡預測',quotaForecastOn:'開啟',quotaForecastOff:'關閉',quotaForecastSaveFailed:'配額預測設定暫時無法儲存，請重試。',quotaResetSummary:'{in} 後重設 · {at}',quotaBarMode:'配額條形模式',quotaBarRemaining:'剩餘',quotaBarUsed:'已用',quotaResetMode:'重設時間顯示',quotaResetRelative:'倒數計時',quotaResetExact:'具體時間（自動時區）',quotaResetTz:'重設時區',quotaResetTzAuto:'自動',quotaResetTzUtc8:'UTC+8',quotaResetExactTz:'具體時間+中國時區',paceMarkerTitle:'時間基準線：本週期已過 {pct}',
 
       settingsSectionAccounts:'帳號管理（本機手動切換）',accountsExperimentalBadge:'實驗功能版',accountsExperimentalTip:'實驗功能版：僅在本機系統鑰匙圈與加密保險庫之間手動切換，宿主大版本更新後若失效請重新授權。',accountSwitcherToggle:'帳號管理（實驗）',accountSwitcherOff:'關閉',accountSwitcherOn:'開啟',accountSwitcherSaveFailed:'帳號管理開關暫時無法儲存，請重試。',accountsDisabledNote:'預設關閉（關閉期間底層不掛載帳號模組：絕不讀取系統鑰匙圈、不掃描 ~/.gemini 與本機憑證檔案、不採集多帳號配額快照）。請先查閱上方 Google 官方服務條款，確認僅用於個人/工作帳號合規本機手動切換後再點擊右上角「開啟」。',accountsPolicyGoogleLabel:'Google 服務條款（中文） ↗',accountsPolicyGoogleUrl:'https://policies.google.com/terms?hl=zh-TW',accountsPolicyAgyLabel:'Antigravity 附加服務條款 ↗',accountsPolicyAgyUrl:'https://antigravity.google/terms/',accountsComplianceNote:'實驗功能版 · 僅用於個人/工作帳號本機手動切換：採用系統鑰匙圈 + AES-256-GCM 加密儲存、不自動輪詢切號、不向 Google 發送額外網路請求。',accountsRefresh:'重新整理',accountsAdd:'+ 新增帳號',accountsImportBtn:'匯入本機',accountsImportTitle:'匯入本機已授權帳號',accountsImportHint:'在本機直接解析原生憑證或本機 JSON 檔案並加密存入保險庫，絕不更動來源檔案或目前系統登入。',accountsImportNativeBtn:'掃描 ~/.gemini',accountsImportBrowseBtn:'選擇檔案…',accountsImportBrowsing:'選擇中…',accountsImportScanBtn:'辨識預覽',accountsImportPathPlaceholder:'輸入或貼上本機憑證 JSON 檔案路徑（支援 ~/…）',accountsImportIdleHint:'不會自動掃描或匯入任何憑證。請點擊「選擇檔案…」/「掃描 ~/.gemini」或貼上路徑後點「辨識預覽」。',accountsImportScanning:'正在掃描本機憑證…',accountsImportNoneFound:'在 {path} 未辨識到可用的 Antigravity 憑證。',accountsImportFoundSummary:'在 {path} 辨識到 {total} 個帳號（{fresh} 個未收錄）。',accountsImportAllNew:'匯入新帳號 ({n})',accountsImportOne:'匯入',accountsImportAlreadySaved:'已收錄',accountsImportNeedsReauth:'需重登',accountsImportDone:'已加密匯入 {imported} 個帳號至本機保險庫。',accountsImportDoneSkipped:'已匯入 {imported} 個新帳號，略過 {skipped} 個已收錄。',accountsImportNothingNew:'辨識到的帳號均已在清單中。',accountsImportClose:'收合',accountsAddedDate:'{date}新增',accountsSwitchToCheckQuota:'切到此帳號後才能查詢配額',accountsQuota5hLabel:'{group} 5 小時',accountsQuotaWeekLabel:'{group} 每週',accountsQuotaRemaining:'剩餘 {pct}',accountsQuotaJustNow:'剛剛',accountsQuotaLiveAge:'即時 · {age}',accountsQuotaCachedAge:'上次快照 · {age}',accountsRefreshQuotaTip:'僅重新整理目前使用中帳號配額',accountsStaleBadge:'舊授權',accountsStaleTitle:'此備份憑證超過 14 天或為舊格式，若切號重啟後跳回登入頁請點「重新授權」。',accountsExpiredBadge:'已失效',accountsUnifiedBadge:'舊版格式',accountsUnifiedBadgeTitle:'此憑證收錄於 Antigravity 2.40 unified 登入遷移之前，請點擊「重新授權」重新收錄。',accountsUnifiedNotice:'Antigravity 2.40+ 已切換至 unified 登入體系。標記為「舊版格式」的帳號收錄於遷移之前，無法再切換生效，請點擊「重新授權」重新收錄。',accountsReauthBtn:'重新授權',accountsCollectCurrent:'收錄目前帳號',accountsUncollectedHint:'偵測到目前系統已登入 {label}，尚未收錄至本機清單。',accountsStashedHint:'上次切換前已自動備份未收錄帳號 {label}，可隨時復原。',accountsStashedMultiHint:'上次切換前已自動備份未收錄帳號 {label}（另有 {extra} 個備份），可隨時逐一復原。',accountsGatewayHint:'偵測到 ~/.gemini/config/config.json 已啟用 Enterprise Gateway，Antigravity 將優先使用閘道而非個人 OAuth 登入。',accountsLoginInvalidPaste:'請貼上授權頁面顯示的授權碼，或與本次登入 state 相符的完整回呼網址。',accountsReauthRequiredError:'此帳號憑證已過期，請先點擊「重新授權」完成登入。',accountsRestoreStashed:'復原至清單',accountsEmpty:'尚未收錄帳號。點擊「收錄目前帳號」或「新增帳號」開始管理。',accountsLoading:'正在讀取本機帳號狀態…',accountsUnsupported:'目前環境暫無法存取系統鑰匙圈，無法啟用多帳號切換。',accountsActiveBadge:'目前使用中',accountsSwitch:'切換',accountsSwitching:'切換中…',accountsRemove:'移除',accountsRemoveConfirm:'確認移除',accountsRemoveTitle:'僅移除外掛本機記錄，不會登出目前系統登入。',accountsCancel:'取消',accountsQuotaCached:'上次快照 5h {five} · 週 {week}',accountsQuotaNoSnap:'暫無本機配額快照（切換使用後自動記錄）',accountsRestartTitle:'系統憑證已切換，重新啟動 Antigravity 後生效。',accountsSwitchIncomplete:'偵測到上次切換未完整結束，請重新切換或重啟確認。',accountsRelaunchBtn:'一鍵重啟 Antigravity',accountsRelaunching:'正在重啟…',accountsRelaunchSent:'已發起重啟，請稍候等待 Antigravity 重新開啟。',accountsRelaunchFailed:'自動重啟未能觸發，請手動完全結束並重開 Antigravity。',accountsLoginTitle:'官方 Google 授權登入（呼叫本機 agy CLI）',accountsLoginHint:'1. 開啟下方官方連結完成登入。2. 複製回呼網址或授權碼貼上至輸入框送出。',accountsLoginOpen:'開啟授權頁',accountsLoginCopy:'複製連結',accountsLoginCopied:'已複製',accountsLoginPlaceholder:'貼上回呼 URL 或授權碼…',accountsLoginSubmit:'完成登入',accountsLoginSubmitting:'驗證中…',accountsLoginCancelRestore:'取消並復原原帳號',accountsCliFallbackTitle:'透過原生登入收錄新帳號',accountsCliFallbackHint:'未偵測到本機 agy CLI：請在 Antigravity 或終端機內正常切換登入目標帳號，再回到此處點擊「收錄目前帳號」。',accountsActionFailed:'帳號操作失敗，請再試一次。',
     },
@@ -627,6 +630,15 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Minimalistisch",
       "styleBolt": "Blitz",
       "styleSaveFailed": "Stil konnte nicht gespeichert werden. Versuche es erneut.",
+      "outlookOk": "Ausreichend",
+      "outlookTight": "Knapp",
+      "outlookExhaust": "Vorzeitig aufgebraucht",
+      "paceIdle": "Ungenutzt",
+      "forecastLeft": "~{pct} bei Rücksetzung übrig",
+      "forecastDepletes": "In ~{eta} aufgebraucht, {early} vor Rücksetzung",
+      "forecastWarming": "{pct} verbraucht · noch in der Anlaufphase",
+      "forecastBasis": "{remaining} Kontingent übrig · {time} im Zeitfenster verbleibend · lineare Hochrechnung aus dem durchschnittlichen Verbrauch dieses Zeitfensters",
+      "forecastBasisWork": "{remaining} Kontingent übrig · {time} im Zeitfenster verbleibend · Hochrechnung aus der heutigen aktiven Unterhaltungszeit ({hours}h)",
       "waiting": "Warten auf Aktualisierung",
       "connecting": "Verbindung zu Antigravity wird hergestellt…",
       "waitingApp": "Warten auf Antigravity",
@@ -752,6 +764,24 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Lokalisierungseinstellung des Hosts konnte nicht gespeichert werden. Versuche es erneut.",
       "hostUiLocalizationEnableAction": "Chinesische Host-Oberfläche aktivieren",
       "hostUiLocalizationDisableAction": "Chinesische Host-Oberfläche deaktivieren",
+      "hostSwarmLocalization": "Swarm-Oberfläche auf Chinesisch",
+      "hostSwarmLocalizationHint": "Übersetzt die Swarm-Oberfläche ins vereinfachte Chinesisch; ohne eigene Einstellung folgt sie der Host-Oberflächen-Übersetzung",
+      "hostSwarmLocalizationOn": "An",
+      "hostSwarmLocalizationOff": "Aus",
+      "hostSwarmLocalizationSaveFailed": "Die Swarm-Übersetzungseinstellung konnte nicht gespeichert werden. Versuche es erneut.",
+      "hostSwarmLocalizationEnableAction": "Swarm-Oberfläche auf Chinesisch aktivieren",
+      "hostSwarmLocalizationDisableAction": "Swarm-Oberfläche auf Chinesisch deaktivieren",
+      "hostNativeChinese": "Native chinesische Oberfläche (experimentell)",
+      "hostNativeChineseHint": "Nutzt den integrierten vereinfacht-chinesischen Katalog von Antigravity (ohne das App-Paket zu verändern). Host-Fenster neu laden zum Anwenden; ergänzt die Plugin-Übersetzung oben.",
+      "hostNativeChineseOn": "An",
+      "hostNativeChineseOff": "Aus",
+      "hostNativeChineseSaveFailed": "Die native chinesische Einstellung konnte nicht in den Host-Speicher übernommen werden. Versuche es erneut.",
+      "hostNativeChineseEnableAction": "Native chinesische Oberfläche aktivieren",
+      "hostNativeChineseDisableAction": "Native chinesische Oberfläche deaktivieren",
+      "hostNativeChineseRestore": "Backup wiederherstellen",
+      "hostNativeChineseRestoreDone": "Backup wiederhergestellt. Host-Fenster neu laden.",
+      "hostNativeChineseNoBackup": "Noch keine Backup-Datei",
+      "hostNativeChineseRestoreFailed": "Backup-Wiederherstellung fehlgeschlagen",
       "inlineCacheHit": "Inline-Cache-Trefferanzeige",
       "inlineCacheHitOn": "An",
       "inlineCacheHitOff": "Aus",
@@ -983,17 +1013,21 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "Einstellung der Live-Sitzungen konnte nicht gespeichert werden. Versuche es erneut.",
       "liveSessionsHideBtn": "Ausblenden / Einstellungen",
       "liveSessionsHideTip": "Einstellungen öffnen und „Aktuell laufende Sitzungen“ hervorheben, um die Anzeige auszublenden oder zu deaktivieren",
+      "quotaForecastToggle": "Prognose der Kontingenterschöpfung",
+      "quotaForecastOn": "An",
+      "quotaForecastOff": "Aus",
+      "quotaForecastSaveFailed": "Einstellung der Kontingentprognose konnte nicht gespeichert werden. Versuche es erneut.",
       "quotaResetSummary": "Rücksetzung in {in} · {at}",
       "quotaBarMode": "Kontingentleistenmodus",
       "quotaBarRemaining": "Übrig",
       "quotaBarUsed": "Verbraucht",
       "quotaResetMode": "Anzeige der Rücksetzzeit",
       "quotaResetRelative": "Countdown",
-      "quotaResetExact": "Genaue Zeit",
+      "quotaResetExact": "Genaue Zeit (Auto-Zone)",
       "quotaResetTz": "Zeitzone der Rücksetzzeit",
       "quotaResetTzAuto": "Auto",
       "quotaResetTzUtc8": "UTC+8",
-      "quotaResetExactTz": "Genaue Zeit + Zone",
+      "quotaResetExactTz": "Genaue Zeit + China-Zone",
       "paceMarkerTitle": "Zeitmarke: {pct} dieses Zyklus sind vergangen",
       "settingsSectionAccounts": "Konten (lokaler manueller Wechsel)",
       "accountsExperimentalBadge": "Experimentell",
@@ -1396,7 +1430,14 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "autoExpandKindWork": "Worked for",
       "autoExpandKindTools": "Tool groups",
       "autoExpandKindCommands": "Commands & system rows",
-      "autoExpandKindThinking": "Thinking"
+      "autoExpandKindThinking": "Thinking",
+      "hostSwarmLocalization": "Swarm board Chinese",
+      "hostSwarmLocalizationHint": "Translate the Swarm board interface into Simplified Chinese; when unset it follows Host UI Chinese",
+      "hostSwarmLocalizationOn": "On",
+      "hostSwarmLocalizationOff": "Off",
+      "hostSwarmLocalizationSaveFailed": "Swarm localization setting could not be saved. Try again.",
+      "hostSwarmLocalizationEnableAction": "Enable Swarm board Chinese",
+      "hostSwarmLocalizationDisableAction": "Disable Swarm board Chinese"
     },
     "es": {
       "collectionBackgroundFailed": "No se pudo completar la recopilación en segundo plano. Se reintentará más tarde.",
@@ -1774,6 +1815,15 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Minimalista",
       "styleBolt": "Rayo",
       "styleSaveFailed": "No se pudo guardar el estilo. Inténtalo de nuevo.",
+      "outlookOk": "Holgado",
+      "outlookTight": "Ajustado",
+      "outlookExhaust": "Se agota pronto",
+      "paceIdle": "Sin usar",
+      "forecastLeft": "~{pct} restante al reiniciar",
+      "forecastDepletes": "Se agota en ~{eta}, {early} antes del reinicio",
+      "forecastWarming": "{pct} usado · calentando",
+      "forecastBasis": "Quedan {remaining} de cuota · quedan {time} de la ventana · proyección lineal a partir del uso medio de esta ventana",
+      "forecastBasisWork": "Quedan {remaining} de cuota · quedan {time} de la ventana · proyectado a partir del tiempo de conversación activo de hoy ({hours} h)",
       "waiting": "Esperando la actualización",
       "connecting": "Conectando con Antigravity…",
       "waitingApp": "Esperando a Antigravity",
@@ -1899,6 +1949,24 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "No se pudo guardar el ajuste de localización del host. Inténtalo de nuevo.",
       "hostUiLocalizationEnableAction": "Activar la interfaz del host en chino",
       "hostUiLocalizationDisableAction": "Desactivar la interfaz del host en chino",
+      "hostSwarmLocalization": "Panel Swarm en chino",
+      "hostSwarmLocalizationHint": "Traduce la interfaz del panel Swarm al chino simplificado; si no se configura, sigue la traducción de la interfaz del host",
+      "hostSwarmLocalizationOn": "Activado",
+      "hostSwarmLocalizationOff": "Desactivado",
+      "hostSwarmLocalizationSaveFailed": "No se pudo guardar el ajuste de traducción de Swarm. Inténtalo de nuevo.",
+      "hostSwarmLocalizationEnableAction": "Activar el panel Swarm en chino",
+      "hostSwarmLocalizationDisableAction": "Desactivar el panel Swarm en chino",
+      "hostNativeChinese": "Interfaz china nativa (experimental)",
+      "hostNativeChineseHint": "Usa el catálogo de chino simplificado integrado de Antigravity (sin modificar el paquete). Recarga la ventana del host para aplicar; complementa la traducción del plugin de arriba.",
+      "hostNativeChineseOn": "Activado",
+      "hostNativeChineseOff": "Desactivado",
+      "hostNativeChineseSaveFailed": "No se pudo aplicar el ajuste de chino nativo al almacenamiento del host. Inténtalo de nuevo.",
+      "hostNativeChineseEnableAction": "Activar la interfaz china nativa",
+      "hostNativeChineseDisableAction": "Desactivar la interfaz china nativa",
+      "hostNativeChineseRestore": "Restaurar copia",
+      "hostNativeChineseRestoreDone": "Copia restaurada. Recarga la ventana del host.",
+      "hostNativeChineseNoBackup": "Aún no hay copia de seguridad",
+      "hostNativeChineseRestoreFailed": "Error al restaurar la copia",
       "inlineCacheHit": "Acierto de caché en la barra integrada",
       "inlineCacheHitOn": "Activado",
       "inlineCacheHitOff": "Desactivado",
@@ -2130,17 +2198,21 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "No se pudo guardar el ajuste de sesiones en vivo. Inténtalo de nuevo.",
       "liveSessionsHideBtn": "Ocultar / Ajustes",
       "liveSessionsHideTip": "Abre Ajustes y busca Sesiones en ejecución en vivo para ocultarlas o desactivarlas",
+      "quotaForecastToggle": "Pronóstico de agotamiento de la cuota",
+      "quotaForecastOn": "Activado",
+      "quotaForecastOff": "Desactivado",
+      "quotaForecastSaveFailed": "No se pudo guardar el ajuste del pronóstico de cuota. Inténtalo de nuevo.",
       "quotaResetSummary": "Se reinicia en {in} · {at}",
       "quotaBarMode": "Modo de la barra de cuota",
       "quotaBarRemaining": "Restante",
       "quotaBarUsed": "Usado",
       "quotaResetMode": "Visualización del reinicio",
       "quotaResetRelative": "Cuenta atrás",
-      "quotaResetExact": "Hora exacta",
+      "quotaResetExact": "Hora exacta (zona auto)",
       "quotaResetTz": "Zona horaria del reinicio",
       "quotaResetTzAuto": "Auto",
       "quotaResetTzUtc8": "UTC+8",
-      "quotaResetExactTz": "Hora exacta + zona",
+      "quotaResetExactTz": "Hora exacta + zona China",
       "paceMarkerTitle": "Marca de tiempo: ha transcurrido {pct} de este ciclo",
       "settingsSectionAccounts": "Cuentas (cambio manual local)",
       "accountsExperimentalBadge": "Experimental",
@@ -2768,6 +2840,15 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Minimaliste",
       "styleBolt": "Éclair",
       "styleSaveFailed": "Impossible d’enregistrer le style. Réessayez.",
+      "outlookOk": "Confortable",
+      "outlookTight": "Serré",
+      "outlookExhaust": "Épuisement anticipé",
+      "paceIdle": "Inutilisé",
+      "forecastLeft": "~{pct} restants à la réinitialisation",
+      "forecastDepletes": "Épuisement dans ~{eta}, {early} avant la réinitialisation",
+      "forecastWarming": "{pct} utilisés · estimation en cours",
+      "forecastBasis": "{remaining} de quota restant · {time} restants dans la fenêtre · projection linéaire d’après la consommation moyenne de cette fenêtre",
+      "forecastBasisWork": "{remaining} de quota restant · {time} restants dans la fenêtre · projection d’après le temps de conversation actif d’aujourd’hui ({hours}h)",
       "waiting": "En attente d’actualisation",
       "connecting": "Connexion à Antigravity…",
       "waitingApp": "En attente d’Antigravity",
@@ -2893,6 +2974,24 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Impossible d’enregistrer le réglage de traduction de l’hôte. Réessayez.",
       "hostUiLocalizationEnableAction": "Activer l’interface de l’hôte en chinois",
       "hostUiLocalizationDisableAction": "Désactiver l’interface de l’hôte en chinois",
+      "hostSwarmLocalization": "Panneau Swarm en chinois",
+      "hostSwarmLocalizationHint": "Traduit l’interface du panneau Swarm en chinois simplifié ; sans réglage propre, elle suit la traduction de l’interface hôte",
+      "hostSwarmLocalizationOn": "Activé",
+      "hostSwarmLocalizationOff": "Désactivé",
+      "hostSwarmLocalizationSaveFailed": "Le réglage de traduction Swarm n’a pas pu être enregistré. Réessayez.",
+      "hostSwarmLocalizationEnableAction": "Activer le panneau Swarm en chinois",
+      "hostSwarmLocalizationDisableAction": "Désactiver le panneau Swarm en chinois",
+      "hostNativeChinese": "Interface chinoise native (expérimental)",
+      "hostNativeChineseHint": "Utilise le catalogue chinois simplifié intégré d'Antigravity (sans modifier le paquet). Rechargez la fenêtre hôte pour appliquer ; complète la traduction du plugin ci-dessus.",
+      "hostNativeChineseOn": "Activée",
+      "hostNativeChineseOff": "Désactivée",
+      "hostNativeChineseSaveFailed": "Le réglage chinois natif n'a pas pu être appliqué au stockage de l'hôte. Réessayez.",
+      "hostNativeChineseEnableAction": "Activer l'interface chinoise native",
+      "hostNativeChineseDisableAction": "Désactiver l'interface chinoise native",
+      "hostNativeChineseRestore": "Restaurer la sauvegarde",
+      "hostNativeChineseRestoreDone": "Sauvegarde restaurée. Rechargez la fenêtre hôte.",
+      "hostNativeChineseNoBackup": "Aucune sauvegarde pour le moment",
+      "hostNativeChineseRestoreFailed": "Échec de la restauration",
       "inlineCacheHit": "Succès du cache dans la barre intégrée",
       "inlineCacheHitOn": "Activé",
       "inlineCacheHitOff": "Désactivé",
@@ -3124,17 +3223,21 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "Impossible d’enregistrer le réglage des sessions en direct. Réessayez.",
       "liveSessionsHideBtn": "Masquer / Paramètres",
       "liveSessionsHideTip": "Ouvrir les paramètres et mettre en évidence les sessions en cours en direct pour les masquer ou les désactiver",
+      "quotaForecastToggle": "Prévision d’épuisement du quota",
+      "quotaForecastOn": "Activée",
+      "quotaForecastOff": "Désactivée",
+      "quotaForecastSaveFailed": "Impossible d’enregistrer le réglage de prévision du quota. Réessayez.",
       "quotaResetSummary": "Réinitialisation dans {in} · {at}",
       "quotaBarMode": "Mode de la barre de quota",
       "quotaBarRemaining": "Restant",
       "quotaBarUsed": "Utilisé",
       "quotaResetMode": "Affichage de la réinitialisation",
       "quotaResetRelative": "Compte à rebours",
-      "quotaResetExact": "Heure exacte",
+      "quotaResetExact": "Heure exacte (fuseau auto)",
       "quotaResetTz": "Fuseau horaire de réinitialisation",
       "quotaResetTzAuto": "Auto",
       "quotaResetTzUtc8": "UTC+8",
-      "quotaResetExactTz": "Heure exacte + zone",
+      "quotaResetExactTz": "Heure exacte + fuseau Chine",
       "paceMarkerTitle": "Repère temporel : {pct} de ce cycle est écoulé",
       "settingsSectionAccounts": "Comptes (changement manuel local)",
       "accountsExperimentalBadge": "Expérimental",
@@ -3762,6 +3865,15 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "ミニマル",
       "styleBolt": "稲妻",
       "styleSaveFailed": "スタイルを保存できませんでした。再試行してください。",
+      "outlookOk": "余裕あり",
+      "outlookTight": "余裕わずか",
+      "outlookExhaust": "早期に使い切る見込み",
+      "paceIdle": "未使用",
+      "forecastLeft": "リセット時に約 {pct} 残る見込み",
+      "forecastDepletes": "約 {eta} 後に使い切る見込み、リセットの {early} 前",
+      "forecastWarming": "{pct} 使用済み・予測を準備中",
+      "forecastBasis": "利用枠の残り {remaining}・対象期間の残り {time}・この期間の平均使用量に基づく線形予測",
+      "forecastBasisWork": "利用枠の残り {remaining}・対象期間の残り {time}・本日の会話の稼働時間（{hours} 時間）に基づく予測",
       "waiting": "更新待ち",
       "connecting": "Antigravity に接続中…",
       "waitingApp": "Antigravity を待機中",
@@ -3887,6 +3999,24 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "ホストの言語設定を保存できませんでした。再試行してください。",
       "hostUiLocalizationEnableAction": "ホスト UI の中国語化を有効にする",
       "hostUiLocalizationDisableAction": "ホスト UI の中国語化を無効にする",
+      "hostSwarmLocalization": "Swarm パネルの中国語化",
+      "hostSwarmLocalizationHint": "Swarm パネルの画面を簡体字中国語に翻訳します。未設定の場合はホスト UI の中国語化に従います",
+      "hostSwarmLocalizationOn": "オン",
+      "hostSwarmLocalizationOff": "オフ",
+      "hostSwarmLocalizationSaveFailed": "Swarm 翻訳設定を保存できませんでした。もう一度お試しください。",
+      "hostSwarmLocalizationEnableAction": "Swarm パネルの中国語化を有効化",
+      "hostSwarmLocalizationDisableAction": "Swarm パネルの中国語化を無効化",
+      "hostNativeChinese": "ネイティブ中国語 UI（実験的）",
+      "hostNativeChineseHint": "Antigravity 内蔵の簡体字中国語カタログを使用（アプリ本体は変更しません）。適用にはホストウィンドウの再読み込みが必要です。上のプラグイン翻訳を補完します。",
+      "hostNativeChineseOn": "オン",
+      "hostNativeChineseOff": "オフ",
+      "hostNativeChineseSaveFailed": "ネイティブ中国語設定をホストストレージに適用できませんでした。再試行してください。",
+      "hostNativeChineseEnableAction": "ネイティブ中国語 UI を有効化",
+      "hostNativeChineseDisableAction": "ネイティブ中国語 UI を無効化",
+      "hostNativeChineseRestore": "バックアップを復元",
+      "hostNativeChineseRestoreDone": "バックアップを復元しました。ホストウィンドウを再読み込みしてください。",
+      "hostNativeChineseNoBackup": "バックアップはまだありません",
+      "hostNativeChineseRestoreFailed": "バックアップの復元に失敗しました",
       "inlineCacheHit": "インラインのキャッシュヒット表示",
       "inlineCacheHitOn": "オン",
       "inlineCacheHitOff": "オフ",
@@ -4118,17 +4248,21 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "実行中セッションの表示設定を保存できませんでした。再試行してください。",
       "liveSessionsHideBtn": "非表示 / 設定",
       "liveSessionsHideTip": "設定を開き、「実行中のセッション」の項目を強調表示して、非表示または無効にする",
+      "quotaForecastToggle": "利用枠を使い切る時期の予測",
+      "quotaForecastOn": "オン",
+      "quotaForecastOff": "オフ",
+      "quotaForecastSaveFailed": "利用枠の予測設定を保存できませんでした。再試行してください。",
       "quotaResetSummary": "リセットまで {in}・{at}",
       "quotaBarMode": "利用枠バーの表示モード",
       "quotaBarRemaining": "残量",
       "quotaBarUsed": "使用量",
       "quotaResetMode": "リセット時刻の表示",
       "quotaResetRelative": "カウントダウン",
-      "quotaResetExact": "正確な時刻",
+      "quotaResetExact": "正確な時刻（自動タイムゾーン）",
       "quotaResetTz": "リセット時刻のタイムゾーン",
       "quotaResetTzAuto": "自動",
       "quotaResetTzUtc8": "UTC+8",
-      "quotaResetExactTz": "正確な時刻+時間帯",
+      "quotaResetExactTz": "正確な時刻+中国時間",
       "paceMarkerTitle": "時間マーカー：このサイクルの {pct} が経過",
       "settingsSectionAccounts": "アカウント（ローカルで手動切り替え）",
       "accountsExperimentalBadge": "試験的機能",
@@ -4756,6 +4890,15 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "미니멀",
       "styleBolt": "번개",
       "styleSaveFailed": "스타일을 저장하지 못했습니다. 다시 시도하세요.",
+      "outlookOk": "여유 있음",
+      "outlookTight": "빠듯함",
+      "outlookExhaust": "조기 소진 예상",
+      "paceIdle": "미사용",
+      "forecastLeft": "초기화 시 약 {pct} 남음",
+      "forecastDepletes": "약 {eta} 후 소진, 초기화보다 {early} 빠름",
+      "forecastWarming": "{pct} 사용됨 · 예측 준비 중",
+      "forecastBasis": "할당량 {remaining} 남음 · 할당 기간 {time} 남음 · 이번 기간의 평균 사용량을 바탕으로 한 선형 예측",
+      "forecastBasisWork": "할당량 {remaining} 남음 · 할당 기간 {time} 남음 · 오늘의 활성 대화 시간({hours}시간)을 바탕으로 한 예측",
       "waiting": "새로고침 대기 중",
       "connecting": "Antigravity에 연결 중…",
       "waitingApp": "Antigravity 대기 중",
@@ -4881,6 +5024,24 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "호스트 현지화 설정을 저장하지 못했습니다. 다시 시도하세요.",
       "hostUiLocalizationEnableAction": "호스트 UI 중국어 켜기",
       "hostUiLocalizationDisableAction": "호스트 UI 중국어 끄기",
+      "hostSwarmLocalization": "Swarm 패널 중국어화",
+      "hostSwarmLocalizationHint": "Swarm 패널 화면을 중국어 간체로 번역합니다. 별도 설정이 없으면 호스트 UI 중국어화를 따릅니다",
+      "hostSwarmLocalizationOn": "켜기",
+      "hostSwarmLocalizationOff": "끄기",
+      "hostSwarmLocalizationSaveFailed": "Swarm 번역 설정을 저장하지 못했습니다. 다시 시도하세요.",
+      "hostSwarmLocalizationEnableAction": "Swarm 패널 중국어화 켜기",
+      "hostSwarmLocalizationDisableAction": "Swarm 패널 중국어화 끄기",
+      "hostNativeChinese": "네이티브 중국어 UI (실험적)",
+      "hostNativeChineseHint": "Antigravity 내장 중국어 간체 카탈로그를 사용합니다(앱 패키지를 수정하지 않음). 적용하려면 호스트 창을 다시 로드하세요. 위의 플러그인 번역을 보완합니다.",
+      "hostNativeChineseOn": "켬",
+      "hostNativeChineseOff": "끔",
+      "hostNativeChineseSaveFailed": "네이티브 중국어 설정을 호스트 저장소에 적용하지 못했습니다. 다시 시도하세요.",
+      "hostNativeChineseEnableAction": "네이티브 중국어 UI 켜기",
+      "hostNativeChineseDisableAction": "네이티브 중국어 UI 끄기",
+      "hostNativeChineseRestore": "백업 복원",
+      "hostNativeChineseRestoreDone": "백업이 복원되었습니다. 호스트 창을 다시 로드하세요.",
+      "hostNativeChineseNoBackup": "아직 백업 스냅샷이 없음",
+      "hostNativeChineseRestoreFailed": "백업 복원 실패",
       "inlineCacheHit": "인라인 캐시 적중",
       "inlineCacheHitOn": "켬",
       "inlineCacheHitOff": "끔",
@@ -5112,17 +5273,21 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "실시간 세션 설정을 저장하지 못했습니다. 다시 시도하세요.",
       "liveSessionsHideBtn": "숨기기 / 설정",
       "liveSessionsHideTip": "설정을 열고 현재 실행 중인 세션 항목을 강조 표시하여 숨기거나 끄기",
+      "quotaForecastToggle": "할당량 소진 예측",
+      "quotaForecastOn": "켬",
+      "quotaForecastOff": "끔",
+      "quotaForecastSaveFailed": "할당량 예측 설정을 저장하지 못했습니다. 다시 시도하세요.",
       "quotaResetSummary": "{in} 후 초기화 · {at}",
       "quotaBarMode": "할당량 바 모드",
       "quotaBarRemaining": "남음",
       "quotaBarUsed": "사용됨",
       "quotaResetMode": "초기화 시간 표시",
       "quotaResetRelative": "카운트다운",
-      "quotaResetExact": "정확한 시각",
+      "quotaResetExact": "정확한 시각(자동 시간대)",
       "quotaResetTz": "초기화 시간대",
       "quotaResetTzAuto": "자동",
       "quotaResetTzUtc8": "UTC+8",
-      "quotaResetExactTz": "정확한 시각+시간대",
+      "quotaResetExactTz": "정확한 시각+중국 시간대",
       "paceMarkerTitle": "시간 표시선: 이 주기의 {pct} 경과",
       "settingsSectionAccounts": "계정(로컬 수동 전환)",
       "accountsExperimentalBadge": "실험적 기능",
@@ -5750,6 +5915,15 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Minimalista",
       "styleBolt": "Raio",
       "styleSaveFailed": "Não foi possível salvar o estilo. Tente novamente.",
+      "outlookOk": "Com folga",
+      "outlookTight": "Com pouca folga",
+      "outlookExhaust": "Esgota antes da renovação",
+      "paceIdle": "Sem uso",
+      "forecastLeft": "~{pct} restantes na renovação",
+      "forecastDepletes": "Esgota em ~{eta}, {early} antes da renovação",
+      "forecastWarming": "{pct} da cota em uso · Coletando dados",
+      "forecastBasis": "Cota restante: {remaining} · Tempo restante: {time} · Projeção linear pela média de uso desta janela",
+      "forecastBasisWork": "Cota restante: {remaining} · Tempo restante: {time} · Projeção pelo tempo de conversa ativa de hoje ({hours} h)",
       "waiting": "Aguardando atualização",
       "connecting": "Conectando ao Antigravity…",
       "waitingApp": "Aguardando o Antigravity",
@@ -5875,6 +6049,24 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Não foi possível salvar o idioma da interface do aplicativo. Tente novamente.",
       "hostUiLocalizationEnableAction": "Ativar a interface do aplicativo em chinês",
       "hostUiLocalizationDisableAction": "Desativar a interface do aplicativo em chinês",
+      "hostSwarmLocalization": "Painel Swarm em chinês",
+      "hostSwarmLocalizationHint": "Traduz a interface do painel Swarm para chinês simplificado; quando não definido, segue a tradução da interface do host",
+      "hostSwarmLocalizationOn": "Ativado",
+      "hostSwarmLocalizationOff": "Desativado",
+      "hostSwarmLocalizationSaveFailed": "Não foi possível salvar o ajuste de tradução do Swarm. Tente novamente.",
+      "hostSwarmLocalizationEnableAction": "Ativar o painel Swarm em chinês",
+      "hostSwarmLocalizationDisableAction": "Desativar o painel Swarm em chinês",
+      "hostNativeChinese": "Interface chinesa nativa (experimental)",
+      "hostNativeChineseHint": "Usa o catálogo de chinês simplificado integrado do Antigravity (sem modificar o pacote do aplicativo). Recarregue a janela do host para aplicar; complementa a tradução do plugin acima.",
+      "hostNativeChineseOn": "Ativado",
+      "hostNativeChineseOff": "Desativado",
+      "hostNativeChineseSaveFailed": "Não foi possível aplicar a configuração de chinês nativo ao armazenamento do host. Tente novamente.",
+      "hostNativeChineseEnableAction": "Ativar interface chinesa nativa",
+      "hostNativeChineseDisableAction": "Desativar interface chinesa nativa",
+      "hostNativeChineseRestore": "Restaurar backup",
+      "hostNativeChineseRestoreDone": "Backup restaurado. Recarregue a janela do host.",
+      "hostNativeChineseNoBackup": "Nenhum backup ainda",
+      "hostNativeChineseRestoreFailed": "Falha ao restaurar o backup",
       "inlineCacheHit": "Acertos no cache na barra integrada",
       "inlineCacheHitOn": "Ativado",
       "inlineCacheHitOff": "Desativado",
@@ -6106,17 +6298,21 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "Não foi possível salvar a configuração de sessões em andamento. Tente novamente.",
       "liveSessionsHideBtn": "Ocultar / Configurações",
       "liveSessionsHideTip": "Abra as Configurações com a opção Sessões em andamento em destaque para ocultá-la ou desativá-la",
+      "quotaForecastToggle": "Previsão de esgotamento da cota",
+      "quotaForecastOn": "Ativado",
+      "quotaForecastOff": "Desativado",
+      "quotaForecastSaveFailed": "Não foi possível salvar a configuração de previsão da cota. Tente novamente.",
       "quotaResetSummary": "Renova em {in} · {at}",
       "quotaBarMode": "Modo da barra de cota",
       "quotaBarRemaining": "Restante",
       "quotaBarUsed": "Usada",
       "quotaResetMode": "Exibição da renovação",
       "quotaResetRelative": "Contagem regressiva",
-      "quotaResetExact": "Hora exata",
+      "quotaResetExact": "Hora exata (fuso auto)",
       "quotaResetTz": "Fuso horário da redefinição",
       "quotaResetTzAuto": "Auto",
       "quotaResetTzUtc8": "UTC+8",
-      "quotaResetExactTz": "Hora exata + fuso",
+      "quotaResetExactTz": "Hora exata + fuso da China",
       "paceMarkerTitle": "Marcador de tempo: {pct} deste ciclo já passou",
       "settingsSectionAccounts": "Contas (troca manual local)",
       "accountsExperimentalBadge": "Experimental",
@@ -6744,6 +6940,15 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Минимальный",
       "styleBolt": "Молния",
       "styleSaveFailed": "Не удалось сохранить стиль. Попробуйте ещё раз.",
+      "outlookOk": "С запасом",
+      "outlookTight": "Впритык",
+      "outlookExhaust": "Закончится раньше",
+      "paceIdle": "Не используется",
+      "forecastLeft": "~{pct} останется к сбросу",
+      "forecastDepletes": "Закончится примерно через {eta}, на {early} раньше сброса",
+      "forecastWarming": "Использовано {pct} · накопление данных",
+      "forecastBasis": "Осталось квоты {remaining} · до конца окна {time} · линейный прогноз по среднему расходу в этом окне",
+      "forecastBasisWork": "Осталось квоты {remaining} · до конца окна {time} · прогноз по активному времени бесед за сегодня ({hours} ч)",
       "waiting": "Ожидание обновления",
       "connecting": "Подключение к Antigravity…",
       "waitingApp": "Ожидание Antigravity",
@@ -6869,6 +7074,24 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Не удалось сохранить настройку локализации хоста. Попробуйте ещё раз.",
       "hostUiLocalizationEnableAction": "Включить китайский интерфейс хоста",
       "hostUiLocalizationDisableAction": "Отключить китайский интерфейс хоста",
+      "hostSwarmLocalization": "Панель Swarm на китайском",
+      "hostSwarmLocalizationHint": "Переводит интерфейс панели Swarm на упрощённый китайский; без отдельной настройки следует за переводом интерфейса хоста",
+      "hostSwarmLocalizationOn": "Вкл",
+      "hostSwarmLocalizationOff": "Выкл",
+      "hostSwarmLocalizationSaveFailed": "Не удалось сохранить настройку перевода Swarm. Попробуйте ещё раз.",
+      "hostSwarmLocalizationEnableAction": "Включить панель Swarm на китайском",
+      "hostSwarmLocalizationDisableAction": "Выключить панель Swarm на китайском",
+      "hostNativeChinese": "Родной китайский интерфейс (экспериментально)",
+      "hostNativeChineseHint": "Использует встроенный каталог упрощённого китайского Antigravity (пакет приложения не изменяется). Перезагрузите окно хоста для применения; дополняет перевод плагина выше.",
+      "hostNativeChineseOn": "Вкл.",
+      "hostNativeChineseOff": "Выкл.",
+      "hostNativeChineseSaveFailed": "Не удалось применить настройку китайского интерфейса к хранилищу хоста. Попробуйте ещё раз.",
+      "hostNativeChineseEnableAction": "Включить родной китайский интерфейс",
+      "hostNativeChineseDisableAction": "Отключить родной китайский интерфейс",
+      "hostNativeChineseRestore": "Восстановить резервную копию",
+      "hostNativeChineseRestoreDone": "Резервная копия восстановлена. Перезагрузите окно хоста.",
+      "hostNativeChineseNoBackup": "Резервных копий пока нет",
+      "hostNativeChineseRestoreFailed": "Ошибка восстановления копии",
       "inlineCacheHit": "Попадания в кэш во встроенной полосе",
       "inlineCacheHitOn": "Вкл.",
       "inlineCacheHitOff": "Выкл.",
@@ -7100,17 +7323,21 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "Не удалось сохранить настройку сессий в работе. Попробуйте ещё раз.",
       "liveSessionsHideBtn": "Скрыть / настройки",
       "liveSessionsHideTip": "Откройте настройки и выделите «Сессии в работе», чтобы скрыть или отключить",
+      "quotaForecastToggle": "Прогноз исчерпания квоты",
+      "quotaForecastOn": "Вкл.",
+      "quotaForecastOff": "Выкл.",
+      "quotaForecastSaveFailed": "Не удалось сохранить настройку прогноза квоты. Попробуйте ещё раз.",
       "quotaResetSummary": "Сброс через {in} · {at}",
       "quotaBarMode": "Режим полосы квоты",
       "quotaBarRemaining": "Осталось",
       "quotaBarUsed": "Использовано",
       "quotaResetMode": "Отображение времени сброса",
       "quotaResetRelative": "Обратный отсчёт",
-      "quotaResetExact": "Точное время",
+      "quotaResetExact": "Точное время (автопояс)",
       "quotaResetTz": "Часовой пояс сброса",
       "quotaResetTzAuto": "Авто",
       "quotaResetTzUtc8": "UTC+8",
-      "quotaResetExactTz": "Точное время + зона",
+      "quotaResetExactTz": "Точное время + пояс Китая",
       "paceMarkerTitle": "Метка времени: прошло {pct} этого цикла",
       "settingsSectionAccounts": "Аккаунты (локальное ручное переключение)",
       "accountsExperimentalBadge": "Экспериментально",
@@ -7738,6 +7965,15 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Minimal",
       "styleBolt": "Şimşek",
       "styleSaveFailed": "Stil kaydedilemedi. Tekrar deneyin.",
+      "outlookOk": "Rahat",
+      "outlookTight": "Sıkışık",
+      "outlookExhaust": "Erken biter",
+      "paceIdle": "Kullanılmadı",
+      "forecastLeft": "sıfırlamada ~{pct} kalır",
+      "forecastDepletes": "~{eta} içinde biter, sıfırlamadan {early} önce",
+      "forecastWarming": "{pct} kullanıldı · ısınıyor",
+      "forecastBasis": "{remaining} kota kaldı · pencereden {time} kaldı · bu pencerenin ortalama kullanımına göre doğrusal tahmin",
+      "forecastBasisWork": "{remaining} kota kaldı · pencereden {time} kaldı · bugünkü aktif sohbet süresine ({hours} sa) göre tahmin",
       "waiting": "Yenileme bekleniyor",
       "connecting": "Antigravity'ye bağlanılıyor…",
       "waitingApp": "Antigravity bekleniyor",
@@ -7863,6 +8099,24 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Ana arayüz yerelleştirme ayarı kaydedilemedi. Tekrar deneyin.",
       "hostUiLocalizationEnableAction": "Ana Arayüz Çincesini Aç",
       "hostUiLocalizationDisableAction": "Ana Arayüz Çincesini Kapat",
+      "hostSwarmLocalization": "Swarm paneli Çince",
+      "hostSwarmLocalizationHint": "Swarm paneli arayüzünü Basitleştirilmiş Çinceye çevirir; ayrı ayar yoksa ana arayüz çevirisini izler",
+      "hostSwarmLocalizationOn": "Açık",
+      "hostSwarmLocalizationOff": "Kapalı",
+      "hostSwarmLocalizationSaveFailed": "Swarm çeviri ayarı kaydedilemedi. Tekrar deneyin.",
+      "hostSwarmLocalizationEnableAction": "Swarm paneli Çincesini aç",
+      "hostSwarmLocalizationDisableAction": "Swarm paneli Çincesini kapat",
+      "hostNativeChinese": "Yerel Çince arayüz (deneysel)",
+      "hostNativeChineseHint": "Antigravity'nin yerleşik Basitleştirilmiş Çince kataloğunu kullanır (uygulama paketi değiştirilmez). Uygulamak için ana pencereyi yeniden yükleyin; yukarıdaki eklenti çevirisini tamamlar.",
+      "hostNativeChineseOn": "Açık",
+      "hostNativeChineseOff": "Kapalı",
+      "hostNativeChineseSaveFailed": "Yerel Çince ayarı ana depoya uygulanamadı. Tekrar deneyin.",
+      "hostNativeChineseEnableAction": "Yerel Çince arayüzü aç",
+      "hostNativeChineseDisableAction": "Yerel Çince arayüzü kapat",
+      "hostNativeChineseRestore": "Yedeği geri yükle",
+      "hostNativeChineseRestoreDone": "Yedek geri yüklendi. Ana pencereyi yeniden yükleyin.",
+      "hostNativeChineseNoBackup": "Henüz yedek yok",
+      "hostNativeChineseRestoreFailed": "Yedek geri yükleme başarısız",
       "inlineCacheHit": "Satır içi önbellek isabeti",
       "inlineCacheHitOn": "Açık",
       "inlineCacheHitOff": "Kapalı",
@@ -8094,17 +8348,21 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "Canlı oturumlar ayarı kaydedilemedi. Tekrar deneyin.",
       "liveSessionsHideBtn": "Gizle / Ayarlar",
       "liveSessionsHideTip": "Ayarlar'ı açın ve gizlemek/kapatmak için Canlı çalışan oturumları vurgulayın",
+      "quotaForecastToggle": "Kota tükenme tahmini",
+      "quotaForecastOn": "Açık",
+      "quotaForecastOff": "Kapalı",
+      "quotaForecastSaveFailed": "Kota tahmini ayarı kaydedilemedi. Tekrar deneyin.",
       "quotaResetSummary": "Sıfırlanma: {in} · {at}",
       "quotaBarMode": "Kota çubuğu modu",
       "quotaBarRemaining": "Kalan",
       "quotaBarUsed": "Kullanılan",
       "quotaResetMode": "Sıfırlanma zamanı gösterimi",
       "quotaResetRelative": "Geri sayım",
-      "quotaResetExact": "Tam saat",
+      "quotaResetExact": "Tam saat (Otomatik dilim)",
       "quotaResetTz": "Sıfırlama saat dilimi",
       "quotaResetTzAuto": "Otomatik",
       "quotaResetTzUtc8": "UTC+8",
-      "quotaResetExactTz": "Tam saat + dilim",
+      "quotaResetExactTz": "Tam saat + Çin dilimi",
       "paceMarkerTitle": "Zaman işareti: bu döngünün {pct} kısmı geçti",
       "settingsSectionAccounts": "Hesaplar (Yerel Manuel Geçiş)",
       "accountsExperimentalBadge": "Deneysel",
@@ -8732,6 +8990,15 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "styleMinimal": "Tối giản",
       "styleBolt": "Tia chớp",
       "styleSaveFailed": "Không thể lưu kiểu hiển thị. Hãy thử lại.",
+      "outlookOk": "Dư dả",
+      "outlookTight": "Sát hạn mức",
+      "outlookExhaust": "Hết hạn mức trước kỳ đặt lại",
+      "paceIdle": "Chưa sử dụng",
+      "forecastLeft": "Còn khoảng {pct} khi đặt lại",
+      "forecastDepletes": "Sẽ hết sau khoảng {eta}, sớm hơn kỳ đặt lại {early}",
+      "forecastWarming": "Đã dùng {pct} · Đang thu thập dữ liệu",
+      "forecastBasis": "Còn {remaining} hạn mức · Còn {time} trong kỳ · Dự báo tuyến tính theo mức sử dụng trung bình của kỳ này",
+      "forecastBasisWork": "Còn {remaining} hạn mức · Còn {time} trong kỳ · Dự báo từ thời gian trò chuyện thực tế hôm nay ({hours} giờ)",
       "waiting": "Đang chờ làm mới",
       "connecting": "Đang kết nối với Antigravity…",
       "waitingApp": "Đang chờ Antigravity",
@@ -8857,6 +9124,24 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Không thể lưu cài đặt bản địa hóa ứng dụng chủ. Hãy thử lại.",
       "hostUiLocalizationEnableAction": "Bật tiếng Trung cho giao diện ứng dụng chủ",
       "hostUiLocalizationDisableAction": "Tắt tiếng Trung cho giao diện ứng dụng chủ",
+      "hostSwarmLocalization": "Bảng Swarm tiếng Trung",
+      "hostSwarmLocalizationHint": "Dịch giao diện bảng Swarm sang tiếng Trung giản thể; khi chưa đặt riêng sẽ theo bản dịch giao diện máy chủ",
+      "hostSwarmLocalizationOn": "Bật",
+      "hostSwarmLocalizationOff": "Tắt",
+      "hostSwarmLocalizationSaveFailed": "Không thể lưu cài đặt dịch Swarm. Hãy thử lại.",
+      "hostSwarmLocalizationEnableAction": "Bật bảng Swarm tiếng Trung",
+      "hostSwarmLocalizationDisableAction": "Tắt bảng Swarm tiếng Trung",
+      "hostNativeChinese": "Giao diện tiếng Trung gốc (thử nghiệm)",
+      "hostNativeChineseHint": "Dùng danh mục tiếng Trung giản thể tích hợp của Antigravity (không chỉnh sửa gói ứng dụng). Tải lại cửa sổ máy chủ để áp dụng; bổ sung cho bản dịch plugin phía trên.",
+      "hostNativeChineseOn": "Bật",
+      "hostNativeChineseOff": "Tắt",
+      "hostNativeChineseSaveFailed": "Không thể áp dụng cài đặt tiếng Trung gốc vào bộ nhớ máy chủ. Hãy thử lại.",
+      "hostNativeChineseEnableAction": "Bật giao diện tiếng Trung gốc",
+      "hostNativeChineseDisableAction": "Tắt giao diện tiếng Trung gốc",
+      "hostNativeChineseRestore": "Khôi phục bản sao lưu",
+      "hostNativeChineseRestoreDone": "Đã khôi phục bản sao lưu. Tải lại cửa sổ máy chủ.",
+      "hostNativeChineseNoBackup": "Chưa có bản sao lưu",
+      "hostNativeChineseRestoreFailed": "Khôi phục bản sao lưu thất bại",
       "inlineCacheHit": "Tỷ lệ trúng bộ nhớ đệm trên thanh nội tuyến",
       "inlineCacheHitOn": "Bật",
       "inlineCacheHitOff": "Tắt",
@@ -9088,17 +9373,21 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "liveSessionsSaveFailed": "Không thể lưu cài đặt phiên đang chạy. Hãy thử lại.",
       "liveSessionsHideBtn": "Ẩn / Cài đặt",
       "liveSessionsHideTip": "Mở Cài đặt và làm nổi bật mục Phiên đang chạy để bạn có thể ẩn hoặc tắt tính năng",
+      "quotaForecastToggle": "Dự báo thời điểm hết hạn mức",
+      "quotaForecastOn": "Bật",
+      "quotaForecastOff": "Tắt",
+      "quotaForecastSaveFailed": "Không thể lưu cài đặt dự báo hạn mức. Hãy thử lại.",
       "quotaResetSummary": "Đặt lại sau {in} · {at}",
       "quotaBarMode": "Chế độ thanh hạn mức",
       "quotaBarRemaining": "Còn lại",
       "quotaBarUsed": "Đã dùng",
       "quotaResetMode": "Hiển thị thời điểm đặt lại",
       "quotaResetRelative": "Đếm ngược",
-      "quotaResetExact": "Giờ chính xác",
+      "quotaResetExact": "Giờ chính xác (múi tự động)",
       "quotaResetTz": "Múi giờ đặt lại",
       "quotaResetTzAuto": "Tự động",
       "quotaResetTzUtc8": "UTC+8",
-      "quotaResetExactTz": "Giờ chính xác + múi",
+      "quotaResetExactTz": "Giờ chính xác + múi Trung Quốc",
       "paceMarkerTitle": "Vạch thời gian: đã qua {pct} chu kỳ này",
       "settingsSectionAccounts": "Tài khoản (chuyển thủ công trên thiết bị)",
       "accountsExperimentalBadge": "Thử nghiệm",
@@ -9501,7 +9790,14 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "autoExpandKindWork": "Worked for",
       "autoExpandKindTools": "工具分组",
       "autoExpandKindCommands": "Ran/命令与系统行",
-      "autoExpandKindThinking": "思考过程"
+      "autoExpandKindThinking": "思考过程",
+      "hostSwarmLocalization": "Swarm 面板汉化",
+      "hostSwarmLocalizationHint": "将 Swarm 面板界面汉化为简体中文；未单独设置时跟随宿主界面汉化",
+      "hostSwarmLocalizationOn": "开启",
+      "hostSwarmLocalizationOff": "关闭",
+      "hostSwarmLocalizationSaveFailed": "Swarm 面板汉化设置暂时无法保存，请重试。",
+      "hostSwarmLocalizationEnableAction": "开启 Swarm 面板汉化",
+      "hostSwarmLocalizationDisableAction": "关闭 Swarm 面板汉化"
     },
     "zh-TW": {
       "usageGuideTitle": "先了解您的用量統計",
@@ -9654,7 +9950,14 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "autoExpandKindWork": "Worked for",
       "autoExpandKindTools": "工具分組",
       "autoExpandKindCommands": "Ran/命令與系統列",
-      "autoExpandKindThinking": "思考過程"
+      "autoExpandKindThinking": "思考過程",
+      "hostSwarmLocalization": "Swarm 面板漢化",
+      "hostSwarmLocalizationHint": "將 Swarm 面板介面漢化為簡體中文；未單獨設定時跟隨宿主介面漢化",
+      "hostSwarmLocalizationOn": "開啟",
+      "hostSwarmLocalizationOff": "關閉",
+      "hostSwarmLocalizationSaveFailed": "Swarm 面板漢化設定暫時無法儲存，請重試。",
+      "hostSwarmLocalizationEnableAction": "開啟 Swarm 面板漢化",
+      "hostSwarmLocalizationDisableAction": "關閉 Swarm 面板漢化"
     }
   })) dictionary[code] = {...dictionary[code], ...entries};
   // generated-locales:end
@@ -9854,6 +10157,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
   const USAGE_SCOPES=['local','account'];
   const QUOTA_DISPLAYS=['both','auto','compact','weekly'];
   const HOST_UI_LOCALIZATIONS=[false,true];
+  const HOST_NATIVE_CHINESE=[false,true];
   const AUTO_EXPAND_BLOCKS=[false,true];
   const AUTO_EXPAND_KINDS=['hooks','work','tools','commands','thinking'];
   const DEFAULT_AUTO_EXPAND_KINDS=['hooks','work','tools','commands'];
@@ -9869,6 +10173,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
   const ACCOUNTS_TABS=[true,false];
   const QUOTA_FETCHES=[true,false];
   const LIVE_SESSIONS=[true,false];
+  const QUOTA_FORECASTS=[false,true];
   const ACCOUNT_SWITCHERS=[false,true];
   const BAR_COLOR_KEYS=['speed','token','quota','context','cacheHit','cacheHitHigh','cacheHitMid','cacheHitLow','cacheHitCold'];
   const THEME_MODES=['auto','light','dark'];
@@ -9882,6 +10187,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function normalizeUsageScope(value){return USAGE_SCOPES.includes(value)?value:'local';}
   function normalizeQuotaDisplay(value){return QUOTA_DISPLAYS.includes(value)?value:'both';}
   function normalizeHostUiLocalization(value){return value===true;}
+  function normalizeHostNativeChinese(value){return value===true;}
   function normalizeAutoExpandBlocks(value){return value===true;}
   function normalizeAutoExpandKinds(value){if(!Array.isArray(value))return [...DEFAULT_AUTO_EXPAND_KINDS];const set=new Set(value.filter(k=>AUTO_EXPAND_KINDS.includes(k)));return AUTO_EXPAND_KINDS.filter(k=>set.has(k));}
   function normalizeInlineCacheHit(value){return value!==false;}
@@ -9896,6 +10202,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function normalizeAccountsTab(value){return value!==false;}
   function normalizeQuotaFetch(value){return value!==false;}
   function normalizeLiveSessions(value){return value!==false;}
+  function normalizeQuotaForecast(value){return value===true;}
+  function normalizeDailyWorkHours(value){const n=typeof value==='number'?value:Number.NaN;return Number.isFinite(n)&&n>0&&n<=24?Math.max(0.25,Math.min(24,n)):24;}
   function normalizeAccountSwitcher(value){return value===true;}
   function normalizeHexColor(value){if(typeof value!=='string')return null;const m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim());if(!m)return null;const h=m[1].length===3?Array.from(m[1],c=>c+c).join(''):m[1];return `#${h.toLowerCase()}`;}
   function normalizeBarColors(value){const out={};if(!value||typeof value!=='object'||Array.isArray(value))return out;for(const k of BAR_COLOR_KEYS){const c=normalizeHexColor(value[k]);if(c)out[k]=c;}return out;}
@@ -9933,6 +10241,53 @@ module.exports = function createDashboardI18n(initialLanguage) {
   }
   function connectHostUiLocalization(options){
     const ctrl=connectChoicePreference({key:'hostUiLocalization',allowed:HOST_UI_LOCALIZATIONS,fallback:false,...options});
+    return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value===true;},get error(){return ctrl.error;},dispose:ctrl.dispose};
+  }
+  function normalizeHostSwarmLocalization(value){
+    return typeof value==='boolean'?value:null;
+  }
+  // Tri-state preference: null means inherit the legacy hostUiLocalization flag,
+  // so dashboards upgraded in place keep translating the swarm board while new
+  // users can decouple the two surfaces. The enable decision itself lives in
+  // isSwarmLocalizationEnabled (compat/preferences.mjs), the single source the
+  // sidecar's CDP broadcast consults.
+  function connectHostSwarmLocalization({write,initial=null,cache=()=>{},changed=()=>{}}){
+    let explicit=normalizeHostSwarmLocalization(initial),epoch=0,writes=0,revision=-1,error=false,disposed=false,queue=Promise.resolve();
+    let inheritedFromHostUi=false;
+    const effective=()=>explicit===null?inheritedFromHostUi:explicit;
+    const notify=()=>{if(!disposed)changed();};
+    const remember=()=>{try{cache(effective());}catch{}};
+    function sync(value){
+      if(disposed||writes||!value||typeof value!=='object'||value.error)return;
+      const next=Number.isSafeInteger(value.revision)?value.revision:0;
+      if(next<revision)return;
+      const incoming=normalizeHostSwarmLocalization(value.hostSwarmLocalization);
+      const hostUi=typeof value.hostUiLocalization==='boolean'?value.hostUiLocalization:inheritedFromHostUi;
+      const differs=incoming!==explicit||hostUi!==inheritedFromHostUi;
+      if(error&&epoch>0&&differs)return;
+      revision=next;
+      const dirty=differs||error;error=false;
+      if(differs){explicit=incoming;inheritedFromHostUi=hostUi;remember();}
+      if(dirty)notify();
+    }
+    function choose(value){
+      if(disposed||typeof value!=='boolean')return Promise.resolve();
+      const choice=++epoch;explicit=value;writes++;error=false;remember();notify();
+      const pending=queue.then(async()=>{
+        try{
+          const saved=await write({hostSwarmLocalization:value});
+          if(!saved||saved.error||saved.hostSwarmLocalization!==value)throw new Error('Preference acknowledgement differs');
+          revision=Math.max(revision,Number.isSafeInteger(saved.revision)?saved.revision:0);
+          if(choice===epoch)error=false;
+        }catch{if(choice===epoch)error=true;}
+        finally{writes--;notify();}
+      });
+      queue=pending;return pending;
+    }
+    return {sync,choose,get enabled(){return effective();},get error(){return error;},dispose(){disposed=true;}};
+  }
+  function connectHostNativeChinese(options){
+    const ctrl=connectChoicePreference({key:'hostNativeChinese',allowed:HOST_NATIVE_CHINESE,fallback:false,...options});
     return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value===true;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectAutoExpandBlocks(options){
@@ -10050,6 +10405,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function connectLiveSessions(options){
     const ctrl=connectChoicePreference({key:'liveSessions',allowed:LIVE_SESSIONS,fallback:true,...options});
     return {sync:ctrl.sync,choose:value=>ctrl.choose(value!==false),get enabled(){return ctrl.value!==false;},get error(){return ctrl.error;},dispose:ctrl.dispose};
+  }
+  function connectQuotaForecast(options){
+    const ctrl=connectChoicePreference({key:'quotaForecast',allowed:QUOTA_FORECASTS,fallback:false,...options});
+    return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value===true;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectAccountSwitcher(options){
     const ctrl=connectChoicePreference({key:'accountSwitcher',allowed:ACCOUNT_SWITCHERS,fallback:false,...options});
@@ -10461,12 +10820,82 @@ module.exports = function createDashboardI18n(initialLanguage) {
     const value=bucket?.remaining;
     return bucket?.disabled===true||bucket?.available===false||typeof value!=='number'||!Number.isFinite(value)||value<0||value>1?null:value;
   }
+  function shortEta(ms){
+    if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)return '—';
+    const totalMin=Math.max(1,Math.round(ms/60000));
+    if(totalMin<60)return `${totalMin}m`;
+    if(totalMin<1440){const h=Math.floor(totalMin/60),m=totalMin%60;return `${h}h${m?` ${m}m`:''}`;}
+    const totalH=Math.round(ms/3600000),d=Math.floor(totalH/24),h=totalH%24;
+    return `${d}d${h?` ${h}h`:''}`;
+  }
+  function quotaForecast(bucket,windowKey,now=Date.now(),options={}){
+    const remaining=quotaRemaining(bucket);
+    if(remaining===null)return null;
+    const used=Math.max(0,Math.min(1,1-remaining));
+    const resetMs=Date.parse(bucket?.resetAt);
+    const workHours=windowKey==='weekly'?normalizeDailyWorkHours(options?.dailyWorkHours):24;
+    if(!Number.isFinite(resetMs)||resetMs<=now){
+      return used===0?{remaining:1,used:0,timeRemaining:null,pace:'idle',paceDelta:0,forecastReady:false,warmingUp:false,projectedUsed:0,projectedRemaining:1,willExhaust:false,exhaustInMs:null,earlyByMs:null,outlook:'idle',dailyWorkHours:workHours}:null;
+    }
+    const durationMs=windowKey==='5h'?18000000:604800000;
+    const leftMs=Math.max(0,Math.min(durationMs,resetMs-now)),elapsedMs=durationMs-leftMs;
+    const timeRemaining=leftMs/durationMs;
+    let effElapsedMs=elapsedMs,effLeftMs=leftMs;
+    if(windowKey==='weekly'&&workHours<24){
+      const dayMs=86400000,workDayMs=workHours*3600000;
+      effElapsedMs=Math.floor(elapsedMs/dayMs)*workDayMs+Math.min(elapsedMs%dayMs,workDayMs);
+      effLeftMs=leftMs*(workHours/24);
+    }
+    const effTotalMs=effElapsedMs+effLeftMs;
+    const effTimeRemaining=effTotalMs>0?effLeftMs/effTotalMs:timeRemaining;
+    const effElapsed=effTotalMs>0?effElapsedMs/effTotalMs:elapsedMs/durationMs;
+    const paceDelta=remaining-effTimeRemaining;
+    let pace=used<0.0005?'idle':paceDelta<-0.05?'fast':paceDelta>0.08?'slow':'steady';
+    const minSampleMs=windowKey==='5h'?300000:3600000;
+    let forecastReady=false,warmingUp=false,projectedUsed=null,projectedRemaining=null,willExhaust=false,exhaustInMs=null;
+    if(used<0.0005){
+      forecastReady=true;projectedUsed=0;projectedRemaining=1;
+    }else if(elapsedMs<minSampleMs&&used<0.1){
+      warmingUp=true;
+    }else{
+      const rawProjectedUsed=effElapsed>0?used/effElapsed:Infinity;
+      projectedUsed=Math.min(1,rawProjectedUsed);
+      projectedRemaining=Math.max(0,1-rawProjectedUsed);
+      willExhaust=rawProjectedUsed>1.005;
+      if(willExhaust&&used>0){
+        const workExhaustMs=effElapsedMs*(remaining/used);
+        const wallExhaustMs=workHours<24?workExhaustMs*(24/workHours):workExhaustMs;
+        exhaustInMs=Math.min(leftMs,Math.max(60000,Math.round(wallExhaustMs)));
+      }
+      forecastReady=true;
+      if(willExhaust)pace='fast';
+    }
+    // How far ahead of the reset the quota runs out; only meaningful when it does.
+    const earlyByMs=willExhaust&&exhaustInMs!==null?Math.max(60000,leftMs-exhaustInMs):null;
+    // The conclusion users act on: will this window last until it resets?
+    const outlook=used<0.0005?'idle':!forecastReady?null:willExhaust?'exhaust':projectedRemaining<0.2?'tight':'ok';
+    return {remaining,used,timeRemaining,pace,paceDelta,forecastReady,warmingUp,projectedUsed,projectedRemaining,willExhaust,exhaustInMs,earlyByMs,outlook,dailyWorkHours:workHours};
+  }
   // Fraction of the quota cycle still ahead (1 = just reset, 0 = about to reset), for the in-track pace marker.
   function quotaCycleRemaining(bucket,windowKey,now=Date.now()){
     const resetMs=Date.parse(bucket?.resetAt||bucket?.resetTime);
     if(!Number.isFinite(resetMs)||resetMs<=now)return null;
     const durationMs=windowKey==='5h'?18000000:604800000;
     return Math.max(0,Math.min(durationMs,resetMs-now))/durationMs;
+  }
+  function groupQuotaPace(group,now=Date.now(),options={}){
+    const items=quotaWindows(group).map(w=>({w,f:quotaForecast(group?.windows?.[w],w,now,options)})).filter(x=>x.f&&typeof x.f.timeRemaining==='number');
+    if(!items.length)return null;
+    if(items.every(x=>x.f.outlook==='idle'))return {pace:'idle',delta:0,window:items[0].w,critical:false,label:t('paceIdle'),title:t('paceIdle')};
+    // Report the window most at risk of running out before it resets.
+    const rank={exhaust:0,tight:1,ok:2};
+    const ready=items.filter(x=>x.f.outlook in rank).sort((a,b)=>rank[a.f.outlook]-rank[b.f.outlook]||a.f.projectedRemaining-b.f.projectedRemaining);
+    if(!ready.length)return null;
+    const chosen=ready[0],f=chosen.f;
+    const label=t(f.outlook==='exhaust'?'outlookExhaust':f.outlook==='tight'?'outlookTight':'outlookOk');
+    const winLabel=t(chosen.w==='5h'?'five':quotaGroupKind(group)==='gemini-argon'?'argonWeek':'week');
+    const critical=f.remaining<0.1||(f.willExhaust&&f.exhaustInMs!==null&&f.exhaustInMs<(chosen.w==='5h'?3600000:86400000));
+    return {pace:f.outlook,delta:f.paceDelta,window:chosen.w,critical,label,title:`${winLabel} · ${label}`};
   }
   // Single-ring composer chip over the chosen group's 5h/weekly windows. Each
   // listed window is {present:true,remaining} with a 0-1 fraction or null when
@@ -10503,5 +10932,5 @@ module.exports = function createDashboardI18n(initialLanguage) {
     if(mode==='compact'&&show){const other=show==='5h'?wv:fv;if(other!==null&&other<=0.25)dot=other<=0.10?'danger':'warn';}
     return {five,week,min,show,arcValue,level,dot,dual,fiveLevel,weekLevel};
   }
-  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeHostUiLocalization,connectHostUiLocalization,AUTO_EXPAND_KINDS,DEFAULT_AUTO_EXPAND_KINDS,normalizeAutoExpandBlocks,connectAutoExpandBlocks,normalizeAutoExpandKinds,connectAutoExpandKinds,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeQuotaMount,connectQuotaMount,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeAccountsTab,connectAccountsTab,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,countdown,elapsed,resetDate,setResetZone,setResetTzLabel,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
+  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeDailyWorkHours,normalizeHostUiLocalization,connectHostUiLocalization,normalizeHostSwarmLocalization,connectHostSwarmLocalization,normalizeHostNativeChinese,connectHostNativeChinese,AUTO_EXPAND_KINDS,DEFAULT_AUTO_EXPAND_KINDS,normalizeAutoExpandBlocks,connectAutoExpandBlocks,normalizeAutoExpandKinds,connectAutoExpandKinds,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeQuotaMount,connectQuotaMount,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeAccountsTab,connectAccountsTab,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeQuotaForecast,connectQuotaForecast,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,shortEta,quotaForecast,groupQuotaPace,countdown,elapsed,resetDate,setResetZone,setResetTzLabel,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
 };

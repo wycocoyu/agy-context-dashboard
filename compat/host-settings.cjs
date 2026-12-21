@@ -16,6 +16,9 @@ module.exports = function createHostSettings({
   quotaDisplay,
   speedStyle,
   hostUiLocalization,
+  hostSwarmLocalization = null,
+  hostNativeChinese = null,
+  nativeI18n = null,
   autoExpandBlocks,
   autoExpandKinds,
   stripMode,
@@ -28,6 +31,7 @@ module.exports = function createHostSettings({
   accountsTab,
   quotaFetch,
   liveSessions,
+  quotaForecast,
   accountSwitcher = null,
   accounts = null,
   menuPatch = null,
@@ -445,6 +449,8 @@ module.exports = function createHostSettings({
   function errorMessage() {
     if (preferences?.error) return t('languageSaveFailed');
     if (hostUiLocalization?.error) return t('hostUiLocalizationSaveFailed');
+    if (hostSwarmLocalization?.error) return t('hostSwarmLocalizationSaveFailed');
+    if (hostNativeChinese?.error) return t('hostNativeChineseSaveFailed');
     if (autoExpandBlocks?.error) return t('autoExpandBlocksSaveFailed');
     if (autoExpandKinds?.error) return t('autoExpandKindsSaveFailed');
     if (themeModePref?.error) return t('themeModeSaveFailed');
@@ -466,6 +472,7 @@ module.exports = function createHostSettings({
     if (accountsTab?.error) return t('accountsTabSaveFailed');
     if (quotaFetch?.error) return t('quotaFetchSaveFailed');
     if (liveSessions?.error) return t('liveSessionsSaveFailed');
+    if (quotaForecast?.error) return t('quotaForecastSaveFailed');
     if (accountSwitcher?.error) return t('accountSwitcherSaveFailed');
     if (quotaDisplay?.error) return t('quotaDisplaySaveFailed');
     if (speedStyle?.error) return t('styleSaveFailed');
@@ -535,6 +542,7 @@ module.exports = function createHostSettings({
     void sidebarDashboard?.choose?.(true);
     void quotaFetch?.choose?.(true);
     void liveSessions?.choose?.(true);
+    void quotaForecast?.choose?.(false);
     if (accountSwitcher?.choose) {
       resetAccountSwitcherUiState();
       void accountSwitcher.choose(false);
@@ -616,6 +624,8 @@ module.exports = function createHostSettings({
     if (['both', 'auto', 'compact', 'weekly'].includes(raw.quotaDisplay)) out.quotaDisplay = raw.quotaDisplay;
     if (typeof raw.hostUiLocalization === 'boolean') out.hostUiLocalization = raw.hostUiLocalization;
     else if (includeDefaultHostI18n) out.hostUiLocalization = false;
+    if (typeof raw.hostSwarmLocalization === 'boolean') out.hostSwarmLocalization = raw.hostSwarmLocalization;
+    if (typeof raw.hostNativeChinese === 'boolean') out.hostNativeChinese = raw.hostNativeChinese;
     if (['auto', 'light', 'dark'].includes(raw.themeMode)) out.themeMode = raw.themeMode;
     if (VALID_PANEL_THEMES.includes(raw.panelTheme)) out.panelTheme = raw.panelTheme;
     if (raw.panelWallpaper && typeof raw.panelWallpaper === 'object' && !Array.isArray(raw.panelWallpaper)) {
@@ -1204,7 +1214,9 @@ module.exports = function createHostSettings({
     if (resetMode !== 'countdown' && win?.resetAt && typeof language?.resetDate === 'function') {
       const end = Date.parse(win.resetAt);
       if (Number.isFinite(end) && end > Date.now()) {
-        language.setResetTzLabel?.(resetMode === 'exact-tz');
+        const isChinaTz = resetMode === 'exact-tz';
+        language.setResetZone?.(isChinaTz ? 'Asia/Shanghai' : '');
+        language.setResetTzLabel?.(isChinaTz);
         cdText = language.resetDate(win.resetAt);
       }
     }
@@ -1907,6 +1919,13 @@ module.exports = function createHostSettings({
       quotaDisplay?.value,
       speedStyle?.style,
       hostUiLocalization?.enabled,
+      hostSwarmLocalization?.enabled,
+      hostSwarmLocalization?.error,
+      hostNativeChinese?.enabled,
+      hostNativeChinese?.error,
+      nativeI18n?.busy,
+      nativeI18n?.error,
+      nativeI18n?.restored,
       autoExpandBlocks?.enabled,
       autoExpandBlocks?.error,
       autoExpandKinds?.kinds,
@@ -1921,6 +1940,7 @@ module.exports = function createHostSettings({
       accountsTab?.enabled,
       quotaFetch?.enabled,
       liveSessions?.enabled,
+      quotaForecast?.enabled,
       accountSwitcher?.enabled,
       accountSwitcher?.error,
       accountSig,
@@ -1983,6 +2003,61 @@ module.exports = function createHostSettings({
       ]),
       t('hostUiLocalizationHint')
     );
+    if (hostSwarmLocalization) {
+      addRow(
+        secCore,
+        t('hostSwarmLocalization'),
+        segGroup(t('hostSwarmLocalization'), [
+          {
+            label: t('hostSwarmLocalizationOff'),
+            attrs: { 'data-host-swarm-choice': 'false' },
+            active: !hostSwarmLocalization.enabled,
+            failed: Boolean(hostSwarmLocalization.error && !hostSwarmLocalization.enabled),
+            onClick: () => void hostSwarmLocalization.choose(false),
+          },
+          {
+            label: t('hostSwarmLocalizationOn'),
+            attrs: { 'data-host-swarm-choice': 'true' },
+            active: Boolean(hostSwarmLocalization.enabled),
+            failed: Boolean(hostSwarmLocalization.error && hostSwarmLocalization.enabled),
+            onClick: () => void hostSwarmLocalization.choose(true),
+          },
+        ]),
+        t('hostSwarmLocalizationHint'),
+        'hostSwarmLocalization'
+      );
+    }
+    if (hostNativeChinese) {
+      const nativeCtrl = el('div', 'hs-menu-patch');
+      nativeCtrl.appendChild(segGroup(t('hostNativeChinese'), [
+        {
+          label: t('hostNativeChineseOff'),
+          attrs: { 'data-host-native-choice': 'false' },
+          active: !hostNativeChinese.enabled,
+          failed: Boolean(hostNativeChinese.error && !hostNativeChinese.enabled),
+          onClick: () => void hostNativeChinese.choose(false),
+        },
+        {
+          label: t('hostNativeChineseOn'),
+          attrs: { 'data-host-native-choice': 'true' },
+          active: Boolean(hostNativeChinese.enabled),
+          failed: Boolean(hostNativeChinese.error && hostNativeChinese.enabled),
+          onClick: () => void hostNativeChinese.choose(true),
+        },
+      ]));
+      if (nativeI18n) {
+        const restoreBtn = el('button', 'hs-seg-btn', nativeI18n.busy ? '…' : t('hostNativeChineseRestore'));
+        restoreBtn.type = 'button';
+        restoreBtn.setAttribute('data-testid', 'native-i18n-restore');
+        restoreBtn.addEventListener('click', () => void nativeI18n.act('restore'));
+        nativeCtrl.appendChild(restoreBtn);
+      }
+      let nativeHint = t('hostNativeChineseHint');
+      if (nativeI18n?.restored) nativeHint += ' ' + t('hostNativeChineseRestoreDone');
+      else if (nativeI18n?.error === 'no-backup') nativeHint += ' ' + t('hostNativeChineseNoBackup');
+      else if (nativeI18n?.error) nativeHint += ' ' + t('hostNativeChineseRestoreFailed');
+      addRow(secCore, t('hostNativeChinese'), nativeCtrl, nativeHint, 'hostNativeChinese');
+    }
     addRow(
       secCore,
       t('autoExpandBlocks'),
@@ -2661,6 +2736,26 @@ module.exports = function createHostSettings({
           active: liveSessions?.enabled !== false,
           failed: Boolean(liveSessions?.error && liveSessions?.enabled !== false),
           onClick: () => void liveSessions?.choose?.(true),
+        },
+      ])
+    );
+    addRow(
+      secBar,
+      t('quotaForecastToggle'),
+      segGroup(t('quotaForecastToggle'), [
+        {
+          label: t('quotaForecastOff'),
+          attrs: { 'data-quota-forecast-choice': 'false' },
+          active: quotaForecast?.enabled !== true,
+          failed: Boolean(quotaForecast?.error && quotaForecast?.enabled !== true),
+          onClick: () => void quotaForecast?.choose?.(false),
+        },
+        {
+          label: t('quotaForecastOn'),
+          attrs: { 'data-quota-forecast-choice': 'true' },
+          active: quotaForecast?.enabled === true,
+          failed: Boolean(quotaForecast?.error && quotaForecast?.enabled === true),
+          onClick: () => void quotaForecast?.choose?.(true),
         },
       ])
     );

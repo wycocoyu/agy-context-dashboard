@@ -203,7 +203,9 @@ test('trusted runtime bindings persist all locales without collapsing to English
   const saved=await ui.preferences.get();
   for(const language of ['xx','__proto__','fr-FR',null]){await request('preferences',{language});assert.deepEqual(await ui.preferences.get(),saved);}
   await request('preferences',{language:'en'},9);assert.deepEqual(await ui.preferences.get(),saved);
-  for(const key of ['quotaForecast','handoff','handoffSkill']){await request('preferences',{[key]:true});assert.deepEqual(await ui.preferences.get(),saved);}
+  await request('preferences',{quotaForecast:true});assert.equal((await ui.preferences.get()).quotaForecast,true);
+  await request('preferences',{quotaForecast:false});assert.equal((await ui.preferences.get()).quotaForecast,false);
+  for(const key of ['handoff','handoffSkill']){await request('preferences',{[key]:true});assert.equal((await ui.preferences.get()).quotaForecast,false);assert.equal(Object.hasOwn(await ui.preferences.get(),key),false);}
 });
 test('navigation to a remote origin cannot obtain metrics before the next discovery tick', async () => {
   const { ui, state, connections } = fixture(); await ui.tick(); const c = connections[0];
@@ -545,6 +547,48 @@ test('accounts binding routes sanitized actions and enforces plugin enabled guar
   assert.equal(received.length, 1, 'disabled plugin must not invoke accounts handler');
   const disEval = c.calls.findLast(x => x.method === 'Runtime.evaluate' && x.params.expression.includes('resolve(42,'));
   assert.ok(disEval.params.expression.includes('"code":"PLUGIN_DISABLED"'));
+  await ui.stop();
+});
+
+
+test('preferences binding propagates host-write failure to the renderer and suppresses the success broadcast', async () => {
+  let prefs = { language: 'en', revision: 1 };
+  const connections = [];
+  let hookResult = null;
+  const ui = new RuntimeUi({
+    snapshot: async () => ({ connection: 'live', groups: [], speed: null }),
+    preferences: {
+      get: async () => prefs,
+      set: async patch => {
+        prefs = { ...prefs, ...patch, revision: prefs.revision + 1 };
+        return prefs;
+      },
+    },
+    onPreferencesSaved: async saved => hookResult === null ? saved : { ...saved, error: hookResult },
+    source: 'safe-widget',
+    discover: async () => [target(), target('two')],
+    enabled: () => true,
+    connect: (_, options) => { const c = new FakeConnection(options); connections.push(c); return c; },
+  });
+  await ui.tick();
+  const [c, other] = connections;
+  const broadcasts = conn => conn.calls.filter(x => x.method === 'Runtime.evaluate' && x.params.expression.includes('__agPulseOnPreferences')).length;
+  hookResult = 'storage-corrupt';
+  await ui.event(c, {
+    method: 'Runtime.bindingCalled',
+    params: { name: ui.binding, executionContextId: 7, payload: JSON.stringify({ id: 71, type: 'preferences', input: { hostNativeChinese: true } }) },
+  });
+  const failEval = c.calls.findLast(x => x.method === 'Runtime.evaluate' && x.params.expression.includes('resolve(71,'));
+  assert.ok(failEval.params.expression.includes('storage-corrupt'), 'renderer must see the host storage failure instead of a clean save');
+  assert.equal(broadcasts(other), 0, 'failed writes must not broadcast success state to other windows');
+  hookResult = null;
+  await ui.event(c, {
+    method: 'Runtime.bindingCalled',
+    params: { name: ui.binding, executionContextId: 7, payload: JSON.stringify({ id: 72, type: 'preferences', input: { hostNativeChinese: false } }) },
+  });
+  const okEval = c.calls.findLast(x => x.method === 'Runtime.evaluate' && x.params.expression.includes('resolve(72,'));
+  assert.ok(!okEval.params.expression.includes('storage-corrupt'), 'successful saves resolve without error');
+  assert.equal(broadcasts(other), 1, 'successful writes still broadcast to other windows');
   await ui.stop();
 });
 

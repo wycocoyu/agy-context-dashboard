@@ -53,8 +53,9 @@ let insightsEpoch=0,queuedInsights=false,queuedInsightsForce=false;
 let auditEpoch=0,scopeRequestEpoch=0,didInitialUsageSync=false,didSyncUsageScope=false,usageGuideDismissed=false;
 const PANEL_COMPOSITION_VIEWS=['pie','bar','list','map'];
 const storedPanelCompositionView=localGet('ag-pulse-panel-composition-view');
-let compositionView=PANEL_COMPOSITION_VIEWS.includes(storedPanelCompositionView)?storedPanelCompositionView:'pie',trendMode='total',tokenBaseExpanded=false,stepsDrawerOpen=false,swarmRosterFilter='active',quotaBarMode=localGet('ag-pulse-quota-bar-mode')==='used'?'used':'remaining',quotaResetMode=localGet('ag-pulse-quota-reset-mode')==='exact'||localGet('ag-pulse-quota-reset-mode')==='exact-tz'?localGet('ag-pulse-quota-reset-mode'):'countdown',quotaResetTz=language.setResetZone(localGet('ag-pulse-quota-reset-tz'));
-language.setResetTzLabel(quotaResetMode==='exact-tz');
+let compositionView=PANEL_COMPOSITION_VIEWS.includes(storedPanelCompositionView)?storedPanelCompositionView:'pie',trendMode='total',tokenBaseExpanded=false,stepsDrawerOpen=false,swarmRosterFilter='active',quotaBarMode=localGet('ag-pulse-quota-bar-mode')==='used'?'used':'remaining',quotaResetMode=localGet('ag-pulse-quota-reset-mode')==='exact'||localGet('ag-pulse-quota-reset-mode')==='exact-tz'?localGet('ag-pulse-quota-reset-mode'):'countdown';
+const applyQuotaResetMode=mode=>{const isChinaTz=mode==='exact-tz';language.setResetZone(isChinaTz?'Asia/Shanghai':'');language.setResetTzLabel(isChinaTz);};
+applyQuotaResetMode(quotaResetMode);
 let panelPieReadoutState={summary:null,byId:new Map(),memberToBucket:new Map(),bucketMembers:new Map()};
 const expandedDrilldownGroups=new Set(['Rules']);
 const expandedDrilldownMore=new Set();
@@ -80,6 +81,8 @@ const extractBridgeablePreferences=(raw)=>{
   if(['minimal','bolt'].includes(raw.speedStyle))out.speedStyle=raw.speedStyle;
   if(['both','auto','compact','weekly'].includes(raw.quotaDisplay))out.quotaDisplay=raw.quotaDisplay;
   if(typeof raw.hostUiLocalization==='boolean')out.hostUiLocalization=raw.hostUiLocalization;
+  if(typeof raw.hostSwarmLocalization==='boolean')out.hostSwarmLocalization=raw.hostSwarmLocalization;
+  if(typeof raw.hostNativeChinese==='boolean')out.hostNativeChinese=raw.hostNativeChinese;
   if(['auto','light','dark'].includes(raw.themeMode))out.themeMode=raw.themeMode;
   if(BRIDGE_PANEL_THEMES.includes(raw.panelTheme))out.panelTheme=raw.panelTheme;
   if(raw.panelWallpaper&&typeof raw.panelWallpaper==='object'&&!Array.isArray(raw.panelWallpaper)){
@@ -138,6 +141,11 @@ const speedStyle=language.connectSpeedStyle({initial:localGet('ag-pulse-speed-st
   changed:()=>{applySpeedStyle();localize();render();}});
 const hostUiLocalization=language.connectHostUiLocalization({initial:localGet('ag-pulse-host-ui-localization')==='true',cache:value=>localSet('ag-pulse-host-ui-localization',value?'true':'false'),write:preferenceRequest,
   changed:()=>{localize();}});
+const hostNativeChinese=language.connectHostNativeChinese({initial:localGet('ag-pulse-host-native-chinese')==='true',cache:value=>localSet('ag-pulse-host-native-chinese',value?'true':'false'),write:preferenceRequest,
+  changed:()=>{localize();}});
+const storedHostSwarmLocalization=localGet('ag-pulse-host-swarm-localization');
+const hostSwarmLocalization=language.connectHostSwarmLocalization({initial:storedHostSwarmLocalization==='true'?true:storedHostSwarmLocalization==='false'?false:null,cache:value=>localSet('ag-pulse-host-swarm-localization',value?'true':'false'),write:preferenceRequest,
+  changed:()=>{localize();}});
 const readBarColorsCache=()=>{try{const raw=localGet('ag-pulse-bar-colors');return raw?JSON.parse(raw):null;}catch{return null;}};
 const barColorsPref=language.connectBarColors({initial:readBarColorsCache(),cache:value=>localSet('ag-pulse-bar-colors',JSON.stringify(value)),write:preferenceRequest,
   changed:()=>{themeController?.setBarColors?.(barColorsPref.colors);}});
@@ -161,6 +169,8 @@ const applyFullPreferencesSnapshot=snap=>{
   preferences.sync(snap);
   speedStyle.sync(snap);
   hostUiLocalization.sync(snap);
+  hostSwarmLocalization.sync(snap);
+  hostNativeChinese.sync(snap);
   barColorsPref.sync(snap);
   themeModePref.sync(snap);
   panelThemePref.sync(snap);
@@ -599,6 +609,15 @@ function localize(){
     hostI18nToggle.title=hostUiLocalization.error?`${actionLabel} · ${t('hostUiLocalizationSaveFailed')}`:`${actionLabel} · ${hostI18nHint}`;
     hostI18nToggle.dataset.saveFailed=String(hostUiLocalization.error);
   }
+  const nativeHint=t('hostNativeChineseHint');
+  const nativeToggle=$('host-native-toggle');
+  if(nativeToggle){
+    const active=hostNativeChinese.enabled,actionLabel=t(active?'hostNativeChineseDisableAction':'hostNativeChineseEnableAction');
+    nativeToggle.setAttribute('aria-pressed',String(active));
+    nativeToggle.setAttribute('aria-label',actionLabel);
+    nativeToggle.title=hostNativeChinese.error?`${actionLabel} · ${t('hostNativeChineseSaveFailed')}`:`${actionLabel} · ${nativeHint}`;
+    nativeToggle.dataset.saveFailed=String(hostNativeChinese.error);
+  }
   usageDashboard?.renderIfVisible?.();
   renderAppearancePopover();
   renderSessionContextBar();
@@ -930,6 +949,8 @@ function renderQuota(window, prefix, now = Date.now() + serverOffset) {
   const remaining = language.quotaRemaining(bucket);
   const ratio = typeof remaining === 'number' ? (quotaBarMode === 'used' ? Math.max(0, Math.min(1, 1 - remaining)) : remaining) : null;
   $(`${prefix}-balance`).textContent = bucket?.disabled?t('unavailableQuota'):percent(ratio);
+  const forecastEnabled = snapshot?.preferences?.quotaForecast === true;
+  const forecast = forecastEnabled ? language.quotaForecast(bucket, window, now, { dailyWorkHours: snapshot?.usage?.dailyWorkHours }) : null;
   const barBg = remaining !== null && remaining < .05 ? 'var(--pulse-danger)' : '';
   const fill = $(`${prefix}-fill`), track = $(`${prefix}-track`);
   fill.style.width = typeof ratio === 'number' ? `${ratio * 100}%` : '0%';
@@ -941,18 +962,27 @@ function renderQuota(window, prefix, now = Date.now() + serverOffset) {
     else track.removeAttribute('title');
   }
   const forecastRow = $(`${prefix}-forecast`), forecastMain = $(`${prefix}-forecast-text`), usageHint = $(`${prefix}-usage`);
+  const showForecast = Boolean(forecastEnabled && forecast && typeof forecast.timeRemaining === 'number');
   const resetTs = bucket?.available && !bucket?.disabled ? (bucket?.resetAt || bucket?.resetTime || null) : null;
   const resetAt = resetTs ? language.resetDate(resetTs) : '';
   const resetIn = resetTs ? language.countdown(resetTs, now) : '';
-  const resetLine = resetIn && resetIn !== '—' ? (resetIn === t('waiting') ? resetIn : (resetAt && resetAt !== '—' ? t('quotaResetSummary', { in: resetIn, at: resetAt }) : resetIn)) : '';
-  const showLine = Boolean(resetLine);
+  const resetLine = !forecastEnabled && resetIn && resetIn !== '—' ? (resetIn === t('waiting') ? resetIn : (resetAt && resetAt !== '—' ? t('quotaResetSummary', { in: resetIn, at: resetAt }) : resetIn)) : '';
+  const showLine = showForecast || Boolean(resetLine);
   const winUsage = group?.id && !bucket?.disabled && bucket?.available ? snapshot?.usage?.quotaWindows?.[`${group.id}:${window}`] : null;
   const showUsage = Boolean(winUsage && typeof winUsage.observedTokens === 'number' && winUsage.observedTokens > 0);
   if (forecastRow) {
     hidden(`${prefix}-forecast`, !showLine && !showUsage);
     if (forecastMain) {
       forecastMain.hidden = !showLine;
-      if (resetLine) {
+      if (showForecast) {
+        if (forecast.willExhaust) {
+          forecastMain.textContent = t('forecastDepletes', { eta: language.shortEta(forecast.exhaustInMs), early: language.shortEta(forecast.earlyByMs) });
+          forecastMain.setAttribute('data-alert', 'true');
+        } else {
+          forecastMain.removeAttribute('data-alert');
+          forecastMain.textContent = forecast.warmingUp ? t('forecastWarming', { pct: percent(forecast.used) }) : t('forecastLeft', { pct: percent(forecast.projectedRemaining) });
+        }
+      } else if (resetLine) {
         forecastMain.removeAttribute('data-alert');
         forecastMain.textContent = resetLine;
       } else {
@@ -960,7 +990,8 @@ function renderQuota(window, prefix, now = Date.now() + serverOffset) {
         forecastMain.textContent = '';
       }
     }
-    if (resetAt && resetAt !== '—') forecastRow.title = `${t('resetTime')}: ${resetAt}`;
+    if (showForecast) forecastRow.title = forecast.dailyWorkHours < 24 ? t('forecastBasisWork', { remaining: percent(forecast.remaining), time: percent(forecast.timeRemaining), hours: forecast.dailyWorkHours }) : t('forecastBasis', { remaining: percent(forecast.remaining), time: percent(forecast.timeRemaining) });
+    else if (resetAt && resetAt !== '—') forecastRow.title = `${t('resetTime')}: ${resetAt}`;
     else forecastRow.removeAttribute('title');
   }
   if (typeof remaining === 'number') { track.setAttribute('aria-valuenow', String(remaining * 100)); track.setAttribute('aria-valuemin','0'); track.setAttribute('aria-valuemax','100'); }
@@ -3093,6 +3124,18 @@ function render() {
   if (panelSpot) {
     text('panel-group-name', group ? groupLabel(group) : '—');
     hidden('panel-active-group', !group);
+    const forecastEnabled = snapshot?.preferences?.quotaForecast === true;
+    const pace = forecastEnabled && group ? language.groupQuotaPace(group, now, { dailyWorkHours: snapshot?.usage?.dailyWorkHours }) : null;
+    const badge = $('panel-quota-pace');
+    if (badge) {
+      hidden('panel-quota-pace', !pace);
+      if (pace) {
+        text('panel-quota-pace-text', pace.label);
+        badge.dataset.pace = pace.pace;
+        if (pace.critical) badge.dataset.critical = 'true'; else badge.removeAttribute('data-critical');
+        badge.title = pace.title;
+      }
+    }
   }
   const visibleQuotaWindows=language.quotaWindows(group),isArgon=language.quotaGroupKind(group)==='gemini-argon';
   for(const [key,prefix]of[['5h','five'],['weekly','week']]){
@@ -4045,21 +4088,13 @@ for(const button of document.querySelectorAll('[data-quota-reset-mode]')){
   button.addEventListener('click',()=>{
     quotaResetMode=button.dataset.quotaResetMode==='exact'||button.dataset.quotaResetMode==='exact-tz'?button.dataset.quotaResetMode:'countdown';
     localSet('ag-pulse-quota-reset-mode',quotaResetMode);
-    language.setResetTzLabel(quotaResetMode==='exact-tz');
+    applyQuotaResetMode(quotaResetMode);
     for(const b of document.querySelectorAll('[data-quota-reset-mode]'))setAttr(b,'aria-pressed',String(b.dataset.quotaResetMode===quotaResetMode));
     if(snapshot){render();updateCountdowns();}
   });
 }
-for(const button of document.querySelectorAll('[data-quota-reset-tz]')){
-  setAttr(button,'aria-pressed',String(button.dataset.quotaResetTz===quotaResetTz));
-  button.addEventListener('click',()=>{
-    quotaResetTz=language.setResetZone(button.dataset.quotaResetTz);
-    localSet('ag-pulse-quota-reset-tz',quotaResetTz);
-    for(const b of document.querySelectorAll('[data-quota-reset-tz]'))setAttr(b,'aria-pressed',String(b.dataset.quotaResetTz===quotaResetTz));
-    if(snapshot){render();updateCountdowns();}
-  });
-}
 $('host-i18n-toggle')?.addEventListener('click',()=>void hostUiLocalization.choose(!hostUiLocalization.enabled));
+$('host-native-toggle')?.addEventListener('click',()=>void hostNativeChinese.choose(!hostNativeChinese.enabled));
 window.addEventListener('pagehide',()=>{
   pageHidden=true;
   clearTimeout(timer);timer=null;
@@ -4068,7 +4103,7 @@ window.addEventListener('pagehide',()=>{
   window.removeEventListener('resize',syncStickyHeadHeight);
   document.removeEventListener('visibilitychange',onVisibilityChange);
   stickyObserver?.disconnect();stickyObserver=null;
-  preferences.dispose();speedStyle.dispose();hostUiLocalization.dispose();usageScope.dispose();panelThemePref.dispose();panelWallpaperPref.dispose();usageDashboard?.dispose();languagePicker.close(false);
+  preferences.dispose();speedStyle.dispose();hostUiLocalization.dispose();hostSwarmLocalization.dispose();hostNativeChinese.dispose();usageScope.dispose();panelThemePref.dispose();panelWallpaperPref.dispose();usageDashboard?.dispose();languagePicker.close(false);
 });
 window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;

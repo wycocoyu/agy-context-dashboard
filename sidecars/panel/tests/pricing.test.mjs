@@ -277,3 +277,93 @@ test('aligns Flash/Pro rates, scheduled cutovers, zero Gemini cacheWrite, and lo
   const pro31Long = estimateTokenCost('gemini-3.1-pro-preview', { uncached: 250_000, cacheRead: 0, cacheWrite: 0, output: 10_000, requests: 1 });
   assert.ok(Math.abs(pro31Long.totalUsd - (0.25 * 4.00 + 0.01 * 18.00)) < 1e-9);
 });
+
+test('matches renamed Gemini Neon/Carbon/Hydrogen/Argon labels without the 4 prefix', () => {
+  for (const [name, expectedKey] of [
+    ['Gemini Neon (High)', 'gemini-4-neon'],
+    ['Gemini Neon (XHigh)', 'gemini-4-neon'],
+    ['Gemini Neon (Medium)', 'gemini-4-neon'],
+    ['Gemini Neon (Low)', 'gemini-4-neon'],
+    ['Gemini Neon', 'gemini-4-neon'],
+    ['gemini-neon-high', 'gemini-4-neon'],
+    ['gemini_neon_xhigh', 'gemini-4-neon'],
+    ['Gemini Carbon (High)', 'gemini-4-carbon'],
+    ['Gemini Carbon (Medium)', 'gemini-4-carbon'],
+    ['gemini-carbon-low', 'gemini-4-carbon'],
+    ['Gemini Hydrogen (High)', 'gemini-4-hydrogen'],
+    ['Gemini Hydrogen (XHigh)', 'gemini-4-hydrogen'],
+    ['Gemini Hydrogen (Orchestrator)', 'gemini-4-hydrogen'],
+    ['gemini-hydrogen-medium', 'gemini-4-hydrogen'],
+    ['Gemini Argon (High)', 'gemini-4-argon'],
+    ['gemini-argon-high', 'gemini-4-argon'],
+    ['Gemini Helium (High)', 'gemini-helium'],
+    ['Gemini Helium (XHigh)', 'gemini-helium'],
+    ['Gemini Helium (Medium)', 'gemini-helium'],
+    ['Gemini Helium (Low)', 'gemini-helium'],
+    ['Gemini Helium', 'gemini-helium'],
+    ['gemini-helium-xhigh', 'gemini-helium'],
+    ['MODEL_PLACEHOLDER_M556', 'gemini-helium'],
+    ['MODEL_PLACEHOLDER_M557', 'gemini-helium'],
+    ['MODEL_PLACEHOLDER_M558', 'gemini-helium'],
+    ['MODEL_PLACEHOLDER_M559', 'gemini-helium'],
+  ]) {
+    assert.equal(modelPricingRule(name)?.key, expectedKey, name);
+  }
+
+  const heliumCost = estimateTokenCost('Gemini Helium (High)', {
+    uncached: 1_000_000,
+    cacheRead: 1_000_000,
+    cacheWrite: 1_000_000,
+    output: 1_000_000,
+  });
+  assert.equal(heliumCost.rateKey, 'gemini-helium');
+  assert.ok(Math.abs(heliumCost.totalUsd - (1.50 + 0.075 + 7.50)) < 1e-9);
+
+  const neonCost = estimateTokenCost('Gemini Neon (High)', {
+    uncached: 1_000_000,
+    cacheRead: 1_000_000,
+    cacheWrite: 1_000_000,
+    output: 1_000_000,
+  });
+  assert.equal(neonCost.rateKey, 'gemini-4-neon');
+  assert.ok(Math.abs(neonCost.totalUsd - (3.00 + 0.15 + 15.00)) < 1e-9);
+
+  const carbonPost = estimateTokenCost('Gemini Carbon (High)', {
+    uncached: 1_000_000,
+    cacheRead: 1_000_000,
+    cacheWrite: 0,
+    output: 1_000_000,
+  }, { date: '2026-12-20' });
+  assert.equal(carbonPost.rateKey, 'gemini-4-carbon');
+  assert.ok(Math.abs(carbonPost.totalUsd - (4.00 + 0.20 + 20.00)) < 1e-9);
+
+  const hydrogenCost = estimateTokenCost('Gemini Hydrogen (High)', {
+    uncached: 1_000_000,
+    cacheRead: 1_000_000,
+    cacheWrite: 0,
+    output: 1_000_000,
+  });
+  assert.equal(hydrogenCost.rateKey, 'gemini-4-hydrogen');
+  assert.ok(Math.abs(hydrogenCost.totalUsd - (1.50 + 0.075 + 7.50)) < 1e-9);
+
+  const agg = estimateModelsCost({
+    'Gemini Neon (High)': { uncached: 1_000_000, cacheRead: 1_000_000, cacheWrite: 0, output: 100_000 },
+    'Gemini Hydrogen (Medium)': { uncached: 1_000_000, cacheRead: 0, cacheWrite: 0, output: 100_000 },
+  });
+  assert.equal(agg.complete, true);
+  assert.equal(agg.pricedModels, 2);
+  assert.equal(agg.unpricedModels, 0);
+  assert.ok(Math.abs(agg.totalUsd - ((3.00 + 0.15 + 1.50) + (1.50 + 0.75))) < 1e-9);
+
+  // Negative checks: unrelated version numbers, non-text media, BYOM, and suffix collisions stay unpriced
+  for (const unknown of [
+    'Gemini 5 Neon (High)',
+    'gemini-neon-tts',
+    'gemini-neon-live',
+    'gemini-neon-image',
+    'perplexity/gemini-neon',
+    'gemini-neon2',
+  ]) {
+    assert.equal(modelPricingRule(unknown), null, unknown);
+  }
+});
