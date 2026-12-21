@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PreferencesStore, validateHostUiLocalization } from '../../../compat/preferences.mjs';
-import { RuntimeUi, readHostI18nOverrides, makeRendererSource } from '../../../compat/runtime-ui.mjs';
+import { RuntimeUi, readHostI18nOverrides, makeRendererSource, makeSwarmI18nSource } from '../../../compat/runtime-ui.mjs';
 
 const require = createRequire(import.meta.url);
 const createHostI18n = require('../../../compat/host-i18n.cjs');
@@ -1169,5 +1169,107 @@ test('swarm frames never attach when no translation source is configured', async
   await ui.tick();
   assert.equal(conns.length, 1, 'Only the hub page attaches');
   assert.ok(!conns[0].calls.some(x => x.method === 'Page.addScriptToEvaluateOnNewDocument' && typeof x.params.source === 'string' && x.params.source.includes('__agPulseSwarmI18n')), 'No translation preload without a configured source');
+  await ui.stop();
+});
+
+test('makeSwarmI18nSource is self-contained with no outer SWARM_I18N_FLAG closure dependency', async () => {
+  const vm = await import('node:vm');
+  const modSrc = await readFile(join(import.meta.dirname, '../../../compat/host-i18n.cjs'), 'utf8');
+  const script = makeSwarmI18nSource(modSrc, builtinDict);
+  assert.ok(!script.includes('window[SWARM_I18N_FLAG]'), 'Serialized bootstrap must not reference outer SWARM_I18N_FLAG');
+
+  const dom = createTestDom();
+  const nav = dom.doc.createElement('nav');
+  nav.setAttribute('data-testid', 'swarm-tabs');
+  const tabBoard = dom.doc.createElement('button');
+  tabBoard.setAttribute('data-testid', 'swarm-tab-feed');
+  tabBoard.textContent = 'Board';
+  const liveSpan = dom.doc.createElement('span');
+  liveSpan.setAttribute('data-testid', 'swarm-live');
+  liveSpan.textContent = 'Live';
+  nav.append(tabBoard, liveSpan);
+  dom.doc.body.append(nav);
+
+  const timers = [];
+  const sandboxWindow = Object.assign(dom.win, {
+    top: {},
+    document: Object.assign(dom.doc, { title: 'Swarm' }),
+    location: { protocol: 'plugin:' },
+    MutationObserver: dom.MutationObserver,
+    NodeFilter: dom.NodeFilter,
+    __agPulseSwarmI18nOn: true,
+  });
+  const ctx = vm.createContext({
+    window: sandboxWindow,
+    document: sandboxWindow.document,
+    location: sandboxWindow.location,
+    MutationObserver: dom.MutationObserver,
+    NodeFilter: dom.NodeFilter,
+    setInterval: fn => { timers.push(fn); return timers.length; },
+    clearInterval: () => {},
+  });
+  vm.runInContext(script, ctx);
+  assert.equal(sandboxWindow.__agPulseSwarmI18nInstalled, true, 'Bootstrap installs cleanly without outer closure');
+  assert.equal(tabBoard.textContent, '讨论板', 'Swarm tab translates via serialized bootstrap');
+  assert.equal(liveSpan.textContent, '实时', 'Live badge translates via serialized bootstrap');
+  sandboxWindow.__agPulseSwarmI18nDispose?.();
+});
+
+test('non-swarm plugin iframe listed before swarm iframe does not block swarm attachment and is negatively cached', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'ag-swarm-order-'));
+  const store = new PreferencesStore({ file: join(dir, 'preferences.json') });
+  await store.set({ hostUiLocalization: true });
+
+  class OrderedConn {
+    constructor(opts, kind) { this.opts = opts; this.kind = kind; this.calls = []; this.closed = false; }
+    async open() { return this; }
+    async command(method, params = {}) {
+      this.calls.push({ method, params });
+      const frameId = this.kind;
+      const origin = this.kind === 'hub' ? 'https://127.0.0.1:5000' : `plugin://${this.kind}`;
+      const contextId = this.kind === 'hub' ? 7 : this.kind === 'other' ? 21 : 31;
+      if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: frameId } } };
+      if (method === 'Runtime.enable') this.opts.onEvent({ method: 'Runtime.executionContextCreated', params: { context: { id: contextId, origin, auxData: { isDefault: true, frameId } } } });
+      if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'pre-' + this.calls.length };
+      if (method === 'Runtime.evaluate') {
+        if (typeof params.expression === 'string' && params.expression.includes('swarm-board')) {
+          return { result: { value: this.kind === 'swarm' } };
+        }
+        return { result: { value: { mounted: true, installed: true, bridge: true } } };
+      }
+      return {};
+    }
+    close() { this.closed = true; }
+  }
+
+  const attempts = { hub: 0, other: 0, swarm: 0 };
+  const swarmConns = [];
+  const ui = new RuntimeUi({
+    snapshot: async () => ({ connection: 'live', groups: [], speed: null }),
+    source: makeRendererSource('module.exports = function(){return {};};', 'module.exports = function(){};'),
+    preferences: store,
+    swarmI18nSource: 'window.__agPulseSwarmMarker=1;',
+    discover: async () => [
+      { type: 'page', url: 'https://127.0.0.1:5000/c/chat', webSocketDebuggerUrl: 'ws://127.0.0.1:9123/devtools/page/hub' },
+      { type: 'iframe', url: 'plugin://antigravity-pulse--panel-65318/', webSocketDebuggerUrl: 'ws://127.0.0.1:9123/devtools/page/other', swarmFrame: true },
+      { type: 'iframe', url: 'plugin://swarm--swarm_board-65333/', webSocketDebuggerUrl: 'ws://127.0.0.1:9123/devtools/page/swarm', swarmFrame: true },
+    ],
+    connect: (url, opts) => {
+      const kind = url.endsWith('/hub') ? 'hub' : url.endsWith('/other') ? 'other' : 'swarm';
+      attempts[kind] += 1;
+      const c = new OrderedConn(opts, kind);
+      if (kind === 'swarm') swarmConns.push(c);
+      return c;
+    },
+  });
+
+  await ui.tick();
+  assert.equal(attempts.hub, 1, 'Hub attaches');
+  assert.equal(attempts.other, 1, 'Non-swarm plugin iframe is probed once');
+  assert.equal(attempts.swarm, 1, 'Swarm iframe listed after non-swarm iframe still attaches');
+  assert.ok(swarmConns[0].calls.some(x => x.method === 'Runtime.evaluate' && x.params.expression?.includes('__agPulseSwarmMarker')), 'Swarm iframe receives bootstrap');
+
+  await ui.tick();
+  assert.equal(attempts.other, 1, 'Non-swarm iframe is negatively cached and not re-probed on subsequent ticks');
   await ui.stop();
 });

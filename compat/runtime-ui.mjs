@@ -222,7 +222,7 @@ function rendererBridge(binding, allowNested = false) {
 // with the host's own use of window.name.
 export const SWARM_I18N_FLAG = '__agPulseSwarmI18nOn';
 
-function swarmFrameBootstrap() {
+function swarmFrameBootstrap(flagName) {
   if (window.__agPulseSwarmI18nInstalled) return;
   if (window === window.top) return;
   if (typeof location !== 'object' || location.protocol !== 'plugin:') return;
@@ -247,7 +247,7 @@ function swarmFrameBootstrap() {
       });
       window.__agPulseSwarmI18nDispose = () => { try { ctrl?.dispose(); } catch {} ctrl = null; };
     }
-    ctrl.setEnabled(window[SWARM_I18N_FLAG] === true);
+    ctrl.setEnabled(window[flagName] === true);
   };
   try { sync(); } catch { ctrl = null; }
   setInterval(() => { try { sync(); } catch { /* A hostile document must not kill later syncs. */ } }, 1500);
@@ -264,7 +264,7 @@ export function makeSwarmI18nSource(hostI18nModuleSource, dictionary = null) {
   if (index < 0) throw new Error('Host i18n source format changed');
   const factory = hostI18nModuleSource.slice(index + prefix.length).trim().replace(/;$/, '');
   const dict = dictionary && typeof dictionary === 'object' && !Array.isArray(dictionary) ? dictionary : {};
-  return 'window.__agPulseHostI18nDict=' + JSON.stringify(dict) + ';window.__agPulseHostI18nFactory=(' + factory + ');(' + swarmFrameBootstrap.toString() + ')();';
+  return 'window.__agPulseHostI18nDict=' + JSON.stringify(dict) + ';window.__agPulseHostI18nFactory=(' + factory + ');(' + swarmFrameBootstrap.toString() + ')(' + JSON.stringify(SWARM_I18N_FLAG) + ');';
 }
 
 // Preload-only gate for the experimental native i18n feature. Antigravity's
@@ -327,6 +327,7 @@ export class RuntimeUi {
     this.owner=owner;this.owns=owns;
     this.onMissingDebugPort=onMissingDebugPort;
     this.swarmI18nSource=typeof swarmI18nSource==='string'&&swarmI18nSource?swarmI18nSource:null;
+    this.nonSwarmFrames=new Set();
     this.binding=owner?BINDING+'_'+owner.replaceAll('-',''):BINDING;
     this.rendererTheme={};
     this._lastHealthKey='';
@@ -679,6 +680,7 @@ export class RuntimeUi {
       this.onTargets?.(targets);
       if (this.stopping||!await this.owns()) return;
       for (const [url, connection] of this.sessions) if (!active.has(url) || connection.closed || connection.revoked) { await this.detach(connection); this.sessions.delete(url); }
+      for (const url of this.nonSwarmFrames) if (!active.has(url)) this.nonSwarmFrames.delete(url);
       for (const target of targets) {
         const connection = this.sessions.get(target.webSocketDebuggerUrl);
         const proofKey=target.ideWebview?JSON.stringify([target.expectedFrameId,target.expectedParentId,target.expectedUrl,target.workbenchId]):null;
@@ -687,8 +689,17 @@ export class RuntimeUi {
       for (const target of targets) {
         // A plugin iframe without a translation source is never attachable:
         // falling through to widget injection would hand it the data channel.
-        if (target.swarmFrame === true && !this.swarmI18nSource) continue;
-        if (!this.sessions.has(target.webSocketDebuggerUrl)) this.sessions.set(target.webSocketDebuggerUrl, await this.attach(target));
+        if (target.swarmFrame === true && (!this.swarmI18nSource || this.nonSwarmFrames.has(target.webSocketDebuggerUrl))) continue;
+        if (this.sessions.has(target.webSocketDebuggerUrl)) continue;
+        if (target.swarmFrame === true) {
+          try {
+            this.sessions.set(target.webSocketDebuggerUrl, await this.attach(target));
+          } catch (error) {
+            if (error?.message === 'Not a swarm board frame') this.nonSwarmFrames.add(target.webSocketDebuggerUrl);
+          }
+          continue;
+        }
+        this.sessions.set(target.webSocketDebuggerUrl, await this.attach(target));
       }
       if (this.stopping||!await this.owns()) { await this.detachAll(); return; }
       let sampledTheme={};
