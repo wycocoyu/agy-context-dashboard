@@ -11,10 +11,11 @@ import { InsightsScanner } from './insights.mjs';
 import { trajectoryMetrics } from './metrics.mjs';
 import { compositionMetrics } from './composition.mjs';
 import { loadSidecarSdk } from './sdk.mjs';
-import { RuntimeUi, makeRendererSource, makeSwarmI18nSource } from '../../compat/runtime-ui.mjs';
+import { RuntimeUi, makeRendererSource, makeSwarmI18nSource, nativeI18nBootstrapSource } from '../../compat/runtime-ui.mjs';
 import { agentExecutables, isRemoteHeadlessHost, platformPaths } from '../../compat/platform.mjs';
 import { inspectHostArchive, inspectDesktopLaunch, ensureDesktopLaunchConfig } from '../../compat/launch-config.mjs';
 import { PreferencesStore } from '../../compat/preferences.mjs';
+import { NativeI18nStore, appStoragePath, NATIVE_LOCALE } from '../../compat/host-native-i18n.mjs';
 import { SidecarOwner } from '../../compat/sidecar-owner.mjs';
 import { readHostTheme } from '../../compat/host-theme.mjs';
 import { readHostOrchestrator } from '../../compat/host-orchestrator.mjs';
@@ -61,6 +62,61 @@ store.onTrajectory=async(scope,id,raw,options={})=>{
 };
 store.onBackgroundResult=(scope,id,file,options)=>usage.ingestDisk(scope,id,file,options);
 const preferences=new PreferencesStore();
+// The desktop host's user-level key-value storage. Writes only ever happen
+// when the user explicitly toggles the experimental native-Chinese preference;
+// tests always override these paths with temporary directories.
+const nativeI18nStore=new NativeI18nStore({
+  storageFile: process.env.AG_PULSE_APP_STORAGE || appStoragePath(),
+  stateFile: join(paths.data, 'native-i18n-state.json'),
+  backupDir: join(paths.data, 'native-i18n-backups'),
+});
+// Tracks the latest persisted preference for the document-start injection bake.
+let nativeI18nEnabledCache=false;
+void preferences.snapshot().then(prefs=>{nativeI18nEnabledCache=prefs?.hostNativeChinese===true;}).catch(()=>{});
+const applyNativeI18nWrite=async(saved,input)=>{
+  if(!input||typeof input!=='object'||!Object.hasOwn(input,'hostNativeChinese')||typeof input.hostNativeChinese!=='boolean')return saved;
+  try {
+    if(input.hostNativeChinese)await nativeI18nStore.enable();
+    else await nativeI18nStore.disable();
+    nativeI18nEnabledCache=input.hostNativeChinese;
+    return saved;
+  } catch (error) {
+    // The preference itself persisted, but the host storage write failed. The
+    // startup reconciler retries on the next sidecar boot; meanwhile surface
+    // the failure so the toggle shows its save-error state instead of a lie.
+    return {...saved,error:error?.code||'storage-error'};
+  }
+};
+const savePreferences=async input=>{
+  const saved=await preferences.set(input);
+  syncAccountSwitcherState(saved);
+  const merged=await applyNativeI18nWrite(saved,input);
+  if(!merged?.error)void integration.pushPreferences?.(merged);
+  return merged;
+};
+const restoreNativeI18nBackup=async()=>{
+  const restored=await nativeI18nStore.restoreBackup();
+  const saved=await savePreferences({hostNativeChinese:false});
+  return {...restored,preferences:saved};
+};
+// The preference file is the source of truth for the experimental toggle.
+// On boot converge the host storage in whichever direction is needed, but
+// only when the provenance trail shows the plugin owns the enable-i18n flag
+// (or no record exists at all). A manual user edit is never clobbered.
+const reconcileNativeI18n=async()=>{
+  try {
+    const prefs=await preferences.snapshot();
+    if(!prefs||prefs.error)return;
+    const state=await nativeI18nStore.readState();
+    if(prefs.hostNativeChinese===true){
+      const current=await nativeI18nStore.readCurrent();
+      if(current.flag!==true||current.locale!==NATIVE_LOCALE)await nativeI18nStore.enable();
+    }else if(state){
+      await nativeI18nStore.disable();
+    }
+    nativeI18nEnabledCache=prefs.hostNativeChinese===true;
+  } catch { /* Host storage failures must not block metrics collection. */ }
+};
 const wallpaperStore = new WallpaperStore({ dir: dirname(preferences.file || paths.settings) });
 const MAX_WALLPAPER_BODY_BYTES = Math.ceil(MAX_WALLPAPER_BYTES * 4 / 3) + 65536;
 const handleWallpaperGet = async (query = {}) => {
@@ -484,10 +540,13 @@ const RENDERER_STAT_FILES=[...RENDERER_FILES,join(HERE,'..','..','compat','updat
 let cachedSourceStamp='',cachedRendererCode='';
 const rendererSource=()=>{
   try{
-    const stamp=statStamp(RENDERER_STAT_FILES);
+    // The native-i18n gate is baked into the document-start source: a toggle
+    // flip regenerates the bundle so the next host window load (or the
+    // sidecar's hot-reload heartbeat) carries the correct injection.
+    const stamp=statStamp(RENDERER_STAT_FILES)+'|i18n:'+nativeI18nEnabledCache;
     if(stamp!==cachedSourceStamp||!cachedRendererCode){
       const parts=RENDERER_FILES.map(f=>readFileSync(f,'utf8'));
-      cachedRendererCode=makeRendererSource(parts[0],parts[1],parts[2],ownership?.token,ownership?.startedAt,updateSource()+usageSource()+hostI18nSource()+hostSettingsSource());
+      cachedRendererCode=makeRendererSource(parts[0],parts[1],parts[2],ownership?.token,ownership?.startedAt,(nativeI18nEnabledCache?nativeI18nBootstrapSource():'')+updateSource()+usageSource()+hostI18nSource()+hostSettingsSource());
       cachedSourceStamp=stamp;
     }
   }catch{}
@@ -501,11 +560,18 @@ const integration = new RuntimeUi({
     return metrics({...input,selectLatest:false});
   },
   preferences,
-  onPreferencesSaved: saved => { syncAccountSwitcherState(saved); },
+  onPreferencesSaved: async (saved, input) => {
+    syncAccountSwitcherState(saved);
+    return applyNativeI18nWrite(saved, input);
+  },
   updater,
   sessionAudit,
   accounts: handleAccountRequest,
   menuPatch: createMenuPatchClient(),
+  nativeI18n: async payload => {
+    if (payload?.action === 'restore') return restoreNativeI18nBackup().catch(error => ({ ok: false, error: error?.code || 'storage-error' }));
+    return nativeI18nStore.status().catch(() => ({ ok: false, error: 'storage-error' }));
+  },
   owner:ownership?.token,owns:()=>ownership?ownership.isOwner():true,
   source: rendererSource(),
   sourceForTarget: rendererSource,
@@ -586,7 +652,17 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
   app.api('/api/request-logs', data => requestLogs({ scope: data.scope, conversationId: data.conversationId || null, model: data.model || '', role: data.role || 'all', page: data.page, pageSize: data.pageSize, force: data.force === true || data.force === '1' }), 'GET');
   app.api('/api/integration', () => integration.health, 'GET');
   app.api('/api/preferences',()=>preferences.snapshot(),'GET');
-  app.api('/api/preferences',async data=>{try{const saved=await preferences.set(data);syncAccountSwitcherState(saved);void integration.pushPreferences?.(saved);return saved;}catch{return new Response(JSON.stringify({error:'Language preference could not be saved'}),{status:400,contentType:'application/json'});}},'POST');
+  app.api('/api/preferences',async data=>{try{return await savePreferences(data);}catch{return new Response(JSON.stringify({error:'Language preference could not be saved'}),{status:400,contentType:'application/json'});}},'POST');
+  app.api('/api/native-i18n',()=>nativeI18nStore.status().catch(()=>({ok:false,error:'storage-error'})),'GET');
+  app.api('/api/native-i18n',async data=>{
+    if(ownership&&!await ownership.isOwner())return new Response(JSON.stringify({ok:false,error:'not-owner'}),{status:403,contentType:'application/json'});
+    if(data?.action==='restore'){
+      try{return await restoreNativeI18nBackup();}
+      catch(error){return new Response(JSON.stringify({ok:false,error:error?.code||'storage-error'}),{status:400,contentType:'application/json'});}
+    }
+    if(data?.action==='status')return nativeI18nStore.status().catch(()=>({ok:false,error:'storage-error'}));
+    return new Response(JSON.stringify({ok:false,error:'unsupported-action'}),{status:400,contentType:'application/json'});
+  },'POST');
   app.api('/api/relaunch-debug',async()=>{
     if(ownership&&!await ownership.isOwner())return new Response(JSON.stringify({error:'Sidecar ownership changed'}),{status:403,contentType:'application/json'});
     try{return await relaunchHost('manual');}
@@ -605,6 +681,7 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
   app.run();
   sidecarStartedAt = Date.now();
   integration.start();
+  void reconcileNativeI18n();
   const bridgePort = validateBridgePort(process.env.AG_PULSE_REMOTE_BRIDGE_PORT ?? runtimeSettings().remoteBridgePort);
   const remoteBridge = bridgePort
     ? startRemoteBridgeServer({
@@ -646,7 +723,7 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
       if(req.method==='POST'&&sameOrigin&&String(req.headers['content-type']).startsWith('application/json')){
         let body='';
         try {for await(const chunk of req){body+=chunk;if(body.length>4096)throw new Error('Preference payload too large');}
-          const saved=await preferences.set(JSON.parse(body));syncAccountSwitcherState(saved);void integration.pushPreferences?.(saved);res.end(JSON.stringify(saved));
+          const saved=await savePreferences(JSON.parse(body));res.end(JSON.stringify(saved));
         }catch{res.writeHead(400);res.end(JSON.stringify({error:'Language preference could not be saved'}));}
         return;
       }
@@ -659,6 +736,40 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
       if (req.method === 'POST' && sameOrigin) {
         try { res.end(JSON.stringify(await relaunchHost('manual'))); }
         catch { res.writeHead(500); res.end(JSON.stringify({ error: 'Relaunch failed' })); }
+        return;
+      }
+      res.writeHead(405); res.end(); return;
+    }
+    if (url.pathname === '/api/native-i18n') {
+      const sameOrigin = req.headers.origin === `http://${host}`;
+      if (req.headers.origin && !sameOrigin) { res.writeHead(403); res.end(); return; }
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      if (req.method === 'GET') {
+        res.end(JSON.stringify(await nativeI18nStore.status().catch(() => ({ ok: false, error: 'storage-error' }))));
+        return;
+      }
+      if (req.method === 'POST' && sameOrigin && String(req.headers['content-type']).startsWith('application/json')) {
+        let body = '';
+        try {
+          for await (const chunk of req) {
+            body += chunk;
+            if (Buffer.byteLength(body, 'utf8') > 4096) throw new Error('Payload too large');
+          }
+          const input = JSON.parse(body || '{}');
+          if (input?.action === 'restore') {
+            res.end(JSON.stringify(await restoreNativeI18nBackup()));
+          } else if (input?.action === 'status') {
+            res.end(JSON.stringify(await nativeI18nStore.status()));
+          } else {
+            res.writeHead(400);
+            res.end(JSON.stringify({ ok: false, error: 'unsupported-action' }));
+          }
+        } catch (error) {
+          res.writeHead(400);
+          res.end(JSON.stringify({ ok: false, error: error?.code || 'storage-error' }));
+        }
         return;
       }
       res.writeHead(405); res.end(); return;

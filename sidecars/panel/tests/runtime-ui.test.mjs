@@ -548,6 +548,48 @@ test('accounts binding routes sanitized actions and enforces plugin enabled guar
   await ui.stop();
 });
 
+
+test('preferences binding propagates host-write failure to the renderer and suppresses the success broadcast', async () => {
+  let prefs = { language: 'en', revision: 1 };
+  const connections = [];
+  let hookResult = null;
+  const ui = new RuntimeUi({
+    snapshot: async () => ({ connection: 'live', groups: [], speed: null }),
+    preferences: {
+      get: async () => prefs,
+      set: async patch => {
+        prefs = { ...prefs, ...patch, revision: prefs.revision + 1 };
+        return prefs;
+      },
+    },
+    onPreferencesSaved: async saved => hookResult === null ? saved : { ...saved, error: hookResult },
+    source: 'safe-widget',
+    discover: async () => [target(), target('two')],
+    enabled: () => true,
+    connect: (_, options) => { const c = new FakeConnection(options); connections.push(c); return c; },
+  });
+  await ui.tick();
+  const [c, other] = connections;
+  const broadcasts = conn => conn.calls.filter(x => x.method === 'Runtime.evaluate' && x.params.expression.includes('__agPulseOnPreferences')).length;
+  hookResult = 'storage-corrupt';
+  await ui.event(c, {
+    method: 'Runtime.bindingCalled',
+    params: { name: ui.binding, executionContextId: 7, payload: JSON.stringify({ id: 71, type: 'preferences', input: { hostNativeChinese: true } }) },
+  });
+  const failEval = c.calls.findLast(x => x.method === 'Runtime.evaluate' && x.params.expression.includes('resolve(71,'));
+  assert.ok(failEval.params.expression.includes('storage-corrupt'), 'renderer must see the host storage failure instead of a clean save');
+  assert.equal(broadcasts(other), 0, 'failed writes must not broadcast success state to other windows');
+  hookResult = null;
+  await ui.event(c, {
+    method: 'Runtime.bindingCalled',
+    params: { name: ui.binding, executionContextId: 7, payload: JSON.stringify({ id: 72, type: 'preferences', input: { hostNativeChinese: false } }) },
+  });
+  const okEval = c.calls.findLast(x => x.method === 'Runtime.evaluate' && x.params.expression.includes('resolve(72,'));
+  assert.ok(!okEval.params.expression.includes('storage-corrupt'), 'successful saves resolve without error');
+  assert.equal(broadcasts(other), 1, 'successful writes still broadcast to other windows');
+  await ui.stop();
+});
+
 test('accounts binding enforces accountSwitcher preference gate at CDP boundary and fires onPreferencesSaved immediately', async () => {
   const received = [];
   const savedHooks = [];

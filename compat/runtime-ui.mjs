@@ -207,6 +207,7 @@ function rendererBridge(binding, allowNested = false) {
     getSessionAudit: input => call('session-audit', input),
     accounts: input => call('accounts', input),
     menuPatch: input => call('menu-patch', input),
+    nativeI18n: input => call('native-i18n', input),
     report: input => { void call('diagnostic', input); },
   };
 }
@@ -266,6 +267,32 @@ export function makeSwarmI18nSource(hostI18nModuleSource, dictionary = null) {
   return 'window.__agPulseHostI18nDict=' + JSON.stringify(dict) + ';window.__agPulseHostI18nFactory=(' + factory + ');(' + swarmFrameBootstrap.toString() + ')();';
 }
 
+// Preload-only gate for the experimental native i18n feature. Antigravity's
+// bundled workbench consults jetski.developer.customFlagOverrides["enable-i18n"]
+// only while window.__APP_CONFIG__.devMode is truthy, and the language server
+// injects that config object into the served HTML before main.js runs. A
+// document-start MutationObserver applies the devMode bit in the microtask gap
+// before the external bundle executes. It runs only when the user explicitly
+// enabled the experimental toggle (baked in), only in the top frame, and it
+// never touches any other config field. Blast radius of devMode=true inside
+// the renderer: reading user-owned custom flag overrides (this feature), plus
+// inert mock-credential query params that no normal window URL carries.
+export function nativeI18nBootstrapSource() {
+  return `(function(){
+if(window!==window.top||window.__agPulseNativeI18nBoot)return;
+window.__agPulseNativeI18nBoot=true;
+var patch=function(){
+  var cfg=window.__APP_CONFIG__;
+  if(cfg&&typeof cfg==='object'&&!cfg.devMode){try{cfg.devMode=true;}catch(e){}}
+  return Boolean(cfg&&typeof cfg==='object'&&cfg.devMode);
+};
+if(patch())return;
+if(typeof MutationObserver!=='function'||!document.documentElement)return;
+var observer=new MutationObserver(function(){if(patch())observer.disconnect();});
+observer.observe(document.documentElement,{childList:true,subtree:true});
+})();`;
+}
+
 export function makeRendererSource(i18n, widget, theme = '', owner = null, generation = 0, extraSource = '', {allowNested = false} = {}) {
   const extract = source => {
     const prefix = 'module.exports = ', index = source.indexOf(prefix);
@@ -288,8 +315,8 @@ const frameHref = frame => typeof frame?.url === 'string'
 
 export class RuntimeUi {
   constructor({ snapshot, source, profile = platformPaths().profile,
-    dataDir, preferences, onPreferencesSaved = null, overrideFiles = null, updater=null, sessionAudit=null, accounts=null, menuPatch=null, owner=null, owns=async()=>true, enabled = async () => true, discover = discoverTargets, diagnoseError = null, onTargets = null, onTargetInvalidated = null, targetOrigin = target => new URL(target.url).origin, sourceForTarget = () => source, connect = (url, options) => new CdpConnection(url, options), interval = 3000, onMissingDebugPort = null, swarmI18nSource = null } = {}) {
-    this.snapshot = snapshot; this.source = source; this.profile = profile; this.dataDir = dataDir; this.enabled = enabled; this.sessionAudit = sessionAudit; this.accounts = accounts; this.menuPatch = menuPatch; this.onPreferencesSaved = onPreferencesSaved;
+    dataDir, preferences, onPreferencesSaved = null, overrideFiles = null, updater=null, sessionAudit=null, accounts=null, menuPatch=null, nativeI18n=null, owner=null, owns=async()=>true, enabled = async () => true, discover = discoverTargets, diagnoseError = null, onTargets = null, onTargetInvalidated = null, targetOrigin = target => new URL(target.url).origin, sourceForTarget = () => source, connect = (url, options) => new CdpConnection(url, options), interval = 3000, onMissingDebugPort = null, swarmI18nSource = null } = {}) {
+    this.snapshot = snapshot; this.source = source; this.profile = profile; this.dataDir = dataDir; this.enabled = enabled; this.sessionAudit = sessionAudit; this.accounts = accounts; this.menuPatch = menuPatch; this.onPreferencesSaved = onPreferencesSaved; this.nativeI18n = nativeI18n;
     this.discover = discover; this.diagnoseError = diagnoseError; this.onTargets = onTargets; this.onTargetInvalidated = onTargetInvalidated; this.connect = connect; this.interval = interval; this.sessions = new Map(); this.running = false;
     this.targetOrigin=targetOrigin;
     this.sourceForTarget=sourceForTarget;
@@ -436,12 +463,21 @@ export class RuntimeUi {
       }
       else if (input.type === 'preferences' && this.preferences) {
         const value=input.input;
-        if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['language','languageGuideDismissed','usageGuideDismissed','speedStyle','quotaDisplay','usageScope','autoRelaunchDebug','hostUiLocalization','autoExpandBlocks','autoExpandKinds','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','quotaMount','barVisualStyle','barGithub','turnFooter','sidebarDashboard','accountsTab','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key))||Object.keys(value).some(key=>['quotaForecast','handoff','handoffSkill'].includes(key)))throw new Error('Invalid preferences request');
+        if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['language','languageGuideDismissed','usageGuideDismissed','speedStyle','quotaDisplay','usageScope','autoRelaunchDebug','hostUiLocalization','hostNativeChinese','autoExpandBlocks','autoExpandKinds','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','quotaMount','barVisualStyle','barGithub','turnFooter','sidebarDashboard','accountsTab','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key))||Object.keys(value).some(key=>['quotaForecast','handoff','handoffSkill'].includes(key)))throw new Error('Invalid preferences request');
         result=Object.keys(value).length?await this.preferences.set(value):await this.preferences.get();
         if(Object.keys(value).length&&result&&!result.error){
-          try{await this.onPreferencesSaved?.(result);}catch{}
-          void this.pushPreferences(result,{exclude:connection});
+          try{
+            const merged=await this.onPreferencesSaved?.(result,value);
+            if(merged&&typeof merged==='object')result=merged;
+          }catch{result={...result,error:'storage-error'};}
+          if(!result.error)void this.pushPreferences(result,{exclude:connection});
         }
+      }
+      else if (input.type === 'native-i18n' && typeof this.nativeI18n === 'function') {
+        const payload = input.input && typeof input.input === 'object' && !Array.isArray(input.input) ? input.input : {};
+        result = await this.enabled()
+          ? await this.nativeI18n(payload)
+          : { ok: false, error: 'disabled' };
       }
       else if (input.type === 'host-i18n') {
         result = await this.enabled()

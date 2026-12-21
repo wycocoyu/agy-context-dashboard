@@ -67,6 +67,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       contextBreakdown:'Context & tool breakdown',breakdownUser:'User',breakdownReply:'Reply',breakdownThinking:'Thinking',breakdownTools:'Tool results',breakdownToolCalls:'Tool args',breakdownSystem:'System',
       topTools:'Heavy tool calls',bloatBadge:'{n} bloat',bloatWarningLine:'{tool} #{step}: {tokens}',bloatHint:'Single payload >= 20K (critical >= 50K)',
       hostUiLocalization:'Host UI Chinese',hostUiLocalizationHint:'Translate Antigravity desktop UI labels into Simplified Chinese (restart-free)',hostUiLocalizationOn:'On',hostUiLocalizationOff:'Off',hostUiLocalizationSaveFailed:'Host localization setting could not be saved. Try again.',hostUiLocalizationEnableAction:'Enable Host UI Chinese',hostUiLocalizationDisableAction:'Disable Host UI Chinese',
+      hostNativeChinese:'Native Chinese UI (experimental)',hostNativeChineseHint:'Uses Antigravity\'s built-in Simplified Chinese catalog (does not modify the app package). Reload the host window to apply; complements the plugin translation above.',hostNativeChineseOn:'On',hostNativeChineseOff:'Off',hostNativeChineseSaveFailed:'Native Chinese setting could not be applied to host storage. Try again.',hostNativeChineseEnableAction:'Enable native Chinese UI',hostNativeChineseDisableAction:'Disable native Chinese UI',hostNativeChineseRestore:'Restore backup',hostNativeChineseRestoreDone:'Backup restored. Reload the host window.',hostNativeChineseNoBackup:'No backup snapshot yet',hostNativeChineseRestoreFailed:'Backup restore failed',
       inlineCacheHit:'Inline cache hit',inlineCacheHitOn:'On',inlineCacheHitOff:'Off',inlineCacheHitSaveFailed:'Display setting could not be saved. Try again.',
       cacheChipMode:'Cache display',cacheChipModeTokens:'Tokens',cacheChipModeBoth:'Both',cacheChipModeHit:'Hit rate',cacheChipModeSaveFailed:'Cache display could not be saved. Try again.',
       taskSwarm:'Swarm ({n} members)',swarmDetails:'Swarm & models',swarmRoster:'Swarm roster',swarmShowAll:'Show all {n}',swarmShowLess:'Collapse',swarmStatusKilled:'Ended',swarmStatusActive:'Active',swarmStatusAll:'All',
@@ -148,6 +149,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       contextBreakdown:'上下文与工具构成',breakdownUser:'用户',breakdownReply:'回复',breakdownThinking:'思考',breakdownTools:'工具返回',breakdownToolCalls:'工具入参',breakdownSystem:'系统',
       topTools:'高占用工具',bloatBadge:'{n} 项膨胀',bloatWarningLine:'{tool} #{step}: {tokens}',bloatHint:'单次负载 ≥ 20K（严重 ≥ 50K）',
       hostUiLocalization:'宿主界面汉化',hostUiLocalizationHint:'将 Antigravity 宿主界面菜单与按钮汉化为简体中文（热切换无需重启）',hostUiLocalizationOn:'开启',hostUiLocalizationOff:'关闭',hostUiLocalizationSaveFailed:'宿主汉化设置暂时无法保存，请重试。',hostUiLocalizationEnableAction:'开启宿主界面汉化',hostUiLocalizationDisableAction:'关闭宿主界面汉化',
+      hostNativeChinese:'原生简体中文界面（实验）',hostNativeChineseHint:'启用 Antigravity 内置简体中文语言包（不修改原程序包）；需重载宿主窗口生效，可与上方插件汉化叠加互补。',hostNativeChineseOn:'开启',hostNativeChineseOff:'关闭',hostNativeChineseSaveFailed:'原生中文设置未能写入宿主存储，请重试。',hostNativeChineseEnableAction:'开启原生简体中文',hostNativeChineseDisableAction:'关闭原生简体中文',hostNativeChineseRestore:'恢复备份',hostNativeChineseRestoreDone:'备份已恢复，请重载宿主窗口。',hostNativeChineseNoBackup:'暂无备份快照',hostNativeChineseRestoreFailed:'备份恢复失败',
       inlineCacheHit:'底栏显示命中率',inlineCacheHitOn:'开启',inlineCacheHitOff:'关闭',inlineCacheHitSaveFailed:'显示设置暂时无法保存，请重试。',
       cacheChipMode:'缓存显示',cacheChipModeTokens:'仅总量',cacheChipModeBoth:'总量+命中率',cacheChipModeHit:'仅命中率',cacheChipModeSaveFailed:'缓存显示设置暂时无法保存，请重试。',
       taskSwarm:'Swarm（{n} 成员）',swarmDetails:'Swarm 协同与模型',swarmRoster:'Swarm 成员',swarmShowAll:'展开全部 {n} 个',swarmShowLess:'收起',swarmStatusKilled:'已结束',swarmStatusActive:'活跃',swarmStatusAll:'全部',
@@ -229,6 +231,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       contextBreakdown:'上下文與工具組成',breakdownUser:'使用者',breakdownReply:'回覆',breakdownThinking:'思考',breakdownTools:'工具回傳',breakdownToolCalls:'工具參數',breakdownSystem:'系統',
       topTools:'高佔用工具',bloatBadge:'{n} 項膨脹',bloatWarningLine:'{tool} #{step}: {tokens}',bloatHint:'單次負載 ≥ 20K（嚴重 ≥ 50K）',
       hostUiLocalization:'宿主介面漢化',hostUiLocalizationHint:'將 Antigravity 宿主介面選單與按鈕翻譯為簡體中文（熱切換無需重啟）',hostUiLocalizationOn:'開啟',hostUiLocalizationOff:'關閉',hostUiLocalizationSaveFailed:'宿主漢化設定暫時無法儲存，請重試。',hostUiLocalizationEnableAction:'開啟宿主介面漢化',hostUiLocalizationDisableAction:'關閉宿主介面漢化',
+      hostNativeChinese:'原生簡體中文介面（實驗）',hostNativeChineseHint:'啟用 Antigravity 內建簡體中文語言包（不修改原程式包）；需重新載入宿主視窗生效，可與上方外掛漢化疊加互補。',hostNativeChineseOn:'開啟',hostNativeChineseOff:'關閉',hostNativeChineseSaveFailed:'原生中文設定未能寫入宿主儲存，請重試。',hostNativeChineseEnableAction:'開啟原生簡體中文',hostNativeChineseDisableAction:'關閉原生簡體中文',hostNativeChineseRestore:'還原備份',hostNativeChineseRestoreDone:'備份已還原，請重新載入宿主視窗。',hostNativeChineseNoBackup:'尚無備份快照',hostNativeChineseRestoreFailed:'備份還原失敗',
       inlineCacheHit:'底欄顯示命中率',inlineCacheHitOn:'開啟',inlineCacheHitOff:'關閉',inlineCacheHitSaveFailed:'顯示設定暫時無法儲存，請再試一次。',
       cacheChipMode:'快取顯示',cacheChipModeTokens:'僅總量',cacheChipModeBoth:'總量+命中率',cacheChipModeHit:'僅命中率',cacheChipModeSaveFailed:'快取顯示設定暫時無法儲存，請再試一次。',
       taskSwarm:'Swarm（{n} 成員）',swarmDetails:'Swarm 協同與模型',swarmRoster:'Swarm 成員',swarmShowAll:'展開全部 {n} 個',swarmShowLess:'收合',swarmStatusKilled:'已結束',swarmStatusActive:'活躍',swarmStatusAll:'全部',
@@ -752,6 +755,17 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Lokalisierungseinstellung des Hosts konnte nicht gespeichert werden. Versuche es erneut.",
       "hostUiLocalizationEnableAction": "Chinesische Host-Oberfläche aktivieren",
       "hostUiLocalizationDisableAction": "Chinesische Host-Oberfläche deaktivieren",
+      "hostNativeChinese": "Native chinesische Oberfläche (experimentell)",
+      "hostNativeChineseHint": "Nutzt den integrierten vereinfacht-chinesischen Katalog von Antigravity (ohne das App-Paket zu verändern). Host-Fenster neu laden zum Anwenden; ergänzt die Plugin-Übersetzung oben.",
+      "hostNativeChineseOn": "An",
+      "hostNativeChineseOff": "Aus",
+      "hostNativeChineseSaveFailed": "Die native chinesische Einstellung konnte nicht in den Host-Speicher übernommen werden. Versuche es erneut.",
+      "hostNativeChineseEnableAction": "Native chinesische Oberfläche aktivieren",
+      "hostNativeChineseDisableAction": "Native chinesische Oberfläche deaktivieren",
+      "hostNativeChineseRestore": "Backup wiederherstellen",
+      "hostNativeChineseRestoreDone": "Backup wiederhergestellt. Host-Fenster neu laden.",
+      "hostNativeChineseNoBackup": "Noch keine Backup-Datei",
+      "hostNativeChineseRestoreFailed": "Backup-Wiederherstellung fehlgeschlagen",
       "inlineCacheHit": "Inline-Cache-Trefferanzeige",
       "inlineCacheHitOn": "An",
       "inlineCacheHitOff": "Aus",
@@ -1899,6 +1913,17 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "No se pudo guardar el ajuste de localización del host. Inténtalo de nuevo.",
       "hostUiLocalizationEnableAction": "Activar la interfaz del host en chino",
       "hostUiLocalizationDisableAction": "Desactivar la interfaz del host en chino",
+      "hostNativeChinese": "Interfaz china nativa (experimental)",
+      "hostNativeChineseHint": "Usa el catálogo de chino simplificado integrado de Antigravity (sin modificar el paquete). Recarga la ventana del host para aplicar; complementa la traducción del plugin de arriba.",
+      "hostNativeChineseOn": "Activado",
+      "hostNativeChineseOff": "Desactivado",
+      "hostNativeChineseSaveFailed": "No se pudo aplicar el ajuste de chino nativo al almacenamiento del host. Inténtalo de nuevo.",
+      "hostNativeChineseEnableAction": "Activar la interfaz china nativa",
+      "hostNativeChineseDisableAction": "Desactivar la interfaz china nativa",
+      "hostNativeChineseRestore": "Restaurar copia",
+      "hostNativeChineseRestoreDone": "Copia restaurada. Recarga la ventana del host.",
+      "hostNativeChineseNoBackup": "Aún no hay copia de seguridad",
+      "hostNativeChineseRestoreFailed": "Error al restaurar la copia",
       "inlineCacheHit": "Acierto de caché en la barra integrada",
       "inlineCacheHitOn": "Activado",
       "inlineCacheHitOff": "Desactivado",
@@ -2893,6 +2918,17 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Impossible d’enregistrer le réglage de traduction de l’hôte. Réessayez.",
       "hostUiLocalizationEnableAction": "Activer l’interface de l’hôte en chinois",
       "hostUiLocalizationDisableAction": "Désactiver l’interface de l’hôte en chinois",
+      "hostNativeChinese": "Interface chinoise native (expérimental)",
+      "hostNativeChineseHint": "Utilise le catalogue chinois simplifié intégré d'Antigravity (sans modifier le paquet). Rechargez la fenêtre hôte pour appliquer ; complète la traduction du plugin ci-dessus.",
+      "hostNativeChineseOn": "Activée",
+      "hostNativeChineseOff": "Désactivée",
+      "hostNativeChineseSaveFailed": "Le réglage chinois natif n'a pas pu être appliqué au stockage de l'hôte. Réessayez.",
+      "hostNativeChineseEnableAction": "Activer l'interface chinoise native",
+      "hostNativeChineseDisableAction": "Désactiver l'interface chinoise native",
+      "hostNativeChineseRestore": "Restaurer la sauvegarde",
+      "hostNativeChineseRestoreDone": "Sauvegarde restaurée. Rechargez la fenêtre hôte.",
+      "hostNativeChineseNoBackup": "Aucune sauvegarde pour le moment",
+      "hostNativeChineseRestoreFailed": "Échec de la restauration",
       "inlineCacheHit": "Succès du cache dans la barre intégrée",
       "inlineCacheHitOn": "Activé",
       "inlineCacheHitOff": "Désactivé",
@@ -3887,6 +3923,17 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "ホストの言語設定を保存できませんでした。再試行してください。",
       "hostUiLocalizationEnableAction": "ホスト UI の中国語化を有効にする",
       "hostUiLocalizationDisableAction": "ホスト UI の中国語化を無効にする",
+      "hostNativeChinese": "ネイティブ中国語 UI（実験的）",
+      "hostNativeChineseHint": "Antigravity 内蔵の簡体字中国語カタログを使用（アプリ本体は変更しません）。適用にはホストウィンドウの再読み込みが必要です。上のプラグイン翻訳を補完します。",
+      "hostNativeChineseOn": "オン",
+      "hostNativeChineseOff": "オフ",
+      "hostNativeChineseSaveFailed": "ネイティブ中国語設定をホストストレージに適用できませんでした。再試行してください。",
+      "hostNativeChineseEnableAction": "ネイティブ中国語 UI を有効化",
+      "hostNativeChineseDisableAction": "ネイティブ中国語 UI を無効化",
+      "hostNativeChineseRestore": "バックアップを復元",
+      "hostNativeChineseRestoreDone": "バックアップを復元しました。ホストウィンドウを再読み込みしてください。",
+      "hostNativeChineseNoBackup": "バックアップはまだありません",
+      "hostNativeChineseRestoreFailed": "バックアップの復元に失敗しました",
       "inlineCacheHit": "インラインのキャッシュヒット表示",
       "inlineCacheHitOn": "オン",
       "inlineCacheHitOff": "オフ",
@@ -4881,6 +4928,17 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "호스트 현지화 설정을 저장하지 못했습니다. 다시 시도하세요.",
       "hostUiLocalizationEnableAction": "호스트 UI 중국어 켜기",
       "hostUiLocalizationDisableAction": "호스트 UI 중국어 끄기",
+      "hostNativeChinese": "네이티브 중국어 UI (실험적)",
+      "hostNativeChineseHint": "Antigravity 내장 중국어 간체 카탈로그를 사용합니다(앱 패키지를 수정하지 않음). 적용하려면 호스트 창을 다시 로드하세요. 위의 플러그인 번역을 보완합니다.",
+      "hostNativeChineseOn": "켬",
+      "hostNativeChineseOff": "끔",
+      "hostNativeChineseSaveFailed": "네이티브 중국어 설정을 호스트 저장소에 적용하지 못했습니다. 다시 시도하세요.",
+      "hostNativeChineseEnableAction": "네이티브 중국어 UI 켜기",
+      "hostNativeChineseDisableAction": "네이티브 중국어 UI 끄기",
+      "hostNativeChineseRestore": "백업 복원",
+      "hostNativeChineseRestoreDone": "백업이 복원되었습니다. 호스트 창을 다시 로드하세요.",
+      "hostNativeChineseNoBackup": "아직 백업 스냅샷이 없음",
+      "hostNativeChineseRestoreFailed": "백업 복원 실패",
       "inlineCacheHit": "인라인 캐시 적중",
       "inlineCacheHitOn": "켬",
       "inlineCacheHitOff": "끔",
@@ -5875,6 +5933,17 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Não foi possível salvar o idioma da interface do aplicativo. Tente novamente.",
       "hostUiLocalizationEnableAction": "Ativar a interface do aplicativo em chinês",
       "hostUiLocalizationDisableAction": "Desativar a interface do aplicativo em chinês",
+      "hostNativeChinese": "Interface chinesa nativa (experimental)",
+      "hostNativeChineseHint": "Usa o catálogo de chinês simplificado integrado do Antigravity (sem modificar o pacote do aplicativo). Recarregue a janela do host para aplicar; complementa a tradução do plugin acima.",
+      "hostNativeChineseOn": "Ativado",
+      "hostNativeChineseOff": "Desativado",
+      "hostNativeChineseSaveFailed": "Não foi possível aplicar a configuração de chinês nativo ao armazenamento do host. Tente novamente.",
+      "hostNativeChineseEnableAction": "Ativar interface chinesa nativa",
+      "hostNativeChineseDisableAction": "Desativar interface chinesa nativa",
+      "hostNativeChineseRestore": "Restaurar backup",
+      "hostNativeChineseRestoreDone": "Backup restaurado. Recarregue a janela do host.",
+      "hostNativeChineseNoBackup": "Nenhum backup ainda",
+      "hostNativeChineseRestoreFailed": "Falha ao restaurar o backup",
       "inlineCacheHit": "Acertos no cache na barra integrada",
       "inlineCacheHitOn": "Ativado",
       "inlineCacheHitOff": "Desativado",
@@ -6869,6 +6938,17 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Не удалось сохранить настройку локализации хоста. Попробуйте ещё раз.",
       "hostUiLocalizationEnableAction": "Включить китайский интерфейс хоста",
       "hostUiLocalizationDisableAction": "Отключить китайский интерфейс хоста",
+      "hostNativeChinese": "Родной китайский интерфейс (экспериментально)",
+      "hostNativeChineseHint": "Использует встроенный каталог упрощённого китайского Antigravity (пакет приложения не изменяется). Перезагрузите окно хоста для применения; дополняет перевод плагина выше.",
+      "hostNativeChineseOn": "Вкл.",
+      "hostNativeChineseOff": "Выкл.",
+      "hostNativeChineseSaveFailed": "Не удалось применить настройку китайского интерфейса к хранилищу хоста. Попробуйте ещё раз.",
+      "hostNativeChineseEnableAction": "Включить родной китайский интерфейс",
+      "hostNativeChineseDisableAction": "Отключить родной китайский интерфейс",
+      "hostNativeChineseRestore": "Восстановить резервную копию",
+      "hostNativeChineseRestoreDone": "Резервная копия восстановлена. Перезагрузите окно хоста.",
+      "hostNativeChineseNoBackup": "Резервных копий пока нет",
+      "hostNativeChineseRestoreFailed": "Ошибка восстановления копии",
       "inlineCacheHit": "Попадания в кэш во встроенной полосе",
       "inlineCacheHitOn": "Вкл.",
       "inlineCacheHitOff": "Выкл.",
@@ -7863,6 +7943,17 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Ana arayüz yerelleştirme ayarı kaydedilemedi. Tekrar deneyin.",
       "hostUiLocalizationEnableAction": "Ana Arayüz Çincesini Aç",
       "hostUiLocalizationDisableAction": "Ana Arayüz Çincesini Kapat",
+      "hostNativeChinese": "Yerel Çince arayüz (deneysel)",
+      "hostNativeChineseHint": "Antigravity'nin yerleşik Basitleştirilmiş Çince kataloğunu kullanır (uygulama paketi değiştirilmez). Uygulamak için ana pencereyi yeniden yükleyin; yukarıdaki eklenti çevirisini tamamlar.",
+      "hostNativeChineseOn": "Açık",
+      "hostNativeChineseOff": "Kapalı",
+      "hostNativeChineseSaveFailed": "Yerel Çince ayarı ana depoya uygulanamadı. Tekrar deneyin.",
+      "hostNativeChineseEnableAction": "Yerel Çince arayüzü aç",
+      "hostNativeChineseDisableAction": "Yerel Çince arayüzü kapat",
+      "hostNativeChineseRestore": "Yedeği geri yükle",
+      "hostNativeChineseRestoreDone": "Yedek geri yüklendi. Ana pencereyi yeniden yükleyin.",
+      "hostNativeChineseNoBackup": "Henüz yedek yok",
+      "hostNativeChineseRestoreFailed": "Yedek geri yükleme başarısız",
       "inlineCacheHit": "Satır içi önbellek isabeti",
       "inlineCacheHitOn": "Açık",
       "inlineCacheHitOff": "Kapalı",
@@ -8857,6 +8948,17 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Không thể lưu cài đặt bản địa hóa ứng dụng chủ. Hãy thử lại.",
       "hostUiLocalizationEnableAction": "Bật tiếng Trung cho giao diện ứng dụng chủ",
       "hostUiLocalizationDisableAction": "Tắt tiếng Trung cho giao diện ứng dụng chủ",
+      "hostNativeChinese": "Giao diện tiếng Trung gốc (thử nghiệm)",
+      "hostNativeChineseHint": "Dùng danh mục tiếng Trung giản thể tích hợp của Antigravity (không chỉnh sửa gói ứng dụng). Tải lại cửa sổ máy chủ để áp dụng; bổ sung cho bản dịch plugin phía trên.",
+      "hostNativeChineseOn": "Bật",
+      "hostNativeChineseOff": "Tắt",
+      "hostNativeChineseSaveFailed": "Không thể áp dụng cài đặt tiếng Trung gốc vào bộ nhớ máy chủ. Hãy thử lại.",
+      "hostNativeChineseEnableAction": "Bật giao diện tiếng Trung gốc",
+      "hostNativeChineseDisableAction": "Tắt giao diện tiếng Trung gốc",
+      "hostNativeChineseRestore": "Khôi phục bản sao lưu",
+      "hostNativeChineseRestoreDone": "Đã khôi phục bản sao lưu. Tải lại cửa sổ máy chủ.",
+      "hostNativeChineseNoBackup": "Chưa có bản sao lưu",
+      "hostNativeChineseRestoreFailed": "Khôi phục bản sao lưu thất bại",
       "inlineCacheHit": "Tỷ lệ trúng bộ nhớ đệm trên thanh nội tuyến",
       "inlineCacheHitOn": "Bật",
       "inlineCacheHitOff": "Tắt",
@@ -9854,6 +9956,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
   const USAGE_SCOPES=['local','account'];
   const QUOTA_DISPLAYS=['both','auto','compact','weekly'];
   const HOST_UI_LOCALIZATIONS=[false,true];
+  const HOST_NATIVE_CHINESE=[false,true];
   const AUTO_EXPAND_BLOCKS=[false,true];
   const AUTO_EXPAND_KINDS=['hooks','work','tools','commands','thinking'];
   const DEFAULT_AUTO_EXPAND_KINDS=['hooks','work','tools','commands'];
@@ -9882,6 +9985,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function normalizeUsageScope(value){return USAGE_SCOPES.includes(value)?value:'local';}
   function normalizeQuotaDisplay(value){return QUOTA_DISPLAYS.includes(value)?value:'both';}
   function normalizeHostUiLocalization(value){return value===true;}
+  function normalizeHostNativeChinese(value){return value===true;}
   function normalizeAutoExpandBlocks(value){return value===true;}
   function normalizeAutoExpandKinds(value){if(!Array.isArray(value))return [...DEFAULT_AUTO_EXPAND_KINDS];const set=new Set(value.filter(k=>AUTO_EXPAND_KINDS.includes(k)));return AUTO_EXPAND_KINDS.filter(k=>set.has(k));}
   function normalizeInlineCacheHit(value){return value!==false;}
@@ -9933,6 +10037,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
   }
   function connectHostUiLocalization(options){
     const ctrl=connectChoicePreference({key:'hostUiLocalization',allowed:HOST_UI_LOCALIZATIONS,fallback:false,...options});
+    return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value===true;},get error(){return ctrl.error;},dispose:ctrl.dispose};
+  }
+  function connectHostNativeChinese(options){
+    const ctrl=connectChoicePreference({key:'hostNativeChinese',allowed:HOST_NATIVE_CHINESE,fallback:false,...options});
     return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value===true;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectAutoExpandBlocks(options){
@@ -10503,5 +10611,5 @@ module.exports = function createDashboardI18n(initialLanguage) {
     if(mode==='compact'&&show){const other=show==='5h'?wv:fv;if(other!==null&&other<=0.25)dot=other<=0.10?'danger':'warn';}
     return {five,week,min,show,arcValue,level,dot,dual,fiveLevel,weekLevel};
   }
-  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeHostUiLocalization,connectHostUiLocalization,AUTO_EXPAND_KINDS,DEFAULT_AUTO_EXPAND_KINDS,normalizeAutoExpandBlocks,connectAutoExpandBlocks,normalizeAutoExpandKinds,connectAutoExpandKinds,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeQuotaMount,connectQuotaMount,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeAccountsTab,connectAccountsTab,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,countdown,elapsed,resetDate,setResetZone,setResetTzLabel,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
+  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeHostUiLocalization,connectHostUiLocalization,normalizeHostNativeChinese,connectHostNativeChinese,AUTO_EXPAND_KINDS,DEFAULT_AUTO_EXPAND_KINDS,normalizeAutoExpandBlocks,connectAutoExpandBlocks,normalizeAutoExpandKinds,connectAutoExpandKinds,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeQuotaMount,connectQuotaMount,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeAccountsTab,connectAccountsTab,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,countdown,elapsed,resetDate,setResetZone,setResetTzLabel,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
 };
