@@ -16,6 +16,7 @@ module.exports = function createHostSettings({
   quotaDisplay,
   speedStyle,
   hostUiLocalization,
+  hostSwarmLocalization = null,
   hostNativeChinese = null,
   nativeI18n = null,
   autoExpandBlocks,
@@ -447,6 +448,7 @@ module.exports = function createHostSettings({
   function errorMessage() {
     if (preferences?.error) return t('languageSaveFailed');
     if (hostUiLocalization?.error) return t('hostUiLocalizationSaveFailed');
+    if (hostSwarmLocalization?.error) return t('hostSwarmLocalizationSaveFailed');
     if (hostNativeChinese?.error) return t('hostNativeChineseSaveFailed');
     if (autoExpandBlocks?.error) return t('autoExpandBlocksSaveFailed');
     if (autoExpandKinds?.error) return t('autoExpandKindsSaveFailed');
@@ -619,6 +621,7 @@ module.exports = function createHostSettings({
     if (['both', 'auto', 'compact', 'weekly'].includes(raw.quotaDisplay)) out.quotaDisplay = raw.quotaDisplay;
     if (typeof raw.hostUiLocalization === 'boolean') out.hostUiLocalization = raw.hostUiLocalization;
     else if (includeDefaultHostI18n) out.hostUiLocalization = false;
+    if (typeof raw.hostSwarmLocalization === 'boolean') out.hostSwarmLocalization = raw.hostSwarmLocalization;
     if (typeof raw.hostNativeChinese === 'boolean') out.hostNativeChinese = raw.hostNativeChinese;
     if (['auto', 'light', 'dark'].includes(raw.themeMode)) out.themeMode = raw.themeMode;
     if (VALID_PANEL_THEMES.includes(raw.panelTheme)) out.panelTheme = raw.panelTheme;
@@ -1911,6 +1914,8 @@ module.exports = function createHostSettings({
       quotaDisplay?.value,
       speedStyle?.style,
       hostUiLocalization?.enabled,
+      hostSwarmLocalization?.enabled,
+      hostSwarmLocalization?.error,
       hostNativeChinese?.enabled,
       hostNativeChinese?.error,
       nativeI18n?.busy,
@@ -1992,6 +1997,30 @@ module.exports = function createHostSettings({
       ]),
       t('hostUiLocalizationHint')
     );
+    if (hostSwarmLocalization) {
+      addRow(
+        secCore,
+        t('hostSwarmLocalization'),
+        segGroup(t('hostSwarmLocalization'), [
+          {
+            label: t('hostSwarmLocalizationOff'),
+            attrs: { 'data-host-swarm-choice': 'false' },
+            active: !hostSwarmLocalization.enabled,
+            failed: Boolean(hostSwarmLocalization.error && !hostSwarmLocalization.enabled),
+            onClick: () => void hostSwarmLocalization.choose(false),
+          },
+          {
+            label: t('hostSwarmLocalizationOn'),
+            attrs: { 'data-host-swarm-choice': 'true' },
+            active: Boolean(hostSwarmLocalization.enabled),
+            failed: Boolean(hostSwarmLocalization.error && hostSwarmLocalization.enabled),
+            onClick: () => void hostSwarmLocalization.choose(true),
+          },
+        ]),
+        t('hostSwarmLocalizationHint'),
+        'hostSwarmLocalization'
+      );
+    }
     if (hostNativeChinese) {
       const nativeCtrl = el('div', 'hs-menu-patch');
       nativeCtrl.appendChild(segGroup(t('hostNativeChinese'), [

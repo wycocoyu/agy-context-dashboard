@@ -149,5 +149,12 @@
   "autoExpandKindWork": "Worked for",
   "autoExpandKindTools": "Tool groups",
   "autoExpandKindCommands": "Commands & system rows",
-  "autoExpandKindThinking": "Thinking"
+  "autoExpandKindThinking": "Thinking",
+  "hostSwarmLocalization": "Swarm board Chinese",
+  "hostSwarmLocalizationHint": "Translate the Swarm board interface into Simplified Chinese; when unset it follows Host UI Chinese",
+  "hostSwarmLocalizationOn": "On",
+  "hostSwarmLocalizationOff": "Off",
+  "hostSwarmLocalizationSaveFailed": "Swarm localization setting could not be saved. Try again.",
+  "hostSwarmLocalizationEnableAction": "Enable Swarm board Chinese",
+  "hostSwarmLocalizationDisableAction": "Disable Swarm board Chinese"
 }

@@ -694,6 +694,17 @@ try {
   // Toggle host UI localization -> true
   await panel.locator('[data-host-i18n-choice="true"]').click();
   assert.equal(prefs.hostUiLocalization, true);
+
+  // Toggle swarm board localization independently (#360): it persists its own
+  // key without touching hostUiLocalization, and flips back off losslessly.
+  await panel.locator('[data-host-swarm-choice="true"]').click();
+  assert.equal(prefs.hostSwarmLocalization, true);
+  await panel.locator('[data-host-swarm-choice="true"][aria-pressed="true"]').waitFor();
+  assert.equal(prefs.hostUiLocalization, true, 'swarm toggle never clobbers the host overlay preference');
+  await panel.locator('[data-host-swarm-choice="false"]').click();
+  assert.equal(prefs.hostSwarmLocalization, false);
+  await panel.locator('[data-host-swarm-choice="true"]').click();
+  assert.equal(prefs.hostSwarmLocalization, true);
   // Accent highlight: active segment buttons compute to accent blue with white text
   await page.waitForFunction(() => {
     const root = document.querySelector('[data-ag-pulse-settings-panel]')?.shadowRoot;

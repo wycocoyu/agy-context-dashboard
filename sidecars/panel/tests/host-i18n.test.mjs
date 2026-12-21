@@ -5,7 +5,7 @@ import { mkdtemp, readFile, writeFile, symlink, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PreferencesStore, validateHostUiLocalization } from '../../../compat/preferences.mjs';
+import { PreferencesStore, validateHostUiLocalization, validateHostSwarmLocalization } from '../../../compat/preferences.mjs';
 import { RuntimeUi, readHostI18nOverrides, makeRendererSource, makeSwarmI18nSource } from '../../../compat/runtime-ui.mjs';
 
 const require = createRequire(import.meta.url);
@@ -87,17 +87,72 @@ function createTestDom({ top = true } = {}) {
         else if (op === '=') { if (actual !== val) return false; }
         else if (op === '^=') { if (actual === null || !actual.startsWith(val)) return false; }
         else if (op === '*=') { if (actual === null || !actual.includes(val)) return false; }
+      } else if (rest.startsWith(':not(')) {
+        const end = rest.indexOf(')');
+        if (end < 5) return false;
+        const inner = rest.slice(5, end);
+        if (!inner || inner.includes(' ')) return false;
+        if (matchSimple(el, inner)) return false;
+        rest = rest.slice(end + 1);
       } else return false;
     }
     return true;
   }
 
+  function splitSelectorChain(selector) {
+    const parts = [];
+    let buf = '';
+    let child = false;
+    let depth = 0;
+    const push = () => {
+      const simple = buf.trim();
+      if (!simple) return false;
+      parts.push({ simple, child });
+      buf = '';
+      child = false;
+      return true;
+    };
+    for (let i = 0; i < selector.length; i++) {
+      const ch = selector[i];
+      if (ch === '(') depth++;
+      else if (ch === ')') depth = Math.max(0, depth - 1);
+      if (depth !== 0) { buf += ch; continue; }
+      if (ch === '>') {
+        if (!push()) return null;
+        child = true;
+        continue;
+      }
+      if (/\s/.test(ch)) {
+        let j = i;
+        while (j + 1 < selector.length && /\s/.test(selector[j + 1])) j++;
+        const next = selector[j + 1];
+        if (next === undefined || next === '>') { i = j; continue; }
+        if (buf.trim()) {
+          if (!push()) return null;
+        } else if (parts.length === 0) { i = j; continue; }
+        i = j;
+        continue;
+      }
+      buf += ch;
+    }
+    if (!push()) return null;
+    return parts.length ? parts : null;
+  }
+
   function matchSingleSelector(el, selector) {
-    const parts = selector.trim().split(/\s+/);
-    if (!matchSimple(el, parts[parts.length - 1])) return false;
+    const parts = splitSelectorChain(selector.trim());
+    if (!parts) return false;
+    const last = parts[parts.length - 1];
+    if (!matchSimple(el, last.simple)) return false;
     let cur = el.parentElement;
     for (let i = parts.length - 2; i >= 0; i--) {
-      while (cur && !matchSimple(cur, parts[i])) cur = cur.parentElement;
+      if (!cur) return false;
+      if (parts[i + 1].child) {
+        if (!matchSimple(cur, parts[i].simple)) return false;
+        cur = cur.parentElement;
+        continue;
+      }
+      while (cur && !matchSimple(cur, parts[i].simple)) cur = cur.parentElement;
       if (!cur) return false;
       cur = cur.parentElement;
     }
@@ -1271,5 +1326,305 @@ test('non-swarm plugin iframe listed before swarm iframe does not block swarm at
 
   await ui.tick();
   assert.equal(attempts.other, 1, 'Non-swarm iframe is negatively cached and not re-probed on subsequent ticks');
+  await ui.stop();
+});
+
+
+test('hostSwarmLocalization tri-state semantics, validation, persistence and connector inheritance', async t => {
+  const { validateHostSwarmLocalization, isSwarmLocalizationEnabled } = await import('../../../compat/preferences.mjs');
+
+  // 1. Trilingual copy check across en / zh-CN / zh-TW
+  for (const locale of ['en', 'zh-CN', 'zh-TW']) {
+    const lang = createDashboardI18n(locale);
+    assert.ok(lang.t('hostSwarmLocalization').length > 0);
+    assert.ok(lang.t('hostSwarmLocalizationHint').length > 0);
+    assert.ok(lang.t('hostSwarmLocalizationOn').length > 0);
+    assert.ok(lang.t('hostSwarmLocalizationOff').length > 0);
+    assert.ok(lang.t('hostSwarmLocalizationSaveFailed').length > 0);
+    assert.ok(lang.t('hostSwarmLocalizationEnableAction').length > 0);
+    assert.ok(lang.t('hostSwarmLocalizationDisableAction').length > 0);
+  }
+  assert.equal(createDashboardI18n('en').t('hostSwarmLocalization'), 'Swarm board Chinese');
+  assert.equal(createDashboardI18n('zh-CN').t('hostSwarmLocalization'), 'Swarm 面板汉化');
+  assert.equal(createDashboardI18n('zh-TW').t('hostSwarmLocalization'), 'Swarm 面板漢化');
+
+  // 2. Helper fallback matrix: explicit wins, undefined inherits hostUiLocalization
+  assert.equal(isSwarmLocalizationEnabled({ hostUiLocalization: true }), true, 'Legacy on: swarm inherits on');
+  assert.equal(isSwarmLocalizationEnabled({ hostUiLocalization: false }), false);
+  assert.equal(isSwarmLocalizationEnabled({}), false, 'Never configured: off');
+  assert.equal(isSwarmLocalizationEnabled({ hostUiLocalization: false, hostSwarmLocalization: true }), true, 'Decoupled: board only');
+  assert.equal(isSwarmLocalizationEnabled({ hostUiLocalization: true, hostSwarmLocalization: false }), false, 'Decoupled: host only');
+  assert.equal(isSwarmLocalizationEnabled({ hostUiLocalization: false, hostSwarmLocalization: false }), false);
+
+  // 3. Preference persistence & validation
+  const dir = await mkdtemp(join(tmpdir(), 'ag-pref-swarm-i18n-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = join(dir, 'preferences.json');
+  const store = new PreferencesStore({ file });
+  const initial = await store.get();
+  assert.equal(Object.hasOwn(initial, 'hostSwarmLocalization'), false);
+
+  assert.equal(validateHostSwarmLocalization(true), true);
+  assert.equal(validateHostSwarmLocalization(false), false);
+  for (const bad of ['true', 'false', 1, 0, null, {}, []]) {
+    assert.throws(() => validateHostSwarmLocalization(bad));
+    await assert.rejects(store.set({ hostSwarmLocalization: bad }));
+  }
+
+  await store.set({ hostUiLocalization: true });
+  assert.equal(isSwarmLocalizationEnabled(await store.get()), true, 'Legacy users inherit the board translation');
+  await store.set({ hostSwarmLocalization: false });
+  assert.equal(isSwarmLocalizationEnabled(await store.get()), false, 'Explicit off beats inherited on');
+  assert.equal((await new PreferencesStore({ file }).get()).hostSwarmLocalization, false, 'Explicit off persists');
+  await store.set({ hostSwarmLocalization: true });
+  assert.equal((await new PreferencesStore({ file }).get()).hostSwarmLocalization, true);
+  await store.set({ hostUiLocalization: false });
+  assert.equal(isSwarmLocalizationEnabled(await store.get()), true, 'Explicit on survives host overlay being switched off');
+  await writeFile(file, JSON.stringify({ schema: 1, language: 'en', hostSwarmLocalization: 'yes', revision: 7 }));
+  assert.equal(Object.hasOwn(await store.get(), 'hostSwarmLocalization'), false, 'Corrupt values are dropped');
+
+  // 4. Connector inheritance semantics
+  const lang = createDashboardI18n('en');
+  const writes = [];
+  const ctrl = lang.connectHostSwarmLocalization({
+    initial: null,
+    write: async input => {
+      writes.push(input);
+      return { language: 'en', hostSwarmLocalization: input.hostSwarmLocalization, hostUiLocalization: false, revision: 20 + writes.length };
+    },
+  });
+  assert.equal(ctrl.enabled, false);
+  ctrl.sync({ language: 'en', hostUiLocalization: true, revision: 1 });
+  assert.equal(ctrl.enabled, true, 'Unset swarms inherit hostUiLocalization on');
+  ctrl.sync({ language: 'en', hostUiLocalization: false, revision: 2 });
+  assert.equal(ctrl.enabled, false, 'Inheritance follows the host toggle back off');
+  ctrl.sync({ language: 'en', hostUiLocalization: false, hostSwarmLocalization: true, revision: 3 });
+  assert.equal(ctrl.enabled, true, 'Explicit on decouples from host off');
+  ctrl.sync({ language: 'en', hostUiLocalization: true, hostSwarmLocalization: false, revision: 4 });
+  assert.equal(ctrl.enabled, false, 'Explicit off decouples from host on');
+  await ctrl.choose(true);
+  assert.equal(ctrl.enabled, true);
+  assert.equal(ctrl.error, false);
+  assert.deepEqual(writes, [{ hostSwarmLocalization: true }], 'Connector writes only the swarm key');
+  ctrl.sync({ language: 'en', hostUiLocalization: false, revision: 5 });
+  assert.equal(ctrl.enabled, true, 'Stale snapshot without the key cannot undo an explicit choice');
+  ctrl.dispose();
+
+  // 5. Runtime bridge accepts the key and broadcasts the effective flag
+  class FakeConn {
+    constructor(opts) { this.opts = opts; this.calls = []; this.closed = false; }
+    async open() { return this; }
+    async command(method, params = {}) {
+      this.calls.push({ method, params });
+      if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'main' } } };
+      if (method === 'Runtime.enable') this.opts.onEvent({ method: 'Runtime.executionContextCreated', params: { context: { id: 7, origin: 'https://127.0.0.1:5000', auxData: { isDefault: true, frameId: 'main' } } } });
+      if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 's1' };
+      if (method === 'Runtime.evaluate') return { result: { value: { mounted: true, installed: true, bridge: true } } };
+      return {};
+    }
+    close() { this.closed = true; }
+  }
+  const store2 = new PreferencesStore({ file: join(dir, 'preferences2.json') });
+  const conns = [];
+  const ui = new RuntimeUi({
+    snapshot: async () => ({ connection: 'live', groups: [], speed: null }),
+    source: makeRendererSource('module.exports = function(){return {};};', 'module.exports = function(){};'),
+    preferences: store2,
+    discover: async () => [{ type: 'page', url: 'https://127.0.0.1:5000/c/chat', webSocketDebuggerUrl: 'ws://127.0.0.1:9123/devtools/page/one' }],
+    connect: (_, opts) => { const c = new FakeConn(opts); conns.push(c); return c; },
+  });
+  await ui.tick();
+  const c = conns[0];
+  await ui.event(c, { method: 'Runtime.bindingCalled', params: { name: ui.binding, executionContextId: 7, payload: JSON.stringify({ id: 1, type: 'preferences', input: { hostSwarmLocalization: true, hostUiLocalization: false } }) } });
+  assert.equal((await store2.get()).hostSwarmLocalization, true, 'Runtime binding accepts the new key');
+  assert.ok(c.calls.some(x => x.params.expression?.includes('"hostSwarmLocalization":true')), 'Full prefs reach the renderer push');
+  await ui.stop();
+});
+
+test('swarm overview fixed chrome translates while goal, thread, coordinator, member chips and narrator content stay untouched', () => {
+  const dom = createTestDom();
+  const make = (tag, attrs = {}, text = '') => {
+    const el = dom.doc.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    if (text) el.textContent = text;
+    return el;
+  };
+
+  // Overview skeleton mirroring the Antigravity 2.42.0 plugin://swarm--swarm_board DOM.
+  const board = make('div', { 'data-testid': 'swarm-board' });
+  const overviewSec = make('section', { 'data-testid': 'swarm-overview' });
+  const overviewPlain = make('div', { 'data-testid': 'swarm-overview-plain' });
+  const pane = make('div', { class: 'pane embedded' });
+
+  const o2 = make('div', { class: 'o2' });
+
+  const goal = make('section', { class: 'o2-goal' });
+  const goalLabelWrap = make('div', { class: 'o2-glbl' }, 'Goal');
+  const goalTitle = make('b', {}, 'Refactor the checkout flow');
+  const goalDesc = make('p', {}, 'Migrate payment steps onto the new All Done pipeline');
+  goal.append(goalLabelWrap, goalTitle, goalDesc);
+
+  const prog = make('section', { class: 'o2-prog' });
+  const progBtn = make('button', { class: 'o2-progh' });
+  const progText = make('span', { class: 'o2-progt' });
+  const progCount = make('b', {}, '1 of 1');
+  progText.append(progCount, ' tasks done');
+  progBtn.append(progText);
+  prog.append(progBtn);
+
+  const threads = make('section', { class: 'o2-threads' });
+  const threadsHead = make('h3', { class: 'o2-h' }, 'Threads');
+  const threadWrap = make('div', {});
+  const threadTitleWrap = make('span', { class: 'o2-tht' });
+  const threadState = make('em', {}, 'Done');
+  const threadTitle = make('b', {}, 'Investigate flaky cart tests');
+  threadTitleWrap.append(threadState, threadTitle);
+  const threadGoal = make('p', { class: 'o2-thg' }, 'Fix the races in the checkout suite');
+  threadWrap.append(threadTitleWrap, threadGoal);
+  threads.append(threadsHead, threadWrap);
+
+  const team = make('section', { class: 'o2-team' });
+  const teamHead = make('h3', { class: 'o2-h' }, 'The team');
+  const lead = make('div', { class: 'o2-lead' });
+  const leadBox = make('div', { class: 'o2-lb' });
+  const leadName = make('b', {}, 'Coordinator');
+  const leadSummary = make('p', {}, 'Delegated checkout audit to @solver after the All clear');
+  leadBox.append(leadName, leadSummary);
+  lead.append(leadBox);
+  const memberAllBtn = make('button', { class: 'o2-m all' });
+  memberAllBtn.append(make('span', {}, 'All'));
+  const memberChip = make('button', { class: 'o2-m' });
+  memberChip.append(make('span', {}, '@solver'));
+  team.append(teamHead, lead, memberAllBtn, memberChip);
+
+  o2.append(goal, prog, threads, team);
+  pane.append(o2);
+  overviewPlain.append(pane);
+
+  // Narrator zones: agent-authored free rendering, never translatable.
+  const narratorFrame = make('div', { 'data-testid': 'swarm-overview-frame' });
+  narratorFrame.append(make('p', {}, 'Goal'));
+  const narrator = make('div', { 'data-testid': 'swarm-overview-narrator-x' });
+  narrator.append(make('p', {}, 'All threads are Done according to the Goal'));
+  const stray = make('div', {});
+  stray.append(make('p', {}, 'The team finished the Goal'));
+  overviewSec.append(narratorFrame, overviewPlain);
+  board.append(overviewSec, narrator, stray);
+  dom.doc.body.append(board);
+
+  const ctrl = createHostI18n({
+    dictionary: builtinDict,
+    document: dom.doc,
+    window: dom.win,
+    MutationObserver: dom.MutationObserver,
+    NodeFilter: dom.NodeFilter,
+    swarmContext: true,
+    allowNested: true,
+    enabled: true,
+  });
+
+  // Fixed chrome translated through scoped swarmChrome entries.
+  assert.equal(goalLabelWrap.textContent, '目标');
+  assert.equal(progText.textContent, '1 of 1 项任务已完成', 'Live counter digits stay immune while the fixed suffix translates');
+  assert.equal(progCount.textContent, '1 of 1', 'Dynamic task counter never rewritten');
+  assert.equal(threadsHead.textContent, '任务线');
+  assert.equal(threadState.textContent, '已完成');
+  assert.equal(teamHead.textContent, '团队成员');
+  assert.equal(leadName.textContent, '协调者');
+  assert.equal(memberAllBtn.textContent, '全部');
+
+  // Dynamic content is 100% immune, even though it reuses chrome words.
+  assert.equal(goalTitle.textContent, 'Refactor the checkout flow');
+  assert.equal(goalDesc.textContent, 'Migrate payment steps onto the new All Done pipeline');
+  assert.equal(threadTitle.textContent, 'Investigate flaky cart tests');
+  assert.equal(threadGoal.textContent, 'Fix the races in the checkout suite');
+  assert.equal(leadSummary.textContent, 'Delegated checkout audit to @solver after the All clear');
+  assert.equal(memberChip.textContent, '@solver');
+  assert.equal(narrator.textContent, 'All threads are Done according to the Goal');
+  assert.equal(stray.textContent, 'The team finished the Goal', 'Free overview text outside .o2 stays untouched');
+
+  // Late-arriving dynamic nodes stay immune; late chrome still translates.
+  const lateThreadState = make('em', {}, 'Done');
+  threadTitleWrap.append(lateThreadState);
+  const lateGoalTitle = make('b', {}, 'Late Goal rewrite');
+  goal.append(lateGoalTitle);
+  dom.flushObservers();
+  assert.equal(lateThreadState.textContent, '已完成', 'Observed chrome additions translate');
+  assert.equal(lateGoalTitle.textContent, 'Late Goal rewrite', 'Observed dynamic additions stay untouched');
+
+  // Hot toggle restores the chrome losslessly.
+  ctrl.setEnabled(false);
+  assert.equal(goalLabelWrap.textContent, 'Goal');
+  assert.equal(progText.textContent, '1 of 1 tasks done');
+  assert.equal(progCount.textContent, '1 of 1');
+  assert.equal(threadState.textContent, 'Done');
+  assert.equal(memberAllBtn.textContent, 'All');
+  assert.equal(leadSummary.textContent, 'Delegated checkout audit to @solver after the All clear');
+  ctrl.dispose();
+});
+
+test('swarm frame seeding and preference pushes use the decoupled hostSwarmLocalization fallback', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'ag-swarm-decouple-'));
+  const file = join(dir, 'preferences.json');
+  const store = new PreferencesStore({ file });
+  // The issue-360 core combination: host overlay off, board translation on.
+  await store.set({ hostUiLocalization: false, hostSwarmLocalization: true });
+
+  class FakeSwarmConn {
+    constructor(opts, swarm) { this.opts = opts; this.swarm = swarm; this.calls = []; this.closed = false; }
+    async open() { return this; }
+    async command(method, params = {}) {
+      this.calls.push({ method, params });
+      const frameId = this.swarm ? 'swarm-frame' : 'main';
+      const origin = this.swarm ? 'plugin://swarm-hash' : 'https://127.0.0.1:5000';
+      const contextId = this.swarm ? 11 : 7;
+      if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: frameId } } };
+      if (method === 'Runtime.enable') this.opts.onEvent({ method: 'Runtime.executionContextCreated', params: { context: { id: contextId, origin, auxData: { isDefault: true, frameId } } } });
+      if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'pre-' + this.calls.length };
+      if (method === 'Runtime.evaluate') {
+        if (typeof params.expression === 'string' && params.expression.includes('swarm-board')) {
+          return { result: { value: this.swarm } };
+        }
+        return { result: { value: { mounted: true, installed: true, bridge: true } } };
+      }
+      return {};
+    }
+    close() { this.closed = true; }
+  }
+  const conns = [];
+  const ui = new RuntimeUi({
+    snapshot: async () => ({ connection: 'live', groups: [], speed: null }),
+    source: makeRendererSource('module.exports = function(){return {};};', 'module.exports = function(){};'),
+    preferences: store,
+    swarmI18nSource: 'window.__agPulseSwarmMarker=1;',
+    discover: async () => [
+      { type: 'page', url: 'https://127.0.0.1:5000/c/chat', webSocketDebuggerUrl: 'ws://127.0.0.1:9123/devtools/page/hub' },
+      { type: 'iframe', url: 'plugin://swarm-hash/?conversationId=abc', webSocketDebuggerUrl: 'ws://127.0.0.1:9123/devtools/page/frame1', swarmFrame: true },
+    ],
+    connect: (url, opts) => { const c = new FakeSwarmConn(opts, url.includes('frame1')); conns.push(c); return c; },
+  });
+  await ui.tick();
+  const swarm = conns[1];
+  assert.ok(swarm.calls.some(x => x.method === 'Runtime.evaluate' && x.params.expression?.includes('__agPulseSwarmI18nOn=true')), 'Seed honors explicit swarm-on despite host overlay off');
+
+  // Push carrying only the hostUi flag must re-evaluate through the fallback chain.
+  conns.forEach(c => { c.calls = c.calls.filter(x => x.method !== 'Runtime.evaluate'); });
+  await ui.pushPreferences({ language: 'en', hostUiLocalization: false, hostSwarmLocalization: true, revision: 50 });
+  assert.ok(swarm.calls.some(x => x.params.expression?.includes('__agPulseSwarmI18nOn=true')), 'Full-prefs push keeps the explicit swarm flag on');
+  conns.forEach(c => { c.calls = c.calls.filter(x => x.method !== 'Runtime.evaluate'); });
+  await ui.pushPreferences({ language: 'en', hostUiLocalization: false, hostSwarmLocalization: false, revision: 51 });
+  assert.ok(swarm.calls.some(x => x.params.expression?.includes('__agPulseSwarmI18nOn=false')), 'Explicit swarm-off turns the board flag off');
+  conns.forEach(c => { c.calls = c.calls.filter(x => x.method !== 'Runtime.evaluate'); });
+  await ui.pushPreferences({ language: 'en', hostUiLocalization: true, revision: 52 });
+  assert.ok(swarm.calls.some(x => x.params.expression?.includes('__agPulseSwarmI18nOn=true')), 'Legacy fallback: hostUi on without a swarm key turns the board on');
+
+  // Seeding falls back to hostUiLocalization when the key was never written.
+  const legacy = new PreferencesStore({ file: join(dir, 'legacy.json') });
+  await legacy.set({ hostUiLocalization: true });
+  const legacyPrefs = await legacy.get();
+  assert.equal(typeof legacyPrefs.hostSwarmLocalization, 'undefined', 'Legacy files carry no swarm key');
+  const { isSwarmLocalizationEnabled } = await import('../../../compat/preferences.mjs');
+  assert.equal(isSwarmLocalizationEnabled(legacyPrefs), true, 'Legacy users keep the board translation');
+
   await ui.stop();
 });

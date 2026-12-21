@@ -66,7 +66,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       orchestrationOverhead:'Orchestration',workerExecution:'Workers',cacheMissSurge:'{n} cache-miss surge ({tokens})',
       contextBreakdown:'Context & tool breakdown',breakdownUser:'User',breakdownReply:'Reply',breakdownThinking:'Thinking',breakdownTools:'Tool results',breakdownToolCalls:'Tool args',breakdownSystem:'System',
       topTools:'Heavy tool calls',bloatBadge:'{n} bloat',bloatWarningLine:'{tool} #{step}: {tokens}',bloatHint:'Single payload >= 20K (critical >= 50K)',
-      hostUiLocalization:'Host UI Chinese',hostUiLocalizationHint:'Translate Antigravity desktop UI labels into Simplified Chinese (restart-free)',hostUiLocalizationOn:'On',hostUiLocalizationOff:'Off',hostUiLocalizationSaveFailed:'Host localization setting could not be saved. Try again.',hostUiLocalizationEnableAction:'Enable Host UI Chinese',hostUiLocalizationDisableAction:'Disable Host UI Chinese',
+      hostUiLocalization:'Host UI Chinese',hostUiLocalizationHint:'Translate Antigravity desktop UI labels into Simplified Chinese (restart-free)',hostUiLocalizationOn:'On',hostUiLocalizationOff:'Off',hostUiLocalizationSaveFailed:'Host localization setting could not be saved. Try again.',hostUiLocalizationEnableAction:'Enable Host UI Chinese',hostUiLocalizationDisableAction:'Disable Host UI Chinese',hostSwarmLocalization:'Swarm board Chinese',hostSwarmLocalizationHint:'Translate the Swarm board interface into Simplified Chinese; when unset it follows Host UI Chinese',hostSwarmLocalizationOn:'On',hostSwarmLocalizationOff:'Off',hostSwarmLocalizationSaveFailed:'Swarm localization setting could not be saved. Try again.',hostSwarmLocalizationEnableAction:'Enable Swarm board Chinese',hostSwarmLocalizationDisableAction:'Disable Swarm board Chinese',
       hostNativeChinese:'Native Chinese UI (experimental)',hostNativeChineseHint:'Uses Antigravity\'s built-in Simplified Chinese catalog (does not modify the app package). Reload the host window to apply; complements the plugin translation above.',hostNativeChineseOn:'On',hostNativeChineseOff:'Off',hostNativeChineseSaveFailed:'Native Chinese setting could not be applied to host storage. Try again.',hostNativeChineseEnableAction:'Enable native Chinese UI',hostNativeChineseDisableAction:'Disable native Chinese UI',hostNativeChineseRestore:'Restore backup',hostNativeChineseRestoreDone:'Backup restored. Reload the host window.',hostNativeChineseNoBackup:'No backup snapshot yet',hostNativeChineseRestoreFailed:'Backup restore failed',
       inlineCacheHit:'Inline cache hit',inlineCacheHitOn:'On',inlineCacheHitOff:'Off',inlineCacheHitSaveFailed:'Display setting could not be saved. Try again.',
       cacheChipMode:'Cache display',cacheChipModeTokens:'Tokens',cacheChipModeBoth:'Both',cacheChipModeHit:'Hit rate',cacheChipModeSaveFailed:'Cache display could not be saved. Try again.',
@@ -148,7 +148,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       orchestrationOverhead:'协调开销',workerExecution:'子代理执行',cacheMissSurge:'{n} 次缓存未命中峰值（{tokens}）',
       contextBreakdown:'上下文与工具构成',breakdownUser:'用户',breakdownReply:'回复',breakdownThinking:'思考',breakdownTools:'工具返回',breakdownToolCalls:'工具入参',breakdownSystem:'系统',
       topTools:'高占用工具',bloatBadge:'{n} 项膨胀',bloatWarningLine:'{tool} #{step}: {tokens}',bloatHint:'单次负载 ≥ 20K（严重 ≥ 50K）',
-      hostUiLocalization:'宿主界面汉化',hostUiLocalizationHint:'将 Antigravity 宿主界面菜单与按钮汉化为简体中文（热切换无需重启）',hostUiLocalizationOn:'开启',hostUiLocalizationOff:'关闭',hostUiLocalizationSaveFailed:'宿主汉化设置暂时无法保存，请重试。',hostUiLocalizationEnableAction:'开启宿主界面汉化',hostUiLocalizationDisableAction:'关闭宿主界面汉化',
+      hostUiLocalization:'宿主界面汉化',hostUiLocalizationHint:'将 Antigravity 宿主界面菜单与按钮汉化为简体中文（热切换无需重启）',hostUiLocalizationOn:'开启',hostUiLocalizationOff:'关闭',hostUiLocalizationSaveFailed:'宿主汉化设置暂时无法保存，请重试。',hostUiLocalizationEnableAction:'开启宿主界面汉化',hostUiLocalizationDisableAction:'关闭宿主界面汉化',hostSwarmLocalization:'Swarm 面板汉化',hostSwarmLocalizationHint:'将 Swarm 面板界面汉化为简体中文；未单独设置时跟随宿主界面汉化',hostSwarmLocalizationOn:'开启',hostSwarmLocalizationOff:'关闭',hostSwarmLocalizationSaveFailed:'Swarm 面板汉化设置暂时无法保存，请重试。',hostSwarmLocalizationEnableAction:'开启 Swarm 面板汉化',hostSwarmLocalizationDisableAction:'关闭 Swarm 面板汉化',
       hostNativeChinese:'原生简体中文界面（实验）',hostNativeChineseHint:'启用 Antigravity 内置简体中文语言包（不修改原程序包）；需重载宿主窗口生效，可与上方插件汉化叠加互补。',hostNativeChineseOn:'开启',hostNativeChineseOff:'关闭',hostNativeChineseSaveFailed:'原生中文设置未能写入宿主存储，请重试。',hostNativeChineseEnableAction:'开启原生简体中文',hostNativeChineseDisableAction:'关闭原生简体中文',hostNativeChineseRestore:'恢复备份',hostNativeChineseRestoreDone:'备份已恢复，请重载宿主窗口。',hostNativeChineseNoBackup:'暂无备份快照',hostNativeChineseRestoreFailed:'备份恢复失败',
       inlineCacheHit:'底栏显示命中率',inlineCacheHitOn:'开启',inlineCacheHitOff:'关闭',inlineCacheHitSaveFailed:'显示设置暂时无法保存，请重试。',
       cacheChipMode:'缓存显示',cacheChipModeTokens:'仅总量',cacheChipModeBoth:'总量+命中率',cacheChipModeHit:'仅命中率',cacheChipModeSaveFailed:'缓存显示设置暂时无法保存，请重试。',
@@ -230,7 +230,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       orchestrationOverhead:'協調開銷',workerExecution:'子代理執行',cacheMissSurge:'{n} 次快取未命中峰值（{tokens}）',
       contextBreakdown:'上下文與工具組成',breakdownUser:'使用者',breakdownReply:'回覆',breakdownThinking:'思考',breakdownTools:'工具回傳',breakdownToolCalls:'工具參數',breakdownSystem:'系統',
       topTools:'高佔用工具',bloatBadge:'{n} 項膨脹',bloatWarningLine:'{tool} #{step}: {tokens}',bloatHint:'單次負載 ≥ 20K（嚴重 ≥ 50K）',
-      hostUiLocalization:'宿主介面漢化',hostUiLocalizationHint:'將 Antigravity 宿主介面選單與按鈕翻譯為簡體中文（熱切換無需重啟）',hostUiLocalizationOn:'開啟',hostUiLocalizationOff:'關閉',hostUiLocalizationSaveFailed:'宿主漢化設定暫時無法儲存，請重試。',hostUiLocalizationEnableAction:'開啟宿主介面漢化',hostUiLocalizationDisableAction:'關閉宿主介面漢化',
+      hostUiLocalization:'宿主介面漢化',hostUiLocalizationHint:'將 Antigravity 宿主介面選單與按鈕翻譯為簡體中文（熱切換無需重啟）',hostUiLocalizationOn:'開啟',hostUiLocalizationOff:'關閉',hostUiLocalizationSaveFailed:'宿主漢化設定暫時無法儲存，請重試。',hostUiLocalizationEnableAction:'開啟宿主介面漢化',hostUiLocalizationDisableAction:'關閉宿主介面漢化',hostSwarmLocalization:'Swarm 面板漢化',hostSwarmLocalizationHint:'將 Swarm 面板介面漢化為簡體中文；未單獨設定時跟隨宿主介面漢化',hostSwarmLocalizationOn:'開啟',hostSwarmLocalizationOff:'關閉',hostSwarmLocalizationSaveFailed:'Swarm 面板漢化設定暫時無法儲存，請重試。',hostSwarmLocalizationEnableAction:'開啟 Swarm 面板漢化',hostSwarmLocalizationDisableAction:'關閉 Swarm 面板漢化',
       hostNativeChinese:'原生簡體中文介面（實驗）',hostNativeChineseHint:'啟用 Antigravity 內建簡體中文語言包（不修改原程式包）；需重新載入宿主視窗生效，可與上方外掛漢化疊加互補。',hostNativeChineseOn:'開啟',hostNativeChineseOff:'關閉',hostNativeChineseSaveFailed:'原生中文設定未能寫入宿主儲存，請重試。',hostNativeChineseEnableAction:'開啟原生簡體中文',hostNativeChineseDisableAction:'關閉原生簡體中文',hostNativeChineseRestore:'還原備份',hostNativeChineseRestoreDone:'備份已還原，請重新載入宿主視窗。',hostNativeChineseNoBackup:'尚無備份快照',hostNativeChineseRestoreFailed:'備份還原失敗',
       inlineCacheHit:'底欄顯示命中率',inlineCacheHitOn:'開啟',inlineCacheHitOff:'關閉',inlineCacheHitSaveFailed:'顯示設定暫時無法儲存，請再試一次。',
       cacheChipMode:'快取顯示',cacheChipModeTokens:'僅總量',cacheChipModeBoth:'總量+命中率',cacheChipModeHit:'僅命中率',cacheChipModeSaveFailed:'快取顯示設定暫時無法儲存，請再試一次。',
@@ -755,6 +755,13 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Lokalisierungseinstellung des Hosts konnte nicht gespeichert werden. Versuche es erneut.",
       "hostUiLocalizationEnableAction": "Chinesische Host-Oberfläche aktivieren",
       "hostUiLocalizationDisableAction": "Chinesische Host-Oberfläche deaktivieren",
+      "hostSwarmLocalization": "Swarm-Oberfläche auf Chinesisch",
+      "hostSwarmLocalizationHint": "Übersetzt die Swarm-Oberfläche ins vereinfachte Chinesisch; ohne eigene Einstellung folgt sie der Host-Oberflächen-Übersetzung",
+      "hostSwarmLocalizationOn": "An",
+      "hostSwarmLocalizationOff": "Aus",
+      "hostSwarmLocalizationSaveFailed": "Die Swarm-Übersetzungseinstellung konnte nicht gespeichert werden. Versuche es erneut.",
+      "hostSwarmLocalizationEnableAction": "Swarm-Oberfläche auf Chinesisch aktivieren",
+      "hostSwarmLocalizationDisableAction": "Swarm-Oberfläche auf Chinesisch deaktivieren",
       "hostNativeChinese": "Native chinesische Oberfläche (experimentell)",
       "hostNativeChineseHint": "Nutzt den integrierten vereinfacht-chinesischen Katalog von Antigravity (ohne das App-Paket zu verändern). Host-Fenster neu laden zum Anwenden; ergänzt die Plugin-Übersetzung oben.",
       "hostNativeChineseOn": "An",
@@ -1410,7 +1417,14 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "autoExpandKindWork": "Worked for",
       "autoExpandKindTools": "Tool groups",
       "autoExpandKindCommands": "Commands & system rows",
-      "autoExpandKindThinking": "Thinking"
+      "autoExpandKindThinking": "Thinking",
+      "hostSwarmLocalization": "Swarm board Chinese",
+      "hostSwarmLocalizationHint": "Translate the Swarm board interface into Simplified Chinese; when unset it follows Host UI Chinese",
+      "hostSwarmLocalizationOn": "On",
+      "hostSwarmLocalizationOff": "Off",
+      "hostSwarmLocalizationSaveFailed": "Swarm localization setting could not be saved. Try again.",
+      "hostSwarmLocalizationEnableAction": "Enable Swarm board Chinese",
+      "hostSwarmLocalizationDisableAction": "Disable Swarm board Chinese"
     },
     "es": {
       "collectionBackgroundFailed": "No se pudo completar la recopilación en segundo plano. Se reintentará más tarde.",
@@ -1913,6 +1927,13 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "No se pudo guardar el ajuste de localización del host. Inténtalo de nuevo.",
       "hostUiLocalizationEnableAction": "Activar la interfaz del host en chino",
       "hostUiLocalizationDisableAction": "Desactivar la interfaz del host en chino",
+      "hostSwarmLocalization": "Panel Swarm en chino",
+      "hostSwarmLocalizationHint": "Traduce la interfaz del panel Swarm al chino simplificado; si no se configura, sigue la traducción de la interfaz del host",
+      "hostSwarmLocalizationOn": "Activado",
+      "hostSwarmLocalizationOff": "Desactivado",
+      "hostSwarmLocalizationSaveFailed": "No se pudo guardar el ajuste de traducción de Swarm. Inténtalo de nuevo.",
+      "hostSwarmLocalizationEnableAction": "Activar el panel Swarm en chino",
+      "hostSwarmLocalizationDisableAction": "Desactivar el panel Swarm en chino",
       "hostNativeChinese": "Interfaz china nativa (experimental)",
       "hostNativeChineseHint": "Usa el catálogo de chino simplificado integrado de Antigravity (sin modificar el paquete). Recarga la ventana del host para aplicar; complementa la traducción del plugin de arriba.",
       "hostNativeChineseOn": "Activado",
@@ -2918,6 +2939,13 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Impossible d’enregistrer le réglage de traduction de l’hôte. Réessayez.",
       "hostUiLocalizationEnableAction": "Activer l’interface de l’hôte en chinois",
       "hostUiLocalizationDisableAction": "Désactiver l’interface de l’hôte en chinois",
+      "hostSwarmLocalization": "Panneau Swarm en chinois",
+      "hostSwarmLocalizationHint": "Traduit l’interface du panneau Swarm en chinois simplifié ; sans réglage propre, elle suit la traduction de l’interface hôte",
+      "hostSwarmLocalizationOn": "Activé",
+      "hostSwarmLocalizationOff": "Désactivé",
+      "hostSwarmLocalizationSaveFailed": "Le réglage de traduction Swarm n’a pas pu être enregistré. Réessayez.",
+      "hostSwarmLocalizationEnableAction": "Activer le panneau Swarm en chinois",
+      "hostSwarmLocalizationDisableAction": "Désactiver le panneau Swarm en chinois",
       "hostNativeChinese": "Interface chinoise native (expérimental)",
       "hostNativeChineseHint": "Utilise le catalogue chinois simplifié intégré d'Antigravity (sans modifier le paquet). Rechargez la fenêtre hôte pour appliquer ; complète la traduction du plugin ci-dessus.",
       "hostNativeChineseOn": "Activée",
@@ -3923,6 +3951,13 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "ホストの言語設定を保存できませんでした。再試行してください。",
       "hostUiLocalizationEnableAction": "ホスト UI の中国語化を有効にする",
       "hostUiLocalizationDisableAction": "ホスト UI の中国語化を無効にする",
+      "hostSwarmLocalization": "Swarm パネルの中国語化",
+      "hostSwarmLocalizationHint": "Swarm パネルの画面を簡体字中国語に翻訳します。未設定の場合はホスト UI の中国語化に従います",
+      "hostSwarmLocalizationOn": "オン",
+      "hostSwarmLocalizationOff": "オフ",
+      "hostSwarmLocalizationSaveFailed": "Swarm 翻訳設定を保存できませんでした。もう一度お試しください。",
+      "hostSwarmLocalizationEnableAction": "Swarm パネルの中国語化を有効化",
+      "hostSwarmLocalizationDisableAction": "Swarm パネルの中国語化を無効化",
       "hostNativeChinese": "ネイティブ中国語 UI（実験的）",
       "hostNativeChineseHint": "Antigravity 内蔵の簡体字中国語カタログを使用（アプリ本体は変更しません）。適用にはホストウィンドウの再読み込みが必要です。上のプラグイン翻訳を補完します。",
       "hostNativeChineseOn": "オン",
@@ -4928,6 +4963,13 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "호스트 현지화 설정을 저장하지 못했습니다. 다시 시도하세요.",
       "hostUiLocalizationEnableAction": "호스트 UI 중국어 켜기",
       "hostUiLocalizationDisableAction": "호스트 UI 중국어 끄기",
+      "hostSwarmLocalization": "Swarm 패널 중국어화",
+      "hostSwarmLocalizationHint": "Swarm 패널 화면을 중국어 간체로 번역합니다. 별도 설정이 없으면 호스트 UI 중국어화를 따릅니다",
+      "hostSwarmLocalizationOn": "켜기",
+      "hostSwarmLocalizationOff": "끄기",
+      "hostSwarmLocalizationSaveFailed": "Swarm 번역 설정을 저장하지 못했습니다. 다시 시도하세요.",
+      "hostSwarmLocalizationEnableAction": "Swarm 패널 중국어화 켜기",
+      "hostSwarmLocalizationDisableAction": "Swarm 패널 중국어화 끄기",
       "hostNativeChinese": "네이티브 중국어 UI (실험적)",
       "hostNativeChineseHint": "Antigravity 내장 중국어 간체 카탈로그를 사용합니다(앱 패키지를 수정하지 않음). 적용하려면 호스트 창을 다시 로드하세요. 위의 플러그인 번역을 보완합니다.",
       "hostNativeChineseOn": "켬",
@@ -5933,6 +5975,13 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Não foi possível salvar o idioma da interface do aplicativo. Tente novamente.",
       "hostUiLocalizationEnableAction": "Ativar a interface do aplicativo em chinês",
       "hostUiLocalizationDisableAction": "Desativar a interface do aplicativo em chinês",
+      "hostSwarmLocalization": "Painel Swarm em chinês",
+      "hostSwarmLocalizationHint": "Traduz a interface do painel Swarm para chinês simplificado; quando não definido, segue a tradução da interface do host",
+      "hostSwarmLocalizationOn": "Ativado",
+      "hostSwarmLocalizationOff": "Desativado",
+      "hostSwarmLocalizationSaveFailed": "Não foi possível salvar o ajuste de tradução do Swarm. Tente novamente.",
+      "hostSwarmLocalizationEnableAction": "Ativar o painel Swarm em chinês",
+      "hostSwarmLocalizationDisableAction": "Desativar o painel Swarm em chinês",
       "hostNativeChinese": "Interface chinesa nativa (experimental)",
       "hostNativeChineseHint": "Usa o catálogo de chinês simplificado integrado do Antigravity (sem modificar o pacote do aplicativo). Recarregue a janela do host para aplicar; complementa a tradução do plugin acima.",
       "hostNativeChineseOn": "Ativado",
@@ -6938,6 +6987,13 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Не удалось сохранить настройку локализации хоста. Попробуйте ещё раз.",
       "hostUiLocalizationEnableAction": "Включить китайский интерфейс хоста",
       "hostUiLocalizationDisableAction": "Отключить китайский интерфейс хоста",
+      "hostSwarmLocalization": "Панель Swarm на китайском",
+      "hostSwarmLocalizationHint": "Переводит интерфейс панели Swarm на упрощённый китайский; без отдельной настройки следует за переводом интерфейса хоста",
+      "hostSwarmLocalizationOn": "Вкл",
+      "hostSwarmLocalizationOff": "Выкл",
+      "hostSwarmLocalizationSaveFailed": "Не удалось сохранить настройку перевода Swarm. Попробуйте ещё раз.",
+      "hostSwarmLocalizationEnableAction": "Включить панель Swarm на китайском",
+      "hostSwarmLocalizationDisableAction": "Выключить панель Swarm на китайском",
       "hostNativeChinese": "Родной китайский интерфейс (экспериментально)",
       "hostNativeChineseHint": "Использует встроенный каталог упрощённого китайского Antigravity (пакет приложения не изменяется). Перезагрузите окно хоста для применения; дополняет перевод плагина выше.",
       "hostNativeChineseOn": "Вкл.",
@@ -7943,6 +7999,13 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Ana arayüz yerelleştirme ayarı kaydedilemedi. Tekrar deneyin.",
       "hostUiLocalizationEnableAction": "Ana Arayüz Çincesini Aç",
       "hostUiLocalizationDisableAction": "Ana Arayüz Çincesini Kapat",
+      "hostSwarmLocalization": "Swarm paneli Çince",
+      "hostSwarmLocalizationHint": "Swarm paneli arayüzünü Basitleştirilmiş Çinceye çevirir; ayrı ayar yoksa ana arayüz çevirisini izler",
+      "hostSwarmLocalizationOn": "Açık",
+      "hostSwarmLocalizationOff": "Kapalı",
+      "hostSwarmLocalizationSaveFailed": "Swarm çeviri ayarı kaydedilemedi. Tekrar deneyin.",
+      "hostSwarmLocalizationEnableAction": "Swarm paneli Çincesini aç",
+      "hostSwarmLocalizationDisableAction": "Swarm paneli Çincesini kapat",
       "hostNativeChinese": "Yerel Çince arayüz (deneysel)",
       "hostNativeChineseHint": "Antigravity'nin yerleşik Basitleştirilmiş Çince kataloğunu kullanır (uygulama paketi değiştirilmez). Uygulamak için ana pencereyi yeniden yükleyin; yukarıdaki eklenti çevirisini tamamlar.",
       "hostNativeChineseOn": "Açık",
@@ -8948,6 +9011,13 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "hostUiLocalizationSaveFailed": "Không thể lưu cài đặt bản địa hóa ứng dụng chủ. Hãy thử lại.",
       "hostUiLocalizationEnableAction": "Bật tiếng Trung cho giao diện ứng dụng chủ",
       "hostUiLocalizationDisableAction": "Tắt tiếng Trung cho giao diện ứng dụng chủ",
+      "hostSwarmLocalization": "Bảng Swarm tiếng Trung",
+      "hostSwarmLocalizationHint": "Dịch giao diện bảng Swarm sang tiếng Trung giản thể; khi chưa đặt riêng sẽ theo bản dịch giao diện máy chủ",
+      "hostSwarmLocalizationOn": "Bật",
+      "hostSwarmLocalizationOff": "Tắt",
+      "hostSwarmLocalizationSaveFailed": "Không thể lưu cài đặt dịch Swarm. Hãy thử lại.",
+      "hostSwarmLocalizationEnableAction": "Bật bảng Swarm tiếng Trung",
+      "hostSwarmLocalizationDisableAction": "Tắt bảng Swarm tiếng Trung",
       "hostNativeChinese": "Giao diện tiếng Trung gốc (thử nghiệm)",
       "hostNativeChineseHint": "Dùng danh mục tiếng Trung giản thể tích hợp của Antigravity (không chỉnh sửa gói ứng dụng). Tải lại cửa sổ máy chủ để áp dụng; bổ sung cho bản dịch plugin phía trên.",
       "hostNativeChineseOn": "Bật",
@@ -9603,7 +9673,14 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "autoExpandKindWork": "Worked for",
       "autoExpandKindTools": "工具分组",
       "autoExpandKindCommands": "Ran/命令与系统行",
-      "autoExpandKindThinking": "思考过程"
+      "autoExpandKindThinking": "思考过程",
+      "hostSwarmLocalization": "Swarm 面板汉化",
+      "hostSwarmLocalizationHint": "将 Swarm 面板界面汉化为简体中文；未单独设置时跟随宿主界面汉化",
+      "hostSwarmLocalizationOn": "开启",
+      "hostSwarmLocalizationOff": "关闭",
+      "hostSwarmLocalizationSaveFailed": "Swarm 面板汉化设置暂时无法保存，请重试。",
+      "hostSwarmLocalizationEnableAction": "开启 Swarm 面板汉化",
+      "hostSwarmLocalizationDisableAction": "关闭 Swarm 面板汉化"
     },
     "zh-TW": {
       "usageGuideTitle": "先了解您的用量統計",
@@ -9756,7 +9833,14 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "autoExpandKindWork": "Worked for",
       "autoExpandKindTools": "工具分組",
       "autoExpandKindCommands": "Ran/命令與系統列",
-      "autoExpandKindThinking": "思考過程"
+      "autoExpandKindThinking": "思考過程",
+      "hostSwarmLocalization": "Swarm 面板漢化",
+      "hostSwarmLocalizationHint": "將 Swarm 面板介面漢化為簡體中文；未單獨設定時跟隨宿主介面漢化",
+      "hostSwarmLocalizationOn": "開啟",
+      "hostSwarmLocalizationOff": "關閉",
+      "hostSwarmLocalizationSaveFailed": "Swarm 面板漢化設定暫時無法儲存，請重試。",
+      "hostSwarmLocalizationEnableAction": "開啟 Swarm 面板漢化",
+      "hostSwarmLocalizationDisableAction": "關閉 Swarm 面板漢化"
     }
   })) dictionary[code] = {...dictionary[code], ...entries};
   // generated-locales:end
@@ -10038,6 +10122,49 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function connectHostUiLocalization(options){
     const ctrl=connectChoicePreference({key:'hostUiLocalization',allowed:HOST_UI_LOCALIZATIONS,fallback:false,...options});
     return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value===true;},get error(){return ctrl.error;},dispose:ctrl.dispose};
+  }
+  function normalizeHostSwarmLocalization(value){
+    return typeof value==='boolean'?value:null;
+  }
+  // Tri-state preference: null means inherit the legacy hostUiLocalization flag,
+  // so dashboards upgraded in place keep translating the swarm board while new
+  // users can decouple the two surfaces. The enable decision itself lives in
+  // isSwarmLocalizationEnabled (compat/preferences.mjs), the single source the
+  // sidecar's CDP broadcast consults.
+  function connectHostSwarmLocalization({write,initial=null,cache=()=>{},changed=()=>{}}){
+    let explicit=normalizeHostSwarmLocalization(initial),epoch=0,writes=0,revision=-1,error=false,disposed=false,queue=Promise.resolve();
+    let inheritedFromHostUi=false;
+    const effective=()=>explicit===null?inheritedFromHostUi:explicit;
+    const notify=()=>{if(!disposed)changed();};
+    const remember=()=>{try{cache(effective());}catch{}};
+    function sync(value){
+      if(disposed||writes||!value||typeof value!=='object'||value.error)return;
+      const next=Number.isSafeInteger(value.revision)?value.revision:0;
+      if(next<revision)return;
+      const incoming=normalizeHostSwarmLocalization(value.hostSwarmLocalization);
+      const hostUi=typeof value.hostUiLocalization==='boolean'?value.hostUiLocalization:inheritedFromHostUi;
+      const differs=incoming!==explicit||hostUi!==inheritedFromHostUi;
+      if(error&&epoch>0&&differs)return;
+      revision=next;
+      const dirty=differs||error;error=false;
+      if(differs){explicit=incoming;inheritedFromHostUi=hostUi;remember();}
+      if(dirty)notify();
+    }
+    function choose(value){
+      if(disposed||typeof value!=='boolean')return Promise.resolve();
+      const choice=++epoch;explicit=value;writes++;error=false;remember();notify();
+      const pending=queue.then(async()=>{
+        try{
+          const saved=await write({hostSwarmLocalization:value});
+          if(!saved||saved.error||saved.hostSwarmLocalization!==value)throw new Error('Preference acknowledgement differs');
+          revision=Math.max(revision,Number.isSafeInteger(saved.revision)?saved.revision:0);
+          if(choice===epoch)error=false;
+        }catch{if(choice===epoch)error=true;}
+        finally{writes--;notify();}
+      });
+      queue=pending;return pending;
+    }
+    return {sync,choose,get enabled(){return effective();},get error(){return error;},dispose(){disposed=true;}};
   }
   function connectHostNativeChinese(options){
     const ctrl=connectChoicePreference({key:'hostNativeChinese',allowed:HOST_NATIVE_CHINESE,fallback:false,...options});
@@ -10611,5 +10738,5 @@ module.exports = function createDashboardI18n(initialLanguage) {
     if(mode==='compact'&&show){const other=show==='5h'?wv:fv;if(other!==null&&other<=0.25)dot=other<=0.10?'danger':'warn';}
     return {five,week,min,show,arcValue,level,dot,dual,fiveLevel,weekLevel};
   }
-  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeHostUiLocalization,connectHostUiLocalization,normalizeHostNativeChinese,connectHostNativeChinese,AUTO_EXPAND_KINDS,DEFAULT_AUTO_EXPAND_KINDS,normalizeAutoExpandBlocks,connectAutoExpandBlocks,normalizeAutoExpandKinds,connectAutoExpandKinds,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeQuotaMount,connectQuotaMount,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeAccountsTab,connectAccountsTab,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,countdown,elapsed,resetDate,setResetZone,setResetTzLabel,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
+  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeHostUiLocalization,connectHostUiLocalization,normalizeHostSwarmLocalization,connectHostSwarmLocalization,normalizeHostNativeChinese,connectHostNativeChinese,AUTO_EXPAND_KINDS,DEFAULT_AUTO_EXPAND_KINDS,normalizeAutoExpandBlocks,connectAutoExpandBlocks,normalizeAutoExpandKinds,connectAutoExpandKinds,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeQuotaMount,connectQuotaMount,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeAccountsTab,connectAccountsTab,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,countdown,elapsed,resetDate,setResetZone,setResetTzLabel,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
 };

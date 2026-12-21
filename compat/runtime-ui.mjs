@@ -6,6 +6,7 @@ import { homedir } from 'node:os';
 import { platformPaths } from './platform.mjs';
 import { createHash } from 'node:crypto';
 import { sanitizeRemoteHost, buildRendererTrajectoryProbe } from './remote-ssh.mjs';
+import { isSwarmLocalizationEnabled } from './preferences.mjs';
 
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
@@ -344,7 +345,8 @@ export class RuntimeUi {
   async pushPreferences(prefs, { exclude = null } = {}) {
     if (this.stopping || !prefs || typeof prefs !== 'object' || prefs.error || !await this.owns()) return;
     const expression = this.rendererGuard('window.__agPulseOnPreferences?.(' + JSON.stringify(prefs) + ');');
-    const broadcast = typeof prefs.hostUiLocalization === 'boolean' ? this.swarmI18nBroadcast(prefs.hostUiLocalization) : null;
+    const swarmKeys = typeof prefs.hostUiLocalization === 'boolean' || typeof prefs.hostSwarmLocalization === 'boolean';
+    const broadcast = swarmKeys ? this.swarmI18nBroadcast(isSwarmLocalizationEnabled(prefs)) : null;
     for (const connection of this.sessions.values()) {
       if (connection === exclude || connection.closed || connection.revoked || !connection.contexts.size) continue;
       const contextId = connection.ideWebview || connection.swarmFrame ? [...connection.contexts][0] : undefined;
@@ -363,7 +365,7 @@ export class RuntimeUi {
   async seedSwarmI18n(connection, contextId, { evaluateBootstrap = false } = {}) {
     if (!this.swarmI18nSource || !this.preferences) return;
     let on = false;
-    try { on = (await this.preferences.get())?.hostUiLocalization === true; } catch { return; }
+    try { on = isSwarmLocalizationEnabled(await this.preferences.get()); } catch { return; }
     const scoped = contextId === undefined ? {} : { contextId };
     try {
       await connection.command('Runtime.evaluate', { expression: this.swarmI18nBroadcast(on, { seed: evaluateBootstrap }), ...scoped });
@@ -464,7 +466,7 @@ export class RuntimeUi {
       }
       else if (input.type === 'preferences' && this.preferences) {
         const value=input.input;
-        if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['language','languageGuideDismissed','usageGuideDismissed','speedStyle','quotaDisplay','usageScope','autoRelaunchDebug','hostUiLocalization','hostNativeChinese','autoExpandBlocks','autoExpandKinds','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','quotaMount','barVisualStyle','barGithub','turnFooter','sidebarDashboard','accountsTab','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key))||Object.keys(value).some(key=>['quotaForecast','handoff','handoffSkill'].includes(key)))throw new Error('Invalid preferences request');
+        if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['language','languageGuideDismissed','usageGuideDismissed','speedStyle','quotaDisplay','usageScope','autoRelaunchDebug','hostUiLocalization','hostSwarmLocalization','hostNativeChinese','autoExpandBlocks','autoExpandKinds','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','quotaMount','barVisualStyle','barGithub','turnFooter','sidebarDashboard','accountsTab','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key))||Object.keys(value).some(key=>['quotaForecast','handoff','handoffSkill'].includes(key)))throw new Error('Invalid preferences request');
         result=Object.keys(value).length?await this.preferences.set(value):await this.preferences.get();
         if(Object.keys(value).length&&result&&!result.error){
           try{

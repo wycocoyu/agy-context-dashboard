@@ -80,6 +80,7 @@ const extractBridgeablePreferences=(raw)=>{
   if(['minimal','bolt'].includes(raw.speedStyle))out.speedStyle=raw.speedStyle;
   if(['both','auto','compact','weekly'].includes(raw.quotaDisplay))out.quotaDisplay=raw.quotaDisplay;
   if(typeof raw.hostUiLocalization==='boolean')out.hostUiLocalization=raw.hostUiLocalization;
+  if(typeof raw.hostSwarmLocalization==='boolean')out.hostSwarmLocalization=raw.hostSwarmLocalization;
   if(typeof raw.hostNativeChinese==='boolean')out.hostNativeChinese=raw.hostNativeChinese;
   if(['auto','light','dark'].includes(raw.themeMode))out.themeMode=raw.themeMode;
   if(BRIDGE_PANEL_THEMES.includes(raw.panelTheme))out.panelTheme=raw.panelTheme;
@@ -141,6 +142,9 @@ const hostUiLocalization=language.connectHostUiLocalization({initial:localGet('a
   changed:()=>{localize();}});
 const hostNativeChinese=language.connectHostNativeChinese({initial:localGet('ag-pulse-host-native-chinese')==='true',cache:value=>localSet('ag-pulse-host-native-chinese',value?'true':'false'),write:preferenceRequest,
   changed:()=>{localize();}});
+const storedHostSwarmLocalization=localGet('ag-pulse-host-swarm-localization');
+const hostSwarmLocalization=language.connectHostSwarmLocalization({initial:storedHostSwarmLocalization==='true'?true:storedHostSwarmLocalization==='false'?false:null,cache:value=>localSet('ag-pulse-host-swarm-localization',value?'true':'false'),write:preferenceRequest,
+  changed:()=>{localize();}});
 const readBarColorsCache=()=>{try{const raw=localGet('ag-pulse-bar-colors');return raw?JSON.parse(raw):null;}catch{return null;}};
 const barColorsPref=language.connectBarColors({initial:readBarColorsCache(),cache:value=>localSet('ag-pulse-bar-colors',JSON.stringify(value)),write:preferenceRequest,
   changed:()=>{themeController?.setBarColors?.(barColorsPref.colors);}});
@@ -164,6 +168,7 @@ const applyFullPreferencesSnapshot=snap=>{
   preferences.sync(snap);
   speedStyle.sync(snap);
   hostUiLocalization.sync(snap);
+  hostSwarmLocalization.sync(snap);
   hostNativeChinese.sync(snap);
   barColorsPref.sync(snap);
   themeModePref.sync(snap);
@@ -4082,7 +4087,7 @@ window.addEventListener('pagehide',()=>{
   window.removeEventListener('resize',syncStickyHeadHeight);
   document.removeEventListener('visibilitychange',onVisibilityChange);
   stickyObserver?.disconnect();stickyObserver=null;
-  preferences.dispose();speedStyle.dispose();hostUiLocalization.dispose();hostNativeChinese.dispose();usageScope.dispose();panelThemePref.dispose();panelWallpaperPref.dispose();usageDashboard?.dispose();languagePicker.close(false);
+  preferences.dispose();speedStyle.dispose();hostUiLocalization.dispose();hostSwarmLocalization.dispose();hostNativeChinese.dispose();usageScope.dispose();panelThemePref.dispose();panelWallpaperPref.dispose();usageDashboard?.dispose();languagePicker.close(false);
 });
 window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
