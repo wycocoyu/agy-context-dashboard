@@ -10211,7 +10211,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function normalizeAccountsTab(value){return value!==false;}
   function normalizeQuotaFetch(value){return value!==false;}
   function normalizeLiveSessions(value){return value!==false;}
-  function normalizeQuotaForecast(value){return value===true;}
+  function normalizeQuotaForecast(value){return value!==false;}
   function normalizeDailyWorkHours(value){const n=typeof value==='number'?value:Number.NaN;return Number.isFinite(n)&&n>0&&n<=24?Math.max(0.25,Math.min(24,n)):24;}
   function normalizeAccountSwitcher(value){return value===true;}
   function normalizeHexColor(value){if(typeof value!=='string')return null;const m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim());if(!m)return null;const h=m[1].length===3?Array.from(m[1],c=>c+c).join(''):m[1];return `#${h.toLowerCase()}`;}
@@ -10416,8 +10416,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
     return {sync:ctrl.sync,choose:value=>ctrl.choose(value!==false),get enabled(){return ctrl.value!==false;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectQuotaForecast(options){
-    const ctrl=connectChoicePreference({key:'quotaForecast',allowed:QUOTA_FORECASTS,fallback:false,...options});
-    return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value===true;},get error(){return ctrl.error;},dispose:ctrl.dispose};
+    const ctrl=connectChoicePreference({key:'quotaForecast',allowed:QUOTA_FORECASTS,fallback:true,...options});
+    return {sync:ctrl.sync,choose:value=>ctrl.choose(value!==false),get enabled(){return ctrl.value!==false;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectAccountSwitcher(options){
     const ctrl=connectChoicePreference({key:'accountSwitcher',allowed:ACCOUNT_SWITCHERS,fallback:false,...options});

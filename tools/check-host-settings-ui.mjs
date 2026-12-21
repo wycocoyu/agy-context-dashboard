@@ -767,15 +767,15 @@ try {
   // Issue #275: experimental handoff controls are absent outside beta; settings rerender must preserve scroll.
   assert.equal(await panel.locator('[data-handoff-choice]').count(), 0);
   assert.equal(await panel.locator('[data-handoff-skill-choice]').count(), 0);
-  // Quota exhaustion forecast is a supported opt-in toggle that defaults Off.
+  // Quota exhaustion forecast is a supported toggle that defaults On.
   assert.equal(await panel.locator('[data-quota-forecast-choice]').count(), 2);
-  assert.equal(await panel.locator('[data-quota-forecast-choice="false"][aria-pressed="true"]').count(), 1);
-  await panel.locator('[data-quota-forecast-choice="true"]').click();
-  await panel.locator('[data-quota-forecast-choice="true"][aria-pressed="true"]').waitFor();
-  assert.equal(prefs.quotaForecast, true);
+  assert.equal(await panel.locator('[data-quota-forecast-choice="true"][aria-pressed="true"]').count(), 1);
   await panel.locator('[data-quota-forecast-choice="false"]').click();
   await panel.locator('[data-quota-forecast-choice="false"][aria-pressed="true"]').waitFor();
   assert.equal(prefs.quotaForecast, false);
+  await panel.locator('[data-quota-forecast-choice="true"]').click();
+  await panel.locator('[data-quota-forecast-choice="true"][aria-pressed="true"]').waitFor();
+  assert.equal(prefs.quotaForecast, true);
   const beforeScrollTop = await panel.locator('.hs-settings-scroll').evaluate(el => { el.scrollTop = 260; return el.scrollTop; });
   assert.ok(beforeScrollTop > 100, `expected settings scroll container to scroll (${beforeScrollTop})`);
   await panel.locator('[data-live-sessions-choice="false"]').click();
