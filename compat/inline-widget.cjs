@@ -53,8 +53,12 @@ module.exports = function installAgPulseInlineWidget() {
   let quotaBarMode=localGet('ag-pulse-quota-bar-mode')==='used'?'used':'remaining';
   const normalizeQuotaResetMode=value=>value==='exact'||value==='exact-tz'?value:'countdown';
   let quotaResetMode=normalizeQuotaResetMode(localGet('ag-pulse-quota-reset-mode'));
-  language.setResetTzLabel(quotaResetMode==='exact-tz');
-  let quotaResetTz=language.setResetZone(localGet('ag-pulse-quota-reset-tz'));
+  const applyQuotaResetMode=mode=>{
+    const isChinaTz=mode==='exact-tz';
+    language.setResetZone(isChinaTz?'Asia/Shanghai':'');
+    language.setResetTzLabel(isChinaTz);
+  };
+  applyQuotaResetMode(quotaResetMode);
   const setQuotaBarMode=next=>{
     const normalized=next==='used'?'used':'remaining';
     if(quotaBarMode===normalized)return;
@@ -65,13 +69,7 @@ module.exports = function installAgPulseInlineWidget() {
     const normalized=normalizeQuotaResetMode(next);
     if(quotaResetMode===normalized)return;
     quotaResetMode=normalized;localSet('ag-pulse-quota-reset-mode',normalized);
-    language.setResetTzLabel(quotaResetMode==='exact-tz');
-    for(const inst of instances)inst.onQuotaResetModeChanged?.();
-  };
-  const setQuotaResetTz=next=>{
-    const normalized=language.setResetZone(next);
-    if(quotaResetTz===normalized)return;
-    quotaResetTz=normalized;localSet('ag-pulse-quota-reset-tz',normalized);
+    applyQuotaResetMode(quotaResetMode);
     for(const inst of instances)inst.onQuotaResetModeChanged?.();
   };
   let stepsDrawerOpen=false,pendingCompact=null,compactPollTimer=0,compactDispatching=false;
@@ -915,7 +913,6 @@ module.exports = function installAgPulseInlineWidget() {
     for(const button of root.querySelectorAll('[data-composition-value-mode]')){attribute(button,'aria-pressed',button.dataset.compositionValueMode===compositionValueMode);}
     for(const button of root.querySelectorAll('[data-quota-bar-mode]')){attribute(button,'aria-pressed',button.dataset.quotaBarMode===quotaBarMode);}
     for(const button of root.querySelectorAll('[data-quota-reset-mode]')){attribute(button,'aria-pressed',button.dataset.quotaResetMode===quotaResetMode);}
-    for(const button of root.querySelectorAll('[data-quota-reset-tz]')){attribute(button,'aria-pressed',button.dataset.quotaResetTz===quotaResetTz);}
     const hostI18nHint=t('hostUiLocalizationHint');
     const hostLabelEl=$('host-i18n-label');
     if(hostLabelEl)attribute(hostLabelEl,'title',hostI18nHint);
@@ -2147,7 +2144,7 @@ module.exports = function installAgPulseInlineWidget() {
       <details class="breakdown-details" id="orchestration-breakdown" hidden><summary><span id="orch-summary-label"></span><strong class="breakdown-meta" id="orch-summary-meta"></strong></summary><div class="breakdown-body" id="orch-body"></div></details>
     </section><section class="card quota-card" id="quota-card" role="region" data-i18n-aria="quotaRingTitle" hidden>
       <div class="heading quota-hero"><div class="quota-spotlight-head" id="active-quota-group"><i class="spot-dot" id="spot-dot" aria-hidden="true"></i><strong class="spot-name" id="active-group-name">—</strong></div><div class="quota-actions"><span class="refresh quota-spinner" id="quota-spinner" role="status" data-i18n-aria="refreshing" aria-label="Refreshing…" aria-busy="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.8 6a5.1 5.1 0 1 0 .1 4M12.8 2.5V6H9.2"/></svg></span><div class="composition-toggle" id="quota-bar-mode-toggle" role="group" data-i18n-aria="quotaBarMode"><button type="button" class="composition-toggle-btn" data-quota-bar-mode="remaining" data-i18n="quotaBarRemaining">${t('quotaBarRemaining')}</button><button type="button" class="composition-toggle-btn" data-quota-bar-mode="used" data-i18n="quotaBarUsed">${t('quotaBarUsed')}</button></div><span class="pace-badge" id="quota-pace" hidden><i class="pace-dot" aria-hidden="true"></i><span id="quota-pace-text"></span></span></div></div>
-      <div class="quota-details">${['five','week'].map(name=>`<section class="quota-section" id="${name}-quota-section" data-i18n-aria="${name}" aria-label="${t(name)}"><div class="quota-row-top"><span class="quota-name">${svg(name)}<span id="${name}-quota-title" data-i18n="${name}">${t(name)}</span></span><span class="quota-meta"><span class="reset" id="${name}-countdown">—</span></span><strong id="${name}-balance">—</strong></div><div class="track quota-track" role="progressbar" data-i18n-aria="${name}" id="${name}-track"><i class="track-actual" id="${name}-fill"></i><span class="track-pace" id="${name}-pace" hidden></span></div><div class="quota-forecast" id="${name}-forecast" hidden><span class="forecast-main" id="${name}-forecast-text"></span><span class="usage-hint" id="${name}-usage" hidden></span></div><p class="footnote" id="${name}-note" hidden></p></section>`).join('')}</div><div class="quota-reset-row"><div class="composition-toggle" id="quota-reset-mode-toggle" role="group" data-i18n-aria="quotaResetMode"><button type="button" class="composition-toggle-btn" data-quota-reset-mode="countdown" data-i18n="quotaResetRelative">${t('quotaResetRelative')}</button><button type="button" class="composition-toggle-btn" data-quota-reset-mode="exact" data-i18n="quotaResetExact">${t('quotaResetExact')}</button><button type="button" class="composition-toggle-btn" data-quota-reset-mode="exact-tz" data-i18n="quotaResetExactTz">${t('quotaResetExactTz')}</button></div><div class="composition-toggle" id="quota-reset-tz-toggle" role="group" data-i18n-aria="quotaResetTz"><button type="button" class="composition-toggle-btn" data-quota-reset-tz="" data-i18n="quotaResetTzAuto">${t('quotaResetTzAuto')}</button><button type="button" class="composition-toggle-btn" data-quota-reset-tz="Asia/Shanghai" data-i18n="quotaResetTzUtc8">${t('quotaResetTzUtc8')}</button></div></div>
+      <div class="quota-details">${['five','week'].map(name=>`<section class="quota-section" id="${name}-quota-section" data-i18n-aria="${name}" aria-label="${t(name)}"><div class="quota-row-top"><span class="quota-name">${svg(name)}<span id="${name}-quota-title" data-i18n="${name}">${t(name)}</span></span><span class="quota-meta"><span class="reset" id="${name}-countdown">—</span></span><strong id="${name}-balance">—</strong></div><div class="track quota-track" role="progressbar" data-i18n-aria="${name}" id="${name}-track"><i class="track-actual" id="${name}-fill"></i><span class="track-pace" id="${name}-pace" hidden></span></div><div class="quota-forecast" id="${name}-forecast" hidden><span class="forecast-main" id="${name}-forecast-text"></span><span class="usage-hint" id="${name}-usage" hidden></span></div><p class="footnote" id="${name}-note" hidden></p></section>`).join('')}</div><div class="quota-reset-row"><div class="composition-toggle" id="quota-reset-mode-toggle" role="group" data-i18n-aria="quotaResetMode"><button type="button" class="composition-toggle-btn" data-quota-reset-mode="countdown" data-i18n="quotaResetRelative">${t('quotaResetRelative')}</button><button type="button" class="composition-toggle-btn" data-quota-reset-mode="exact" data-i18n="quotaResetExact">${t('quotaResetExact')}</button><button type="button" class="composition-toggle-btn" data-quota-reset-mode="exact-tz" data-i18n="quotaResetExactTz">${t('quotaResetExactTz')}</button></div></div>
       <p class="footnote quota-error" id="quota-error" hidden></p>
       <div class="quota-siblings" id="quota-siblings" hidden></div>
     </section><section class="card context-card" id="context-card" role="region" data-i18n-aria="context" hidden>
@@ -2306,7 +2303,6 @@ module.exports = function installAgPulseInlineWidget() {
     for(const button of root.querySelectorAll('[data-composition-value-mode]'))button.addEventListener('click',()=>setCompositionValueMode(button.dataset.compositionValueMode));
     for(const button of root.querySelectorAll('[data-quota-bar-mode]'))button.addEventListener('click',()=>setQuotaBarMode(button.dataset.quotaBarMode));
     for(const button of root.querySelectorAll('[data-quota-reset-mode]'))button.addEventListener('click',()=>setQuotaResetMode(button.dataset.quotaResetMode));
-    for(const button of root.querySelectorAll('[data-quota-reset-tz]'))button.addEventListener('click',()=>setQuotaResetTz(button.dataset.quotaResetTz));
     $('context-rounds-pill')?.addEventListener('click',()=>{if(data?.speed?.stepBreakdown){stepsDrawerOpen=!stepsDrawerOpen;render();position();}});
     $('context-compact-btn')?.addEventListener('click',()=>triggerCompact());
     for(const d of root.querySelectorAll('.breakdown-details'))d.addEventListener('toggle',()=>{if(!disposed)position();});
@@ -4344,7 +4340,7 @@ module.exports = function installAgPulseInlineWidget() {
     onLiveSessionsChanged(){if(!liveSessions.enabled){livePinned=false;if(cardName==='live')hide({force:true});}if(settingsOpen)renderSettingsModal();renderLiveSessions();fit();if(liveSessions.enabled)refresh(false,false,false);},
     onQuotaForecastChanged(){if(settingsOpen)renderSettingsModal();render();},
     onQuotaBarModeChanged(){if(root){for(const b of root.querySelectorAll('[data-quota-bar-mode]'))attribute(b,'aria-pressed',b.dataset.quotaBarMode===quotaBarMode);}render();},
-    onQuotaResetModeChanged(){if(root){for(const b of root.querySelectorAll('[data-quota-reset-mode]'))attribute(b,'aria-pressed',b.dataset.quotaResetMode===quotaResetMode);for(const b of root.querySelectorAll('[data-quota-reset-tz]'))attribute(b,'aria-pressed',b.dataset.quotaResetTz===quotaResetTz);}render();tick();},
+    onQuotaResetModeChanged(){if(root){for(const b of root.querySelectorAll('[data-quota-reset-mode]'))attribute(b,'aria-pressed',b.dataset.quotaResetMode===quotaResetMode);}render();tick();},
     onStripModeChanged(){if(root){if(stripMode.mode==='minimal'&&cardName&&cardName!=='context')hide();localize();densityProbe=null;if(!parked&&composer){fit();position();}}},
     onBarPlacementChanged(){if(!root)return;stopDensityMotion();densityFrame=null;densityProbe=null;if(!parked&&composer)mountTo(composer);if(settingsOpen&&settingsDialog&&!settingsDialog.hidden)cardVisibility(settingsDialog,true);localize();if(settingsOpen)renderSettingsModal();if(!parked&&composer){render();fit();position();}},
     onQuotaMountChanged(){if(!root)return;stopDensityMotion();densityFrame=null;densityProbe=null;if(!parked&&composer)mountTo(composer);if(settingsOpen&&settingsDialog&&!settingsDialog.hidden)cardVisibility(settingsDialog,true);localize();if(settingsOpen)renderSettingsModal();if(!parked&&composer){render();fit();position();}},
