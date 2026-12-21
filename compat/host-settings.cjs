@@ -1216,7 +1216,7 @@ module.exports = function createHostSettings({
       if (Number.isFinite(end) && end > Date.now()) {
         const isChinaTz = resetMode === 'exact-tz';
         language.setResetZone?.(isChinaTz ? 'Asia/Shanghai' : '');
-        language.setResetTzLabel?.(isChinaTz);
+        language.setResetTzLabel?.(false);
         cdText = language.resetDate(win.resetAt);
       }
     }

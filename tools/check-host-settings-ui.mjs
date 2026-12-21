@@ -607,7 +607,7 @@ try {
     });
   });
   assert.equal(quotaBarGeometry.length, 2);
-  assert.ok(quotaBarGeometry.every(g => /^\d{2}\/\d{2} UTC\+8 \d{2}:\d{2}$/.test(g.qcdText)), `exact-tz mode must render China TZ (UTC+8) reset datetime, got ${JSON.stringify(quotaBarGeometry)}`);
+  assert.ok(quotaBarGeometry.every(g => /^\d{2}\/\d{2}\s+\d{2}:\d{2}$/.test(g.qcdText) && !/UTC|GMT/.test(g.qcdText)), `exact-tz mode must render China TZ reset datetime without UTC+8 label, got ${JSON.stringify(quotaBarGeometry)}`);
   assert.equal(quotaBarGeometry[0].label, 'Gemini 5 小时');
   assert.equal(quotaBarGeometry[1].label, 'Gemini 每周');
   assert.ok(quotaBarGeometry.every(g => g.noNameTrackOverlap && g.noTrackValOverlap && g.noNameOverflow && g.noRowOverflow && g.noQuotaColOverflow), JSON.stringify(quotaBarGeometry));

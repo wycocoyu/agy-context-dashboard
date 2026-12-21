@@ -53,8 +53,8 @@ let insightsEpoch=0,queuedInsights=false,queuedInsightsForce=false;
 let auditEpoch=0,scopeRequestEpoch=0,didInitialUsageSync=false,didSyncUsageScope=false,usageGuideDismissed=false;
 const PANEL_COMPOSITION_VIEWS=['pie','bar','list','map'];
 const storedPanelCompositionView=localGet('ag-pulse-panel-composition-view');
-let compositionView=PANEL_COMPOSITION_VIEWS.includes(storedPanelCompositionView)?storedPanelCompositionView:'pie',trendMode='total',tokenBaseExpanded=false,stepsDrawerOpen=false,swarmRosterFilter='active',quotaBarMode=localGet('ag-pulse-quota-bar-mode')==='used'?'used':'remaining',quotaResetMode=localGet('ag-pulse-quota-reset-mode')==='exact'||localGet('ag-pulse-quota-reset-mode')==='exact-tz'?localGet('ag-pulse-quota-reset-mode'):'countdown';
-const applyQuotaResetMode=mode=>{const isChinaTz=mode==='exact-tz';language.setResetZone(isChinaTz?'Asia/Shanghai':'');language.setResetTzLabel(isChinaTz);};
+let compositionView=PANEL_COMPOSITION_VIEWS.includes(storedPanelCompositionView)?storedPanelCompositionView:'pie',trendMode='total',tokenBaseExpanded=false,stepsDrawerOpen=false,swarmRosterFilter='active',quotaBarMode=localGet('ag-pulse-quota-bar-mode')==='used'?'used':'remaining',quotaResetMode=localGet('ag-pulse-quota-reset-mode')==='exact'||localGet('ag-pulse-quota-reset-mode')==='exact-tz'?localGet('ag-pulse-quota-reset-mode'):'countdown',quotaResetTz=(localGet('ag-pulse-quota-reset-tz')||(quotaResetMode==='exact-tz'?'china':'auto'))==='china'?'china':'auto';
+const applyQuotaResetMode=mode=>{const isChinaTz=mode==='exact-tz';language.setResetZone(isChinaTz?'Asia/Shanghai':'');language.setResetTzLabel(false);};
 applyQuotaResetMode(quotaResetMode);
 let panelPieReadoutState={summary:null,byId:new Map(),memberToBucket:new Map(),bucketMembers:new Map()};
 const expandedDrilldownGroups=new Set(['Rules']);
@@ -965,9 +965,7 @@ function renderQuota(window, prefix, now = Date.now() + serverOffset) {
   const showForecast = Boolean(forecastEnabled && forecast && typeof forecast.timeRemaining === 'number');
   const resetTs = bucket?.available && !bucket?.disabled ? (bucket?.resetAt || bucket?.resetTime || null) : null;
   const resetAt = resetTs ? language.resetDate(resetTs) : '';
-  const resetIn = resetTs ? language.countdown(resetTs, now) : '';
-  const resetLine = !forecastEnabled && resetIn && resetIn !== '—' ? (resetIn === t('waiting') ? resetIn : (resetAt && resetAt !== '—' ? t('quotaResetSummary', { in: resetIn, at: resetAt }) : resetIn)) : '';
-  const showLine = showForecast || Boolean(resetLine);
+  const showLine = showForecast;
   const winUsage = group?.id && !bucket?.disabled && bucket?.available ? snapshot?.usage?.quotaWindows?.[`${group.id}:${window}`] : null;
   const showUsage = Boolean(winUsage && typeof winUsage.observedTokens === 'number' && winUsage.observedTokens > 0);
   if (forecastRow) {
@@ -982,9 +980,6 @@ function renderQuota(window, prefix, now = Date.now() + serverOffset) {
           forecastMain.removeAttribute('data-alert');
           forecastMain.textContent = forecast.warmingUp ? t('forecastWarming', { pct: percent(forecast.used) }) : t('forecastLeft', { pct: percent(forecast.projectedRemaining) });
         }
-      } else if (resetLine) {
-        forecastMain.removeAttribute('data-alert');
-        forecastMain.textContent = resetLine;
       } else {
         forecastMain.removeAttribute('data-alert');
         forecastMain.textContent = '';
@@ -4083,14 +4078,37 @@ for(const button of document.querySelectorAll('[data-quota-bar-mode]')){
     if(snapshot)render();
   });
 }
+function syncQuotaResetControls(){
+  const primary=quotaResetMode==='countdown'?'countdown':'exact';
+  const activeTz=quotaResetMode==='exact-tz'?'china':quotaResetTz;
+  for(const b of document.querySelectorAll('[data-quota-reset-mode]'))setAttr(b,'aria-pressed',String(b.dataset.quotaResetMode===primary));
+  for(const g of document.querySelectorAll('[data-quota-reset-tz-group]'))g.hidden=primary==='countdown';
+  for(const b of document.querySelectorAll('[data-quota-reset-tz]'))setAttr(b,'aria-pressed',String(b.dataset.quotaResetTz===activeTz));
+}
+syncQuotaResetControls();
 for(const button of document.querySelectorAll('[data-quota-reset-mode]')){
-  setAttr(button,'aria-pressed',String(button.dataset.quotaResetMode===quotaResetMode));
   button.addEventListener('click',()=>{
-    quotaResetMode=button.dataset.quotaResetMode==='exact'||button.dataset.quotaResetMode==='exact-tz'?button.dataset.quotaResetMode:'countdown';
+    const mode=button.dataset.quotaResetMode;
+    if(mode==='exact-tz'){quotaResetTz='china';localSet('ag-pulse-quota-reset-tz','china');quotaResetMode='exact-tz';}
+    else if(mode==='exact'){quotaResetMode=quotaResetTz==='china'?'exact-tz':'exact';}
+    else{quotaResetMode='countdown';}
     localSet('ag-pulse-quota-reset-mode',quotaResetMode);
     applyQuotaResetMode(quotaResetMode);
-    for(const b of document.querySelectorAll('[data-quota-reset-mode]'))setAttr(b,'aria-pressed',String(b.dataset.quotaResetMode===quotaResetMode));
+    syncQuotaResetControls();
     if(snapshot){render();updateCountdowns();}
+  });
+}
+for(const button of document.querySelectorAll('[data-quota-reset-tz]')){
+  button.addEventListener('click',()=>{
+    quotaResetTz=button.dataset.quotaResetTz==='china'?'china':'auto';
+    localSet('ag-pulse-quota-reset-tz',quotaResetTz);
+    if(quotaResetMode!=='countdown'){
+      quotaResetMode=quotaResetTz==='china'?'exact-tz':'exact';
+      localSet('ag-pulse-quota-reset-mode',quotaResetMode);
+      applyQuotaResetMode(quotaResetMode);
+      syncQuotaResetControls();
+      if(snapshot){render();updateCountdowns();}
+    }
   });
 }
 $('host-i18n-toggle')?.addEventListener('click',()=>void hostUiLocalization.choose(!hostUiLocalization.enabled));
