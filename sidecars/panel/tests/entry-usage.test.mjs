@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {join} from 'node:path';
 
 // Execute the real App/IDE entrypoints with inert host, disk and transport
 // adapters. No installed application or personal statistics are touched.
@@ -143,8 +144,8 @@ for(const host of ['app','ide'])test(`${host} real entrypoint gates history and 
   if(host==='app'){
     assert.equal(value.bootMultiAccountQuota,false,'app entrypoint must boot with multiAccountQuotaEnabled=false');
     assert.equal(value.polledMultiAccountQuota,false,'ordinary polling with default preferences must keep multiAccountQuotaEnabled=false');
-    assert.equal(value.nativeI18nCtor.stateFile,'fixture/native-i18n-state.json','provenance state must live in the plugin data directory, never beside user host storage');
-    assert.equal(value.nativeI18nCtor.backupDir,'fixture/native-i18n-backups','backup snapshots must live in the plugin data directory, never inside the user host directory');
+    assert.equal(value.nativeI18nCtor.stateFile,join('fixture','native-i18n-state.json'),'provenance state must live in the plugin data directory, never beside user host storage');
+    assert.equal(value.nativeI18nCtor.backupDir,join('fixture','native-i18n-backups'),'backup snapshots must live in the plugin data directory, never inside the user host directory');
     assert.equal(value.nativeI18nBootEnableCalls,0,'default-off boot must never write host storage');
   }else{
     assert.equal(value.nativeI18nCtor,null,'ide entrypoint must not construct the host storage writer');
