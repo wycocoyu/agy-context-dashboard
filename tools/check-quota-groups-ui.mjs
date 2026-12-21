@@ -67,24 +67,26 @@ try{
   if(mode!=='ide'){
    const countdownBefore=await scope.locator('#week-countdown').textContent();
    assert.match(countdownBefore,/^\d+d \d+h \d+m$|^\d+h \d+m$/);
-   assert.equal(await scope.locator('[data-quota-reset-tz]').count(),0,'Timezone override is folded into the single 3-item reset control');
+   assert.equal(await scope.locator('[data-quota-reset-tz-group]').first().isVisible(),false,'Timezone toggle is hidden in countdown mode');
    await scope.locator('[data-quota-reset-mode="exact"]').first().click();
    await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return !/\d+d \d+h/.test(root.getElementById('week-countdown')?.textContent||'');});
+   assert.equal(await scope.locator('[data-quota-reset-tz-group]').first().isVisible(),true,'Timezone toggle appears in exact time mode');
    const plainExact=await scope.locator('#week-countdown').textContent();
    assert.match(plainExact,/^\d\d.\d\d.{0,3}\d\d:\d\d$/,'Plain exact reset mode shows the bare reset moment instead of a countdown');
    assert.doesNotMatch(plainExact,/GMT|UTC/,'Exact time (Auto TZ) carries no zone label');
-   await scope.locator('[data-quota-reset-mode="exact-tz"]').first().click();
-   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return /UTC\+8/.test(root.getElementById('week-countdown')?.textContent||'');});
-   const labeledExact=await scope.locator('#week-countdown').textContent();
-   assert.match(labeledExact,/UTC\+8/,'Exact time + China TZ pins exact reset times to UTC+8 regardless of system zone');
-   assert.doesNotMatch(labeledExact,/GMT/,'Rendered zone labels use UTC terminology');
-   await scope.locator('[data-quota-reset-mode="exact"]').first().click();
-   await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return !/UTC[+-]\d/.test(root.getElementById('week-countdown')?.textContent||'')&&!/\d+d \d+h/.test(root.getElementById('week-countdown')?.textContent||'');});
+   await scope.locator('[data-quota-reset-tz="china"]').first().click();
+   await page.waitForFunction(()=>localStorage.getItem('ag-pulse-quota-reset-mode')==='exact-tz');
+   const chinaExact=await scope.locator('#week-countdown').textContent();
+   assert.match(chinaExact,/^\d\d.\d\d.{0,3}\d\d:\d\d$/,'China TZ exact reset mode shows clean reset datetime without UTC+8 suffix');
+   assert.doesNotMatch(chinaExact,/GMT|UTC/,'China TZ exact reset mode never renders UTC/GMT zone label');
+   await scope.locator('[data-quota-reset-tz="auto"]').first().click();
+   await page.waitForFunction(()=>localStorage.getItem('ag-pulse-quota-reset-mode')==='exact');
    await scope.locator('[data-quota-bar-mode="used"]').first().click();
    await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return parseFloat(root.getElementById('week-pace')?.style.left)<1;});
    await scope.locator('[data-quota-bar-mode="remaining"]').first().click();
    await scope.locator('[data-quota-reset-mode="countdown"]').first().click();
    await page.waitForFunction(()=>{const root=document.getElementById('ag-pulse-status-bar')?.shadowRoot||document;return /\d+d \d+h|\d+h \d+m/.test(root.getElementById('week-countdown')?.textContent||'');});
+   assert.equal(await scope.locator('[data-quota-reset-tz-group]').first().isVisible(),false,'Timezone toggle hides again in countdown mode');
   }
   assert.equal(await scope.locator('#five-projected-fill').count(),0,'The hatched five-hour forecast segment was removed');
   assert.equal(await scope.locator('#week-projected-fill').count(),0,'The hatched weekly forecast segment was removed');

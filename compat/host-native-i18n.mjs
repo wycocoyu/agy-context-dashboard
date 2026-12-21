@@ -6,7 +6,7 @@
 // by a timestamped verbatim backup, and merges into the live document so no
 // other key or unrelated flag override is lost.
 import { readFile, writeFile, mkdir, open, rename, rm, readdir, lstat } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix, win32 } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
 
@@ -21,15 +21,16 @@ const isRecord = value => Boolean(value) && typeof value === 'object' && !Array.
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export function appStoragePath({ platform = process.platform, home = homedir(), env = process.env } = {}) {
+  const pathJoin = platform === 'win32' ? win32.join : posix.join;
   const base = platform === 'win32'
-    ? (env.APPDATA || join(home, 'AppData', 'Roaming'))
+    ? (env.APPDATA || pathJoin(home, 'AppData', 'Roaming'))
     : platform === 'darwin'
-      ? join(home, 'Library', 'Application Support')
+      ? pathJoin(home, 'Library', 'Application Support')
       : platform === 'linux'
-        ? (env.XDG_CONFIG_HOME || join(home, '.config'))
+        ? (env.XDG_CONFIG_HOME || pathJoin(home, '.config'))
         : null;
   if (!base) throw new Error('Supported platforms: Windows, Linux, macOS');
-  return join(base, 'Antigravity', 'app_storage.json');
+  return pathJoin(base, 'Antigravity', 'app_storage.json');
 }
 
 // Error codes surfaced to the settings UI and API layer. Every failure leaves

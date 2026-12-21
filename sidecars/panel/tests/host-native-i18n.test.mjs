@@ -31,8 +31,8 @@ test('path resolution follows each platform convention and honors environment ro
   assert.equal(appStoragePath({ platform: 'darwin', home: '/Users/a', env: {} }), '/Users/a/Library/Application Support/Antigravity/app_storage.json');
   assert.equal(appStoragePath({ platform: 'linux', home: '/home/a', env: {} }), '/home/a/.config/Antigravity/app_storage.json');
   assert.equal(appStoragePath({ platform: 'linux', home: '/home/a', env: { XDG_CONFIG_HOME: '/xdg' } }), '/xdg/Antigravity/app_storage.json');
-  assert.equal(appStoragePath({ platform: 'win32', home: 'C:\\Users\\a', env: {} }), 'C:\\Users\\a/AppData/Roaming/Antigravity/app_storage.json');
-  assert.equal(appStoragePath({ platform: 'win32', home: 'C:\\Users\\a', env: { APPDATA: 'D:\\roaming' } }), 'D:\\roaming/Antigravity/app_storage.json');
+  assert.equal(appStoragePath({ platform: 'win32', home: 'C:\\Users\\a', env: {} }), 'C:\\Users\\a\\AppData\\Roaming\\Antigravity\\app_storage.json');
+  assert.equal(appStoragePath({ platform: 'win32', home: 'C:\\Users\\a', env: { APPDATA: 'D:\\roaming' } }), 'D:\\roaming\\Antigravity\\app_storage.json');
   assert.throws(() => appStoragePath({ platform: 'freebsd', home: '/x', env: {} }));
 });
 

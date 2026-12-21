@@ -542,7 +542,7 @@ module.exports = function createHostSettings({
     void sidebarDashboard?.choose?.(true);
     void quotaFetch?.choose?.(true);
     void liveSessions?.choose?.(true);
-    void quotaForecast?.choose?.(false);
+    void quotaForecast?.choose?.(true);
     if (accountSwitcher?.choose) {
       resetAccountSwitcherUiState();
       void accountSwitcher.choose(false);
@@ -1216,7 +1216,7 @@ module.exports = function createHostSettings({
       if (Number.isFinite(end) && end > Date.now()) {
         const isChinaTz = resetMode === 'exact-tz';
         language.setResetZone?.(isChinaTz ? 'Asia/Shanghai' : '');
-        language.setResetTzLabel?.(isChinaTz);
+        language.setResetTzLabel?.(false);
         cdText = language.resetDate(win.resetAt);
       }
     }
@@ -2746,15 +2746,15 @@ module.exports = function createHostSettings({
         {
           label: t('quotaForecastOff'),
           attrs: { 'data-quota-forecast-choice': 'false' },
-          active: quotaForecast?.enabled !== true,
-          failed: Boolean(quotaForecast?.error && quotaForecast?.enabled !== true),
+          active: quotaForecast?.enabled === false,
+          failed: Boolean(quotaForecast?.error && quotaForecast?.enabled === false),
           onClick: () => void quotaForecast?.choose?.(false),
         },
         {
           label: t('quotaForecastOn'),
           attrs: { 'data-quota-forecast-choice': 'true' },
-          active: quotaForecast?.enabled === true,
-          failed: Boolean(quotaForecast?.error && quotaForecast?.enabled === true),
+          active: quotaForecast?.enabled !== false,
+          failed: Boolean(quotaForecast?.error && quotaForecast?.enabled !== false),
           onClick: () => void quotaForecast?.choose?.(true),
         },
       ])

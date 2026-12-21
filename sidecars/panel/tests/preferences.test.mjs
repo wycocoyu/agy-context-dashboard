@@ -404,13 +404,13 @@ test('removed thinkingStatus, thinkingLoader, and activityMiniGame keys are reje
 });
 
 
-test('quotaForecast is an opt-in boolean that validates strictly and persists independently',async t=>{
+test('quotaForecast is a default-on boolean that validates strictly and persists independently',async t=>{
   const {file,store}=await fixture(t);
   const language=create(null);
-  assert.equal(language.normalizeQuotaForecast(undefined),false);
+  assert.equal(language.normalizeQuotaForecast(undefined),true);
   assert.equal(language.normalizeQuotaForecast(true),true);
   assert.equal(language.normalizeQuotaForecast(false),false);
-  assert.equal(language.normalizeQuotaForecast('yes'),false);
+  assert.equal(language.normalizeQuotaForecast('yes'),true);
   const initial=await store.get();
   assert.equal(Object.hasOwn(initial,'quotaForecast'),false);
   await store.set({language:'en'});
@@ -425,11 +425,11 @@ test('quotaForecast is an opt-in boolean that validates strictly and persists in
   await writeFile(file,JSON.stringify({schema:1,language:'en',quotaForecast:'yes',revision:5}));
   assert.equal(Object.hasOwn(await store.get(),'quotaForecast'),false);
   let revision=1,fail=false;
-  const ctrl=language.connectQuotaForecast({initial:false,write:async input=>{if(fail)throw Error('io');return {language:null,quotaForecast:input.quotaForecast,revision:++revision};}});
-  assert.equal(ctrl.enabled,false);
-  await ctrl.choose(true);assert.equal(ctrl.enabled,true);assert.equal(ctrl.error,false);
-  ctrl.sync({language:null,quotaForecast:false,revision:1});assert.equal(ctrl.enabled,true);
-  fail=true;await ctrl.choose(false);assert.equal(ctrl.enabled,false);assert.equal(ctrl.error,true);
+  const ctrl=language.connectQuotaForecast({initial:null,write:async input=>{if(fail)throw Error('io');return {language:null,quotaForecast:input.quotaForecast,revision:++revision};}});
+  assert.equal(ctrl.enabled,true);
+  await ctrl.choose(false);assert.equal(ctrl.enabled,false);assert.equal(ctrl.error,false);
+  ctrl.sync({language:null,quotaForecast:true,revision:1});assert.equal(ctrl.enabled,false);
+  fail=true;await ctrl.choose(true);assert.equal(ctrl.enabled,true);assert.equal(ctrl.error,true);
   ctrl.dispose();
 });
 
