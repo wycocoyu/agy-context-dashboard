@@ -866,3 +866,308 @@ test('hostUiLocalization trilingual copy, validation, persistence, and runtime b
   assert.ok(c.calls.some(x => x.params.expression?.includes('__agPulseOnPreferences')));
   await ui.stop();
 });
+
+test('swarm chrome scoped labels translate while board posts, roster, raw dumps and narrator output stay untouched', () => {
+  const dom = createTestDom();
+  const make = (tag, attrs = {}, text = '') => {
+    const el = dom.doc.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    if (text) el.textContent = text;
+    return el;
+  };
+
+  // Board frame skeleton mirroring the language-server-embedded swarm board.
+  const board = make('div', { 'data-testid': 'swarm-board' });
+  const live = make('span', { 'data-testid': 'swarm-live', title: 'Updates automatically' });
+  const liveLabel = make('span', {}, 'Live');
+  live.append(liveLabel);
+  const tabs = make('nav', { 'data-testid': 'swarm-tabs' });
+  const tabBoard = make('button', { 'data-testid': 'swarm-tab-feed' }, 'Board');
+  const tabMembers = make('button', { 'data-testid': 'swarm-tab-members' }, 'Members');
+  const tabGraph = make('button', { 'data-testid': 'swarm-tab-graph' }, 'Graph');
+  const tabRaw = make('button', { 'data-testid': 'swarm-tab-raw' }, 'Raw');
+  tabs.append(tabBoard, tabMembers, tabGraph, tabRaw);
+  const search = make('input', { 'data-testid': 'swarm-search', placeholder: 'Search', 'aria-label': 'Search posts' });
+  const filters = make('div', { 'data-testid': 'swarm-filters' });
+  const followLabel = make('span', {}, 'Follow');
+  filters.append(followLabel);
+  const hideInactive = make('span', {}, 'Hide inactive');
+  const expandAll = make('span', {}, 'Expand @all');
+  const exportBtn = make('button', { 'data-testid': 'swarm-graph-export-gif', title: 'Export graph replay as an animated GIF' });
+  const exportLabel = make('span', {}, 'Export GIF');
+  exportBtn.append(exportLabel);
+  const jumpLatest = make('button', { 'data-testid': 'swarm-jump-latest' }, 'Latest');
+
+  // Dynamic content zones that must never be rewritten.
+  const title = make('h1', { 'data-testid': 'swarm-title' }, 'Live');
+  const feed = make('div', { 'data-testid': 'swarm-feed' });
+  const post = make('div', { 'data-testid': 'swarm-message' });
+  const postBody = make('div', { class: 'msg-body' }, 'Board is ready, follow the Graph and Export GIF');
+  post.append(postBody);
+  feed.append(post);
+  const members = make('div', { 'data-testid': 'swarm-members' });
+  const memberRow = make('div', {}, 'Board');
+  members.append(memberRow);
+  const agents = make('div', { 'data-testid': 'swarm-agents' });
+  const chip = make('button', { title: 'Click to hide from the board' }, 'worker-Live');
+  agents.append(chip);
+  const raw = make('pre', { 'data-testid': 'swarm-raw' }, '{"name":"Board","status":"Live"}');
+  const overview = make('div', { 'data-testid': 'swarm-overview' });
+  const narratorNote = make('div', {}, 'Follow');
+  overview.append(narratorNote);
+  const channelTabs = make('div', { 'data-testid': 'swarm-channel-tabs' });
+  const chanTab = make('button', { 'data-testid': 'swarm-channel-tab' }, 'Follow');
+  channelTabs.append(chanTab);
+
+  // The graph replay caption re-renders the current post's author and full
+  // markdown body outside every swarm-* testid container; it must stay immune
+  // even to scoped words, multi-sentence merges and dynamic patterns.
+  const caption = make('div', { class: 'msg replay-caption' });
+  const captionAuthor = make('span', { class: 'msg-author' }, 'worker-7');
+  const captionBody = make('div', { class: 'msg-body' }, 'Copied. Open in new tab');
+  const captionPattern = make('div', { class: 'msg-body' }, 'Error from Swarm Worker (worker-3)');
+  caption.append(captionAuthor, captionBody, captionPattern);
+
+  board.append(live, tabs, search, filters, hideInactive, expandAll, exportBtn, jumpLatest, title, feed, members, agents, raw, overview, channelTabs, caption);
+  dom.doc.body.append(board);
+
+  const ctrl = createHostI18n({
+    dictionary: builtinDict,
+    document: dom.doc,
+    window: dom.win,
+    MutationObserver: dom.MutationObserver,
+    NodeFilter: dom.NodeFilter,
+    swarmContext: true,
+    allowNested: true,
+    enabled: true,
+  });
+
+  // Fixed chrome translated via scoped entries.
+  assert.equal(liveLabel.textContent, '实时');
+  assert.equal(live.getAttribute('title'), '自动更新');
+  assert.equal(tabBoard.textContent, '讨论板');
+  assert.equal(tabMembers.textContent, '成员');
+  assert.equal(tabGraph.textContent, '图谱');
+  assert.equal(tabRaw.textContent, '原始数据');
+  assert.equal(search.getAttribute('placeholder'), '搜索');
+  assert.equal(search.getAttribute('aria-label'), '搜索消息');
+  assert.equal(followLabel.textContent, '跟随');
+  assert.equal(hideInactive.textContent, '隐藏不活跃');
+  assert.equal(expandAll.textContent, '展开 @all');
+  assert.equal(exportLabel.textContent, '导出 GIF');
+  assert.equal(exportBtn.getAttribute('title'), '将图谱回放导出为 GIF 动图');
+  assert.equal(jumpLatest.textContent, '最新');
+
+  // Dynamic content zones never rewritten, even for exact-scoped words.
+  assert.equal(title.textContent, 'Live', 'Swarm title holds the user-chosen swarm name');
+  assert.equal(postBody.textContent, 'Board is ready, follow the Graph and Export GIF', 'Agent-authored post text untouched');
+  assert.equal(memberRow.textContent, 'Board', 'Member roster rows untouched');
+  assert.equal(chip.textContent, 'worker-Live', 'Member filter chips untouched');
+  assert.equal(chip.getAttribute('title'), 'Click to hide from the board');
+  assert.equal(raw.textContent, '{"name":"Board","status":"Live"}', 'Raw JSON dump untouched');
+  assert.equal(narratorNote.textContent, 'Follow', 'Narrator overview output untouched');
+  assert.equal(chanTab.textContent, 'Follow', 'Dynamic channel tabs untouched');
+  assert.equal(captionAuthor.textContent, 'worker-7', 'Replay caption author untouched');
+  assert.equal(captionBody.textContent, 'Copied. Open in new tab', 'Replay caption post body untouched even for multi-sentence exact matches');
+  assert.equal(captionPattern.textContent, 'Error from Swarm Worker (worker-3)', 'Replay caption untouched even for dynamic patterns');
+
+  // Late-arriving posts added through the mutation observer stay untouched.
+  const latePost = make('div', { 'data-testid': 'swarm-message' }, 'Live');
+  feed.append(latePost);
+  const lateCaption = make('div', { class: 'msg-body' }, 'Follow');
+  caption.append(lateCaption);
+  dom.flushObservers();
+  assert.equal(latePost.textContent, 'Live', 'Observed dynamic additions stay untouched');
+  assert.equal(lateCaption.textContent, 'Follow', 'Observed replay caption re-renders stay untouched');
+
+  // Late chrome insertions still translate.
+  const lateFilter = make('span', {}, 'Hide inactive');
+  filters.append(lateFilter);
+  dom.flushObservers();
+  assert.equal(lateFilter.textContent, '隐藏不活跃', 'Observed chrome additions translate');
+
+  // Hot toggle restores the chrome losslessly and never touched dynamic zones.
+  ctrl.setEnabled(false);
+  assert.equal(liveLabel.textContent, 'Live');
+  assert.equal(tabBoard.textContent, 'Board');
+  assert.equal(postBody.textContent, 'Board is ready, follow the Graph and Export GIF');
+  assert.equal(raw.textContent, '{"name":"Board","status":"Live"}');
+  ctrl.dispose();
+});
+
+test('swarm frame chrome also translates without swarmContext when inside swarm testid containers in the hub document', () => {
+  const dom = createTestDom();
+  const make = (tag, attrs = {}, text = '') => {
+    const el = dom.doc.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    if (text) el.textContent = text;
+    return el;
+  };
+  const board = make('div', { 'data-testid': 'swarm-board' });
+  const tabBoard = make('button', { 'data-testid': 'swarm-tab-feed' }, 'Board');
+  board.append(tabBoard);
+  dom.doc.body.append(board);
+  const ctrl = createHostI18n({
+    dictionary: builtinDict,
+    document: dom.doc,
+    window: dom.win,
+    MutationObserver: dom.MutationObserver,
+    NodeFilter: dom.NodeFilter,
+    enabled: true,
+  });
+  assert.equal(tabBoard.textContent, '讨论板', 'testid ancestry scopes swarm entries without the frame flag');
+
+  // The same short words outside any swarm container stay English.
+  const stray = make('div', {}, 'Live');
+  const strayFollow = make('button', {}, 'Follow');
+  dom.doc.body.append(stray, strayFollow);
+  dom.flushObservers();
+  assert.equal(stray.textContent, 'Live');
+  assert.equal(strayFollow.textContent, 'Follow');
+  ctrl.dispose();
+});
+
+test('swarm translation-only targets attach without binding or widget and refresh the enable signal', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'ag-swarm-i18n-'));
+  const file = join(dir, 'preferences.json');
+  const store = new PreferencesStore({ file });
+  await store.set({ hostUiLocalization: true });
+
+  class FakeSwarmConn {
+    constructor(opts, swarm) { this.opts = opts; this.swarm = swarm; this.calls = []; this.closed = false; }
+    async open() { return this; }
+    async command(method, params = {}) {
+      this.calls.push({ method, params });
+      const frameId = this.swarm ? 'swarm-frame' : 'main';
+      const origin = this.swarm ? 'plugin://swarm-hash' : 'https://127.0.0.1:5000';
+      const contextId = this.swarm ? 11 : 7;
+      if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: frameId } } };
+      if (method === 'Runtime.enable') this.opts.onEvent({ method: 'Runtime.executionContextCreated', params: { context: { id: contextId, origin, auxData: { isDefault: true, frameId } } } });
+      if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'pre-' + this.calls.length };
+      if (method === 'Runtime.evaluate') {
+        if (typeof params.expression === 'string' && params.expression.includes('swarm-board') && params.expression.includes('swarm-empty-state')) {
+          return { result: { value: this.swarm !== 'nonswarm' } };
+        }
+        return { result: { value: { mounted: true, installed: true, bridge: true } } };
+      }
+      return {};
+    }
+    close() { this.closed = true; }
+  }
+  const conns = [];
+  const swarmSource = 'window.__agPulseSwarmMarker=1;';
+  const ui = new RuntimeUi({
+    snapshot: async () => ({ connection: 'live', groups: [], speed: null }),
+    source: makeRendererSource('module.exports = function(){return {};};', 'module.exports = function(){};'),
+    preferences: store,
+    swarmI18nSource: swarmSource,
+    discover: async () => [
+      { type: 'page', url: 'https://127.0.0.1:5000/c/chat', webSocketDebuggerUrl: 'ws://127.0.0.1:9123/devtools/page/hub' },
+      { type: 'iframe', url: 'plugin://swarm-hash/?conversationId=abc', webSocketDebuggerUrl: 'ws://127.0.0.1:9123/devtools/page/frame1', swarmFrame: true },
+    ],
+    connect: (url, opts) => { const c = new FakeSwarmConn(opts, url.includes('frame1')); conns.push(c); return c; },
+  });
+  await ui.tick();
+  assert.equal(conns.length, 2, 'Both hub page and swarm iframe attach');
+  const hub = conns[0], swarm = conns[1];
+
+  // Hub keeps the plain widget lifecycle; the swarm frame is translation-only.
+  assert.ok(hub.calls.some(x => x.method === 'Runtime.addBinding'), 'Hub installs the bridge binding');
+  const hubPreloads = hub.calls.filter(x => x.method === 'Page.addScriptToEvaluateOnNewDocument');
+  assert.equal(hubPreloads.length, 1, 'Hub registers only the widget preload');
+  assert.ok(!swarm.calls.some(x => x.method === 'Runtime.addBinding'), 'Swarm frame never receives the data-channel binding');
+  assert.ok(!swarm.calls.some(x => x.method === 'Page.addScriptToEvaluateOnNewDocument'), 'Swarm frame receives no persistent preload');
+  const swarmEvals = swarm.calls.filter(x => x.method === 'Runtime.evaluate').map(x => x.params.expression || '');
+  assert.ok(swarmEvals.some(x => x.includes('swarm-board') && x.includes('swarm-empty-state')), 'Swarm frame is probed for board markers before injection');
+  assert.ok(swarmEvals.some(x => x.includes('__agPulseSwarmMarker')), 'Bootstrap evaluated into the swarm frame context');
+  assert.ok(swarmEvals.some(x => x.includes('__agPulseSwarmI18nOn=true')), 'Enable flag seeded into the swarm frame');
+  const probeIdx = swarmEvals.findIndex(x => x.includes('swarm-board') && x.includes('swarm-empty-state'));
+  const bootstrapIdx = swarmEvals.findIndex(x => x.includes('__agPulseSwarmMarker'));
+  assert.ok(probeIdx >= 0 && bootstrapIdx > probeIdx, 'Probe strictly precedes bootstrap injection');
+  const swarmCtx = swarm.calls.filter(x => x.method === 'Runtime.evaluate' && x.params.contextId === 11);
+  assert.ok(swarmCtx.length > 0, 'Swarm bootstrap is scoped to the plugin frame execution context');
+  assert.ok(hub.calls.filter(x => x.method === 'Runtime.evaluate').every(x => !(x.params.expression || '').includes('__agPulseSwarmMarker')), 'Hub document never receives the swarm bootstrap');
+
+  // Preference pushes broadcast the enable flag into the swarm frame context.
+  conns.forEach(c => { c.calls = c.calls.filter(x => x.method !== 'Runtime.evaluate'); });
+  await ui.pushPreferences({ language: 'en', hostUiLocalization: true, revision: 42 });
+  assert.ok(swarm.calls.some(x => x.params.expression?.includes('__agPulseSwarmI18nOn=true') && x.params.contextId === 11), 'Swarm frame gets the refreshed enable flag');
+
+  // Heartbeat refreshes the flag on the swarm connection without widget maintenance.
+  conns.forEach(c => { c.calls = c.calls.filter(x => x.method !== 'Runtime.evaluate'); });
+  const swarmSession = [...ui.sessions.values()].find(c => c.swarmFrame);
+  assert.ok(swarmSession, 'Swarm frame stays attached as a translation-only session');
+  swarmSession.swarmLastSeed = Date.now() - 20000;
+  await ui.tick();
+  assert.ok(swarm.calls.some(x => x.params.expression?.includes('__agPulseSwarmI18nOn=true')), 'Heartbeat refreshes the swarm enable flag');
+  assert.ok(!swarm.calls.some(x => (x.params.expression || '').includes('__agPulseSwarmMarker')), 'Heartbeat never re-injects the bootstrap');
+
+  await ui.stop();
+  assert.ok(swarm.calls.some(x => x.params.expression?.includes('__agPulseSwarmI18nDispose')), 'Detach disposes the swarm translation controller');
+});
+
+test('non-swarm plugin iframes are probed and rejected without any injection', async () => {
+  class FakeNonSwarmConn {
+    constructor(opts) { this.opts = opts; this.calls = []; this.closed = false; }
+    async open() { return this; }
+    async command(method, params = {}) {
+      this.calls.push({ method, params });
+      if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'other-frame' } } };
+      if (method === 'Runtime.enable') this.opts.onEvent({ method: 'Runtime.executionContextCreated', params: { context: { id: 21, origin: 'plugin://other-hash', auxData: { isDefault: true, frameId: 'other-frame' } } } });
+      if (method === 'Runtime.evaluate') {
+        if (typeof params.expression === 'string' && params.expression.includes('swarm-board')) return { result: { value: false } };
+        return { result: { value: {} } };
+      }
+      return {};
+    }
+    close() { this.closed = true; }
+  }
+  const conns = [];
+  const ui = new RuntimeUi({
+    snapshot: async () => ({ connection: 'live', groups: [], speed: null }),
+    source: makeRendererSource('module.exports = function(){return {};};', 'module.exports = function(){};'),
+    swarmI18nSource: 'window.__agPulseSwarmMarker=1;',
+    discover: async () => [
+      { type: 'iframe', url: 'plugin://other-hash/', webSocketDebuggerUrl: 'ws://127.0.0.1:9123/devtools/page/frameX', swarmFrame: true },
+    ],
+    connect: (_, opts) => { const c = new FakeNonSwarmConn(opts); conns.push(c); return c; },
+    interval: 50,
+  }, );
+  await ui.tick();
+  const frame = conns[0];
+  const evals = frame.calls.filter(x => x.method === 'Runtime.evaluate').map(x => x.params.expression || '');
+  assert.ok(evals.some(x => x.includes('swarm-board')), 'Candidate plugin frames are probed');
+  assert.ok(evals.every(x => !x.includes('__agPulseSwarmMarker')), 'Non-swarm frames never receive the bootstrap');
+  assert.ok(evals.every(x => !x.includes('__agPulseSwarmI18nOn')), 'Non-swarm frames never receive enable flags');
+  assert.ok(!frame.calls.some(x => x.method === 'Runtime.addBinding'), 'Non-swarm frames never receive a binding');
+  await ui.stop();
+});
+
+test('swarm frames never attach when no translation source is configured', async () => {
+  class FakeConn {
+    constructor(opts) { this.opts = opts; this.calls = []; this.closed = false; }
+    async open() { return this; }
+    async command(method, params = {}) {
+      this.calls.push({ method, params });
+      if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'main' } } };
+      if (method === 'Runtime.enable') this.opts.onEvent({ method: 'Runtime.executionContextCreated', params: { context: { id: 7, origin: 'https://127.0.0.1:5000', auxData: { isDefault: true, frameId: 'main' } } } });
+      if (method === 'Runtime.evaluate') return { result: { value: { mounted: true, installed: true, bridge: true } } };
+      return {};
+    }
+    close() { this.closed = true; }
+  }
+  const conns = [];
+  const ui = new RuntimeUi({
+    snapshot: async () => ({ connection: 'live', groups: [], speed: null }),
+    source: makeRendererSource('module.exports = function(){return {};};', 'module.exports = function(){};'),
+    discover: async () => [
+      { type: 'page', url: 'https://127.0.0.1:5000/c/chat', webSocketDebuggerUrl: 'ws://127.0.0.1:9123/devtools/page/hub' },
+      { type: 'iframe', url: 'plugin://unknown-plugin/', webSocketDebuggerUrl: 'ws://127.0.0.1:9123/devtools/page/frame1', swarmFrame: true },
+    ],
+    connect: (_, opts) => { const c = new FakeConn(opts); conns.push(c); return c; },
+  });
+  await ui.tick();
+  assert.equal(conns.length, 1, 'Only the hub page attaches');
+  assert.ok(!conns[0].calls.some(x => x.method === 'Page.addScriptToEvaluateOnNewDocument' && typeof x.params.source === 'string' && x.params.source.includes('__agPulseSwarmI18n')), 'No translation preload without a configured source');
+  await ui.stop();
+});

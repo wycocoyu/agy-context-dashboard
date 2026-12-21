@@ -11,7 +11,7 @@ import { InsightsScanner } from './insights.mjs';
 import { trajectoryMetrics } from './metrics.mjs';
 import { compositionMetrics } from './composition.mjs';
 import { loadSidecarSdk } from './sdk.mjs';
-import { RuntimeUi, makeRendererSource } from '../../compat/runtime-ui.mjs';
+import { RuntimeUi, makeRendererSource, makeSwarmI18nSource } from '../../compat/runtime-ui.mjs';
 import { agentExecutables, isRemoteHeadlessHost, platformPaths } from '../../compat/platform.mjs';
 import { inspectHostArchive, inspectDesktopLaunch, ensureDesktopLaunchConfig } from '../../compat/launch-config.mjs';
 import { PreferencesStore } from '../../compat/preferences.mjs';
@@ -509,6 +509,13 @@ const integration = new RuntimeUi({
   owner:ownership?.token,owns:()=>ownership?ownership.isOwner():true,
   source: rendererSource(),
   sourceForTarget: rendererSource,
+  swarmI18nSource: (() => {
+    try {
+      const moduleSource = readFileSync(join(HERE,'..','..','compat','host-i18n.cjs'),'utf8');
+      const dict = JSON.parse(readFileSync(join(HERE,'..','..','compat','host-i18n-dict.json'),'utf8').replace(/^\uFEFF/,''));
+      return makeSwarmI18nSource(moduleSource, dict);
+    } catch { return null; }
+  })(),
   dataDir: paths.data,
   enabled: () => { const s = runtimeSettings(); return s.enabled !== false && s.inline !== false && s.mode !== 'legacy'; },
   onTargets: () => { missingPortTicks = 0; },

@@ -31,7 +31,7 @@ async function entryFixture(host,url,selection=false){
     'audit.mjs':{SessionAuditService:class{async getAudit(){return {};}dispose(){}}},
     'insights.mjs':{InsightsScanner:class{async overview(){return {};}dispose(){}}},
     'sdk.mjs':{loadSidecarSdk:async()=>({SidecarApp:App,Response:FakeResponse})},
-    'runtime-ui.mjs':{RuntimeUi:Ui,makeRendererSource:()=>''},
+    'runtime-ui.mjs':{RuntimeUi:Ui,makeRendererSource:()=>'',makeSwarmI18nSource:()=>''},
     'discovery.mjs':{},
     'platform.mjs':{agentExecutables:()=>[],isRemoteHeadlessHost:()=>false,platformPaths:()=>({data:'fixture',settings:'settings.json'})},
     'launch-config.mjs':{ensureDesktopLaunchConfig:async()=>({configured:false,supported:false,entrypoints:[]}),inspectDesktopLaunch:async()=>({configured:false,supported:false,entrypoints:[]}),inspectHostArchive:async()=>({version:'2.33.0',requiresDebugFlag:true})},

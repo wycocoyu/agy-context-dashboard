@@ -79,6 +79,20 @@ module.exports = function createHostI18n(options = {}) {
     'embed',
     '[data-testid*="teamwork-frame"]',
     '[data-teamwork-frame]',
+    '[data-testid="swarm-feed"]',
+    '[data-testid="swarm-message"]',
+    '[data-testid="swarm-members"]',
+    '[data-testid="swarm-agents"]',
+    '[data-testid="swarm-meta"]',
+    '[data-testid="swarm-title"]',
+    '[data-testid="swarm-raw"]',
+    '[data-testid="swarm-hive"]',
+    '[data-testid="swarm-graph"]',
+    '[data-testid="swarm-overview"]',
+    '[data-testid="swarm-toast"]',
+    '[data-testid="swarm-channel-tabs"]',
+    '[data-testid="swarm-replay-caption"]',
+    '.replay-caption',
     '[data-agy-powertools-root]',
     '[data-agy-ext-root]',
     '[data-agy-management-page]',
@@ -124,6 +138,32 @@ module.exports = function createHostI18n(options = {}) {
   const CONTEXT_USAGE_SELECTOR = [
     '[data-testid="context-usage-panel"]',
     '[data-testid="context-usage-indicator"]',
+  ].join(',');
+
+  // Swarm board chrome: every fixed host-rendered control carries a swarm-*
+  // testid, so scoped translations only apply inside swarm-* containers. The
+  // dynamic containers below instead join IMMUTABLE_SELECTOR wholesale: they
+  // hold agent-authored posts, member roster cards (self-chosen names and
+  // model labels), raw JSON dumps, the narrator view and live status text,
+  // none of which may ever be rewritten — not even by global exact entries.
+  // The static chrome (tabs, toolbar, filter header, replay bar, segmented
+  // controls, modal shell, empty state) sits outside them, so scoped short
+  // words like Live/Board/Follow stay safe to translate.
+  const SWARM_CHROME_SELECTOR = '[data-testid^="swarm-"]';
+  const SWARM_CONTENT_SELECTOR = [
+    '[data-testid="swarm-feed"]',
+    '[data-testid="swarm-message"]',
+    '[data-testid="swarm-members"]',
+    '[data-testid="swarm-agents"]',
+    '[data-testid="swarm-meta"]',
+    '[data-testid="swarm-title"]',
+    '[data-testid="swarm-hive"]',
+    '[data-testid="swarm-graph"]',
+    '[data-testid="swarm-overview"]',
+    '[data-testid="swarm-toast"]',
+    '[data-testid="swarm-channel-tabs"]',
+    '[data-testid="swarm-replay-caption"]',
+    '.replay-caption',
   ].join(',');
 
   const IMMUTABLE_TAGS = new Set([
@@ -357,6 +397,7 @@ module.exports = function createHostI18n(options = {}) {
     const modelMenuMap = loadScopedMap(baseDict?.scoped?.modelMenu);
     const badgeMap = loadScopedMap(baseDict?.scoped?.badge);
     const contextUsagePanelMap = loadScopedMap(baseDict?.scoped?.contextUsagePanel);
+    const swarmChromeMap = loadScopedMap(baseDict?.scoped?.swarmChrome);
     const overrideMap = normalizeOverrides(overrideInput);
     for (const [key, value] of overrideMap) {
       exactMap.set(key, value);
@@ -364,7 +405,7 @@ module.exports = function createHostI18n(options = {}) {
         lowerMap.set(normalizeKey(key).toLowerCase(), value);
       }
     }
-    return { exactMap, lowerMap, modelMenuMap, badgeMap, contextUsagePanelMap, overrideMap, patternIndex: buildPatternIndex(compiledPatterns) };
+    return { exactMap, lowerMap, modelMenuMap, badgeMap, contextUsagePanelMap, swarmChromeMap, overrideMap, patternIndex: buildPatternIndex(compiledPatterns) };
   }
 
   const baseDictionary = options.dictionary ?? win?.__agPulseHostI18nDict ?? {};
@@ -540,6 +581,16 @@ module.exports = function createHostI18n(options = {}) {
     }
   }
 
+  function inSwarmChrome(el) {
+    if (!el || typeof el.closest !== 'function') return false;
+    try {
+      if (options.swarmContext === true) return !el.closest(SWARM_CONTENT_SELECTOR);
+      return Boolean(el.closest(SWARM_CHROME_SELECTOR)) && !el.closest(SWARM_CONTENT_SELECTOR);
+    } catch {
+      return false;
+    }
+  }
+
   function lookupExact(candidate, element, dict, scopedRef) {
     if (dict.overrideMap.has(candidate)) return dict.overrideMap.get(candidate);
     if (dict.contextUsagePanelMap.has(candidate)) {
@@ -553,6 +604,10 @@ module.exports = function createHostI18n(options = {}) {
     if (dict.badgeMap.has(candidate)) {
       if (scopedRef) scopedRef.value = true;
       if (element && isBadgeContext(element)) return dict.badgeMap.get(candidate);
+    }
+    if (dict.swarmChromeMap.has(candidate)) {
+      if (scopedRef) scopedRef.value = true;
+      if (element && inSwarmChrome(element)) return dict.swarmChromeMap.get(candidate);
     }
     if (dict.exactMap.has(candidate)) return dict.exactMap.get(candidate);
     return undefined;
