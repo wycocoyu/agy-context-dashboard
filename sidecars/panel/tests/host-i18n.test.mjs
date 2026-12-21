@@ -1267,6 +1267,12 @@ test('makeSwarmI18nSource is self-contained with no outer SWARM_I18N_FLAG closur
   assert.equal(sandboxWindow.__agPulseSwarmI18nInstalled, true, 'Bootstrap installs cleanly without outer closure');
   assert.equal(tabBoard.textContent, '讨论板', 'Swarm tab translates via serialized bootstrap');
   assert.equal(liveSpan.textContent, '实时', 'Live badge translates via serialized bootstrap');
+
+  // Hot upgrade: evaluating a newer version disposes the previous controller and applies new entries in-place.
+  const upgradedDict = { ...builtinDict, scoped: { ...builtinDict.scoped, swarmChrome: { ...builtinDict.scoped.swarmChrome, Live: '在线中' } } };
+  const upgradedScript = makeSwarmI18nSource(modSrc, upgradedDict);
+  vm.runInContext(upgradedScript, ctx);
+  assert.equal(liveSpan.textContent, '在线中', 'Updated swarm bootstrap hot-replaces previous installation');
   sandboxWindow.__agPulseSwarmI18nDispose?.();
 });
 

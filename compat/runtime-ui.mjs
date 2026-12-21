@@ -223,11 +223,14 @@ function rendererBridge(binding, allowNested = false) {
 // with the host's own use of window.name.
 export const SWARM_I18N_FLAG = '__agPulseSwarmI18nOn';
 
-function swarmFrameBootstrap(flagName) {
-  if (window.__agPulseSwarmI18nInstalled) return;
+function swarmFrameBootstrap(flagName, version) {
   if (window === window.top) return;
   if (typeof location !== 'object' || location.protocol !== 'plugin:') return;
+  if (window.__agPulseSwarmI18nInstalled && window.__agPulseSwarmI18nVersion === version) return;
+  try { window.__agPulseSwarmI18nDispose?.(); } catch {}
+  if (window.__agPulseSwarmI18nTimer) { clearInterval(window.__agPulseSwarmI18nTimer); window.__agPulseSwarmI18nTimer = null; }
   window.__agPulseSwarmI18nInstalled = true;
+  window.__agPulseSwarmI18nVersion = version;
   let ctrl = null;
   const isSwarmDocument = () => {
     if (document.title === 'Swarm') return true;
@@ -246,12 +249,17 @@ function swarmFrameBootstrap(flagName) {
         allowNested: true,
         enabled: false,
       });
-      window.__agPulseSwarmI18nDispose = () => { try { ctrl?.dispose(); } catch {} ctrl = null; };
+      window.__agPulseSwarmI18nDispose = () => {
+        if (window.__agPulseSwarmI18nTimer) { clearInterval(window.__agPulseSwarmI18nTimer); window.__agPulseSwarmI18nTimer = null; }
+        try { ctrl?.dispose(); } catch {}
+        ctrl = null;
+        window.__agPulseSwarmI18nInstalled = false;
+      };
     }
     ctrl.setEnabled(window[flagName] === true);
   };
   try { sync(); } catch { ctrl = null; }
-  setInterval(() => { try { sync(); } catch { /* A hostile document must not kill later syncs. */ } }, 1500);
+  window.__agPulseSwarmI18nTimer = setInterval(() => { try { sync(); } catch { /* A hostile document must not kill later syncs. */ } }, 1500);
 }
 
 // The frame document gate mirrored in Node for attach-time validation through
@@ -265,7 +273,10 @@ export function makeSwarmI18nSource(hostI18nModuleSource, dictionary = null) {
   if (index < 0) throw new Error('Host i18n source format changed');
   const factory = hostI18nModuleSource.slice(index + prefix.length).trim().replace(/;$/, '');
   const dict = dictionary && typeof dictionary === 'object' && !Array.isArray(dictionary) ? dictionary : {};
-  return 'window.__agPulseHostI18nDict=' + JSON.stringify(dict) + ';window.__agPulseHostI18nFactory=(' + factory + ');(' + swarmFrameBootstrap.toString() + ')(' + JSON.stringify(SWARM_I18N_FLAG) + ');';
+  const dictJson = JSON.stringify(dict);
+  const bootstrapSrc = swarmFrameBootstrap.toString();
+  const version = createHash('sha256').update(factory + dictJson + bootstrapSrc).digest('hex');
+  return 'window.__agPulseHostI18nDict=' + dictJson + ';window.__agPulseHostI18nFactory=(' + factory + ');(' + bootstrapSrc + ')(' + JSON.stringify(SWARM_I18N_FLAG) + ',' + JSON.stringify(version) + ');';
 }
 
 // Preload-only gate for the experimental native i18n feature. Antigravity's
