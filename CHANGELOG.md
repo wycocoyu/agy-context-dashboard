@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.37 — 2026-12-22
+
+- **Estimated cost row and preference toggle in the inline `Token · Cache` hover card (`compat/{inline-widget.cjs,host-settings.cjs,i18n.cjs,ipc-host.cjs,preferences.mjs,runtime-ui.mjs}`, `compat/locales/*.json`, `tools/check-token-usage-ui.mjs`, [#374](https://github.com/wycocoyu/agy-context-dashboard/pull/374), [#377](https://github.com/wycocoyu/agy-context-dashboard/pull/377))**: Displays the current session's estimated USD cost (`$X.XX (Estimated)`) directly inside the inline `Token · Cache` hover card when priced requests are present, paired with a new `estimatedCost` On/Off toggle in settings (enabled by default, synced across all 12 locales).
+- **Auto-reapply native context-menu localization patch after host updates and add Antigravity 2.42.0 labels (`compat/{menu_patch.py,menu-patch-client.mjs,preferences.mjs,runtime-ui.mjs,host-settings.cjs,i18n.cjs}`, `compat/locales/*.json`, `sidecars/panel/main.mjs`, `sidecars/panel/tests/menu-patch-reconcile.test.mjs`, `tests/test_menu_patch.py`, [#375](https://github.com/wycocoyu/agy-context-dashboard/issues/375), [#376](https://github.com/wycocoyu/agy-context-dashboard/pull/376))**: Adds 10 missing Antigravity 2.42.0 conversation context/submenu labels (bringing the menu map to 4,175 entries), persists `hostMenuPatchDesired` so sidecar boot automatically re-applies the patch when host updates overwrite `app.asar` (never touching foreign/unsupported builds and surfacing `eperm` manual commands), and groups the `menuPatch` row inside the localization settings section with warning-state hints.
+
 ## 1.0.36 — 2026-12-21
 
 - **Quota depletion forecast enabled by default (`compat/{i18n.cjs,host-settings.cjs}`, `sidecars/panel/app.js`, `sidecars/panel/tests/preferences.test.mjs`, `tools/check-host-settings-ui.mjs`, [#371](https://github.com/wycocoyu/agy-context-dashboard/pull/371))**: `quotaForecast` now defaults to `true` when unset while remaining explicitly toggleable in settings and host preferences.
