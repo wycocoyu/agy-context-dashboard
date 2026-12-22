@@ -132,6 +132,8 @@
   "menuPatchStatusUnsupported": "Unsupported host build",
   "menuPatchStatusUnavailable": "Status unavailable",
   "menuPatchApply": "Install",
+  "menuPatchAutoRepatchHint": "A host update was detected and the menu patch was reinstalled automatically. Fully quit and reopen Antigravity to take effect.",
+  "menuPatchAutoRepatchFailedHint": "Automatic reinstall failed. Run this in a terminal: ",
   "menuPatchUpdate": "Update",
   "menuPatchRestore": "Restore",
   "menuPatchRelaunchHint": "Fully quit and reopen Antigravity to take effect.",

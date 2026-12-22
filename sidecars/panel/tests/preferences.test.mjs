@@ -291,6 +291,31 @@ test('barGithub is omitted when unset, defaults to true and validates booleans',
   ctrl.dispose();
 });
 
+test('estimatedCost is omitted when unset, defaults to true and validates booleans',async t=>{
+  const {file,store}=await fixture(t);
+  const language=create(null);assert.equal(language.normalizeEstimatedCost(undefined),true);assert.equal(language.normalizeEstimatedCost(false),false);assert.equal(language.normalizeEstimatedCost('no'),true);
+  const initial=await store.get();
+  assert.equal(Object.hasOwn(initial,'estimatedCost'),false);
+  await store.set({estimatedCost:false});
+  let saved=await new PreferencesStore({file}).get();assert.equal(saved.estimatedCost,false);assert.equal(saved.language,null);
+  await store.set({language:'zh-CN'});await store.set({estimatedCost:true});
+  saved=await new PreferencesStore({file}).get();assert.equal(saved.estimatedCost,true);assert.equal(saved.language,'zh-CN');
+  await store.set({barGithub:false});
+  saved=await new PreferencesStore({file}).get();assert.equal(saved.estimatedCost,true,'unrelated preference writes keep the stored estimatedCost value');assert.equal(saved.barGithub,false);
+  for(const bad of [{estimatedCost:'false'},{estimatedCost:0},{estimatedCost:null},{estimatedCost:false,extra:'x'}])await assert.rejects(store.set(bad));
+  let revision=1,fail=false;
+  const ctrl=language.connectEstimatedCost({initial:false,write:async input=>{if(fail)throw Error('io');return {language:null,estimatedCost:input.estimatedCost,revision:++revision};}});
+  assert.equal(ctrl.enabled,false);
+  await ctrl.choose(true);assert.equal(ctrl.enabled,true);assert.equal(ctrl.error,false);
+  ctrl.sync({language:null,estimatedCost:false,revision:1});assert.equal(ctrl.enabled,true);
+  fail=true;await ctrl.choose(false);assert.equal(ctrl.enabled,false);assert.equal(ctrl.error,true);
+  ctrl.dispose();
+  for(const code of ['en','zh-CN','zh-TW','de','es','fr','ja','ko','pt-BR','ru','tr','vi']){
+    const i18n=create(code);
+    for(const key of ['estimatedCostToggle','estimatedCostOn','estimatedCostOff','estimatedCostSaveFailed'])assert.ok(i18n.t(key)&&i18n.t(key)!==key,`${code} has ${key}`);
+  }
+});
+
 test('quotaFetch is omitted when unset, defaults to true, validates booleans and syncs controller',async t=>{
   const {file,store}=await fixture(t);
   const language=create(null);assert.equal(language.normalizeQuotaFetch(undefined),true);assert.equal(language.normalizeQuotaFetch(false),false);assert.equal(language.normalizeQuotaFetch('no'),true);

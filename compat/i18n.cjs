@@ -79,7 +79,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       stripMode:'Inline bar display',stripFull:'Full bar',stripMinimal:'Minimal bar',stripCollapse:'Collapse to minimal bar',stripExpand:'Expand full bar',stripModeSaveFailed:'Display mode could not be saved. Try again.',
       barPlacement:'Bar placement',barPlacementInline:'Inline',barPlacementFooter:'Bottom row',barPlacementTopbar:'Top bar',barPlacementSaveFailed:'Bar placement could not be saved. Try again.',quotaMount:'Quota position',quotaMountBar:'In status bar',quotaMountLeft:'Composer left',quotaMountSaveFailed:'Quota position could not be saved. Try again.',
       barVisualStyle:'Bar style',barVisualStylePill:'Rounded pill',barVisualStyleClassic:'Classic',barVisualStyleSaveFailed:'Bar style could not be saved. Try again.',
-      barGithub:'Show GitHub icon on cards',barGithubOn:'On',barGithubOff:'Off',barGithubSaveFailed:'GitHub icon setting could not be saved. Try again.',barGithubTitle:'GitHub · wycocoyu/agy-context-dashboard (can be hidden in Settings)',barGithubHideInSettings:'Hide in Settings',settingsGithubTitle:'GitHub · wycocoyu/agy-context-dashboard',
+      barGithub:'Show GitHub icon on cards',barGithubOn:'On',barGithubOff:'Off',barGithubSaveFailed:'GitHub icon setting could not be saved. Try again.',barGithubTitle:'GitHub · wycocoyu/agy-context-dashboard (can be hidden in Settings)',barGithubHideInSettings:'Hide in Settings',estimatedCostToggle:'Show estimated cost on Token card',estimatedCostOn:'On',estimatedCostOff:'Off',estimatedCostSaveFailed:'Estimated cost setting could not be saved. Try again.',settingsGithubTitle:'GitHub · wycocoyu/agy-context-dashboard',
       turnFooter:'Per-turn reply footer',turnFooterOn:'On',turnFooterOff:'Off',turnFooterSaveFailed:'Reply footer setting could not be saved. Try again.',turnFooterIn:'In',turnFooterOut:'Out',turnFooterCache:'Cache',turnFooterSpeed:'Avg',turnFooterDuration:'Took',turnPopTitle:'Turn {n}',turnPopDuration:'Duration',turnPopModel:'Model',turnPopTool:'Tools',turnPopOther:'Other',turnPopModelCallsLabel:'Model calls',turnPopToolCallsLabel:'Tool calls',turnPopCountUnit:'{n}',turnPopInput:'Input',turnPopNewLabel:'New',turnPopCacheWriteLabel:'Cache write',turnPopCacheHitLabel:'Cached',turnPopOutput:'Output',turnPopReplyLabel:'Reply',turnPopThinkingLabel:'Thinking',turnPopStatusError:'Error',turnPopStatusCancelled:'Interrupted',
       quotaFetch:'Quota data collection',quotaFetchHint:'Stop polling account quota RPCs in the background when off',quotaFetchOn:'Enable fetch',quotaFetchOff:'Disable fetch',quotaFetchDisabled:'Quota collection off',quotaFetchSaveFailed:'Quota collection setting could not be saved. Try again.',
       workspaceTabDashboard:'Dashboard',workspaceTabSettings:'Settings',workspaceTabAccounts:'Accounts',accountsTab:'Accounts tab',accountsTabHint:'Show account management as its own tab or merged into settings',accountsTabOn:'Own tab',accountsTabOff:'Merged',accountsTabSaveFailed:'Accounts tab setting could not be saved. Try again.',sidebarDashboard:'Sidebar dashboard',sidebarDashboardHint:'Show live dashboard tabs inside the left agy dashboard page',sidebarDashboardOn:'Unified',sidebarDashboardOff:'Settings only',sidebarDashboardSaveFailed:'Sidebar dashboard setting could not be saved. Try again.',
@@ -161,7 +161,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       stripMode:'状态条显示模式',stripFull:'完整状态条',stripMinimal:'极简状态条',stripCollapse:'收起为极简状态条',stripExpand:'展开完整状态条',stripModeSaveFailed:'显示模式暂时无法保存，请重试。',
       barPlacement:'挂载位置',barPlacementInline:'输入框内嵌',barPlacementFooter:'底部独立一行',barPlacementTopbar:'顶部栏',barPlacementSaveFailed:'挂载位置暂时无法保存，请重试。',quotaMount:'额度挂载位置',quotaMountBar:'状态条内',quotaMountLeft:'输入框左侧',quotaMountSaveFailed:'额度挂载位置暂时无法保存，请重试。',
       barVisualStyle:'胶囊样式',barVisualStylePill:'圆角药丸',barVisualStyleClassic:'经典平铺',barVisualStyleSaveFailed:'胶囊样式暂时无法保存，请重试。',
-      barGithub:'卡片显示 GitHub 图标',barGithubOn:'开启',barGithubOff:'关闭',barGithubSaveFailed:'GitHub 图标设置暂时无法保存，请重试。',barGithubTitle:'GitHub · wycocoyu/agy-context-dashboard（可在设置中关闭）',barGithubHideInSettings:'前往设置关闭',settingsGithubTitle:'GitHub · wycocoyu/agy-context-dashboard',
+      barGithub:'卡片显示 GitHub 图标',barGithubOn:'开启',barGithubOff:'关闭',barGithubSaveFailed:'GitHub 图标设置暂时无法保存，请重试。',barGithubTitle:'GitHub · wycocoyu/agy-context-dashboard（可在设置中关闭）',barGithubHideInSettings:'前往设置关闭',estimatedCostToggle:'Token 卡片显示预估费用',estimatedCostOn:'开启',estimatedCostOff:'关闭',estimatedCostSaveFailed:'预估费用设置暂时无法保存，请重试。',settingsGithubTitle:'GitHub · wycocoyu/agy-context-dashboard',
       turnFooter:'回复末尾统计条',turnFooterOn:'开启',turnFooterOff:'关闭',turnFooterSaveFailed:'统计条设置暂时无法保存，请重试。',turnFooterIn:'输入',turnFooterOut:'输出',turnFooterCache:'缓存',turnFooterSpeed:'均速',turnFooterDuration:'耗时',turnPopTitle:'第 {n} 轮',turnPopDuration:'总耗时',turnPopModel:'模型',turnPopTool:'工具',turnPopOther:'其他',turnPopModelCallsLabel:'模型调用',turnPopToolCallsLabel:'工具调用',turnPopCountUnit:'{n} 次',turnPopInput:'输入',turnPopNewLabel:'新输入',turnPopCacheWriteLabel:'写缓存',turnPopCacheHitLabel:'缓存命中',turnPopOutput:'输出',turnPopReplyLabel:'正文',turnPopThinkingLabel:'思考',turnPopStatusError:'异常',turnPopStatusCancelled:'已中断',
       quotaFetch:'额度数据抓取',quotaFetchHint:'关闭后底层不再抓取额度数据，仅保留其他指标',quotaFetchOn:'开启抓取',quotaFetchOff:'关闭抓取',quotaFetchDisabled:'已关闭额度抓取',quotaFetchSaveFailed:'额度抓取设置暂时无法保存，请重试。',
       workspaceTabDashboard:'上下文看板',workspaceTabSettings:'偏好设置',workspaceTabAccounts:'账号管理',accountsTab:'账号管理标签页',accountsTabHint:'账号管理显示为独立标签页，或并入偏好设置',accountsTabOn:'独立标签页',accountsTabOff:'并入设置',accountsTabSaveFailed:'账号管理标签页设置暂时无法保存，请重试。',sidebarDashboard:'左侧入口整合看板',sidebarDashboardHint:'在左侧 agy 仪表盘内嵌完整上下文看板（右侧插件栏仍保留）',sidebarDashboardOn:'看板+设置',sidebarDashboardOff:'仅设置',sidebarDashboardSaveFailed:'左侧看板设置暂时无法保存，请重试。',
@@ -243,7 +243,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       stripMode:'狀態列顯示模式',stripFull:'完整狀態列',stripMinimal:'極簡狀態列',stripCollapse:'收合為極簡狀態列',stripExpand:'展開完整狀態列',stripModeSaveFailed:'顯示模式暫時無法儲存，請重試。',
       barPlacement:'掛載位置',barPlacementInline:'輸入框內嵌',barPlacementFooter:'底部獨立一行',barPlacementTopbar:'頂部欄',barPlacementSaveFailed:'掛載位置暫時無法儲存，請再試一次。',quotaMount:'額度掛載位置',quotaMountBar:'狀態條內',quotaMountLeft:'輸入框左側',quotaMountSaveFailed:'額度掛載位置暫時無法儲存，請再試一次。',
       barVisualStyle:'膠囊樣式',barVisualStylePill:'圓角藥丸',barVisualStyleClassic:'經典平鋪',barVisualStyleSaveFailed:'膠囊樣式暫時無法儲存，請再試一次。',
-      barGithub:'卡片顯示 GitHub 圖示',barGithubOn:'開啟',barGithubOff:'關閉',barGithubSaveFailed:'GitHub 圖示設定暫時無法儲存，請再試一次。',barGithubTitle:'GitHub · wycocoyu/agy-context-dashboard（可在設定中關閉）',barGithubHideInSettings:'前往設定關閉',settingsGithubTitle:'GitHub · wycocoyu/agy-context-dashboard',
+      barGithub:'卡片顯示 GitHub 圖示',barGithubOn:'開啟',barGithubOff:'關閉',barGithubSaveFailed:'GitHub 圖示設定暫時無法儲存，請再試一次。',barGithubTitle:'GitHub · wycocoyu/agy-context-dashboard（可在設定中關閉）',barGithubHideInSettings:'前往設定關閉',estimatedCostToggle:'Token 卡片顯示預估費用',estimatedCostOn:'開啟',estimatedCostOff:'關閉',estimatedCostSaveFailed:'預估費用設定暫時無法儲存，請再試一次。',settingsGithubTitle:'GitHub · wycocoyu/agy-context-dashboard',
       turnFooter:'回覆末尾統計列',turnFooterOn:'開啟',turnFooterOff:'關閉',turnFooterSaveFailed:'統計列設定暫時無法儲存，請再試一次。',turnFooterIn:'輸入',turnFooterOut:'輸出',turnFooterCache:'快取',turnFooterSpeed:'均速',turnFooterDuration:'耗時',turnPopTitle:'第 {n} 輪',turnPopDuration:'總耗時',turnPopModel:'模型',turnPopTool:'工具',turnPopOther:'其他',turnPopModelCallsLabel:'模型呼叫',turnPopToolCallsLabel:'工具呼叫',turnPopCountUnit:'{n} 次',turnPopInput:'輸入',turnPopNewLabel:'新輸入',turnPopCacheWriteLabel:'寫快取',turnPopCacheHitLabel:'快取命中',turnPopOutput:'輸出',turnPopReplyLabel:'正文',turnPopThinkingLabel:'思考',turnPopStatusError:'異常',turnPopStatusCancelled:'已中斷',
       quotaFetch:'配額資料抓取',quotaFetchHint:'關閉後底層不再抓取配額資料，僅保留其他指標',quotaFetchOn:'開啟抓取',quotaFetchOff:'關閉抓取',quotaFetchDisabled:'已關閉配額抓取',quotaFetchSaveFailed:'配額抓取設定暫時無法儲存，請再試一次。',
       workspaceTabDashboard:'上下文看板',workspaceTabSettings:'偏好設定',workspaceTabAccounts:'帳號管理',accountsTab:'帳號管理標籤頁',accountsTabHint:'帳號管理顯示為獨立標籤頁，或併入偏好設定',accountsTabOn:'獨立標籤頁',accountsTabOff:'併入設定',accountsTabSaveFailed:'帳號管理標籤頁設定暫時無法儲存，請再試一次。',sidebarDashboard:'左側入口整合看板',sidebarDashboardHint:'在左側 agy 儀表板內嵌完整上下文看板（右側外掛欄仍保留）',sidebarDashboardOn:'看板+設定',sidebarDashboardOff:'僅設定',sidebarDashboardSaveFailed:'左側看板設定暫時無法儲存，請再試一次。',
@@ -930,6 +930,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barGithubSaveFailed": "Einstellung des GitHub-Symbols konnte nicht gespeichert werden. Versuche es erneut.",
       "barGithubTitle": "GitHub · wycocoyu/agy-context-dashboard (in den Einstellungen ausblendbar)",
       "barGithubHideInSettings": "In den Einstellungen ausblenden",
+      "estimatedCostToggle": "Geschätzte Kosten auf der Token-Karte anzeigen",
+      "estimatedCostOn": "An",
+      "estimatedCostOff": "Aus",
+      "estimatedCostSaveFailed": "Einstellung für geschätzte Kosten konnte nicht gespeichert werden. Versuche es erneut.",
       "settingsGithubTitle": "GitHub · wycocoyu/agy-context-dashboard",
       "turnFooter": "Antwortfußzeile pro Runde",
       "turnFooterOn": "An",
@@ -1256,6 +1260,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchStatusUnsupported": "Nicht unterstützter Host-Build",
       "menuPatchStatusUnavailable": "Status nicht verfügbar",
       "menuPatchApply": "Installieren",
+      "menuPatchAutoRepatchHint": "Ein Host-Update wurde erkannt und das Menü-Patch wurde automatisch neu installiert. Antigravity vollständig beenden und neu öffnen, damit es wirkt.",
+      "menuPatchAutoRepatchFailedHint": "Automatische Neuinstallation fehlgeschlagen. Im Terminal ausführen: ",
       "menuPatchUpdate": "Aktualisieren",
       "menuPatchRestore": "Wiederherstellen",
       "menuPatchRelaunchHint": "Antigravity vollständig beenden und neu öffnen, damit es wirkt.",
@@ -1414,6 +1420,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchStatusUnsupported": "Unsupported host build",
       "menuPatchStatusUnavailable": "Status unavailable",
       "menuPatchApply": "Install",
+      "menuPatchAutoRepatchHint": "A host update was detected and the menu patch was reinstalled automatically. Fully quit and reopen Antigravity to take effect.",
+      "menuPatchAutoRepatchFailedHint": "Automatic reinstall failed. Run this in a terminal: ",
       "menuPatchUpdate": "Update",
       "menuPatchRestore": "Restore",
       "menuPatchRelaunchHint": "Fully quit and reopen Antigravity to take effect.",
@@ -2116,6 +2124,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barGithubSaveFailed": "No se pudo guardar el ajuste del icono de GitHub. Inténtalo de nuevo.",
       "barGithubTitle": "GitHub · wycocoyu/agy-context-dashboard (se puede ocultar en Ajustes)",
       "barGithubHideInSettings": "Ocultar en Ajustes",
+      "estimatedCostToggle": "Mostrar el costo estimado en la tarjeta de Token",
+      "estimatedCostOn": "Activado",
+      "estimatedCostOff": "Desactivado",
+      "estimatedCostSaveFailed": "No se pudo guardar el ajuste del costo estimado. Inténtalo de nuevo.",
       "settingsGithubTitle": "GitHub · wycocoyu/agy-context-dashboard",
       "turnFooter": "Pie de respuesta por turno",
       "turnFooterOn": "Activado",
@@ -2442,6 +2454,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchStatusUnsupported": "Versión del host no compatible",
       "menuPatchStatusUnavailable": "Estado no disponible",
       "menuPatchApply": "Instalar",
+      "menuPatchAutoRepatchHint": "Se detectó una actualización del host y el parche del menú se reinstaló automáticamente. Cierra y vuelve a abrir Antigravity por completo para aplicar.",
+      "menuPatchAutoRepatchFailedHint": "La reinstalación automática falló. Ejecuta en una terminal: ",
       "menuPatchUpdate": "Actualizar",
       "menuPatchRestore": "Restaurar",
       "menuPatchRelaunchHint": "Cierra y vuelve a abrir Antigravity por completo para aplicar.",
@@ -3142,6 +3156,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barGithubSaveFailed": "Impossible d’enregistrer le réglage de l’icône GitHub. Réessayez.",
       "barGithubTitle": "GitHub · wycocoyu/agy-context-dashboard (peut être masqué dans les paramètres)",
       "barGithubHideInSettings": "Masquer dans les paramètres",
+      "estimatedCostToggle": "Afficher le coût estimé sur la carte Token",
+      "estimatedCostOn": "Activé",
+      "estimatedCostOff": "Désactivé",
+      "estimatedCostSaveFailed": "Impossible d’enregistrer le réglage du coût estimé. Réessayez.",
       "settingsGithubTitle": "GitHub · wycocoyu/agy-context-dashboard",
       "turnFooter": "Pied de réponse par tour",
       "turnFooterOn": "Activé",
@@ -3468,6 +3486,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchStatusUnsupported": "Version hôte non prise en charge",
       "menuPatchStatusUnavailable": "État indisponible",
       "menuPatchApply": "Installer",
+      "menuPatchAutoRepatchHint": "Une mise à jour du hôte a été détectée et le patch du menu a été réinstallé automatiquement. Quittez puis rouvrez complètement Antigravity pour appliquer.",
+      "menuPatchAutoRepatchFailedHint": "La réinstallation automatique a échoué. Exécutez dans un terminal : ",
       "menuPatchUpdate": "Mettre à jour",
       "menuPatchRestore": "Restaurer",
       "menuPatchRelaunchHint": "Quittez puis rouvrez complètement Antigravity pour appliquer.",
@@ -4168,6 +4188,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barGithubSaveFailed": "GitHub アイコンの設定を保存できませんでした。再試行してください。",
       "barGithubTitle": "GitHub・wycocoyu/agy-context-dashboard（設定で非表示にできます）",
       "barGithubHideInSettings": "設定で非表示にする",
+      "estimatedCostToggle": "Token カードに推定費用を表示",
+      "estimatedCostOn": "オン",
+      "estimatedCostOff": "オフ",
+      "estimatedCostSaveFailed": "推定費用の設定を保存できませんでした。もう一度お試しください。",
       "settingsGithubTitle": "GitHub・wycocoyu/agy-context-dashboard",
       "turnFooter": "ターンごとの応答フッター",
       "turnFooterOn": "オン",
@@ -4494,6 +4518,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchStatusUnsupported": "非対応のホストビルド",
       "menuPatchStatusUnavailable": "状態を取得できません",
       "menuPatchApply": "インストール",
+      "menuPatchAutoRepatchHint": "ホストの更新を検出し、メニューパッチを自動で再インストールしました。Antigravity を完全に終了して再起動すると有効になります。",
+      "menuPatchAutoRepatchFailedHint": "自動再インストールに失敗しました。ターミナルで実行: ",
       "menuPatchUpdate": "更新",
       "menuPatchRestore": "復元",
       "menuPatchRelaunchHint": "Antigravity を完全に終了して再起動すると有効になります。",
@@ -5194,6 +5220,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barGithubSaveFailed": "GitHub 아이콘 설정을 저장하지 못했습니다. 다시 시도하세요.",
       "barGithubTitle": "GitHub · wycocoyu/agy-context-dashboard(설정에서 숨길 수 있음)",
       "barGithubHideInSettings": "설정에서 숨기기",
+      "estimatedCostToggle": "Token 카드에 예상 비용 표시",
+      "estimatedCostOn": "켬",
+      "estimatedCostOff": "끔",
+      "estimatedCostSaveFailed": "예상 비용 설정을 저장하지 못했습니다. 다시 시도해 주세요.",
       "settingsGithubTitle": "GitHub · wycocoyu/agy-context-dashboard",
       "turnFooter": "턴별 응답 푸터",
       "turnFooterOn": "켬",
@@ -5520,6 +5550,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchStatusUnsupported": "지원되지 않는 호스트 빌드",
       "menuPatchStatusUnavailable": "상태를 사용할 수 없음",
       "menuPatchApply": "설치",
+      "menuPatchAutoRepatchHint": "호스트 업데이트가 감지되어 메뉴 패치를 자동으로 다시 설치했습니다. Antigravity를 완전히 종료하고 다시 열면 적용됩니다.",
+      "menuPatchAutoRepatchFailedHint": "자동 재설치에 실패했습니다. 터미널에서 실행: ",
       "menuPatchUpdate": "업데이트",
       "menuPatchRestore": "복원",
       "menuPatchRelaunchHint": "Antigravity를 완전히 종료하고 다시 열면 적용됩니다.",
@@ -6220,6 +6252,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barGithubSaveFailed": "Não foi possível salvar a configuração do ícone do GitHub. Tente novamente.",
       "barGithubTitle": "GitHub · wycocoyu/agy-context-dashboard (pode ser ocultado nas Configurações)",
       "barGithubHideInSettings": "Ocultar nas Configurações",
+      "estimatedCostToggle": "Mostrar o custo estimado no cartão de Token",
+      "estimatedCostOn": "Ativado",
+      "estimatedCostOff": "Desativado",
+      "estimatedCostSaveFailed": "Não foi possível salvar a configuração do custo estimado. Tente novamente.",
       "settingsGithubTitle": "GitHub · wycocoyu/agy-context-dashboard",
       "turnFooter": "Rodapé da resposta de cada turno",
       "turnFooterOn": "Ativado",
@@ -6546,6 +6582,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchStatusUnsupported": "Versão do host não suportada",
       "menuPatchStatusUnavailable": "Estado indisponível",
       "menuPatchApply": "Instalar",
+      "menuPatchAutoRepatchHint": "Uma atualização do host foi detectada e o patch do menu foi reinstalado automaticamente. Saia e reabra completamente o Antigravity para aplicar.",
+      "menuPatchAutoRepatchFailedHint": "A reinstalação automática falhou. Execute em um terminal: ",
       "menuPatchUpdate": "Atualizar",
       "menuPatchRestore": "Restaurar",
       "menuPatchRelaunchHint": "Saia e reabra completamente o Antigravity para aplicar.",
@@ -7246,6 +7284,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barGithubSaveFailed": "Не удалось сохранить настройку значка GitHub. Попробуйте ещё раз.",
       "barGithubTitle": "GitHub · wycocoyu/agy-context-dashboard (можно скрыть в настройках)",
       "barGithubHideInSettings": "Скрыть в настройках",
+      "estimatedCostToggle": "Показывать оценку стоимости на карточке Token",
+      "estimatedCostOn": "Вкл.",
+      "estimatedCostOff": "Выкл.",
+      "estimatedCostSaveFailed": "Не удалось сохранить настройку оценки стоимости. Повторите попытку.",
       "settingsGithubTitle": "GitHub · wycocoyu/agy-context-dashboard",
       "turnFooter": "Подвал ответа для каждого хода",
       "turnFooterOn": "Вкл.",
@@ -7572,6 +7614,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchStatusUnsupported": "Неподдерживаемая сборка хоста",
       "menuPatchStatusUnavailable": "Статус недоступен",
       "menuPatchApply": "Установить",
+      "menuPatchAutoRepatchHint": "Обнаружено обновление хоста, патч меню переустановлен автоматически. Полностью выйдите из Antigravity и откройте снова, чтобы изменения вступили в силу.",
+      "menuPatchAutoRepatchFailedHint": "Автоматическая переустановка не удалась. Выполните в терминале: ",
       "menuPatchUpdate": "Обновить",
       "menuPatchRestore": "Восстановить",
       "menuPatchRelaunchHint": "Полностью выйдите из Antigravity и откройте снова, чтобы изменения вступили в силу.",
@@ -8272,6 +8316,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barGithubSaveFailed": "GitHub simgesi ayarı kaydedilemedi. Tekrar deneyin.",
       "barGithubTitle": "GitHub · wycocoyu/agy-context-dashboard (Ayarlar'dan gizlenebilir)",
       "barGithubHideInSettings": "Ayarlar'da gizle",
+      "estimatedCostToggle": "Token kartında tahmini maliyeti göster",
+      "estimatedCostOn": "Açık",
+      "estimatedCostOff": "Kapalı",
+      "estimatedCostSaveFailed": "Tahmini maliyet ayarı kaydedilemedi. Tekrar dene.",
       "settingsGithubTitle": "GitHub · wycocoyu/agy-context-dashboard",
       "turnFooter": "Tur başına yanıt alt bilgisi",
       "turnFooterOn": "Açık",
@@ -8598,6 +8646,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchStatusUnsupported": "Desteklenmeyen ana sürüm",
       "menuPatchStatusUnavailable": "Durum kullanılamıyor",
       "menuPatchApply": "Kur",
+      "menuPatchAutoRepatchHint": "Bir host güncellemesi algılandı ve menü yaması otomatik olarak yeniden kuruldu. Etkinleşmesi için Antigravity’yi tamamen kapatıp yeniden açın.",
+      "menuPatchAutoRepatchFailedHint": "Otomatik yeniden kurulum başarısız oldu. Terminalde çalıştırın: ",
       "menuPatchUpdate": "Güncelle",
       "menuPatchRestore": "Geri yükle",
       "menuPatchRelaunchHint": "Etkinleşmesi için Antigravity’yi tamamen kapatıp yeniden açın.",
@@ -9298,6 +9348,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "barGithubSaveFailed": "Không thể lưu cài đặt biểu tượng GitHub. Hãy thử lại.",
       "barGithubTitle": "GitHub · wycocoyu/agy-context-dashboard (có thể ẩn trong Cài đặt)",
       "barGithubHideInSettings": "Ẩn trong Cài đặt",
+      "estimatedCostToggle": "Hiển thị chi phí ước tính trên thẻ Token",
+      "estimatedCostOn": "Bật",
+      "estimatedCostOff": "Tắt",
+      "estimatedCostSaveFailed": "Không thể lưu cài đặt chi phí ước tính. Hãy thử lại.",
       "settingsGithubTitle": "GitHub · wycocoyu/agy-context-dashboard",
       "turnFooter": "Chân phản hồi theo từng lượt",
       "turnFooterOn": "Bật",
@@ -9624,6 +9678,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchStatusUnsupported": "Bản host không được hỗ trợ",
       "menuPatchStatusUnavailable": "Không có trạng thái",
       "menuPatchApply": "Cài đặt",
+      "menuPatchAutoRepatchHint": "Đã phát hiện bản cập nhật của host và tự động cài lại bản vá menu. Thoát hẳn và mở lại Antigravity để có hiệu lực.",
+      "menuPatchAutoRepatchFailedHint": "Tự động cài lại thất bại. Chạy trong terminal: ",
       "menuPatchUpdate": "Cập nhật",
       "menuPatchRestore": "Khôi phục",
       "menuPatchRelaunchHint": "Thoát hẳn và mở lại Antigravity để có hiệu lực.",
@@ -9782,6 +9838,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchStatusUnsupported": "当前宿主版本不兼容",
       "menuPatchStatusUnavailable": "状态不可用",
       "menuPatchApply": "安装",
+      "menuPatchAutoRepatchHint": "检测到宿主更新，已自动重新安装右键菜单补丁，完全退出并重开 Antigravity 后生效。",
+      "menuPatchAutoRepatchFailedHint": "自动重装失败，请在终端运行：",
       "menuPatchUpdate": "更新",
       "menuPatchRestore": "还原",
       "menuPatchRelaunchHint": "完全退出并重开 Antigravity 后生效。",
@@ -9942,6 +10000,8 @@ module.exports = function createDashboardI18n(initialLanguage) {
       "menuPatchStatusUnsupported": "目前宿主版本不相容",
       "menuPatchStatusUnavailable": "狀態不可用",
       "menuPatchApply": "安裝",
+      "menuPatchAutoRepatchHint": "偵測到宿主更新，已自動重新安裝右鍵選單補丁，完全結束並重開 Antigravity 後生效。",
+      "menuPatchAutoRepatchFailedHint": "自動重裝失敗，請在終端機執行：",
       "menuPatchUpdate": "更新",
       "menuPatchRestore": "還原",
       "menuPatchRelaunchHint": "完全結束並重開 Antigravity 後生效。",
@@ -10177,6 +10237,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
   const QUOTA_MOUNTS=['bar','left'];
   const BAR_VISUAL_STYLES=['pill','classic'];
   const BAR_GITHUBS=[true,false];
+  const ESTIMATED_COSTS=[true,false];
   const TURN_FOOTERS=[false,true];
   const SIDEBAR_DASHBOARDS=[true,false];
   const ACCOUNTS_TABS=[true,false];
@@ -10206,6 +10267,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
   function normalizeQuotaMount(value){return QUOTA_MOUNTS.includes(value)?value:'bar';}
   function normalizeBarVisualStyle(value){return BAR_VISUAL_STYLES.includes(value)?value:'pill';}
   function normalizeBarGithub(value){return value!==false;}
+  function normalizeEstimatedCost(value){return value!==false;}
   function normalizeTurnFooter(value){return value!==false;}
   function normalizeSidebarDashboard(value){return value!==false;}
   function normalizeAccountsTab(value){return value!==false;}
@@ -10393,6 +10455,10 @@ module.exports = function createDashboardI18n(initialLanguage) {
   }
   function connectBarGithub(options){
     const ctrl=connectChoicePreference({key:'barGithub',allowed:BAR_GITHUBS,fallback:true,...options});
+    return {sync:ctrl.sync,choose:value=>ctrl.choose(value!==false),get enabled(){return ctrl.value!==false;},get error(){return ctrl.error;},dispose:ctrl.dispose};
+  }
+  function connectEstimatedCost(options){
+    const ctrl=connectChoicePreference({key:'estimatedCost',allowed:ESTIMATED_COSTS,fallback:true,...options});
     return {sync:ctrl.sync,choose:value=>ctrl.choose(value!==false),get enabled(){return ctrl.value!==false;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectTurnFooter(options){
@@ -10941,5 +11007,5 @@ module.exports = function createDashboardI18n(initialLanguage) {
     if(mode==='compact'&&show){const other=show==='5h'?wv:fv;if(other!==null&&other<=0.25)dot=other<=0.10?'danger':'warn';}
     return {five,week,min,show,arcValue,level,dot,dual,fiveLevel,weekLevel};
   }
-  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeDailyWorkHours,normalizeHostUiLocalization,connectHostUiLocalization,normalizeHostSwarmLocalization,connectHostSwarmLocalization,normalizeHostNativeChinese,connectHostNativeChinese,AUTO_EXPAND_KINDS,DEFAULT_AUTO_EXPAND_KINDS,normalizeAutoExpandBlocks,connectAutoExpandBlocks,normalizeAutoExpandKinds,connectAutoExpandKinds,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeQuotaMount,connectQuotaMount,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeAccountsTab,connectAccountsTab,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeQuotaForecast,connectQuotaForecast,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,shortEta,quotaForecast,groupQuotaPace,countdown,elapsed,resetDate,setResetZone,setResetTzLabel,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
+  return {quotaCycleRemaining,languages,isLanguage,get locale(){return localeName();},entitledQuotaGroups,mountLanguagePicker,normalizeSpeedStyle,connectSpeedStyle,normalizeUsageScope,connectUsageScope,normalizeQuotaDisplay,connectQuotaDisplay,normalizeDailyWorkHours,normalizeHostUiLocalization,connectHostUiLocalization,normalizeHostSwarmLocalization,connectHostSwarmLocalization,normalizeHostNativeChinese,connectHostNativeChinese,AUTO_EXPAND_KINDS,DEFAULT_AUTO_EXPAND_KINDS,normalizeAutoExpandBlocks,connectAutoExpandBlocks,normalizeAutoExpandKinds,connectAutoExpandKinds,normalizeInlineCacheHit,connectInlineCacheHit,normalizeCacheChipMode,connectCacheChipMode,normalizeStripMode,connectStripMode,normalizeBarPlacement,connectBarPlacement,normalizeQuotaMount,connectQuotaMount,normalizeBarVisualStyle,connectBarVisualStyle,normalizeBarGithub,connectBarGithub,normalizeEstimatedCost,connectEstimatedCost,normalizeTurnFooter,connectTurnFooter,normalizeSidebarDashboard,connectSidebarDashboard,normalizeAccountsTab,connectAccountsTab,normalizeQuotaFetch,connectQuotaFetch,normalizeLiveSessions,connectLiveSessions,normalizeQuotaForecast,connectQuotaForecast,normalizeAccountSwitcher,connectAccountSwitcher,normalizeBarColors,connectBarColors,normalizeThemeMode,connectThemeMode,normalizePanelTheme,connectPanelTheme,normalizePanelWallpaper,connectPanelWallpaper,PANEL_THEMES,PANEL_WALLPAPER_PRESETS,normalizeCacheHitTone,connectCacheHitTone,normalizeCacheHitTiers,connectCacheHitTiers,normalizeBarOrder,normalizeBarHidden,normalizeContextChipMode,connectBarPreferences,quotaRingView,minimalTrail,compositionPieSlices,t,rateNote,quotaGroupKind,quotaGroupLabel,chooseQuotaGroup,quotaWindows,quotaRemaining,shortEta,quotaForecast,groupQuotaPace,countdown,elapsed,resetDate,setResetZone,setResetTzLabel,errorMessage,connectPreferences,get language(){return language;},setLanguage(value){language=isLanguage(value)?value:'en';if(language!=='en')lastZh=language;},toggle(){language=language==='en'?(lastZh||'zh-TW'):'en';return language;}};
 };

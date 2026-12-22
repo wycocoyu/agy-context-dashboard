@@ -247,6 +247,7 @@ function makeControllers() {
   const quotaMount = language.connectQuotaMount({ write });
   const barVisualStyle = language.connectBarVisualStyle({ write });
   const turnFooter = language.connectTurnFooter({ write });
+  const estimatedCost = language.connectEstimatedCost({ write });
   const sidebarDashboard = language.connectSidebarDashboard({ write });
   const accountsTab = language.connectAccountsTab({ write, initial: false });
   const quotaFetch = language.connectQuotaFetch({ write });
@@ -270,6 +271,7 @@ function makeControllers() {
     quotaMount,
     barVisualStyle,
     turnFooter,
+    estimatedCost,
     sidebarDashboard,
     accountsTab,
     quotaFetch,
@@ -292,6 +294,7 @@ function makeControllers() {
       quotaMount.dispose();
       barVisualStyle.dispose();
       turnFooter.dispose();
+      estimatedCost.dispose();
       accountsTab.dispose();
       sidebarDashboard.dispose();
       quotaFetch.dispose();
@@ -563,6 +566,13 @@ test('host-settings toggles barPlacement to footer and resets back to inline', a
   await new Promise(r => setTimeout(r, 10));
   assert.equal(ctrls.turnFooter.enabled, false);
 
+  const costOffBtn = panelHost.querySelector('[data-estimated-cost-choice="false"]');
+  assert.ok(costOffBtn, 'estimatedCost off button rendered in System Settings');
+  assert.equal(ctrls.estimatedCost.enabled, true, 'estimated cost defaults to on');
+  costOffBtn.click();
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(ctrls.estimatedCost.enabled, false);
+
   const weeklyBtn = panelHost.querySelector('[data-quota-display-choice="weekly"]');
   assert.ok(weeklyBtn, 'quotaDisplay weekly button rendered in System Settings');
   weeklyBtn.click();
@@ -613,6 +623,7 @@ test('host-settings toggles barPlacement to footer and resets back to inline', a
   assert.equal(ctrls.quotaMount.value, 'bar');
   assert.equal(ctrls.barVisualStyle.style, 'pill');
   assert.equal(ctrls.turnFooter.enabled, true);
+  assert.equal(ctrls.estimatedCost.enabled, true);
   assert.equal(ctrls.quotaDisplay.value, 'both');
   assert.equal(ctrls.cacheChipMode.value, 'both');
   assert.equal(ctrls.quotaFetch.enabled, true);

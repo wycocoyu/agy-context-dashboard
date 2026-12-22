@@ -477,7 +477,7 @@ export class RuntimeUi {
       }
       else if (input.type === 'preferences' && this.preferences) {
         const value=input.input;
-        if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['language','languageGuideDismissed','usageGuideDismissed','speedStyle','quotaDisplay','usageScope','autoRelaunchDebug','hostUiLocalization','hostSwarmLocalization','hostNativeChinese','autoExpandBlocks','autoExpandKinds','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','quotaMount','barVisualStyle','barGithub','turnFooter','sidebarDashboard','accountsTab','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key))||Object.keys(value).some(key=>['handoff','handoffSkill'].includes(key)))throw new Error('Invalid preferences request');
+        if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['language','languageGuideDismissed','usageGuideDismissed','speedStyle','quotaDisplay','usageScope','autoRelaunchDebug','hostUiLocalization','hostSwarmLocalization','hostNativeChinese','autoExpandBlocks','autoExpandKinds','inlineCacheHit','cacheChipMode','barColors','themeMode','panelTheme','panelWallpaper','cacheHitTone','cacheHitTiers','barOrder','barHidden','contextChipMode','stripMode','barPlacement','quotaMount','barVisualStyle','barGithub','estimatedCost','turnFooter','sidebarDashboard','accountsTab','quotaFetch','liveSessions','quotaForecast','handoff','handoffSkill','accountSwitcher'].includes(key))||Object.keys(value).some(key=>['handoff','handoffSkill'].includes(key)))throw new Error('Invalid preferences request');
         result=Object.keys(value).length?await this.preferences.set(value):await this.preferences.get();
         if(Object.keys(value).length&&result&&!result.error){
           try{
@@ -560,6 +560,13 @@ export class RuntimeUi {
               status,
               manualCommand: this.menuPatch.manualCommand(action === 'apply' ? 'apply' : 'restore-latest'),
             };
+            // Record the user's intent so boot-time reconciliation can heal the
+            // patch after host upgrades: apply must succeed to count as desired,
+            // while an explicit restore always signals the user wants it gone.
+            const desired = action === 'apply' ? (result.ok === true ? true : null) : false;
+            if (desired !== null && this.preferences) {
+              void this.preferences.set({ hostMenuPatchDesired: desired }).catch(() => {});
+            }
           } else {
             result = { ok: false, error: 'unsupported-action' };
           }

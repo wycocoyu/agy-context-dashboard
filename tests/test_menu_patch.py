@@ -136,6 +136,25 @@ class MenuPatchTests(unittest.TestCase):
         # 词典优先于 base map：Split 词典译为分屏，不被 base 覆盖
         self.assertNotEqual(merged.get('Split'), '拆分')
 
+    def test_antigravity_2420_menu_entries_present(self):
+        merged = menu_patch.load_menu_map()
+        expected = {
+            'Return to Inbox': '移回收件箱',
+            'Pin Entire Project': '置顶整个项目',
+            'Pin Entire Workspace': '置顶整个工作区',
+            'Resolve': '标记为已处理',
+            'Fork in New Sandbox': '派生到新沙箱',
+            'Copy transcript': '复制对话记录',
+            'Copy version details': '复制版本详情',
+            'Open in tab': '在标签页中打开',
+            'Move to Project': '移动到项目',
+            'Move to Workspace': '移动到工作区',
+        }
+        for key, value in expected.items():
+            self.assertEqual(merged.get(key), value, f'2.42.0 menu entry missing: {key}')
+        for key in expected:
+            self.assertIn(key, menu_patch.BASE_MENU_MAP)
+
     def test_empty_label_and_nonstring_pass_through(self):
         injected = menu_patch.build_injection(MAP)
         self.assertIn('typeof lbl !== "string"', injected)

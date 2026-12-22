@@ -71,6 +71,17 @@ BASE_MENU_MAP = {
     'Open in Side Panel': '在侧边面板中打开',
     'Fork Conversation': '派生会话',
     'Fork conversation in this folder': '在此文件夹中派生会话',
+    # Antigravity 2.42.0 additions observed in the native context menu.
+    'Return to Inbox': '移回收件箱',
+    'Pin Entire Project': '置顶整个项目',
+    'Pin Entire Workspace': '置顶整个工作区',
+    'Resolve': '标记为已处理',
+    'Fork in New Sandbox': '派生到新沙箱',
+    'Copy transcript': '复制对话记录',
+    'Copy version details': '复制版本详情',
+    'Open in tab': '在标签页中打开',
+    'Move to Project': '移动到项目',
+    'Move to Workspace': '移动到工作区',
 }
 
 
