@@ -132,6 +132,8 @@
   "menuPatchStatusUnsupported": "当前宿主版本不兼容",
   "menuPatchStatusUnavailable": "状态不可用",
   "menuPatchApply": "安装",
+  "menuPatchAutoRepatchHint": "检测到宿主更新，已自动重新安装右键菜单补丁，完全退出并重开 Antigravity 后生效。",
+  "menuPatchAutoRepatchFailedHint": "自动重装失败，请在终端运行：",
   "menuPatchUpdate": "更新",
   "menuPatchRestore": "还原",
   "menuPatchRelaunchHint": "完全退出并重开 Antigravity 后生效。",

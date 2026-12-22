@@ -1000,6 +1000,8 @@
   "menuPatchStatusUnsupported": "非対応のホストビルド",
   "menuPatchStatusUnavailable": "状態を取得できません",
   "menuPatchApply": "インストール",
+  "menuPatchAutoRepatchHint": "ホストの更新を検出し、メニューパッチを自動で再インストールしました。Antigravity を完全に終了して再起動すると有効になります。",
+  "menuPatchAutoRepatchFailedHint": "自動再インストールに失敗しました。ターミナルで実行: ",
   "menuPatchUpdate": "更新",
   "menuPatchRestore": "復元",
   "menuPatchRelaunchHint": "Antigravity を完全に終了して再起動すると有効になります。",

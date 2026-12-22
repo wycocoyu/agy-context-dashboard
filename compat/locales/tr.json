@@ -1000,6 +1000,8 @@
   "menuPatchStatusUnsupported": "Desteklenmeyen ana sürüm",
   "menuPatchStatusUnavailable": "Durum kullanılamıyor",
   "menuPatchApply": "Kur",
+  "menuPatchAutoRepatchHint": "Bir host güncellemesi algılandı ve menü yaması otomatik olarak yeniden kuruldu. Etkinleşmesi için Antigravity’yi tamamen kapatıp yeniden açın.",
+  "menuPatchAutoRepatchFailedHint": "Otomatik yeniden kurulum başarısız oldu. Terminalde çalıştırın: ",
   "menuPatchUpdate": "Güncelle",
   "menuPatchRestore": "Geri yükle",
   "menuPatchRelaunchHint": "Etkinleşmesi için Antigravity’yi tamamen kapatıp yeniden açın.",

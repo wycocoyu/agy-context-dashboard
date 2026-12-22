@@ -32,6 +32,7 @@ The standalone IDE extension stores its own copy in its own data directory; ask 
 | `hostUiLocalization` | `true`, `false` | Simplified Chinese overlay for the host UI |
 | `hostSwarmLocalization` | `true`, `false` | Simplified Chinese overlay for the Swarm board only; when never set it inherits `hostUiLocalization`, so `{"hostUiLocalization":false,"hostSwarmLocalization":true}` localizes just the board |
 | `hostNativeChinese` | `true`, `false` | Experimental: enable Antigravity's built-in Simplified Chinese catalog (default `false`; reload the host window to apply; writes are backed up and reversible) |
+| `hostMenuPatchDesired` | `true`, `false` | Remembers whether the native context-menu localization patch was installed so the sidecar can automatically reapply it after Antigravity updates (cleared when restored) |
 | `autoExpandBlocks` | `true`, `false` | Master switch for auto-expanding collapsed chat blocks (default `false`) |
 | `autoExpandKinds` | array subset of `"hooks"`, `"work"`, `"tools"`, `"commands"`, `"thinking"` | Collapsed block kinds to expand when the master switch is on (default `["hooks","work","tools","commands"]`; `"thinking"` is opt-in) |
 | `barPlacement` | `"inline"`, `"footer"`, `"topbar"` | Status bar position |

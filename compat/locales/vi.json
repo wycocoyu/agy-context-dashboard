@@ -1000,6 +1000,8 @@
   "menuPatchStatusUnsupported": "Bản host không được hỗ trợ",
   "menuPatchStatusUnavailable": "Không có trạng thái",
   "menuPatchApply": "Cài đặt",
+  "menuPatchAutoRepatchHint": "Đã phát hiện bản cập nhật của host và tự động cài lại bản vá menu. Thoát hẳn và mở lại Antigravity để có hiệu lực.",
+  "menuPatchAutoRepatchFailedHint": "Tự động cài lại thất bại. Chạy trong terminal: ",
   "menuPatchUpdate": "Cập nhật",
   "menuPatchRestore": "Khôi phục",
   "menuPatchRelaunchHint": "Thoát hẳn và mở lại Antigravity để có hiệu lực.",

@@ -19,7 +19,7 @@ import { NativeI18nStore, appStoragePath, NATIVE_LOCALE } from '../../compat/hos
 import { SidecarOwner } from '../../compat/sidecar-owner.mjs';
 import { readHostTheme } from '../../compat/host-theme.mjs';
 import { readHostOrchestrator } from '../../compat/host-orchestrator.mjs';
-import { createMenuPatchClient } from '../../compat/menu-patch-client.mjs';
+import { createMenuPatchClient, reconcileMenuPatch, wrapMenuPatchAutoState } from '../../compat/menu-patch-client.mjs';
 import { panelAppSource,panelPageSource } from './panel-source.mjs';
 import { AppUpdater, releaseRuntimeDirectory, removeLegacyBridgeEntries } from './updater.mjs';
 import { GeminiPricingCatalog } from './pricing-catalog.mjs';
@@ -62,6 +62,10 @@ store.onTrajectory=async(scope,id,raw,options={})=>{
 };
 store.onBackgroundResult=(scope,id,file,options)=>usage.ingestDisk(scope,id,file,options);
 const preferences=new PreferencesStore();
+// Boot-time menu-patch reconciliation outcome, merged into every status
+// payload so the settings UI can surface auto-repatch success or failure.
+const menuPatchAutoState={};
+const rawMenuPatchClient=createMenuPatchClient();
 // The desktop host's user-level key-value storage. Writes only ever happen
 // when the user explicitly toggles the experimental native-Chinese preference;
 // tests always override these paths with temporary directories.
@@ -567,7 +571,7 @@ const integration = new RuntimeUi({
   updater,
   sessionAudit,
   accounts: handleAccountRequest,
-  menuPatch: createMenuPatchClient(),
+  menuPatch: wrapMenuPatchAutoState(rawMenuPatchClient, menuPatchAutoState),
   nativeI18n: async payload => {
     if (payload?.action === 'restore') return restoreNativeI18nBackup().catch(error => ({ ok: false, error: error?.code || 'storage-error' }));
     return nativeI18nStore.status().catch(() => ({ ok: false, error: 'storage-error' }));
@@ -682,6 +686,7 @@ if (process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) {
   sidecarStartedAt = Date.now();
   integration.start();
   void reconcileNativeI18n();
+  void reconcileMenuPatch({ menuPatch: rawMenuPatchClient, preferences, autoState: menuPatchAutoState });
   const bridgePort = validateBridgePort(process.env.AG_PULSE_REMOTE_BRIDGE_PORT ?? runtimeSettings().remoteBridgePort);
   const remoteBridge = bridgePort
     ? startRemoteBridgeServer({

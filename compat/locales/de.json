@@ -1000,6 +1000,8 @@
   "menuPatchStatusUnsupported": "Nicht unterstützter Host-Build",
   "menuPatchStatusUnavailable": "Status nicht verfügbar",
   "menuPatchApply": "Installieren",
+  "menuPatchAutoRepatchHint": "Ein Host-Update wurde erkannt und das Menü-Patch wurde automatisch neu installiert. Antigravity vollständig beenden und neu öffnen, damit es wirkt.",
+  "menuPatchAutoRepatchFailedHint": "Automatische Neuinstallation fehlgeschlagen. Im Terminal ausführen: ",
   "menuPatchUpdate": "Aktualisieren",
   "menuPatchRestore": "Wiederherstellen",
   "menuPatchRelaunchHint": "Antigravity vollständig beenden und neu öffnen, damit es wirkt.",

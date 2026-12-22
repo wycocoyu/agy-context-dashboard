@@ -1948,6 +1948,8 @@ module.exports = function createHostSettings({
       menuPatch?.state?.current,
       menuPatch?.state?.supported,
       menuPatch?.state?.error,
+      menuPatch?.state?.autoRepatched,
+      menuPatch?.state?.autoRepatchError,
       menuPatch?.busy,
       menuPatch?.error,
       menuPatch?.applied,
@@ -2058,6 +2060,55 @@ module.exports = function createHostSettings({
       else if (nativeI18n?.error) nativeHint += ' ' + t('hostNativeChineseRestoreFailed');
       addRow(secCore, t('hostNativeChinese'), nativeCtrl, nativeHint, 'hostNativeChinese');
     }
+    if (menuPatch) {
+      menuPatch.ensure?.();
+      const mpState = menuPatch.state;
+      const localizationOn = hostUiLocalization?.enabled === true;
+      let statusKey = 'menuPatchStatusLoading';
+      let tone = '';
+      if (menuPatch.busy) {
+        statusKey = 'menuPatchWorking';
+      } else if (mpState) {
+        if (mpState.error || mpState.available === false) {
+          statusKey = 'menuPatchStatusUnavailable';
+        } else if (mpState.state === 'foreign') {
+          statusKey = 'menuPatchStatusForeign';
+        } else if (mpState.supported === false) {
+          statusKey = 'menuPatchStatusUnsupported';
+        } else if (mpState.state === 'patched') {
+          statusKey = mpState.current ? 'menuPatchStatusInstalled' : 'menuPatchStatusStale';
+          tone = mpState.autoRepatched === true || !mpState.current ? 'warn' : 'ok';
+        } else {
+          statusKey = 'menuPatchStatusMissing';
+          if (mpState.state === 'unpatched' && localizationOn) tone = 'warn';
+        }
+      }
+      const ctrl = el('div', 'hs-menu-patch');
+      const statusEl = el('span', 'hs-menu-patch-status', t(statusKey));
+      if (tone) statusEl.setAttribute('data-tone', tone);
+      ctrl.appendChild(statusEl);
+      const actionable = !menuPatch.busy && mpState && !mpState.error && mpState.available !== false && mpState.supported !== false && mpState.state !== 'foreign';
+      const mkBtn = (labelKey, action, testId) => {
+        const b = el('button', 'hs-seg-btn', t(labelKey));
+        b.type = 'button';
+        b.setAttribute('data-testid', testId);
+        if (!actionable) b.disabled = true;
+        b.addEventListener('click', () => void menuPatch.act?.(action));
+        return b;
+      };
+      if (mpState && mpState.state === 'patched' && !mpState.error) {
+        if (!mpState.current) ctrl.appendChild(mkBtn('menuPatchUpdate', 'apply', 'menu-patch-update'));
+        ctrl.appendChild(mkBtn('menuPatchRestore', 'restore', 'menu-patch-restore'));
+      } else if (mpState && mpState.state === 'unpatched' && !mpState.error) {
+        ctrl.appendChild(mkBtn('menuPatchApply', 'apply', 'menu-patch-apply'));
+      }
+      let hint = t('menuPatchHint');
+      if (menuPatch.applied) hint += ' ' + t('menuPatchRelaunchHint');
+      if (menuPatch.error === 'eperm' && menuPatch.manualCommand) hint += ' ' + t('menuPatchManualHint') + menuPatch.manualCommand;
+      if (mpState?.autoRepatched === true) hint += ' ' + t('menuPatchAutoRepatchHint');
+      if (mpState?.autoRepatchError) hint += ' ' + t('menuPatchAutoRepatchFailedHint') + (mpState.autoRepatchManualCommand || '');
+      addRow(secCore, t('menuPatch'), ctrl, hint, 'menuPatch');
+    }
     addRow(
       secCore,
       t('autoExpandBlocks'),
@@ -2099,51 +2150,6 @@ module.exports = function createHostSettings({
         kindWrap.appendChild(row);
       }
       addRow(secCore, t('autoExpandKinds'), kindWrap, t('autoExpandKindsHint'), 'autoExpandKinds');
-    }
-    if (menuPatch) {
-      menuPatch.ensure?.();
-      const mpState = menuPatch.state;
-      let statusKey = 'menuPatchStatusLoading';
-      let tone = '';
-      if (menuPatch.busy) {
-        statusKey = 'menuPatchWorking';
-      } else if (mpState) {
-        if (mpState.error || mpState.available === false) {
-          statusKey = 'menuPatchStatusUnavailable';
-        } else if (mpState.state === 'foreign') {
-          statusKey = 'menuPatchStatusForeign';
-        } else if (mpState.supported === false) {
-          statusKey = 'menuPatchStatusUnsupported';
-        } else if (mpState.state === 'patched') {
-          statusKey = mpState.current ? 'menuPatchStatusInstalled' : 'menuPatchStatusStale';
-          tone = mpState.current ? 'ok' : 'warn';
-        } else {
-          statusKey = 'menuPatchStatusMissing';
-        }
-      }
-      const ctrl = el('div', 'hs-menu-patch');
-      const statusEl = el('span', 'hs-menu-patch-status', t(statusKey));
-      if (tone) statusEl.setAttribute('data-tone', tone);
-      ctrl.appendChild(statusEl);
-      const actionable = !menuPatch.busy && mpState && !mpState.error && mpState.available !== false && mpState.supported !== false && mpState.state !== 'foreign';
-      const mkBtn = (labelKey, action, testId) => {
-        const b = el('button', 'hs-seg-btn', t(labelKey));
-        b.type = 'button';
-        b.setAttribute('data-testid', testId);
-        if (!actionable) b.disabled = true;
-        b.addEventListener('click', () => void menuPatch.act?.(action));
-        return b;
-      };
-      if (mpState && mpState.state === 'patched' && !mpState.error) {
-        if (!mpState.current) ctrl.appendChild(mkBtn('menuPatchUpdate', 'apply', 'menu-patch-update'));
-        ctrl.appendChild(mkBtn('menuPatchRestore', 'restore', 'menu-patch-restore'));
-      } else if (mpState && mpState.state === 'unpatched' && !mpState.error) {
-        ctrl.appendChild(mkBtn('menuPatchApply', 'apply', 'menu-patch-apply'));
-      }
-      let hint = t('menuPatchHint');
-      if (menuPatch.applied) hint += ' ' + t('menuPatchRelaunchHint');
-      if (menuPatch.error === 'eperm' && menuPatch.manualCommand) hint += ' ' + t('menuPatchManualHint') + menuPatch.manualCommand;
-      addRow(secCore, t('menuPatch'), ctrl, hint, 'menuPatch');
     }
     const curCacheChipMode = cacheChipMode?.value || (inlineCacheHit?.enabled === false ? 'tokens' : 'both');
     const chooseCacheMode = mode => (cacheChipMode?.choose ? cacheChipMode.choose(mode) : inlineCacheHit?.choose?.(mode !== 'tokens'));

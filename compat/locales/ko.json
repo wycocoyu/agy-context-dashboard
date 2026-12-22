@@ -1000,6 +1000,8 @@
   "menuPatchStatusUnsupported": "지원되지 않는 호스트 빌드",
   "menuPatchStatusUnavailable": "상태를 사용할 수 없음",
   "menuPatchApply": "설치",
+  "menuPatchAutoRepatchHint": "호스트 업데이트가 감지되어 메뉴 패치를 자동으로 다시 설치했습니다. Antigravity를 완전히 종료하고 다시 열면 적용됩니다.",
+  "menuPatchAutoRepatchFailedHint": "자동 재설치에 실패했습니다. 터미널에서 실행: ",
   "menuPatchUpdate": "업데이트",
   "menuPatchRestore": "복원",
   "menuPatchRelaunchHint": "Antigravity를 완전히 종료하고 다시 열면 적용됩니다.",

@@ -1000,6 +1000,8 @@
   "menuPatchStatusUnsupported": "Versão do host não suportada",
   "menuPatchStatusUnavailable": "Estado indisponível",
   "menuPatchApply": "Instalar",
+  "menuPatchAutoRepatchHint": "Uma atualização do host foi detectada e o patch do menu foi reinstalado automaticamente. Saia e reabra completamente o Antigravity para aplicar.",
+  "menuPatchAutoRepatchFailedHint": "A reinstalação automática falhou. Execute em um terminal: ",
   "menuPatchUpdate": "Atualizar",
   "menuPatchRestore": "Restaurar",
   "menuPatchRelaunchHint": "Saia e reabra completamente o Antigravity para aplicar.",

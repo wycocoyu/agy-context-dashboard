@@ -560,6 +560,13 @@ export class RuntimeUi {
               status,
               manualCommand: this.menuPatch.manualCommand(action === 'apply' ? 'apply' : 'restore-latest'),
             };
+            // Record the user's intent so boot-time reconciliation can heal the
+            // patch after host upgrades: apply must succeed to count as desired,
+            // while an explicit restore always signals the user wants it gone.
+            const desired = action === 'apply' ? (result.ok === true ? true : null) : false;
+            if (desired !== null && this.preferences) {
+              void this.preferences.set({ hostMenuPatchDesired: desired }).catch(() => {});
+            }
           } else {
             result = { ok: false, error: 'unsupported-action' };
           }

@@ -1000,6 +1000,8 @@
   "menuPatchStatusUnsupported": "Неподдерживаемая сборка хоста",
   "menuPatchStatusUnavailable": "Статус недоступен",
   "menuPatchApply": "Установить",
+  "menuPatchAutoRepatchHint": "Обнаружено обновление хоста, патч меню переустановлен автоматически. Полностью выйдите из Antigravity и откройте снова, чтобы изменения вступили в силу.",
+  "menuPatchAutoRepatchFailedHint": "Автоматическая переустановка не удалась. Выполните в терминале: ",
   "menuPatchUpdate": "Обновить",
   "menuPatchRestore": "Восстановить",
   "menuPatchRelaunchHint": "Полностью выйдите из Antigravity и откройте снова, чтобы изменения вступили в силу.",
