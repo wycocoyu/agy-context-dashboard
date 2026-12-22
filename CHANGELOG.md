@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.38 — 2026-12-22
+
+- **Align `check-context-composition-ui.mjs` with default-on `quotaForecast` (`tools/check-context-composition-ui.mjs`)**: Updates the stale default-off assertion left over from [#371](https://github.com/wycocoyu/agy-context-dashboard/pull/371) so the cross-platform `npm run test:ui` release matrix passes cleanly (supersedes unpublished `v1.0.36` and `v1.0.37`).
+
 ## 1.0.37 — 2026-12-22
 
 - **Estimated cost row and preference toggle in the inline `Token · Cache` hover card (`compat/{inline-widget.cjs,host-settings.cjs,i18n.cjs,ipc-host.cjs,preferences.mjs,runtime-ui.mjs}`, `compat/locales/*.json`, `tools/check-token-usage-ui.mjs`, [#374](https://github.com/wycocoyu/agy-context-dashboard/pull/374), [#377](https://github.com/wycocoyu/agy-context-dashboard/pull/377))**: Displays the current session's estimated USD cost (`$X.XX (Estimated)`) directly inside the inline `Token · Cache` hover card when priced requests are present, paired with a new `estimatedCost` On/Off toggle in settings (enabled by default, synced across all 12 locales).
